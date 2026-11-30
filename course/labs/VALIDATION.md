@@ -1,5 +1,15 @@
 # D12 P/M教材の確認範囲
 
+## P3の設定編集と変更前・変更後の画面（2026-11-30）
+
+P3.2のバックアップ・nanoのコマンドに番号付きコメントを追加し、Connection Settingsの待受IP・ポート、Authenticationのpassword_encryptionを別々に説明しました。提供された画面画像4枚と、最新のscram-sha-256修正済みHBA画像を含む比較画像2枚を追加しています。
+
+P3.3の問題文には、有効な接続ルールを掲載した8行へそろえ、初期設定のreplication用3行も削除することを明記しました。変更後の画像も本人が削除・restartした後の8行だけの状態へ更新しました。local/hostの違い、OSユーザーpostgresをpeerで照合する管理接続、ほかのlocal接続の拒否、Webの10.20.1.20からDB名・DBロールを指定するSCRAM接続、その他のIPv4/IPv6接続の拒否を具体例で説明しました。最初に一致した行で認証し、失敗しても後続へ移らないことを[PostgreSQL 16の接続ルール](https://www.postgresql.org/docs/16/auth-pg-hba-conf.html)と[peer認証](https://www.postgresql.org/docs/16/auth-peer.html)へ照合しています。
+
+準備helperはアプリ・SQLファイルの準備完了をCompleteで明示し、PUBLIC_APP_RESOURCES_VERIFIEDも保持しました。旧環境のno application installedを含むメッセージも、ファイルの検証・展開の成功を示すと説明しています。新しい初回セットアップが同じGitHub refから取得する公開helperと、教材用の照合hashを同期しました。既存EC2内のhelperを自動更新したという意味ではありません。
+
+3言語の原稿・生成元・個別/統合Markdown・HTML・6冊のPDF・配布ZIPを同期。[資料の自動確認](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/validation-2026-11-30-p3-editors.public.json)と[PDFの自動確認](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/rendering.public.json)を参照してください。採点条件・署名済み配布物は変更していません。本人が認証方式の綴りを修正し、こちらはDBの起動状態active・10.20.2.20:5432の待受・readyログと調査文字列が設定ファイルにないことを読取り確認しました。今回の変更後教材の通し演習、教師目視承認、母語校閲は未実施です。
+
 ## DNSの採点基準の説明（2026-11-30）
 
 P2・M2の採点画面で、問い合わせ元の踏み台／Webサーバー、内部DNSの宛先10.20.2.10、UDP／TCPの53番ポート、課題ごとの対象名を明記しました。P2はguide.lab.testとpractice-db.lab.test、M2は指定された6件を確認します。採点内部の集計方針を説明していた文は学生向けの基準から除きました。M2の13項目・13点は維持しています。P1はNginxの課題であり、DNSの設定項目をP1で完了した扱いにはしていません。

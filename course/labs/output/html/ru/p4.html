@@ -20,7 +20,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><strong>Что сделать в Practice4</strong></p>
 <p>Запустите приложение на Web и подключите его к DB. Настройте публичный список и управление с бастиона.</p>
 <h2 id="section-1">Схема задания</h2>
-<p><img src="../../../assets/ru/p4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор — через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/ru/p4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор - через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P4.1 Проверить DNS и подготовить пакеты Python</h3>
 <p><strong>Среда выполнения:</strong></p>
@@ -31,7 +31,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 getent ahostsv4 db.lab.test
 # 2. Получить IPv4 admin.lab.test через системный resolver.
 getent ahostsv4 admin.lab.test
-# 3. Установить python3-venv python3-pip и обязательные зависимости с сервера пакетов.
+# 3. Установить python3-venv python3-pip с внутреннего сервера пакетов.
 sudo apt-get install python3-venv python3-pip
 # 4. Проверить подпись/hash, подготовить приложение и фиксированные wheel.
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py --wheels

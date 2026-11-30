@@ -22,7 +22,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Сначала прочитайте задание P; при необходимости проходите подробный пример по шагам. P - тренировка с подробными шагами. В M самостоятельно используйте другие объекты/значения. Номера заданий не являются номерами занятий; идите в своём темпе. Выполнение P не означает выполнение M.</p>
 <p>P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5</p>
 <p>P4 требует DNS из M2. В P3 потренируйтесь подключаться к БД по IP и имени. Приложение использует db.lab.test. Перед переключением practice → mission завершите setup в P5.</p>
-<p>Все задания P0–P5 и M0–M5 оцениваются. P дают 60 баллов, M — 63 балла; всего 123 балла. Нет личной демонстрации, backup/restore, дополнительных дисков и разработки приложения. Пересчёт в 25 баллов делает преподаватель отдельно. Повторные отправки возможны до объявленного срока. PASS разных попыток не объединяются; максимум автоматически не выбирается.</p>
+<p>Все задания P0-P4 и M0-M4 оцениваются. P дают 60 баллов, M - 63 балла; всего 123 балла. Нет личной демонстрации, backup/restore, дополнительных дисков и разработки приложения. Пересчёт в 25 баллов делает преподаватель отдельно. Повторные отправки возможны до объявленного срока. PASS разных попыток не объединяются; максимум автоматически не выбирается.</p>
 <h2 id="section-2">Среда и подготовка</h2>
 <p>Сначала завершите проверку подписи начального комплекта, создание пяти узлов либо install в существующую среду, внутренний SSH и личную регистрацию. Инструкция - distribution/STUDENT.md в zip. Не храните приватные ключи в общем Windows; используйте CloudShell личного Academy account. Преподаватель выдаёт личный анонимный Lab ID, fingerprint и срок действия.</p>
 <p>Общие private IP ниже; public IPv4 не фиксируется. AWS region us-east-1, Ubuntu24.04/amd64. RDP: labuser; SSM: ssm-user; внутренний SSH: ubuntu. Не путайте пользователя и роль сервера.</p>
@@ -389,7 +389,7 @@ JDU WEB-02 practice: HTTP response verified.
 <p><strong>Что сделать в Practice2</strong></p>
 <p>Запишите имена Web и DB во внутреннем DNS. Настройте бастион и Web на этот DNS и откройте файл P1 по имени.</p>
 <h3>Схема задания</h3>
-<p><img src="../../../assets/ru/p2.png" alt="Источники запросов — бастион 10.20.1.10 и Web-сервер 10.20.1.20 в публичной подсети. DNS-сервер 10.20.2.10 в приватной подсети слушает UDP и TCP 53; внешние имена передаются DNS AWS 10.20.0.2 из forwarders." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/ru/p2.png" alt="Источники запросов - бастион 10.20.1.10 и Web-сервер 10.20.1.20 в публичной подсети. DNS-сервер 10.20.2.10 в приватной подсети слушает UDP и TCP 53; внешние имена передаются DNS AWS 10.20.0.2 из forwarders." width="1040" height="680" loading="lazy"></p>
 <h3>Пример решения (порядок действий)</h3>
 <h4>P2.1 Установить BIND с сервера пакетов</h4>
 <p><strong>Среда выполнения:</strong></p>
@@ -438,7 +438,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 </tr>
 </tbody>
 </table>
-<p>В <code>jdu_clients</code> указывают источники запросов, а в <code>listen-on</code> — адреса самого DNS-сервера. Чтобы принимать запросы бастиона и Web-сервера, укажите в <code>listen-on</code> адрес <code>10.20.2.10</code>.</p>
+<p>В <code>jdu_clients</code> указывают источники запросов, а в <code>listen-on</code> - адреса самого DNS-сервера. Чтобы принимать запросы бастиона и Web-сервера, укажите в <code>listen-on</code> адрес <code>10.20.2.10</code>.</p>
 <p>Замените содержимое файлом настроек ниже. В nano для поиска используйте Ctrl+W, для сохранения Ctrl+O и Enter, для выхода Ctrl+X.</p>
 <pre><code class="language-bash">sudo nano /etc/bind/named.conf.options
 </code></pre>
@@ -476,7 +476,7 @@ sudo nano /etc/bind/named.conf.local
     allow-update { none; };
 };
 </code></pre>
-<p><code>zone &quot;lab.test&quot;</code> задаёт область имён этого DNS-сервера. <code>type primary</code> означает, что сервер хранит исходные записи имён и IP. <code>file</code> указывает путь к файлу этих записей. Значение <code>none</code> у <code>allow-transfer</code> запрещает передачу всей зоны, а у <code>allow-update</code> — автоматическое обновление извне.</p>
+<p><code>zone &quot;lab.test&quot;</code> задаёт область имён этого DNS-сервера. <code>type primary</code> означает, что сервер хранит исходные записи имён и IP. <code>file</code> указывает путь к файлу этих записей. Значение <code>none</code> у <code>allow-transfer</code> запрещает передачу всей зоны, а у <code>allow-update</code> - автоматическое обновление извне.</p>
 <p>Откройте <code>/etc/bind/zones/db.lab.test</code> в nano, введите настройки ниже и сохраните файл.</p>
 <pre><code class="language-bash"># 2. Создать каталог для файла зоны.
 sudo mkdir -p /etc/bind/zones
@@ -509,7 +509,7 @@ practice-db IN A 10.20.2.20
 </tr>
 <tr>
 <td><code>@ IN SOA ...</code></td>
-<td>Сведения о зоне <code>lab.test</code>: <code>dns.lab.test.</code> — имя DNS-сервера, <code>hostmaster.lab.test.</code> — адрес администратора <code>hostmaster@lab.test</code></td>
+<td>Сведения о зоне <code>lab.test</code>: <code>dns.lab.test.</code> - имя DNS-сервера, <code>hostmaster.lab.test.</code> - адрес администратора <code>hostmaster@lab.test</code></td>
 </tr>
 <tr>
 <td><code>2026102301</code></td>
@@ -562,7 +562,7 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминалы бастиона и Web-сервера</p>
 <p>Выполните команды на обоих серверах. <code>@10.20.2.10</code> в <code>dig</code> задаёт DNS только для данного запроса. <code>AXFR</code> запрашивает передачу записей зоны целиком. Проверьте, что передача запрещена.</p>
-<p><code>@10.20.2.10</code> — адрес DNS-сервера, которому отправляют запрос. IP Web-сервера <code>10.20.1.20</code> и БД <code>10.20.2.20</code> возвращаются в ответах и выполняют другую роль. Строка <code>SERVER</code> показывает адрес DNS, а A-запись в <code>ANSWER SECTION</code> — IP запрошенного имени.</p>
+<p><code>@10.20.2.10</code> - адрес DNS-сервера, которому отправляют запрос. IP Web-сервера <code>10.20.1.20</code> и БД <code>10.20.2.20</code> возвращаются в ответах и выполняют другую роль. Строка <code>SERVER</code> показывает адрес DNS, а A-запись в <code>ANSWER SECTION</code> - IP запрошенного имени.</p>
 <p><img src="../../../assets/ru/p2-step-5.png" alt="dig на бастионе и Web-сервере отправляет запросы внутреннему DNS и получает ответы." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Запросить guide.lab.test по UDP 53 и прочитать ответ.
@@ -614,7 +614,7 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p>SSM-терминалы бастиона и Web-сервера</p>
 <p>Примените Netplan. В <code>resolvectl dns</code> проверьте DNS, а через <code>getent</code> - разрешение имён в Ubuntu. Затем получите файл P1 по имени.</p>
 <p><img src="../../../assets/ru/p2-step-7.png" alt="curl и Firefox на бастионе сначала получают IP через DNS, затем отправляют HTTP-запрос Web-серверу." width="1040" height="680" loading="lazy"></p>
-<p>Синий маршрут относится к curl, зелёный — к Firefox. На этапе 1 оба получают IP через DNS, на этапе 2 отправляют HTTP-запрос Web-серверу по этому IP. На рисунке показан бастион; команды P2.7 выполните также на Web-сервере.</p>
+<p>Синий маршрут относится к curl, зелёный - к Firefox. На этапе 1 оба получают IP через DNS, на этапе 2 отправляют HTTP-запрос Web-серверу по этому IP. На рисунке показан бастион; команды P2.7 выполните также на Web-сервере.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Сгенерировать конфигурацию netplan и проверить YAML перед применением.
 sudo netplan generate
@@ -666,7 +666,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Обновить список пакетов с внутреннего сервера.
 sudo apt-get update
-# 2. Установить postgresql-16 postgresql-client-16 и обязательные зависимости с сервера пакетов.
+# 2. Установить postgresql-16 postgresql-client-16 с внутреннего сервера пакетов.
 sudo apt-get install postgresql-16 postgresql-client-16
 # 3. Сверить фиксированный hash и распаковать приложение/SQL преподавателя.
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py
@@ -676,30 +676,51 @@ pg_lsclusters
 sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
+<p>После распаковки появляются <code>Complete: Application and SQL files are ready.</code> и <code>PUBLIC_APP_RESOURCES_VERIFIED</code>. Это означает подготовку файлов приложения и SQL; приложение ещё не запускается и SQL не выполняется. В ранее созданной среде сообщение <code>PUBLIC_APP_RESOURCES_VERIFIED; no application installed</code> также означает успешную проверку и распаковку.</p>
 <p>В <code>pg_lsclusters</code> видны версия <code>16</code> и кластер <code>main</code>. Каталог данных - <code>/var/lib/postgresql/16/main</code>.</p>
 <h4>P3.2 Настроить адрес и порт PostgreSQL</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
 <p>В <code>postgresql.conf</code> укажите внутренний IP DB <code>10.20.2.20</code> и порт 5432. Для паролей задайте SCRAM-SHA-256.</p>
-<p>Найдите нужные параметры, задайте значения ниже и снимите <code>#</code> в начале этих строк.</p>
-<pre><code class="language-bash">sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
+<pre><code class="language-bash"># 1. Создать резервную копию для возврата при ошибке; существующую копию не перезаписывать.
+sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
+# 2. Открыть postgresql.conf в nano для настройки адреса, порта и паролей.
 sudo nano /etc/postgresql/16/main/postgresql.conf
 </code></pre>
+<p>Измените два раздела одного файла. Ниже три нужных параметра. Начальный <code>#</code> означает комментарий: уберите его у включаемого параметра. Исправляйте существующие строки, не добавляя дубликатов.</p>
 <p><strong>Текст для ввода в nano</strong></p>
 <pre><code class="language-text">listen_addresses = '10.20.2.20'
 port = 5432
 password_encryption = 'scram-sha-256'
 </code></pre>
+<p><strong>1. Под Connection Settings задайте listen_addresses и port</strong></p>
+<p>Найдите <code>Connection Settings</code> через Ctrl+W. Под ним замените <code>#listen_addresses = 'localhost'</code> на <code>listen_addresses = '10.20.2.20'</code>. Параметр <code>port = 5432</code> находится рядом: оставьте 5432, убрав начальный <code>#</code>, если он есть.</p>
+<p><img src="../../../assets/shared/postgresql-connection-before.png" alt="До изменения: адрес и порт под Connection Settings." width="992" height="426" loading="lazy"></p>
+<p>До изменения: адрес и порт под Connection Settings.</p>
+<p><img src="../../../assets/shared/postgresql-connection-after.png" alt="После: listen_addresses - внутренний IP DB-сервера, port - 5432." width="976" height="411" loading="lazy"></p>
+<p>После: listen_addresses - внутренний IP DB-сервера, port - 5432.</p>
+<p><strong>2. Под Authentication задайте password_encryption</strong></p>
+<p>Найдите <code>password_encryption</code> через Ctrl+W. Под комментарием <code># - Authentication -</code> уберите начальный <code>#</code>, чтобы получить <code>password_encryption = 'scram-sha-256'</code>. Это способ хранения сведений о задаваемых далее паролях.</p>
+<p><img src="../../../assets/shared/postgresql-authentication-before.png" alt="До: password_encryption под Authentication закомментирован." width="888" height="262" loading="lazy"></p>
+<p>До: password_encryption под Authentication закомментирован.</p>
+<p><img src="../../../assets/shared/postgresql-authentication-after.png" alt="После: начальный # удалён, scram-sha-256 включён." width="886" height="265" loading="lazy"></p>
+<p>После: начальный # удалён, scram-sha-256 включён.</p>
+<p>Сохраните через Ctrl+O → Enter и закройте nano через Ctrl+X.</p>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>Сохраните три параметра в одном файле. Перезапуск выполняется в P3.4 после настройки доступа.</p>
 <h4>P3.3 Разрешить соединения с БД от Web-сервера</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
 <p>В <code>pg_hba.conf</code> задайте источники, БД и роли. Разрешите указанные пары БД и ролей для практики и задания с внутреннего IP Web <code>10.20.1.20</code>.</p>
-<p>Замените правила подключения приведёнными ниже и сохраните файл.</p>
-<pre><code class="language-bash">sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
+<p><strong>Оставьте только восемь действующих правил из этого шага. Удалите также три начальные строки для <code>replication</code>. Комментарии, начинающиеся с <code>#</code>, можно оставить.</strong></p>
+<pre><code class="language-bash"># 1. Создать резервную копию для возврата при ошибке; существующую копию не перезаписывать.
+sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
+# 2. Открыть pg_hba.conf в nano для настройки источников и аутентификации.
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
+<p>Найдите <code>Database administrative login</code> через Ctrl+W. Сохраните строку <code>local all postgres peer</code> сразу под ним и приведите правила к восьми строкам ниже в указанном порядке. Комментарии можно оставить. Удалите начальные правила для 127.0.0.1/32, ::1/128 и <code>replication</code>; других разрешающих правил ниже не оставляйте.</p>
+<p><img src="../../../assets/shared/postgresql-hba-before.png" alt="До: под Database administrative login находятся начальные правила local и host." width="881" height="487" loading="lazy"></p>
+<p>До: под Database administrative login находятся начальные правила local и host.</p>
 <p><strong>Текст для ввода в nano</strong></p>
 <pre><code class="language-text">local all postgres peer
 local all all reject
@@ -710,6 +731,26 @@ host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 </code></pre>
+<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="После: одна строка local для администрирования, одна запрещающая local, четыре разрешающие host и две запрещающие host - всего восемь. Метод - scram-sha-256; три начальные строки replication удалены." width="1528" height="686" loading="lazy"></p>
+<p>После: одна строка local для администрирования, одна запрещающая local, четыре разрешающие host и две запрещающие host - всего восемь. Метод - scram-sha-256; три начальные строки replication удалены.</p>
+<p><strong>Как правила проверяются сверху вниз</strong></p>
+<p>PostgreSQL использует первую строку, подходящую по способу соединения, БД, роли и источнику. При неудачной аутентификации нижние строки не пробуются. Рассмотрим примеры.</p>
+<ol>
+<li>
+<p><strong>Администрирование внутри DB-сервера.</strong> <code>sudo -u postgres psql</code> подключается через Unix-сокет, поэтому подходит тип <code>local</code>. Первая строка соответствует роли БД postgres. Метод <code>peer</code> сверяет полученное от ОС имя пользователя с ролью БД: здесь пользователь ОС postgres проходит как роль БД postgres.</p>
+</li>
+<li>
+<p><strong>Локальное соединение с другой ролью БД.</strong> Например, Unix-сокет с ролью <code>catalog_practice_app</code> не подходит первой строке для postgres. Следующая строка <code>local all all reject</code> его отклоняет. Соединение postgres, уже совпавшее с первой строкой, повторно не проверяется.</p>
+</li>
+<li>
+<p><strong>Соединение от Web-сервера.</strong> <code>host</code> означает TCP/IP. Здесь это соединение внутри VPC, а не из Интернета. Источник <code>10.20.1.20</code>, БД <code>jdu_catalog_practice</code> и роль <code>catalog_practice_app</code> выбирают соответствующую строку host с проверкой пароля SCRAM. Ещё три строки задают свои пары БД и ролей.</p>
+</li>
+<li>
+<p><strong>Остальные TCP-соединения.</strong> Например, источник bastion <code>10.20.1.10</code> не подходит четырём разрешающим строкам. Строка <code>host all all 0.0.0.0/0 reject</code> отклоняет остальные IPv4-соединения, последняя <code>::/0</code> - IPv6. Тип <code>host</code> также включает TCP с того же сервера: отличие от local состоит в способе соединения.</p>
+</li>
+</ol>
+<p>Правильное написание - <strong><code>scram-sha-256</code></strong>. При <code>scream-sha-256</code> метод не распознаётся и PostgreSQL не запускается.</p>
+<p>Сохраните через Ctrl+O → Enter и закройте nano через Ctrl+X.</p>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>PostgreSQL применяет первую совпавшую строку сверху. Сначала расположены разрешения, затем строки <code>reject</code> для остальных соединений.</p>
 <h4>P3.4 Перезапустить PostgreSQL и проверить настройки</h4>
@@ -776,7 +817,7 @@ sudo -u postgres psql -X -d postgres
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>Откройте Session Manager для Web-сервера как в P0. В <code>psql</code> сначала укажите внутренний IP DB, затем имя <code>practice-db.lab.test</code> из P2. В обоих случаях используйте пароль <code>catalog_practice_app</code> из P3.6.</p>
 <p>Команды: нумерация внутри этого шага</p>
-<pre><code class="language-bash"># 1. Установить postgresql-client-16 и обязательные зависимости с сервера пакетов.
+<pre><code class="language-bash"># 1. Установить postgresql-client-16 с внутреннего сервера пакетов.
 sudo apt-get install postgresql-client-16
 # 2. Подключиться с Web к нужной БД с существующим паролем и выполнить SELECT.
 psql -X -h 10.20.2.20 -U catalog_practice_app -d jdu_catalog_practice -W -c \
@@ -813,7 +854,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 <p><strong>Что сделать в Practice4</strong></p>
 <p>Запустите приложение на Web и подключите его к DB. Настройте публичный список и управление с бастиона.</p>
 <h3>Схема задания</h3>
-<p><img src="../../../assets/ru/p4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор — через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/ru/p4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор - через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
 <h3>Пример решения (порядок действий)</h3>
 <h4>P4.1 Проверить DNS и подготовить пакеты Python</h4>
 <p><strong>Среда выполнения:</strong></p>
@@ -824,7 +865,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 getent ahostsv4 db.lab.test
 # 2. Получить IPv4 admin.lab.test через системный resolver.
 getent ahostsv4 admin.lab.test
-# 3. Установить python3-venv python3-pip и обязательные зависимости с сервера пакетов.
+# 3. Установить python3-venv python3-pip с внутреннего сервера пакетов.
 sudo apt-get install python3-venv python3-pip
 # 4. Проверить подпись/hash, подготовить приложение и фиксированные wheel.
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py --wheels
@@ -1070,7 +1111,7 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &qu
 <p><strong>Что сделать в Practice5</strong></p>
 <p>Отключите вход роли настройки БД. Проверьте работу приложения с обычными правами и закрытие админки и настроек с публичного входа.</p>
 <h3>Схема задания</h3>
-<p><img src="../../../assets/ru/p5.png" alt="Web-сервер и бастион находятся в публичной подсети, БД — в приватной. Доступ к администрированию снаружи запрещён; роль настройки БД переведена в NOLOGIN." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/ru/p5.png" alt="Web-сервер и бастион находятся в публичной подсети, БД - в приватной. Доступ к администрированию снаружи запрещён; роль настройки БД переведена в NOLOGIN." width="1040" height="680" loading="lazy"></p>
 <h3>Пример решения (порядок действий)</h3>
 <h4>P5.1 Посмотреть, что приложение может делать в БД</h4>
 <p><strong>Среда выполнения:</strong></p>

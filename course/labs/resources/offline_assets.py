@@ -62,7 +62,8 @@ def main():
     registry = json.loads((ROOT / 'assessment-registry.json').read_text())
     for name, raw in unpack((ROOT / 'catalog-app.tar.gz').read_bytes(), registry).items():
         retain(ROOT / 'app' / name, raw)
-    print('Complete: PUBLIC_APP_RESOURCES_VERIFIED')
+    print('Complete: Application and SQL files are ready.')
+    print('PUBLIC_APP_RESOURCES_VERIFIED')
     if not a.wheels:
         return
     if (ROOT / 'classroom-python-packages.json').is_file():

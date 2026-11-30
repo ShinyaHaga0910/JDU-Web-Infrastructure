@@ -19,6 +19,7 @@ from pages import write_pages, browser_check
 from command_notes import annotated_blocks, CONFIG_STEPS
 from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS as SERVER_LABELS
 from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
+from postgres_steps import postgres_editor
 from content import LANGS, T, PLACES, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
 from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, active_registry, display_task, display_task_references, task_page
@@ -269,15 +270,7 @@ def configuration_instructions(step_id, source, lang):
             'Ниже пример правки существующего файла. В блоке своего интерфейса добавьте или исправьте `dhcp4-overrides` и `nameservers`. Сохраните имя интерфейса и остальные настройки.',
             'Quyida mavjud faylni tahrirlash namunasi. O‘z interfeysingiz bo‘limida `dhcp4-overrides` va `nameservers` ni qo‘shing yoki tuzating. Interfeys nomi va boshqa sozlamalarni saqlang.'))
     if step_id in ('P4.2', 'P4.3'):
-        name = 'postgresql.conf' if step_id == 'P4.2' else 'pg_hba.conf'
-        path = f'/etc/postgresql/16/main/{name}'
-        directions = T('該当する設定項目を探し、下の値に変更する。行頭に `#` があれば外して保存する。',
-                       'Найдите нужные параметры, задайте значения ниже и снимите `#` в начале этих строк.',
-                       'Kerakli parametrlarni topib, quyidagi qiymatlarni yozing. Qator boshidagi `#` bo‘lsa, olib tashlang.') if step_id == 'P4.2' else T(
-                       '接続ルールを下の内容に置き換えて保存する。',
-                       'Замените правила подключения приведёнными ниже и сохраните файл.',
-                       'Ulanish qoidalarini quyidagilar bilan almashtirib, faylni saqlang.')
-        return editor(path, source, (f'sudo cp -an {path} {path}.before-p4',), directions)
+        return postgres_editor(step_id, source, lang)
     rows = [record.split(' | ') for record in source.splitlines()]
     columns = T('コード | 名前 | 数量 | 保管場所 | 公開する',
                 'Код | Название | Количество | Место хранения | Опубликовать',

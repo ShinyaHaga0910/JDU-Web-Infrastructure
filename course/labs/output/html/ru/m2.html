@@ -26,7 +26,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <p>В таблице указаны внутренние IP серверов, к которым подключаются по этим именам. Адрес DNS для всех запросов остаётся <code>10.20.2.10</code>: например, имя БД проверяют командой <code>dig @10.20.2.10 db.lab.test A</code>. Имена <code>admin.lab.test</code> и <code>web.lab.test</code> ведут на один Web-сервер. Уже созданную в P2 запись <code>dns.lab.test</code> повторно не добавляйте; проверьте её значение <code>10.20.2.10</code>.</p>
 <h2 id="section-2">Схема задания</h2>
-<p><img src="../../../assets/ru/m2.png" alt="Источники запросов — бастион 10.20.1.10 и Web-сервер 10.20.1.20 в публичной подсети. DNS-сервер 10.20.2.10 в приватной подсети слушает UDP и TCP 53; внешние имена передаются DNS AWS 10.20.0.2 из forwarders." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/ru/m2.png" alt="Источники запросов - бастион 10.20.1.10 и Web-сервер 10.20.1.20 в публичной подсети. DNS-сервер 10.20.2.10 в приватной подсети слушает UDP и TCP 53; внешние имена передаются DNS AWS 10.20.0.2 из forwarders." width="1040" height="680" loading="lazy"></p>
 <table>
 <thead>
 <tr>

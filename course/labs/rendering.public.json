@@ -1,10 +1,10 @@
 {
   "scope": "D12_P_M_all_page_render_and_bounds_not_visual_approval",
-  "checked_on": "2026-11-26",
+  "checked_on": "2026-11-30",
   "pdfs": [
     {
       "file": "web_lab_missions_ja.pdf",
-      "sha256": "9d41707f09c2398e57adcdb050ac7d0fba79d5eaf22014b1a8710c3bc4e22e8e",
+      "sha256": "44cad0a61db1f819fe0428e2c85a25f004759fd1247de78d251300cdcd396e0b",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -12,7 +12,7 @@
     },
     {
       "file": "web_lab_missions_ru.pdf",
-      "sha256": "3b02fb07f1568169239167ab2a91150646fd4103208d71fece1804c8af8ae4c1",
+      "sha256": "3d88bae0768a9f7e4bcd29828d4b3cbd52a0eb2b848e2b5f64500c71ffdf956e",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -20,7 +20,7 @@
     },
     {
       "file": "web_lab_missions_uz.pdf",
-      "sha256": "d609f96a955c520efd520c83ba87c295fc2eb28824c1451ea7bc665084ffc34d",
+      "sha256": "f3c929b1292c472deccef92234e12b6eae2a3cddd18755170f5fefd752cb7e21",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -28,31 +28,31 @@
     },
     {
       "file": "web_lab_practice_ja.pdf",
-      "sha256": "ad31f5c229cbbe5038a1bee1fcce8d29f556b5c925aefee902e2bfd0f0434f61",
-      "pages": 42,
-      "rendered_pages": 42,
+      "sha256": "18697d3125663b17ec1ac9f04b59e10dd8b660098777e268bf325cb92a153755",
+      "pages": 49,
+      "rendered_pages": 49,
       "out_of_bounds_words": 0,
       "issues": []
     },
     {
       "file": "web_lab_practice_ru.pdf",
-      "sha256": "30ed7b791ce6b19a0ac03bbb01a2684d200711210f0a4fc554a24ffa6b52bb63",
-      "pages": 42,
-      "rendered_pages": 42,
+      "sha256": "2d98081e9bcb17e3a6e422879bda153457d5156c1edb571a3aafd34379b20089",
+      "pages": 49,
+      "rendered_pages": 49,
       "out_of_bounds_words": 0,
       "issues": []
     },
     {
       "file": "web_lab_practice_uz.pdf",
-      "sha256": "74db3d9e32aab673813cc92f4a38feeeeaa6e0674d6dcad3eca53c994e9e2772",
-      "pages": 40,
-      "rendered_pages": 40,
+      "sha256": "355d42ede7dd4aad594bdfb786d2f67f7b0708d4167c0090c0da60574905a527",
+      "pages": 47,
+      "rendered_pages": 47,
       "out_of_bounds_words": 0,
       "issues": []
     }
   ],
-  "pdf_pages_checked": 160,
-  "rendered_pages": 160,
+  "pdf_pages_checked": 181,
+  "rendered_pages": 181,
   "out_of_bounds_words": 0,
   "teacher_visual_review": false,
   "native_language_review": false,

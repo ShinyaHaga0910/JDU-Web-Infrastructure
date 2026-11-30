@@ -22,7 +22,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Avval P topshirig‘ini o‘qing; kerak bo‘lsa batafsil namunani qadam-baqadam bajaring. P - batafsil qadamli mashq. M da boshqa obyekt/qiymatni mustaqil quring. Topshiriq raqami dars raqami emas; o‘z sur’atingizda ishlang. P tugashi M bajarilganini anglatmaydi.</p>
 <p>P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5</p>
 <p>P4 uchun ham M2 DNS kerak. P3 da DB ga IP va nom orqali ulanishni mashq qiling. Ilova db.lab.test dan foydalanadi. Practice → mission almashishdan oldin P5 da setup ni tugating.</p>
-<p>P0–P5 va M0–M5 vazifalarining barchasi baholanadi. P uchun 60 ball, M uchun 63 ball: jami 123 ball. Shaxsiy namoyish, backup/restore, qo‘shimcha disk va app dasturlash talab qilinmaydi. 25 ballga o‘tkazishni o‘qituvchi alohida qiladi. E’lon qilingan muddatgacha qayta yuborish mumkin. Turli urinish PASS lari qo‘shilmaydi; eng yuqori ball avtomatik tanlanmaydi.</p>
+<p>P0-P4 va M0-M4 vazifalarining barchasi baholanadi. P uchun 60 ball, M uchun 63 ball: jami 123 ball. Shaxsiy namoyish, backup/restore, qo‘shimcha disk va app dasturlash talab qilinmaydi. 25 ballga o‘tkazishni o‘qituvchi alohida qiladi. E’lon qilingan muddatgacha qayta yuborish mumkin. Turli urinish PASS lari qo‘shilmaydi; eng yuqori ball avtomatik tanlanmaydi.</p>
 <h2 id="section-2">Muhit va tayyorgarlik</h2>
 <p>Avval boshlang‘ich tarqatma imzosi, yangi beshta server yoki mavjud muhitga install, ichki SSH va shaxsiy ro‘yxatni tugating. Yo‘riqnoma zip dagi distribution/STUDENT.md da. Maxfiy kalitni umumiy Windows ga saqlamang; shaxsiy Academy hisobining CloudShell idan foydalaning. O‘qituvchi anonim Lab ID, fingerprint va muddatni beradi.</p>
 <p>Umumiy private IP quyida; public IPv4 doimiy emas. AWS region us-east-1, Ubuntu24.04/amd64. RDP: labuser; SSM: ssm-user; ichki SSH: ubuntu. User nomi va server rolini adashtirmang.</p>
@@ -389,7 +389,7 @@ JDU WEB-02 practice: HTTP response verified.
 <p><strong>Practice2 da bajariladigan ishlar</strong></p>
 <p>Ichki DNS ga Web va DB nomlarini yozing. Bastion va Web ni shu DNS ga sozlab, P1 faylini nom bilan oching.</p>
 <h3>Topshiriq diagrammasi</h3>
-<p><img src="../../../assets/uz/p2.png" alt="So‘rov manbalari — ochiq subnetdagi Bastion 10.20.1.10 va Web server 10.20.1.20. Yopiq subnetdagi DNS server 10.20.2.10 UDP va TCP 53-portda tinglaydi; tashqi nomlar forwarders dagi AWS DNS 10.20.0.2 ga yuboriladi." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/uz/p2.png" alt="So‘rov manbalari - ochiq subnetdagi Bastion 10.20.1.10 va Web server 10.20.1.20. Yopiq subnetdagi DNS server 10.20.2.10 UDP va TCP 53-portda tinglaydi; tashqi nomlar forwarders dagi AWS DNS 10.20.0.2 ga yuboriladi." width="1040" height="680" loading="lazy"></p>
 <h3>Yechim namunasi (bajarish tartibi)</h3>
 <h4>P2.1 Paketlar serveridan BIND o‘rnatish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
@@ -509,7 +509,7 @@ practice-db IN A 10.20.2.20
 </tr>
 <tr>
 <td><code>@ IN SOA ...</code></td>
-<td><code>lab.test</code> zona ma’lumotlari: <code>dns.lab.test.</code> — DNS server nomi, <code>hostmaster.lab.test.</code> — administratorning <code>hostmaster@lab.test</code> manzili</td>
+<td><code>lab.test</code> zona ma’lumotlari: <code>dns.lab.test.</code> - DNS server nomi, <code>hostmaster.lab.test.</code> - administratorning <code>hostmaster@lab.test</code> manzili</td>
 </tr>
 <tr>
 <td><code>2026102301</code></td>
@@ -562,7 +562,7 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Bastion va Web serverlarining SSM terminallari</p>
 <p>Buyruqlarni ikkala serverda bajaring. <code>dig</code> dagi <code>@10.20.2.10</code> faqat shu so‘rov uchun DNS serverni tanlaydi. <code>AXFR</code> zona yozuvlarini to‘liq ko‘chirishni so‘raydi. Unga ruxsat berilmaganini tekshiring.</p>
-<p><code>@10.20.2.10</code> — so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
+<p><code>@10.20.2.10</code> - so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
 <p><img src="../../../assets/uz/p2-step-5.png" alt="Bastion va Web serverlaridagi dig ichki DNS ga so‘rov yuboradi va javob oladi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. UDP 53 orqali guide.lab.test ni so‘rab javobini o‘qish.
@@ -666,7 +666,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ichki serverdagi paketlar ro‘yxatini yangilash.
 sudo apt-get update
-# 2. Paketlar serveridan postgresql-16 postgresql-client-16 va kerakli bog‘liqliklarni o‘rnatish.
+# 2. Ichki paket serveridan postgresql-16 postgresql-client-16 ni o‘rnatish.
 sudo apt-get install postgresql-16 postgresql-client-16
 # 3. Belgilangan hash ni tekshirib o‘qituvchi app/SQL resurslarini ochish.
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py
@@ -676,30 +676,51 @@ pg_lsclusters
 sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
+<p>Fayllar ochilgach <code>Complete: Application and SQL files are ready.</code> va <code>PUBLIC_APP_RESOURCES_VERIFIED</code> chiqadi. App va SQL fayllari tayyor; bu bosqichda app ishga tushirilmaydi va SQL bajarilmaydi. Oldin yaratilgan muhitdagi <code>PUBLIC_APP_RESOURCES_VERIFIED; no application installed</code> xabari ham tekshirish va ochish muvaffaqiyatli ekanini bildiradi.</p>
 <p><code>pg_lsclusters</code> da <code>16</code> versiya va <code>main</code> klasteri chiqadi. Ma’lumot katalogi <code>/var/lib/postgresql/16/main</code>.</p>
 <h4>P3.2 PostgreSQL manzili va portini sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
 <p><code>postgresql.conf</code> da DB serverning ichki IP manzili <code>10.20.2.20</code> va 5432-portni belgilang. Parollar uchun SCRAM-SHA-256 ni tanlang.</p>
-<p>Kerakli parametrlarni topib, quyidagi qiymatlarni yozing. Qator boshidagi <code>#</code> bo‘lsa, olib tashlang.</p>
-<pre><code class="language-bash">sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
+<pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
+sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
+# 2. Manzil, port va parol sozlamalari uchun postgresql.conf ni nano da oching.
 sudo nano /etc/postgresql/16/main/postgresql.conf
 </code></pre>
+<p>Bitta faylning ikki bo‘limini tahrirlang. Quyida kerakli uchta parametr bor. Qator boshidagi <code>#</code> comment hisoblanadi: parametrni yoqish uchun uni olib tashlang. Mavjud qatorlarni o‘zgartiring, takroriy parametr qo‘shmang.</p>
 <p><strong>nano da kiritiladigan matn</strong></p>
 <pre><code class="language-text">listen_addresses = '10.20.2.20'
 port = 5432
 password_encryption = 'scram-sha-256'
 </code></pre>
+<p><strong>1. Connection Settings ostida listen_addresses va port ni sozlang</strong></p>
+<p>Ctrl+W bilan <code>Connection Settings</code> ni qidiring. Ostidagi <code>#listen_addresses = 'localhost'</code> ni <code>listen_addresses = '10.20.2.20'</code> ga almashtiring. Yaqindagi <code>port = 5432</code> qiymatini 5432 holida qoldiring; boshida <code>#</code> bo‘lsa olib tashlang.</p>
+<p><img src="../../../assets/shared/postgresql-connection-before.png" alt="Oldin: Connection Settings ostidagi manzil va port." width="992" height="426" loading="lazy"></p>
+<p>Oldin: Connection Settings ostidagi manzil va port.</p>
+<p><img src="../../../assets/shared/postgresql-connection-after.png" alt="Keyin: listen_addresses - DB serverning ichki IP manzili, port - 5432." width="976" height="411" loading="lazy"></p>
+<p>Keyin: listen_addresses - DB serverning ichki IP manzili, port - 5432.</p>
+<p><strong>2. Authentication ostida password_encryption ni sozlang</strong></p>
+<p>Ctrl+W bilan <code>password_encryption</code> ni qidiring. <code># - Authentication -</code> comment ostidagi boshlang‘ich <code>#</code> ni olib, <code>password_encryption = 'scram-sha-256'</code> qiling. Bu keyin belgilanadigan parol ma’lumotlarini saqlash usulidir.</p>
+<p><img src="../../../assets/shared/postgresql-authentication-before.png" alt="Oldin: Authentication ostida password_encryption comment qilingan." width="888" height="262" loading="lazy"></p>
+<p>Oldin: Authentication ostida password_encryption comment qilingan.</p>
+<p><img src="../../../assets/shared/postgresql-authentication-after.png" alt="Keyin: qator boshidagi # olib tashlangan, scram-sha-256 yoqilgan." width="886" height="265" loading="lazy"></p>
+<p>Keyin: qator boshidagi # olib tashlangan, scram-sha-256 yoqilgan.</p>
+<p>Ctrl+O → Enter bilan saqlang, Ctrl+X bilan nano ni yoping.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>Uchta parametrni bitta faylga saqlang. Qayta ishga tushirish kirish sozlangach P3.4 da bajariladi.</p>
 <h4>P3.3 Web serveridan DB ulanishiga ruxsat berish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
 <p><code>pg_hba.conf</code> da manba, DB va rollarni belgilang. Web serverning <code>10.20.1.20</code> ichki manzilidan mashq va topshiriq uchun ko‘rsatilgan DB va rol juftliklariga ruxsat bering.</p>
-<p>Ulanish qoidalarini quyidagilar bilan almashtirib, faylni saqlang.</p>
-<pre><code class="language-bash">sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
+<p><strong>Faqat shu qadamda berilgan sakkizta faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
+<pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
+sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
+# 2. Manba va authentication sozlamalari uchun pg_hba.conf ni nano da oching.
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
+<p>Ctrl+W bilan <code>Database administrative login</code> ni qidiring. Ostidagi <code>local all postgres peer</code> ni saqlang va qoidalarni quyidagi sakkiz qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va <code>replication</code> qoidalarini o‘chiring; pastda boshqa ruxsat qoidalarini qoldirmang.</p>
+<p><img src="../../../assets/shared/postgresql-hba-before.png" alt="Oldin: Database administrative login ostida local va host boshlang‘ich qoidalari bor." width="881" height="487" loading="lazy"></p>
+<p>Oldin: Database administrative login ostida local va host boshlang‘ich qoidalari bor.</p>
 <p><strong>nano da kiritiladigan matn</strong></p>
 <pre><code class="language-text">local all postgres peer
 local all all reject
@@ -710,6 +731,26 @@ host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 </code></pre>
+<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host - jami sakkiz qator. Usul - scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan." width="1528" height="686" loading="lazy"></p>
+<p>Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host - jami sakkiz qator. Usul - scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan.</p>
+<p><strong>Qoidalar yuqoridan pastga qanday tekshiriladi</strong></p>
+<p>PostgreSQL ulanish usuli, DB, rol va manbaga birinchi mos kelgan qatorni ishlatadi. Authentication xato bo‘lsa pastdagi qatorda qayta urinmaydi. Quyidagi misollarni ko‘rib chiqing.</p>
+<ol>
+<li>
+<p><strong>DB server ichidagi boshqaruv ulanishi.</strong> <code>sudo -u postgres psql</code> shu serverdagi Unix socket orqali ulanadi, shuning uchun <code>local</code> tekshiriladi. Birinchi qator DB roli postgres ga mos. <code>peer</code> OS dan olingan user nomini DB roli bilan solishtiradi: bu misolda OS user postgres DB roli postgres sifatida tekshiriladi.</p>
+</li>
+<li>
+<p><strong>Boshqa DB roli bilan server ichidagi ulanish.</strong> Masalan, <code>catalog_practice_app</code> bilan Unix socket ulanishi birinchi postgres qatoriga mos kelmaydi va keyingi <code>local all all reject</code> da rad etiladi. Birinchi qatorga mos kelgan postgres ulanishi qayta tekshirilmaydi.</p>
+</li>
+<li>
+<p><strong>Web serverdan ulanish.</strong> <code>host</code> TCP/IP ulanishini bildiradi. Bu mashqda Internetdan emas, VPC ichidan TCP ulanishi keladi. Manba <code>10.20.1.20</code>, DB <code>jdu_catalog_practice</code> va rol <code>catalog_practice_app</code> bo‘lsa, mos host qatorida SCRAM parol authentication bajariladi. Qolgan uchta qatorda ham o‘z DB va rol juftliklari berilgan.</p>
+</li>
+<li>
+<p><strong>Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.</strong> Masalan, bastion <code>10.20.1.10</code> manbasi to‘rtta ruxsat qatoriga mos kelmaydi. <code>host all all 0.0.0.0/0 reject</code> qolgan IPv4 ulanishlarini, oxirgi <code>::/0</code> esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham <code>host</code> bo‘ladi; local dan farqi ulanish usulidadir.</p>
+</li>
+</ol>
+<p>To‘g‘ri yozilishi - <strong><code>scram-sha-256</code></strong>. <code>scream-sha-256</code> yozilsa usul tanilmaydi va PostgreSQL ishga tushmaydi.</p>
+<p>Ctrl+O → Enter bilan saqlang, Ctrl+X bilan nano ni yoping.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>PostgreSQL yuqoridan birinchi mos qatorni ishlatadi. Avval ruxsat qatorlari, oxirida qolgan ulanishlar uchun <code>reject</code> turadi.</p>
 <h4>P3.4 PostgreSQL ni qayta ishga tushirib sozlamani tekshirish</h4>
@@ -776,7 +817,7 @@ sudo -u postgres psql -X -d postgres
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>P0 dagidek Web server uchun Session Manager ni oching. <code>psql</code> da avval DB ichki IP manzilini, keyin P2 dagi <code>practice-db.lab.test</code> nomini kiriting. Har ikki ulanishda P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
-<pre><code class="language-bash"># 1. Paketlar serveridan postgresql-client-16 va kerakli bog‘liqliklarni o‘rnatish.
+<pre><code class="language-bash"># 1. Ichki paket serveridan postgresql-client-16 ni o‘rnatish.
 sudo apt-get install postgresql-client-16
 # 2. Web dan kerakli DB ga mavjud parol bilan ulanib SELECT natijasini o‘qish.
 psql -X -h 10.20.2.20 -U catalog_practice_app -d jdu_catalog_practice -W -c \
@@ -824,7 +865,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 getent ahostsv4 db.lab.test
 # 2. Odatiy resolver orqali admin.lab.test IPv4 sini olish.
 getent ahostsv4 admin.lab.test
-# 3. Paketlar serveridan python3-venv python3-pip va kerakli bog‘liqliklarni o‘rnatish.
+# 3. Ichki paket serveridan python3-venv python3-pip ni o‘rnatish.
 sudo apt-get install python3-venv python3-pip
 # 4. Imzo/hash ni tekshirib app va belgilangan wheel larni tayyorlash.
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py --wheels

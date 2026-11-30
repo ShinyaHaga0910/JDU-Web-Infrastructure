@@ -22,7 +22,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>まず各Pの課題文を読み、必要なら詳しい操作例を一段ずつ使う。Pは手順付きの練習である。Mは別の対象・値で自分で構築する。課題は授業回番号ではなく、自分の進度で進める。Pの完了はMの合格に置き換わらない。</p>
 <p>P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5</p>
 <p>P4にもM2のDNSが必要。P3ではIPと名前を使ったDB接続を練習する。アプリはdb.lab.testを使う。練習profileから本課題profileへ切り替える前にP5でsetupを終了する。</p>
-<p>P0〜P5とM0〜M5はすべて採点対象です。Pは60点、Mは63点で、合計123素点です。本人実演・backup/restore・追加disk・アプリ開発は課さない。科目25点への換算は教師が別に行う。再提出は教師が案内する締切まで可能。別々の回のPASSを合算したり自動最高点選択はしない。</p>
+<p>P0〜P4とM0〜M4はすべて採点対象です。Pは60点、Mは63点で、合計123素点です。本人実演・backup/restore・追加disk・アプリ開発は課さない。科目25点への換算は教師が別に行う。再提出は教師が案内する締切まで可能。別々の回のPASSを合算したり自動最高点選択はしない。</p>
 <h2 id="section-2">対象・前提・準備</h2>
 <p>初期配布の署名確認、新規5台または既存環境へのinstall、内部SSHと個別採点登録までを先に完了する。初期配布の手順は教材zipのdistribution/STUDENT.mdを読む。秘密鍵を共有Windowsへ置かず、CloudShellは本人Academy accountの中で使う。教師は本人用の匿名Lab ID・署名fingerprint・有効期限を案内する。</p>
 <p>共通IP表。public IPv4は固定しない。AWS regionはus-east-1、Ubuntu24.04/amd64。RDPはlabuser、SSMはssm-user、内部SSHはubuntu。user名とサーバー役割を混同しない。</p>
@@ -666,7 +666,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 配布サーバーのパッケージ一覧を更新する。
 sudo apt-get update
-# 2. 配布サーバーから postgresql-16 postgresql-client-16 と、動作に必要なパッケージをインストールする。
+# 2. 配布サーバーから postgresql-16 postgresql-client-16 をインストールする。
 sudo apt-get install postgresql-16 postgresql-client-16
 # 3. 固定hashを照合して教員提供アプリ・SQL資源を展開する。
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py
@@ -676,30 +676,51 @@ pg_lsclusters
 sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
+<p>ファイルの展開が完了すると <code>Complete: Application and SQL files are ready.</code> と <code>PUBLIC_APP_RESOURCES_VERIFIED</code> が表示される。アプリとSQLのファイルを準備したという意味で、この時点ではアプリの起動やSQLの実行は行わない。以前に構築した環境で <code>PUBLIC_APP_RESOURCES_VERIFIED; no application installed</code> と出る場合も、ファイルの検証・展開は成功している。</p>
 <p><code>pg_lsclusters</code> にバージョン <code>16</code> とクラスタ名 <code>main</code> が表示される。データの保存先は <code>/var/lib/postgresql/16/main</code>。</p>
 <h4>P3.2 PostgreSQLの待受アドレス・ポートを設定する</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
 <p><code>postgresql.conf</code> で、DBサーバーの内部IP <code>10.20.2.20</code> の5432番ポートで受け付けるようにする。パスワード認証にはSCRAM-SHA-256を使う。</p>
-<p>該当する設定項目を探し、下の値に変更する。行頭に <code>#</code> があれば外して保存する。</p>
-<pre><code class="language-bash">sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
+<pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
+sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
+# 2. 待受とパスワードの設定を変更するため、postgresql.confをnanoで開く。
 sudo nano /etc/postgresql/16/main/postgresql.conf
 </code></pre>
+<p>同じファイルの二つの場所を編集する。まず、下の3項目を確認する。行頭の <code>#</code> はコメントなので、設定として有効にする行では外す。既存の行を修正し、同じ項目を重複して追加しない。</p>
 <p><strong>nanoに入力する内容</strong></p>
 <pre><code class="language-text">listen_addresses = '10.20.2.20'
 port = 5432
 password_encryption = 'scram-sha-256'
 </code></pre>
+<p><strong>1. Connection Settingsの下で、listen_addressesとportを設定する</strong></p>
+<p>nanoの Ctrl+W で <code>Connection Settings</code> を検索する。その下の <code>#listen_addresses = 'localhost'</code> を <code>listen_addresses = '10.20.2.20'</code> に変更する。<code>port = 5432</code> は同じ場所にあり、値は5432のままにする。行頭に <code>#</code> がある場合だけ外す。</p>
+<p><img src="../../../assets/shared/postgresql-connection-before.png" alt="変更前：Connection Settingsの下にある待受IPとポート。" width="992" height="426" loading="lazy"></p>
+<p>変更前：Connection Settingsの下にある待受IPとポート。</p>
+<p><img src="../../../assets/shared/postgresql-connection-after.png" alt="変更後：listen_addressesをDBサーバーの内部IPへ変更し、portは5432とする。" width="976" height="411" loading="lazy"></p>
+<p>変更後：listen_addressesをDBサーバーの内部IPへ変更し、portは5432とする。</p>
+<p><strong>2. Authenticationの下で、password_encryptionを設定する</strong></p>
+<p>Ctrl+W で <code>password_encryption</code> を検索する。<code># - Authentication -</code> というコメントの下にある行頭の <code>#</code> を外し、<code>password_encryption = 'scram-sha-256'</code> とする。これは、今後設定するパスワード情報の保存方式を指定する。</p>
+<p><img src="../../../assets/shared/postgresql-authentication-before.png" alt="変更前：Authenticationの下でpassword_encryptionがコメントになっている。" width="888" height="262" loading="lazy"></p>
+<p>変更前：Authenticationの下でpassword_encryptionがコメントになっている。</p>
+<p><img src="../../../assets/shared/postgresql-authentication-after.png" alt="変更後：行頭の#を外し、scram-sha-256を有効にする。" width="886" height="265" loading="lazy"></p>
+<p>変更後：行頭の#を外し、scram-sha-256を有効にする。</p>
+<p>編集後は Ctrl+O → Enter で保存し、Ctrl+X でnanoを閉じる。</p>
 <p><strong>期待する結果と読み方:</strong></p>
-<p>下の3項目を同じ設定ファイルに保存する。再起動は接続許可を設定した後のP3.4で行う。</p>
+<p>変更した3項目を同じ設定ファイルに保存する。再起動は接続許可を設定した後のP3.4で行う。</p>
 <h4>P3.3 WebサーバーからのDB接続を許可する</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
 <p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。Webサーバーの内部IP <code>10.20.1.20</code> を送信元にし、練習用と課題用のDB・ロールの組み合わせを許可する。</p>
-<p>接続ルールを下の内容に置き換えて保存する。</p>
-<pre><code class="language-bash">sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
+<p><strong>有効な接続ルールは、この手順に掲載した8行にそろえる。初期設定の <code>replication</code> 用の3行も削除する。<code>#</code> で始まる説明のコメントは残してよい。</strong></p>
+<pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
+sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
+# 2. 接続元と認証方式を設定するため、pg_hba.confをnanoで開く。
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
+<p>Ctrl+W で <code>Database administrative login</code> を検索する。その直下の <code>local all postgres peer</code> を残し、通常の接続ルールを下の8行の順にそろえる。コメント行は残してよい。初期設定の127.0.0.1/32、::1/128、および <code>replication</code> を指定する接続ルールは削除し、下に別の許可ルールを残さない。</p>
+<p><img src="../../../assets/shared/postgresql-hba-before.png" alt="変更前：Database administrative login以下に、localとhostの初期ルールがある。" width="881" height="487" loading="lazy"></p>
+<p>変更前：Database administrative login以下に、localとhostの初期ルールがある。</p>
 <p><strong>nanoに入力する内容</strong></p>
 <pre><code class="language-text">local all postgres peer
 local all all reject
@@ -710,6 +731,26 @@ host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 </code></pre>
+<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="変更後：管理用のlocalが1行、拒否するlocalが1行、許可するhostが4行、拒否するhostが2行の計8行。認証方式はscram-sha-256で、初期設定のreplication用3行も削除している。" width="1528" height="686" loading="lazy"></p>
+<p>変更後：管理用のlocalが1行、拒否するlocalが1行、許可するhostが4行、拒否するhostが2行の計8行。認証方式はscram-sha-256で、初期設定のreplication用3行も削除している。</p>
+<p><strong>上から順に、接続の条件と照合する</strong></p>
+<p>PostgreSQLは、接続方法・DB名・DBロール・送信元が最初に一致した行を使う。認証に失敗しても、下の行でやり直さない。ここでは、次の接続を例に読む。</p>
+<ol>
+<li>
+<p><strong>DBサーバー内の管理接続。</strong> <code>sudo -u postgres psql</code> を実行すると、同じサーバー内のpsqlからUnixソケットで接続するため <code>local</code> が対象になる。最初の行はDBロールpostgresを指定する接続に一致する。<code>peer</code> はOSから得たユーザー名とDBロール名を照合する方式で、この例ではOSユーザーpostgresをDBロールpostgresとして認証する。</p>
+</li>
+<li>
+<p><strong>ほかのDBロールによるサーバー内の接続。</strong> 例えば同じDBサーバー内から <code>catalog_practice_app</code> でUnixソケット接続すると、最初のpostgres限定の行には一致せず、次の <code>local all all reject</code> で拒否される。先に一致したpostgresの管理接続が、この行で再び拒否されることはない。</p>
+</li>
+<li>
+<p><strong>Webサーバーからの接続。</strong> <code>host</code> はTCP/IPの接続を表す。今回のWebサーバーからの通信も、インターネットからではなくVPC内のTCP接続である。送信元が <code>10.20.1.20</code>、DBが <code>jdu_catalog_practice</code>、ロールが <code>catalog_practice_app</code> なら、対応するhost行でSCRAMのパスワード認証を行う。ほかの3行も、それぞれ記載されたDBとロールの組み合わせを扱う。</p>
+</li>
+<li>
+<p><strong>許可した組み合わせ以外のTCP接続。</strong> 例えば踏み台サーバー <code>10.20.1.10</code> からの接続は、許可した4行の送信元と一致しない。末尾の <code>host all all 0.0.0.0/0 reject</code> でIPv4接続を拒否する。最後の <code>::/0</code> はIPv6接続を拒否する。<code>host</code> には同じサーバー内のTCP接続も含まれ、localとの違いは接続方式にある。</p>
+</li>
+</ol>
+<p>認証方式の綴りは <strong><code>scram-sha-256</code></strong>。<code>scream-sha-256</code> と書くと認証方式が不明となり、PostgreSQLを起動できない。</p>
+<p>編集後は Ctrl+O → Enter で保存し、Ctrl+X でnanoを閉じる。</p>
 <p><strong>期待する結果と読み方:</strong></p>
 <p>PostgreSQLは上から読んで最初に一致した行を使う。許可する行を先に置き、その他の接続は末尾の <code>reject</code> で拒否する。</p>
 <h4>P3.4 PostgreSQLを再起動して設定を確認する</h4>
@@ -776,7 +817,7 @@ sudo -u postgres psql -X -d postgres
 <p>WebサーバーのSSM端末：ssm-user</p>
 <p>P0と同じ方法でWebサーバーのSession Managerを開く。<code>psql</code> で最初はDBサーバーの内部IP、次はP2で登録した <code>practice-db.lab.test</code> を指定する。パスワードを聞かれたら、P3.6で <code>catalog_practice_app</code> に設定したものを入力する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
-<pre><code class="language-bash"># 1. 配布サーバーから postgresql-client-16 と、動作に必要なパッケージをインストールする。
+<pre><code class="language-bash"># 1. 配布サーバーから postgresql-client-16 をインストールする。
 sudo apt-get install postgresql-client-16
 # 2. Webから指定DBへ既存パスワードで接続し、SELECT結果を読む。
 psql -X -h 10.20.2.20 -U catalog_practice_app -d jdu_catalog_practice -W -c \
@@ -824,7 +865,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 getent ahostsv4 db.lab.test
 # 2. 通常のresolverで admin.lab.test のIPv4を調べる。
 getent ahostsv4 admin.lab.test
-# 3. 配布サーバーから python3-venv python3-pip と、動作に必要なパッケージをインストールする。
+# 3. 配布サーバーから python3-venv python3-pip をインストールする。
 sudo apt-get install python3-venv python3-pip
 # 4. 署名・hashを確認してアプリと固定wheelを教材領域へ展開する。
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py --wheels

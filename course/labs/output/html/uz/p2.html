@@ -20,7 +20,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><strong>Practice2 da bajariladigan ishlar</strong></p>
 <p>Ichki DNS ga Web va DB nomlarini yozing. Bastion va Web ni shu DNS ga sozlab, P1 faylini nom bilan oching.</p>
 <h2 id="section-1">Topshiriq diagrammasi</h2>
-<p><img src="../../../assets/uz/p2.png" alt="So‘rov manbalari — ochiq subnetdagi Bastion 10.20.1.10 va Web server 10.20.1.20. Yopiq subnetdagi DNS server 10.20.2.10 UDP va TCP 53-portda tinglaydi; tashqi nomlar forwarders dagi AWS DNS 10.20.0.2 ga yuboriladi." width="1040" height="680" loading="lazy"></p>
+<p><img src="../../../assets/uz/p2.png" alt="So‘rov manbalari - ochiq subnetdagi Bastion 10.20.1.10 va Web server 10.20.1.20. Yopiq subnetdagi DNS server 10.20.2.10 UDP va TCP 53-portda tinglaydi; tashqi nomlar forwarders dagi AWS DNS 10.20.0.2 ga yuboriladi." width="1040" height="680" loading="lazy"></p>
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P2.1 Paketlar serveridan BIND o‘rnatish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
@@ -140,7 +140,7 @@ practice-db IN A 10.20.2.20
 </tr>
 <tr>
 <td><code>@ IN SOA ...</code></td>
-<td><code>lab.test</code> zona ma’lumotlari: <code>dns.lab.test.</code> — DNS server nomi, <code>hostmaster.lab.test.</code> — administratorning <code>hostmaster@lab.test</code> manzili</td>
+<td><code>lab.test</code> zona ma’lumotlari: <code>dns.lab.test.</code> - DNS server nomi, <code>hostmaster.lab.test.</code> - administratorning <code>hostmaster@lab.test</code> manzili</td>
 </tr>
 <tr>
 <td><code>2026102301</code></td>
@@ -193,7 +193,7 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Bastion va Web serverlarining SSM terminallari</p>
 <p>Buyruqlarni ikkala serverda bajaring. <code>dig</code> dagi <code>@10.20.2.10</code> faqat shu so‘rov uchun DNS serverni tanlaydi. <code>AXFR</code> zona yozuvlarini to‘liq ko‘chirishni so‘raydi. Unga ruxsat berilmaganini tekshiring.</p>
-<p><code>@10.20.2.10</code> — so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
+<p><code>@10.20.2.10</code> - so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
 <p><img src="../../../assets/uz/p2-step-5.png" alt="Bastion va Web serverlaridagi dig ichki DNS ga so‘rov yuboradi va javob oladi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. UDP 53 orqali guide.lab.test ni so‘rab javobini o‘qish.

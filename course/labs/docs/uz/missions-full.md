@@ -108,7 +108,7 @@ Jadvaldagi IP lar nom orqali ulaniladigan serverlarning ichki IP manzillaridir. 
 
 ### Topshiriq diagrammasi
 
-![So‘rov manbalari — ochiq subnetdagi Bastion 10.20.1.10 va Web server 10.20.1.20. Yopiq subnetdagi DNS server 10.20.2.10 UDP va TCP 53-portda tinglaydi; tashqi nomlar forwarders dagi AWS DNS 10.20.0.2 ga yuboriladi.](../../assets/uz/m2.png)
+![So‘rov manbalari - ochiq subnetdagi Bastion 10.20.1.10 va Web server 10.20.1.20. Yopiq subnetdagi DNS server 10.20.2.10 UDP va TCP 53-portda tinglaydi; tashqi nomlar forwarders dagi AWS DNS 10.20.0.2 ga yuboriladi.](../../assets/uz/m2.png)
 
 | DNS name | Ulaniladigan server | A / IPv4 |
 | --- | --- | --- |
