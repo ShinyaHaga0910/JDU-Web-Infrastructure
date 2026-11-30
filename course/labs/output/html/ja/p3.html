@@ -45,6 +45,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
 <p><code>postgresql.conf</code> で、DBサーバーの内部IP <code>10.20.2.20</code> の5432番ポートで受け付けるようにする。パスワード認証にはSCRAM-SHA-256を使う。</p>
+<p><img src="../../../assets/ja/p3-step-2.png" alt="DBサーバーのnanoでpostgresql.confを編集する。DB自身の待受IP・ポートとパスワード情報の保存方式を指定し、P3.4の再起動でPostgreSQLに読み込ませる。" width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
 sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
 # 2. 待受とパスワードの設定を変更するため、postgresql.confをnanoで開く。
@@ -76,6 +77,7 @@ password_encryption = 'scram-sha-256'
 <p>DBサーバーのSSM端末：ssm-user</p>
 <p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。Webサーバーの内部IP <code>10.20.1.20</code> を送信元にし、練習用と課題用のDB・ロールの組み合わせを許可する。</p>
 <p><strong>有効な接続ルールは、この手順に掲載した8行にそろえる。初期設定の <code>replication</code> 用の3行も削除する。<code>#</code> で始まる説明のコメントは残してよい。</strong></p>
+<p><img src="../../../assets/ja/p3-step-3.png" alt="DBサーバーのpg_hba.confへ、接続元WebサーバーのIP、接続先DB、DBロールと認証方式を記載する。Webからの接続確認は後のP3.7で行う。" width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
 sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
 # 2. 接続元と認証方式を設定するため、pg_hba.confをnanoで開く。
@@ -139,6 +141,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
 <p>付属のSQLで、練習用DB <code>jdu_catalog_practice</code> を作る。テーブルを準備するロールは <code>catalog_practice_setup</code>、通常のアプリ接続に使うロールは <code>catalog_practice_app</code>。最初にSQLの内容を表示し、その後 <code>psql</code> に渡して実行する。</p>
+<p><img src="../../../assets/ja/p3-step-5.png" alt="DBサーバー内でSQLを生成し、OSユーザーpostgresで動くpsqlからPostgreSQLへ送る。二つのDBロールと練習用DBを作り、publicスキーマの所有者とアプリ用ロールのCONNECT・USAGE権限を設定する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -159,6 +162,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>\password</code> を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP4でも使う。 それぞれ16文字以上で異なるものを設定する。</p>
+<p><img src="../../../assets/ja/p3-step-6.png" alt="DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
 sudo -u postgres psql -X -d postgres
@@ -179,6 +183,7 @@ sudo -u postgres psql -X -d postgres
 <p><strong>実行環境:</strong></p>
 <p>WebサーバーのSSM端末：ssm-user</p>
 <p>P0と同じ方法でWebサーバーのSession Managerを開く。<code>psql</code> で最初はDBサーバーの内部IP、次はP2で登録した <code>practice-db.lab.test</code> を指定する。パスワードを聞かれたら、P3.6で <code>catalog_practice_app</code> に設定したものを入力する。</p>
+<p><img src="../../../assets/ja/p3-step-7.png" alt="WebサーバーのpsqlからDBサーバーのTCP 5432番ポートへ接続する。名前で接続する場合は内部DNSから10.20.2.20を取得する。SQLの実行結果はWebのpsqlへ返る。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 配布サーバーから postgresql-client-16 をインストールする。
 sudo apt-get install postgresql-client-16
@@ -199,6 +204,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p><strong>実行環境:</strong></p>
 <p>WebサーバーのSSM端末：ssm-user</p>
 <p>コマンドを実行し、<code>catalog_practice_app</code> に設定したパスワードを2回入力する。入力は画面に表示されず、採点で接続を確認できるようWebサーバーの保護されたファイルに保存される。自分のPCの採点ページでP3を確認する。</p>
+<p><img src="../../../assets/ja/p3-step-8.png" alt="Webサーバーの端末でP3.6の既存パスワードを入力し、database_secret.pyがWeb内のroot専用ファイルへ保存する。DB側のパスワードを設定する作業はP3.6で行っている。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 既存の練習用DBパスワードを非表示入力し、Web内だけに保存する。
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/database_secret.py --profile \

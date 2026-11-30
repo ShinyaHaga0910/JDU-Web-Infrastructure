@@ -900,6 +900,8 @@ DBサーバーのSSM端末：ssm-user
 
 `postgresql.conf` で、DBサーバーの内部IP `10.20.2.20` の5432番ポートで受け付けるようにする。パスワード認証にはSCRAM-SHA-256を使う。
 
+![DBサーバーのnanoでpostgresql.confを編集する。DB自身の待受IP・ポートとパスワード情報の保存方式を指定し、P3.4の再起動でPostgreSQLに読み込ませる。](../../assets/ja/p3-step-2.png)
+
 ```bash
 # 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
 sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
@@ -956,6 +958,8 @@ DBサーバーのSSM端末：ssm-user
 `pg_hba.conf` では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。Webサーバーの内部IP `10.20.1.20` を送信元にし、練習用と課題用のDB・ロールの組み合わせを許可する。
 
 **有効な接続ルールは、この手順に掲載した8行にそろえる。初期設定の `replication` 用の3行も削除する。`#` で始まる説明のコメントは残してよい。**
+
+![DBサーバーのpg_hba.confへ、接続元WebサーバーのIP、接続先DB、DBロールと認証方式を記載する。Webからの接続確認は後のP3.7で行う。](../../assets/ja/p3-step-3.png)
 
 ```bash
 # 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
@@ -1043,6 +1047,8 @@ DBサーバーのSSM端末：ssm-user
 
 付属のSQLで、練習用DB `jdu_catalog_practice` を作る。テーブルを準備するロールは `catalog_practice_setup`、通常のアプリ接続に使うロールは `catalog_practice_app`。最初にSQLの内容を表示し、その後 `psql` に渡して実行する。
 
+![DBサーバー内でSQLを生成し、OSユーザーpostgresで動くpsqlからPostgreSQLへ送る。二つのDBロールと練習用DBを作り、publicスキーマの所有者とアプリ用ロールのCONNECT・USAGE権限を設定する。](../../assets/ja/p3-step-5.png)
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
@@ -1073,6 +1079,8 @@ already existsなら成功済みの可能性。DROPで消さず\duと\lで対応
 DBサーバーのSSM端末：ssm-user
 
 DBサーバーの端末で `psql` を開く。`\password` を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP4でも使う。 それぞれ16文字以上で異なるものを設定する。
+
+![DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。](../../assets/ja/p3-step-6.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1106,6 +1114,8 @@ WebサーバーのSSM端末：ssm-user
 
 P0と同じ方法でWebサーバーのSession Managerを開く。`psql` で最初はDBサーバーの内部IP、次はP2で登録した `practice-db.lab.test` を指定する。パスワードを聞かれたら、P3.6で `catalog_practice_app` に設定したものを入力する。
 
+![WebサーバーのpsqlからDBサーバーのTCP 5432番ポートへ接続する。名前で接続する場合は内部DNSから10.20.2.20を取得する。SQLの実行結果はWebのpsqlへ返る。](../../assets/ja/p3-step-7.png)
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
@@ -1136,6 +1146,8 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 WebサーバーのSSM端末：ssm-user
 
 コマンドを実行し、`catalog_practice_app` に設定したパスワードを2回入力する。入力は画面に表示されず、採点で接続を確認できるようWebサーバーの保護されたファイルに保存される。自分のPCの採点ページでP3を確認する。
+
+![Webサーバーの端末でP3.6の既存パスワードを入力し、database_secret.pyがWeb内のroot専用ファイルへ保存する。DB側のパスワードを設定する作業はP3.6で行っている。](../../assets/ja/p3-step-8.png)
 
 入力するコマンド（番号はこの手順内の順番）
 

@@ -682,6 +682,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
 <p><code>postgresql.conf</code> da DB serverning ichki IP manzili <code>10.20.2.20</code> va 5432-portni belgilang. Parollar uchun SCRAM-SHA-256 ni tanlang.</p>
+<p><img src="../../../assets/uz/p3-step-2.png" alt="DB serverda nano orqali postgresql.conf tahrirlanadi: DB ning manzili, porti va parol saqlash usuli belgilanadi. PostgreSQL ularni P3.4 dagi restart da o‘qiydi." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
 sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
 # 2. Manzil, port va parol sozlamalari uchun postgresql.conf ni nano da oching.
@@ -713,6 +714,7 @@ password_encryption = 'scram-sha-256'
 <p>DB serverning SSM terminali: ssm-user</p>
 <p><code>pg_hba.conf</code> da manba, DB va rollarni belgilang. Web serverning <code>10.20.1.20</code> ichki manzilidan mashq va topshiriq uchun ko‘rsatilgan DB va rol juftliklariga ruxsat bering.</p>
 <p><strong>Faqat shu qadamda berilgan sakkizta faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
+<p><img src="../../../assets/uz/p3-step-3.png" alt="DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
 sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
 # 2. Manba va authentication sozlamalari uchun pg_hba.conf ni nano da oching.
@@ -776,6 +778,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
 <p>Tayyor SQL <code>jdu_catalog_practice</code> DB sini yaratadi. <code>catalog_practice_setup</code> jadval tayyorlashga, <code>catalog_practice_app</code> odatiy ishlashga xizmat qiladi. Avval SQL ni ko‘ring, so‘ng <code>psql</code> orqali bajaring.</p>
+<p><img src="../../../assets/uz/p3-step-5.png" alt="DB serverda SQL tayyorlanib, OS user postgres ishlatayotgan psql orqali PostgreSQL ga yuboriladi. Ikkita DB roli va mashq DB yaratiladi; public schema egasi va app rolining CONNECT/USAGE huquqlari belgilanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -796,6 +799,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
 <p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajaring va har rol uchun tanlagan parolni ikki marta kiriting. Belgilar ko‘rinmaydi. Ikkala parol P4 da ham kerak. Kamida 16 belgili turli parollarni tanlang.</p>
+<p><img src="../../../assets/uz/p3-step-6.png" alt="DB serverdagi psql da ikkita DB roliga alohida parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
 sudo -u postgres psql -X -d postgres
@@ -816,6 +820,7 @@ sudo -u postgres psql -X -d postgres
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>P0 dagidek Web server uchun Session Manager ni oching. <code>psql</code> da avval DB ichki IP manzilini, keyin P2 dagi <code>practice-db.lab.test</code> nomini kiriting. Har ikki ulanishda P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
+<p><img src="../../../assets/uz/p3-step-7.png" alt="Web serverdagi psql DB serverning TCP 5432 portiga ulanadi. Nom ishlatilganda ichki DNS 10.20.2.20 ni qaytaradi. SQL natijasi Web dagi psql ga qaytadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ichki paket serveridan postgresql-client-16 ni o‘rnatish.
 sudo apt-get install postgresql-client-16
@@ -836,6 +841,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Buyruqni bajarib <code>catalog_practice_app</code> parolini ikki marta kiriting. Kiritish yashirin, parol ulanishni tekshirish uchun Web serverdagi himoyalangan faylga yoziladi. O‘z kompyuteringizdagi baholash sahifasida P3 ni tekshiring.</p>
+<p><img src="../../../assets/uz/p3-step-8.png" alt="Web terminalida P3.6 da belgilangan mavjud parol kiritiladi. database_secret.py uni Web dagi faqat root uchun faylga saqlaydi. DB roli paroli P3.6 da belgilanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Mavjud mashq DB parolini yashirin kiritib, faqat Web da saqlash.
 sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/database_secret.py --profile \

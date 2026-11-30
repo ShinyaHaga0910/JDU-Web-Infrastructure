@@ -900,6 +900,8 @@ DB serverning SSM terminali: ssm-user
 
 `postgresql.conf` da DB serverning ichki IP manzili `10.20.2.20` va 5432-portni belgilang. Parollar uchun SCRAM-SHA-256 ni tanlang.
 
+![DB serverda nano orqali postgresql.conf tahrirlanadi: DB ning manzili, porti va parol saqlash usuli belgilanadi. PostgreSQL ularni P3.4 dagi restart da o‘qiydi.](../../assets/uz/p3-step-2.png)
+
 ```bash
 # 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
 sudo cp -an /etc/postgresql/16/main/postgresql.conf /etc/postgresql/16/main/postgresql.conf.before-p4
@@ -956,6 +958,8 @@ DB serverning SSM terminali: ssm-user
 `pg_hba.conf` da manba, DB va rollarni belgilang. Web serverning `10.20.1.20` ichki manzilidan mashq va topshiriq uchun ko‘rsatilgan DB va rol juftliklariga ruxsat bering.
 
 **Faqat shu qadamda berilgan sakkizta faol qoidani qoldiring. `replication` uchun boshlang‘ich uchta qatorni ham o‘chiring. `#` bilan boshlangan izohlarni qoldirish mumkin.**
+
+![DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi.](../../assets/uz/p3-step-3.png)
 
 ```bash
 # 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
@@ -1043,6 +1047,8 @@ DB serverning SSM terminali: ssm-user
 
 Tayyor SQL `jdu_catalog_practice` DB sini yaratadi. `catalog_practice_setup` jadval tayyorlashga, `catalog_practice_app` odatiy ishlashga xizmat qiladi. Avval SQL ni ko‘ring, so‘ng `psql` orqali bajaring.
 
+![DB serverda SQL tayyorlanib, OS user postgres ishlatayotgan psql orqali PostgreSQL ga yuboriladi. Ikkita DB roli va mashq DB yaratiladi; public schema egasi va app rolining CONNECT/USAGE huquqlari belgilanadi.](../../assets/uz/p3-step-5.png)
+
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
 ```bash
@@ -1073,6 +1079,8 @@ already exists oldin bajarilganini anglatishi mumkin. DROP qilmang; \du va \l or
 DB serverning SSM terminali: ssm-user
 
 DB serverda `psql` ni oching. `\password` ni bittadan bajaring va har rol uchun tanlagan parolni ikki marta kiriting. Belgilar ko‘rinmaydi. Ikkala parol P4 da ham kerak. Kamida 16 belgili turli parollarni tanlang.
+
+![DB serverdagi psql da ikkita DB roliga alohida parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi.](../../assets/uz/p3-step-6.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1106,6 +1114,8 @@ Web serverning SSM terminali: ssm-user
 
 P0 dagidek Web server uchun Session Manager ni oching. `psql` da avval DB ichki IP manzilini, keyin P2 dagi `practice-db.lab.test` nomini kiriting. Har ikki ulanishda P3.6 dagi `catalog_practice_app` parolini ishlating.
 
+![Web serverdagi psql DB serverning TCP 5432 portiga ulanadi. Nom ishlatilganda ichki DNS 10.20.2.20 ni qaytaradi. SQL natijasi Web dagi psql ga qaytadi.](../../assets/uz/p3-step-7.png)
+
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
 ```bash
@@ -1136,6 +1146,8 @@ IP orqali ulanish ishlasa, nom orqali esa ishlamasa, P2 dagi tizim DNS i va mash
 Web serverning SSM terminali: ssm-user
 
 Buyruqni bajarib `catalog_practice_app` parolini ikki marta kiriting. Kiritish yashirin, parol ulanishni tekshirish uchun Web serverdagi himoyalangan faylga yoziladi. O‘z kompyuteringizdagi baholash sahifasida P3 ni tekshiring.
+
+![Web terminalida P3.6 da belgilangan mavjud parol kiritiladi. database_secret.py uni Web dagi faqat root uchun faylga saqlaydi. DB roli paroli P3.6 da belgilanadi.](../../assets/uz/p3-step-8.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 

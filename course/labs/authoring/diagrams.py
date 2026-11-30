@@ -20,9 +20,10 @@ LABELS={
 IPS=dict(bastion='10.20.1.10',web='10.20.1.20',dns='10.20.2.10',db='10.20.2.20',repo='10.20.2.30')
 
 class Scene:
-    def __init__(self,lang,task):
+    def __init__(self,lang,task,width=W,height=H):
         self.lang=lang;self.task=task;self.parts=[];self.text_bounds=[]
-        self.image=Image.new('RGB',(W*SCALE,H*SCALE),'white');self.draw=ImageDraw.Draw(self.image)
+        self.width=width;self.height=height
+        self.image=Image.new('RGB',(width*SCALE,height*SCALE),'white');self.draw=ImageDraw.Draw(self.image)
     def font(self,size):
         return ImageFont.truetype('C:/Windows/Fonts/'+('msgothic.ttc' if self.lang=='ja' else 'arial.ttf'),int(size*SCALE))
     def rect(self,x,y,w,h,fill='white',stroke=GRAY,width=1,ellipse=False):
@@ -37,7 +38,7 @@ class Scene:
         font=self.font(size);width=self.draw.textlength(text,font=font)/SCALE
         assert max_width is None or width<=max_width,(self.task,self.lang,text,width,max_width)
         left=x-width/2 if center else x
-        assert left>=10 and left+width<=W-10 and y>=0 and y+size+8<=H,(self.task,text)
+        assert left>=10 and left+width<=self.width-10 and y>=0 and y+size+8<=self.height,(self.task,text)
         self.text_bounds.append((left,y,left+width,y+size+8,text))
         self.parts.append(f'<text x="{x}" y="{y+size}" font-size="{size}" font-family="Arial,MS Gothic,sans-serif" fill="{color}"'+(' text-anchor="middle"' if center else '')+'>'+html.escape(text)+'</text>')
         self.draw.text((left*SCALE,y*SCALE),text,font=font,fill=color)
@@ -65,7 +66,7 @@ class Scene:
         for i,a in enumerate(self.text_bounds):
             for b in self.text_bounds[i+1:]:
                 assert not (min(a[2],b[2])-max(a[0],b[0])>1 and min(a[3],b[3])-max(a[1],b[1])>1),(self.task,self.lang,'overlapping text',a[4],b[4])
-        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img"><title>{html.escape(display_task_references(self.task))}</title><desc>{html.escape(alt)}</desc><rect width="{W}" height="{H}" fill="white"/>'+''.join(self.parts)+'</svg>\n'
+        svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{self.height}" viewBox="0 0 {self.width} {self.height}" role="img"><title>{html.escape(display_task_references(self.task))}</title><desc>{html.escape(alt)}</desc><rect width="{self.width}" height="{self.height}" fill="white"/>'+''.join(self.parts)+'</svg>\n'
         target.parent.mkdir(parents=True,exist_ok=True)
         target.with_suffix('.svg').write_text(svg,encoding='utf-8',newline='\n')
         self.image.save(target.with_suffix('.png'),optimize=True)
@@ -338,8 +339,13 @@ def mission_diagram(s):
 
 def write_diagrams(root):
     from dns_steps import draw_dns_step, P2_STEP_DIAGRAMS
+    from postgres_diagrams import draw_postgres_step, P3_STEP_DIAGRAMS
     counts={}
     for lang in LANGS:
+        for step,labels in P3_STEP_DIAGRAMS.items():
+            s=Scene(lang,f'P3.{step}',width=1400,height=1000)
+            draw_postgres_step(s,step)
+            s.finish(root/'assets'/lang/f'p3-step-{step}',labels[lang])
         for step,labels in P2_STEP_DIAGRAMS.items():
             s=Scene(lang,f'P2.{step}');draw_dns_step(s,step)
             s.finish(root/'assets'/lang/f'p2-step-{step}',labels[lang])

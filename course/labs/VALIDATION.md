@@ -1,5 +1,15 @@
 # D12 P/M教材の確認範囲
 
+## P3の手順別コンポーネント図（2026-12-01）
+
+P3.2・P3.3・P3.5・P3.6・P3.7・P3.8へ6図を追加しました。P3.1は既存の全体見取り図を使い、P3.4は新しい図を追加していません。3言語の18図は、AWS/VPC/対象サブネット/EC2と、その中の端末、設定ファイル、PostgreSQL、DBロール、DB、publicスキーマ、保存ファイルを分けて描いています。
+
+P3.2はDB自身の待受とパスワード保存方式、P3.3は接続元WebのIP・DB・DBロールと認証方式をファイルに設定する操作です。図中の設定ファイルとPostgreSQLの関係は、P3.4の再起動で読み込む関係として説明しています。P3.5は提供SQLを生成してローカルのpsqlで実行し、二つのロール・DBを作り、既存publicスキーマの所有者と権限を整える作業を図示しました。DBロールは個別DBの中に閉じ込めず、PostgreSQL内の共有の管理対象として描いています。CONNECTはDB、USAGEはスキーマへ対応させています。
+
+P3.6はDBロールのパスワード設定、P3.8はWeb内のroot専用ファイルへの既存パスワードの保存であることを分けています。P3.7にはWebのpsql・内部DNS・DBサーバーを配置し、名前解決とSQLの経路を描き分けました。提供SQL、設定例、パスワード保存helperの実際の保存先・所有者・権限と照合し、秘密の値を図へ含めていません。
+
+Markdown・HTML・PDF・配布ZIPを同期。[今回の資料確認](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/validation-2026-12-01-p3-components.public.json)と[PDFの自動確認](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/rendering.public.json)を参照してください。実行コマンド・設定値・採点条件の変更とAWS操作はありません。教師による目視承認・母語校閲・変更後の通し演習は未実施です。
+
 ## P3.4のSQL実行コメント（2026-11-30）
 
 手順4・5のコメントを、OSユーザーpostgresでpsqlを起動し、SQLを実行してパスワード情報の保存方式・pg_hba.confの設定エラーを確認する説明へ変更しました。コマンド・SQL・採点条件は不変です。日本語・ロシア語・ウズベク語の生成元、個別/統合Markdown、HTML、PDF、配布ZIPを同期。[今回の資料確認](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/validation-2026-11-30-p3-sql-comments.public.json)を参照してください。実機操作は行っていません。

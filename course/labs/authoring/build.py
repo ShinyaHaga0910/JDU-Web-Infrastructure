@@ -20,6 +20,7 @@ from command_notes import annotated_blocks, CONFIG_STEPS
 from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS as SERVER_LABELS
 from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
 from postgres_steps import postgres_editor
+from postgres_diagrams import P3_STEP_DIAGRAMS
 from content import LANGS, T, PLACES, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
 from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, active_registry, display_task, display_task_references, task_page
@@ -325,6 +326,8 @@ def make_markdown(reg, lang, kind):
                 if m['id']=='P2' and i in P2_STEP_DIAGRAMS:
                     out += [f'![{P2_STEP_DIAGRAMS[i][lang]}](../../assets/{lang}/p2-step-{i}.png)', '']
                     if i==7:out += [P2_ROUTE_NOTE[lang], '']
+                if m['id']=='P4' and i in P3_STEP_DIAGRAMS:
+                    out += [f'![{P3_STEP_DIAGRAMS[i][lang]}](../../assets/{lang}/p3-step-{i}.png)', '']
                 if step_id=='P0.3':
                     rdp_steps = list(enumerate(RDP_STEPS, 1))
                     out += illustrated_steps(lang, rdp_steps[:2])
