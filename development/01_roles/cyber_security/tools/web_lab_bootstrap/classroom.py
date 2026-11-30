@@ -710,6 +710,7 @@ def stage_lessons(ref, ssm, nodes, common):
     files = {name: remote_source(ref, signed_resources + '/' + name)
              for name in ('catalog-app.tar.gz', 'registry.py', 'assessment-registry.json', 'database_secret.py')}
     files['offline_assets.py'] = remote_source(ref, base + '/offline_assets.py')
+    files['database_secret.py'] = remote_source(ref, 'development/01_roles/cyber_security/tools/web_lab_assessment/database_secret.py')
     files['classroom-python-packages.json'] = remote_source(ref, LOCK + '/python-packages.json')
     files['classroom-requirements.lock'] = remote_source(ref, LOCK + '/requirements.lock')
     with tempfile.TemporaryDirectory() as scratch:

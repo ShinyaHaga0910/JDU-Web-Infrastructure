@@ -4,7 +4,7 @@
   "pdfs": [
     {
       "file": "web_lab_missions_ja.pdf",
-      "sha256": "4db8d75b3b0dc56ba826d2f48122e9b93f8d39db45a743f11b675ec4fc430c5c",
+      "sha256": "2aded9275159fbdbfe330105b1b151189c54ee196d3cc608e197a556c1dab0f0",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -12,7 +12,7 @@
     },
     {
       "file": "web_lab_missions_ru.pdf",
-      "sha256": "510fb0e3e7d4b6fa8d763e12b92a58ede61505906e05a212dee99b9a1d677a6c",
+      "sha256": "ee7739cec92838eaae124aa0160aa460fc430e3e64a33cc4b676bd44d4830788",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -20,7 +20,7 @@
     },
     {
       "file": "web_lab_missions_uz.pdf",
-      "sha256": "37315d4a045492ecd79170ecdfd57682394c9734117752bb7f7f89e06d333ded",
+      "sha256": "be3b607329b14aeb00b90d44ceac6fba268c39437ef57ad8e95a5e1d4e7af8b2",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -28,7 +28,7 @@
     },
     {
       "file": "web_lab_practice_ja.pdf",
-      "sha256": "63b6e2993f6dc119468e8f3344d0548eb7b16cccf4ab1fe505b4f038924f30e8",
+      "sha256": "3fa417a5d362612afc52919e3c5e4f295787c7556fb4f288deeabecdef7818c5",
       "pages": 52,
       "rendered_pages": 52,
       "out_of_bounds_words": 0,
@@ -36,7 +36,7 @@
     },
     {
       "file": "web_lab_practice_ru.pdf",
-      "sha256": "2e26ce5d210a4c1ba2c1b2f8ffac4cb469c974db172b8643655e2f64268b0f1b",
+      "sha256": "37c1b69d714de6f5aa5397b33b3287365a370469af429fb44497e07c56d99dab",
       "pages": 52,
       "rendered_pages": 52,
       "out_of_bounds_words": 0,
@@ -44,7 +44,7 @@
     },
     {
       "file": "web_lab_practice_uz.pdf",
-      "sha256": "d08558c6e207badef679dbbec940c1b54dab8c86719282bb1450a0b907988145",
+      "sha256": "eba7975736983511abe8f6efd69b2f78ab716bac635659d3bfe797491b0a66b8",
       "pages": 51,
       "rendered_pages": 51,
       "out_of_bounds_words": 0,

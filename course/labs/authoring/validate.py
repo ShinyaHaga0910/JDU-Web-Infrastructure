@@ -307,6 +307,9 @@ def main():
     pins=json.loads((ROOT/'resources/release-map.json').read_text())
     ok('resource_hash_pins',all(hashlib.sha256((KIT/n).read_bytes()).hexdigest()==v for n,v in pins['import_pins'].items()) and
        all(hashlib.sha256((ROOT/'resources'/n).read_bytes()).hexdigest()==v for n,v in pins['resource_pins'].items()))
+    ok('current_password_helper', (ROOT/'resources/database_secret.py').read_bytes() ==
+       (PROJECT/'01_roles/cyber_security/tools/web_lab_assessment/database_secret.py').read_bytes())
+    ok('current_app_password_policy', b"len(config['DB_PASSWORD']) < 4" in helper.classroom_configuration(files['configuration.py']))
     import base64,zlib
     contents={n:base64.b64encode((KIT/'assessment'/n).read_bytes()).decode() for n in ('catalog-app.tar.gz','registry.py','assessment-registry.json','database_secret.py')}
     contents['offline_assets.py']=base64.b64encode((ROOT/'resources/offline_assets.py').read_bytes()).decode()

@@ -44,6 +44,9 @@ def from_course(course,verified,assignment):
     files.update({n:source['legacy/'+n] for n in LEGACY})
     files.update({'catalog-app.tar.gz':source['catalog-app.tar.gz'],'database_secret.py':source['database_secret.py'],
                   'lesson-offline_assets.py':(LESSONS/'offline_assets.py').read_bytes()})
+    # Current exercise policy is an explicit overlay; historical signed bytes stay unchanged.
+    for name in ('database_secret.py', 'db_observer.py', 'system_observer.py'):
+        files[name] = (ASSESSMENT/name).read_bytes()
     mapping={n:n for n in ('catalog-app.tar.gz','registry.py','assessment-registry.json','database_secret.py')}
     mapping['offline_assets.py']='lesson-offline_assets.py'
     teaching={'schema_version':1,'course_distribution_sha256':course['sha256'],

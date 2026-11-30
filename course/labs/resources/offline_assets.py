@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+import stat
 import sys
 import tarfile
 import urllib.request
@@ -12,6 +13,17 @@ import urllib.request
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 APP_HASH = '212cc8faf7a37bf0b3227de69993f5e2c5fa4e403b9b815ce280bf408dd53d24'
+CONFIGURATION_BASE_SHA256 = '427db320d4e6d700e296d6614b3b69ac26ae980bd11aab82afeb3b5dcece42e3'
+
+
+def classroom_configuration(raw):
+    """Apply only the approved four-character DB password policy to the verified app."""
+    if hashlib.sha256(raw).hexdigest() != CONFIGURATION_BASE_SHA256:
+        raise ValueError('Unrecognized base configuration; no policy change applied')
+    before = b"len(config['DB_PASSWORD']) < 16"
+    if raw.count(before) != 1:
+        raise ValueError('Unrecognized password policy')
+    return raw.replace(before, b"len(config['DB_PASSWORD']) < 4")
 
 
 def unpack(raw, registry):
@@ -37,12 +49,20 @@ def unpack(raw, registry):
     return files
 
 
-def retain(path, raw):
+def retain(path, raw, *, previous=None):
     if any(parent.is_symlink() for parent in (path, *path.parents)):
         raise ValueError('Linked resources refused')
     if path.exists():
         if not path.is_file() or path.read_bytes() != raw:
-            raise ValueError('Different existing resource retained')
+            s = path.lstat()
+            if (previous is None or path.read_bytes() != previous or s.st_uid != 0
+                    or not stat.S_ISREG(s.st_mode) or stat.S_IMODE(s.st_mode) != 0o644 or s.st_nlink != 1):
+                raise ValueError('Different existing resource retained')
+            staged = path.with_name(path.name + '.policy-new')
+            with os.fdopen(os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644), 'wb') as f:
+                os.fchmod(f.fileno(), 0o644)
+                f.write(raw)
+            os.replace(staged, path)
         return
     path.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644), 'wb') as f:
@@ -61,7 +81,10 @@ def main():
         raise ValueError('Wheels are for the Web server only')
     registry = json.loads((ROOT / 'assessment-registry.json').read_text())
     for name, raw in unpack((ROOT / 'catalog-app.tar.gz').read_bytes(), registry).items():
-        retain(ROOT / 'app' / name, raw)
+        if name == 'configuration.py':
+            retain(ROOT / 'app' / name, classroom_configuration(raw), previous=raw)
+        else:
+            retain(ROOT / 'app' / name, raw)
     print('Complete: Application and SQL files are ready.')
     print('PUBLIC_APP_RESOURCES_VERIFIED')
     if not a.wheels:

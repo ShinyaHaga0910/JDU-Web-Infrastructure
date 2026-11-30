@@ -11,8 +11,8 @@ from registry import REGISTRY
 
 def save(profile, password):
     p = REGISTRY['profiles'][profile]
-    if len(password) < 16 or any(ord(c) < 32 or ord(c) == 127 for c in password):
-        raise ValueError('Use at least 16 single-line characters')
+    if len(password) < 4 or any(ord(c) < 32 or ord(c) == 127 for c in password):
+        raise ValueError('Use at least 4 single-line characters')
     path = Path(p['db_runtime_env'])
     parent = path.parent.lstat()
     if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_mode & 0o022:
@@ -37,6 +37,9 @@ if __name__ == '__main__':
         if first != getpass('Confirm existing runtime database password: '):
             raise ValueError('Confirmation differs')
         save(a.profile, first); del first
+        print('Complete: The existing database password has been saved on the Web server for grading.')
         print('D11_EXISTING_DB_PASSWORD_STORED_LOCALLY; no role changed; no values printed')
+    except ValueError as exc:
+        print('Error: [DB_PASSWORD_NOT_SAVED] ' + str(exc)); raise SystemExit(2)
     except Exception as exc:
         print('D11_DB_SECRET_STOPPED=' + type(exc).__name__); raise SystemExit(2)

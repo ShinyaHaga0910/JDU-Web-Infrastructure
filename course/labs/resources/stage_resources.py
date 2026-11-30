@@ -96,7 +96,7 @@ def main():
     nodes = current_nodes(session.client('ec2'), session.client('cloudformation'), selected['state'], selected['baseline'])
     files = {name: read(kit / 'assessment' / name) for name in
              ('catalog-app.tar.gz', 'registry.py', 'assessment-registry.json', 'database_secret.py')}
-    for name in ('offline_assets.py',):
+    for name in ('offline_assets.py', 'database_secret.py'):
         data = (ROOT / name).read_bytes()
         if hashlib.sha256(data).hexdigest() != pins['resource_pins'][name]:
             raise ValueError('Teaching resource differs from the reviewed copy')

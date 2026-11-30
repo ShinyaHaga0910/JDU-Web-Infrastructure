@@ -798,7 +798,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <h4>P3.6 それぞれのDBロールにパスワードを設定する</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p>DBサーバーの端末で <code>psql</code> を開く。<code>\password</code> を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP4でも使う。 それぞれ16文字以上で異なるものを設定する。</p>
+<p>DBサーバーの端末で <code>psql</code> を開く。<code>\password</code> を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP4でも使う。 それぞれ4文字以上で異なるものを設定する。</p>
 <p><img src="../../../assets/ja/p3-step-6.png" alt="DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
@@ -848,7 +848,7 @@ sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/database_secret.py --profil
   practice
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p>端末に <code>D11_EXISTING_DB_PASSWORD_STORED_LOCALLY</code> が表示され、採点ページでP3の9項目を確認できる。</p>
+<p>端末に <code>Complete: The existing database password has been saved on the Web server for grading.</code> と <code>D11_EXISTING_DB_PASSWORD_STORED_LOCALLY</code> が表示され、採点ページでP3の9項目を確認できる。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>既存fileありなら再生成しない。P4では同じDB passwordをapp設定にも入力する。M3はmission用の別DB/roleで構築する。</p>
 <h3>出力の読み取り例（入力しない）</h3>

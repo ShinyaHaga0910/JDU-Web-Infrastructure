@@ -196,7 +196,7 @@ def read_runtime(profile):
                 data[key] = json.loads(val)
             if (data.get('DB_NAME') == p['db_name'] and data.get('DB_USER') == p['runtime_role']
                     and data.get('DB_HOST') == 'db.lab.test' and data.get('DB_PORT') == '5432'
-                    and type(data.get('DB_PASSWORD')) is str and len(data['DB_PASSWORD']) >= 16):
+                    and type(data.get('DB_PASSWORD')) is str and len(data['DB_PASSWORD']) >= 4):
                 return data
         except (OSError, ValueError, UnicodeError):
             continue

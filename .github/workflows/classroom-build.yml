@@ -31,6 +31,9 @@ jobs:
       - name: Test classroom setup
         working-directory: development/01_roles/cyber_security/tools/web_lab_bootstrap
         run: python -B -m unittest -q test_classroom test_classroom_checker
+      - name: Test classroom database password policy
+        working-directory: development/01_roles/cyber_security/tools/web_lab_assessment
+        run: sudo python3 -B -m unittest -q test_db_password_policy
       - name: Test every task from browser checks to saved grades
         working-directory: development/web_portal_poc
         env:

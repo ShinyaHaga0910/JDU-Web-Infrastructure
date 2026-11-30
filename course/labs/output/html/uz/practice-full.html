@@ -798,7 +798,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <h4>P3.6 Har bir DB roliga parol belgilash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajaring va har rol uchun tanlagan parolni ikki marta kiriting. Belgilar ko‘rinmaydi. Ikkala parol P4 da ham kerak. Kamida 16 belgili turli parollarni tanlang.</p>
+<p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajaring va har rol uchun tanlagan parolni ikki marta kiriting. Belgilar ko‘rinmaydi. Ikkala parol P4 da ham kerak. Kamida 4 belgili turli parollarni tanlang.</p>
 <p><img src="../../../assets/uz/p3-step-6.png" alt="DB serverdagi psql da ikkita DB roliga alohida parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
@@ -848,7 +848,7 @@ sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/database_secret.py --profil
   practice
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p>Terminalda <code>D11_EXISTING_DB_PASSWORD_STORED_LOCALLY</code> chiqadi. Baholash sahifasida P3 ning to‘qqiz mezoni ko‘rinadi.</p>
+<p>Terminalda <code>Complete: The existing database password has been saved on the Web server for grading.</code> va <code>D11_EXISTING_DB_PASSWORD_STORED_LOCALLY</code> chiqadi. Baholash sahifasida P3 ning to‘qqiz mezoni ko‘rinadi.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Fayl mavjud bo‘lsa qayta yaratmang. P4 da ayni DB paroli app sozlamasiga kiritiladi. M3 alohida mission DB/rollaridan foydalanadi.</p>
 <h3>Natijani o‘qish namunasi (kiritmang)</h3>

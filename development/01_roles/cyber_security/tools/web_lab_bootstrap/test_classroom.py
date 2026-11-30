@@ -1,9 +1,11 @@
 import contextlib
+import base64
 from datetime import datetime, timedelta
 import errno
 import hashlib
 import io
 import json
+import shlex
 from pathlib import Path
 import sys
 import tarfile
@@ -538,6 +540,17 @@ class ClassroomTests(unittest.TestCase):
         calls = [item.kwargs for item in ssm.send_command.call_args_list]
         self.assertCountEqual([item['InstanceIds'] for item in calls], [['web'], ['db']])
         self.assertTrue(all(len(item['Parameters']['commands'][0]) < 60000 for item in calls))
+        import zlib
+        for item in calls:
+            command = item['Parameters']['commands'][0]
+            program = shlex.split(command)[-1]
+            import ast
+            literal = next(node for node in ast.walk(ast.parse(program))
+                           if isinstance(node, ast.Constant) and isinstance(node.value, str)
+                           and len(node.value) > 1000)
+            payload = json.loads(zlib.decompress(base64.b64decode(literal.value)))
+            staged = base64.b64decode(payload['request']['files']['database_secret.py'])
+            self.assertEqual(staged, (ROOT/'development/01_roles/cyber_security/tools/web_lab_assessment/database_secret.py').read_bytes())
 
 
 if __name__ == '__main__':

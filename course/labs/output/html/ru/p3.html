@@ -161,7 +161,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <h3>P3.6 Задать пароль каждой роли БД</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>Откройте <code>psql</code> на DB-сервере. Выполняйте <code>\password</code> по одной строке и дважды введите выбранный пароль каждой роли. Символы скрыты. Оба пароля понадобятся в P4. Задайте разные пароли длиной не менее 16 символов.</p>
+<p>Откройте <code>psql</code> на DB-сервере. Выполняйте <code>\password</code> по одной строке и дважды введите выбранный пароль каждой роли. Символы скрыты. Оба пароля понадобятся в P4. Задайте разные пароли длиной не менее 4 символов.</p>
 <p><img src="../../../assets/ru/p3-step-6.png" alt="В psql на DB-сервере каждой из двух ролей задаётся отдельный пароль. PostgreSQL хранит сведения о паролях в формате SCRAM; вводимые символы в терминале не отображаются." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.
@@ -211,7 +211,7 @@ sudo python3 -B /var/lib/jdu-web/lesson-resources-r1/database_secret.py --profil
   practice
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p>Терминал выводит <code>D11_EXISTING_DB_PASSWORD_STORED_LOCALLY</code>. На странице оценок видны девять критериев P3.</p>
+<p>Терминал выводит <code>Complete: The existing database password has been saved on the Web server for grading.</code> и <code>D11_EXISTING_DB_PASSWORD_STORED_LOCALLY</code>. На странице оценок видны девять критериев P3.</p>
 <p><strong>Если не получилось:</strong></p>
 <p>Если файл уже есть, не создавайте заново. В P4 тот же пароль вводится в настройку приложения. M3 использует отдельные БД/роли mission.</p>
 <h2 id="section-3">Пример чтения вывода (не вводить)</h2>

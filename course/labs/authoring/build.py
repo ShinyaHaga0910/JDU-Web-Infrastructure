@@ -592,9 +592,10 @@ def main():
             for field in ('title','why','expect','trouble'):
                 if s[field] is not None:
                     assert set(s[field])==set(LANGS) and all(s[field].values())
+    (ROOT/'resources/database_secret.py').write_bytes((PROJECT/'01_roles/cyber_security/tools/web_lab_assessment/database_secret.py').read_bytes())
     pins=dict(distribution_id=DIST_ID,registry_sha256=EXPECTED_REGISTRY,fingerprint='65EC6784750CCFA703BA7179519284E45155EC2A',
         import_pins={n:hashlib.sha256((KIT/n).read_bytes()).hexdigest() for n in ('student.py','release_tools.py')},
-        resource_pins={'offline_assets.py':hashlib.sha256((ROOT/'resources/offline_assets.py').read_bytes()).hexdigest()})
+        resource_pins={n:hashlib.sha256((ROOT/'resources'/n).read_bytes()).hexdigest() for n in ('offline_assets.py','database_secret.py')})
     (ROOT/'resources/release-map.json').write_text(json.dumps(pins,indent=2)+'\n',encoding='utf-8',newline='\n')
     outputs=[]
     for lang in LANGS:
