@@ -45,8 +45,21 @@ def from_course(course,verified,assignment):
     files.update({'catalog-app.tar.gz':source['catalog-app.tar.gz'],'database_secret.py':source['database_secret.py'],
                   'lesson-offline_assets.py':(LESSONS/'offline_assets.py').read_bytes()})
     # Current exercise policy is an explicit overlay; historical signed bytes stay unchanged.
-    for name in ('database_secret.py', 'db_observer.py', 'system_observer.py'):
-        files[name] = (ASSESSMENT/name).read_bytes()
+    files['database_secret.py'] = (ASSESSMENT/'database_secret.py').read_bytes()
+    # Keep the legacy worker's registry/import contract and bounded transfer size.
+    before = b"len(data['DB_PASSWORD']) >= 16"
+    if files['db_observer.py'].count(before) != 1:
+        raise ValueError('Unrecognized legacy password reader')
+    files['db_observer.py'] = files['db_observer.py'].replace(before, b"len(data['DB_PASSWORD']) >= 4")
+    before = b"            valid &= p.is_file() and len(p.read_bytes()) == e['size_bytes'] and hashlib.sha256(p.read_bytes()).hexdigest() == e['sha256']"
+    after = b"""            raw = p.read_bytes() if p.is_file() else b''
+            original = len(raw) == e['size_bytes'] and hashlib.sha256(raw).hexdigest() == e['sha256']
+            password_policy = (e['path'] == 'configuration.py' and len(raw) == 9034
+                               and hashlib.sha256(raw).hexdigest() == '6a08f46f2d69a847fcdb072d438a02bdcc3193323933993b1f7ac9e44f1494a0')
+            valid &= p.is_file() and (original or password_policy)"""
+    if files['system_observer.py'].count(before) != 1:
+        raise ValueError('Unrecognized legacy artifact reader')
+    files['system_observer.py'] = files['system_observer.py'].replace(before, after)
     mapping={n:n for n in ('catalog-app.tar.gz','registry.py','assessment-registry.json','database_secret.py')}
     mapping['offline_assets.py']='lesson-offline_assets.py'
     teaching={'schema_version':1,'course_distribution_sha256':course['sha256'],

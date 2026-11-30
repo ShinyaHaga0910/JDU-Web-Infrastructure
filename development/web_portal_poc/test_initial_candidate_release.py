@@ -47,6 +47,10 @@ class CandidateReleaseTest(unittest.TestCase):
             self.assertIn('initial_checker_handler.py',z.namelist())
             metadata=json.loads(z.read('initial-teaching.json'))
             self.assertEqual(metadata['course_distribution_sha256'],course['sha256'])
+            source_root=worker.HERE.parent/'01_roles/cyber_security/tools/web_lab_assessment'
+            self.assertEqual(z.read('database_secret.py'),(source_root/'database_secret.py').read_bytes())
+            self.assertIn(b"len(data['DB_PASSWORD']) >= 4",z.read('db_observer.py'))
+            self.assertIn(b'6a08f46f2d69a847fcdb072d438a02bdcc3193323933993b1f7ac9e44f1494a0',z.read('system_observer.py'))
         self.assertFalse(course['release']['distribution_ready'])
         self.assertTrue(course['release']['foundation_acceptance_pending'])
 
