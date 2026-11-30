@@ -1,0 +1,50 @@
+{
+  "checked_on": "2026-11-30",
+  "source_commit": "8e7868d56763ed04711f0d79f4c05b4325c50f71",
+  "scope": "DNS criterion wording and a shared environment-gate result message; retained test Lab",
+  "source_and_materials": {
+    "languages": ["ja", "ru", "uz"],
+    "p2_m2_points_unchanged": 13,
+    "all_course_points_unchanged": 123,
+    "dns_criteria_source_and_destination_explicit": true,
+    "p2_two_names_and_m2_six_names_distinguished": true,
+    "internal_grading_commentary_removed_from_visible_criteria": true,
+    "m2_dns_checks_retained_because_p1_covers_nginx_not_dns": true,
+    "markdown_html_mission_pdfs_and_zip_synchronized": true,
+    "signed_registry_and_legacy_distribution_unchanged": true
+  },
+  "live_remediation": {
+    "cause": "Previously authorized temporary RDP source was present in the security group but absent from the approved network template, so the shared network readiness check blocked evaluation despite all 13 scored M2 checks passing.",
+    "approved_rule_added_to_current_lab_template_only": true,
+    "checker_approved_template_digest_synchronized": true,
+    "student_and_teacher_stacks_retained": true,
+    "student_answer_files_not_edited": true,
+    "network_gate_not_bypassed": true,
+    "raw_reports_and_grades_not_manually_rewritten": true,
+    "m2_regraded_through_authenticated_portal": true,
+    "m2_result": {"outcome": "pass", "raw_earned": 13, "raw_maximum": 13},
+    "saved_overview": {"raw_earned": 47, "raw_maximum": 123, "M2": "13/13"},
+    "future_network_changes_require_template_and_checker_baseline_alignment": true
+  },
+  "live_portal_update": {
+    "stack_status": "UPDATE_COMPLETE",
+    "release_id": "8e7868d56763ed04711f0d79f4c05b4325c50f71",
+    "only_changed_package_files": ["checks.mjs", "check-labels.json"],
+    "all_other_package_files_identical": true,
+    "google_test_access_and_other_configuration_preserved": true,
+    "m2_wording_and_saved_score_observed_in_all_three_languages": true,
+    "p2_task_specific_names_observed": true
+  },
+  "verification": {
+    "node_tests_passed": 98,
+    "environment_hold_unknown_and_valid_recheck_tested_for_every_active_task_in_all_three_languages": true,
+    "material_checks_passed": 4847,
+    "mission_pdf_pages_rendered": 36,
+    "mission_pdf_words_out_of_bounds": 0,
+    "classroom_build": "success",
+    "classroom_build_run": "https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/actions/runs/46421605821",
+    "all_later_student_tasks_reexecuted_in_aws": false,
+    "native_language_review": false,
+    "teacher_visual_approval": false
+  }
+}
