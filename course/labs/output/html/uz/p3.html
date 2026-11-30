@@ -127,9 +127,9 @@ sudo systemctl restart postgresql@16-main
 systemctl is-active postgresql@16-main
 # 3. PostgreSQL 10.20.2.20:5432 da tinglayotganini tekshirish.
 sudo ss -lntp
-# 4. Postgres sifatida DB sozlamasini o‘qish: SHOW password_encryption;
+# 4. OS user postgres sifatida psql ni ishga tushirib, quyidagi SQL orqali parol ma’lumotlarini saqlash usulini tekshirish.
 sudo -u postgres psql -X -d postgres -c &quot;SHOW password_encryption;&quot;
-# 5. HBA xato qatorlarini topish; to‘g‘ri bo‘lsa 0 qator.
+# 5. OS user postgres sifatida psql ni ishga tushirib, quyidagi SQL orqali pg_hba.conf dagi xatolarni tekshirish. Xato bo‘lmasa 0 qator.
 sudo -u postgres psql -X -d postgres -c \
   &quot;SELECT line_number,error FROM pg_hba_file_rules WHERE error IS NOT NULL;&quot;
 </code></pre>

@@ -127,9 +127,9 @@ sudo systemctl restart postgresql@16-main
 systemctl is-active postgresql@16-main
 # 3. PostgreSQL が 10.20.2.20:5432 で待ち受けていることを確認する。
 sudo ss -lntp
-# 4. postgresとしてDB設定を読む：SHOW password_encryption;
+# 4. OSユーザーpostgresでpsqlを起動し、以下のSQLを実行してパスワード情報の保存方式を確認する。
 sudo -u postgres psql -X -d postgres -c &quot;SHOW password_encryption;&quot;
-# 5. HBAの読込エラー行を調べる。正常なら0行。
+# 5. OSユーザーpostgresでpsqlを起動し、以下のSQLを実行してpg_hba.confの設定エラーを確認する。正常なら0行。
 sudo -u postgres psql -X -d postgres -c \
   &quot;SELECT line_number,error FROM pg_hba_file_rules WHERE error IS NOT NULL;&quot;
 </code></pre>

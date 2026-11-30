@@ -85,7 +85,14 @@ def explanation(command, lang):
         if args[1:3]==['-u','postgres']:
             if '-c' not in args:return a('DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。','В терминале DB открыть psql от postgres; следующие действия внутри psql.','DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.')
             sql=args[-1]
-            if 'pg_hba_file_rules' in sql:return a('HBAの読込エラー行を調べる。正常なら0行。','Найти ошибки HBA; в норме 0 строк.','HBA xato qatorlarini topish; to‘g‘ri bo‘lsa 0 qator.')
+            if 'pg_hba_file_rules' in sql:return a(
+                'OSユーザーpostgresでpsqlを起動し、以下のSQLを実行してpg_hba.confの設定エラーを確認する。正常なら0行。',
+                'Запустить psql от пользователя ОС postgres и выполнить SQL ниже для проверки ошибок в pg_hba.conf. В норме 0 строк.',
+                'OS user postgres sifatida psql ni ishga tushirib, quyidagi SQL orqali pg_hba.conf dagi xatolarni tekshirish. Xato bo‘lmasa 0 qator.')
+            if sql.strip() == 'SHOW password_encryption;':return a(
+                'OSユーザーpostgresでpsqlを起動し、以下のSQLを実行してパスワード情報の保存方式を確認する。',
+                'Запустить psql от пользователя ОС postgres и выполнить SQL ниже, чтобы проверить способ хранения сведений о паролях.',
+                'OS user postgres sifatida psql ni ishga tushirib, quyidagi SQL orqali parol ma’lumotlarini saqlash usulini tekshirish.')
             return a(f'postgresとしてDB設定を読む：{sql}',f'Прочитать настройку БД от postgres: {sql}',f'Postgres sifatida DB sozlamasini o‘qish: {sql}')
         args=args[1:]
     program=args[0]

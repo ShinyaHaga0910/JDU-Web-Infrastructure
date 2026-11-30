@@ -1024,9 +1024,9 @@ sudo systemctl restart postgresql@16-main
 systemctl is-active postgresql@16-main
 # 3. Убедиться, что PostgreSQL слушает 10.20.2.20:5432.
 sudo ss -lntp
-# 4. Прочитать настройку БД от postgres: SHOW password_encryption;
+# 4. Запустить psql от пользователя ОС postgres и выполнить SQL ниже, чтобы проверить способ хранения сведений о паролях.
 sudo -u postgres psql -X -d postgres -c "SHOW password_encryption;"
-# 5. Найти ошибки HBA; в норме 0 строк.
+# 5. Запустить psql от пользователя ОС postgres и выполнить SQL ниже для проверки ошибок в pg_hba.conf. В норме 0 строк.
 sudo -u postgres psql -X -d postgres -c \
   "SELECT line_number,error FROM pg_hba_file_rules WHERE error IS NOT NULL;"
 ```

@@ -1,5 +1,9 @@
 # D12 P/M教材の確認範囲
 
+## P3.4のSQL実行コメント（2026-11-30）
+
+手順4・5のコメントを、OSユーザーpostgresでpsqlを起動し、SQLを実行してパスワード情報の保存方式・pg_hba.confの設定エラーを確認する説明へ変更しました。コマンド・SQL・採点条件は不変です。日本語・ロシア語・ウズベク語の生成元、個別/統合Markdown、HTML、PDF、配布ZIPを同期。[今回の資料確認](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/validation-2026-11-30-p3-sql-comments.public.json)を参照してください。実機操作は行っていません。
+
 ## P3の設定編集と変更前・変更後の画面（2026-11-30）
 
 P3.2のバックアップ・nanoのコマンドに番号付きコメントを追加し、Connection Settingsの待受IP・ポート、Authenticationのpassword_encryptionを別々に説明しました。提供された画面画像4枚と、最新のscram-sha-256修正済みHBA画像を含む比較画像2枚を追加しています。
