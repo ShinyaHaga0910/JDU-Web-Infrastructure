@@ -175,12 +175,12 @@ JDU WEB-02 mission: independent HTTP delivery.
 | 1 | PostgreSQL 16/main работает (active). |
 | 2 | Настройки 16/main, стандартный data directory и socket/peer для OS postgres корректны. |
 | 3 | PostgreSQL слушает 10.20.2.20:5432. |
-| 4 | Владельцем БД и schema public является соответствующая setup-role. |
-| 5 | Runtime LOGIN; нет superuser/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS и повышающих membership. Setup LOGIN при сборке или NOLOGIN после неё. |
-| 6 | HBA допускает SCRAM лишь для перечисленных DB/role с Web /32, без широких разрешений. |
-| 7 | Новый аутентифицированный SELECT с Web возвращает нужные DB/user/значение; P по IP, M через обычный DNS. |
-| 8 | Один неверный пароль явно отклонён в том же запуске, где правильный работает. |
-| 9 | С Web запрещены postgres-role, посторонняя DB и чужой profile; ещё не созданная practice DB не обязательна. |
+| 4 | Владелец базы jdu_catalog и её схемы public - catalog_setup. |
+| 5 | Роль БД catalog_app допускает вход. У catalog_setup и catalog_app нет прав администратора и повышения прав через другие роли. |
+| 6 | pg_hba.conf разрешает с Web-сервера (10.20.1.20) подключения к jdu_catalog ролей catalog_setup и catalog_app с scram-sha-256. |
+| 7 | С Web-сервера доступно подключение к db.lab.test ролью БД catalog_app; SELECT возвращает базу jdu_catalog, роль catalog_app и значение 1. |
+| 8 | С Web-сервера подключение к jdu_catalog ролью catalog_app с правильным паролем успешно, с неверным паролем - отклонено. |
+| 9 | С Web-сервера отклоняются подключения ролью БД postgres, к административной базе postgres и к другой базе jdu_catalog_practice. |
 
 ### Проверка и отправка
 

@@ -143,3 +143,5 @@ for _lang in ('ja', 'ru', 'uz'):
     for _cid in CHECKS:
         if _cid.startswith('WEB03_'):
             CHECKS[_cid][_lang] = _http_labels[_lang][_cid]
+        if _cid.startswith('WEB05_'):
+            CHECKS[_cid][_lang] = _http_labels[_lang][_cid]

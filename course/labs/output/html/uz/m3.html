@@ -72,27 +72,27 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>4</td>
-<td>DB va public schema egasi tegishli setup role.</td>
+<td>jdu_catalog bazasi va uning public schema egasi - catalog_setup.</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Runtime LOGIN; superuser/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS va huquq oshiruvchi membership yo‘q. Setup qurishda LOGIN yoki tugagach NOLOGIN.</td>
+<td>catalog_app DB roli bilan kirish mumkin. catalog_setup va catalog_app da administrator huquqi va boshqa rollar orqali huquq oshirish imkoniyati yo‘q.</td>
 </tr>
 <tr>
 <td>6</td>
-<td>HBA faqat ko‘rsatilgan DB/role va Web /32 uchun SCRAM ga ruxsat beradi; keng ruxsat yo‘q.</td>
+<td>pg_hba.conf Web serverdan (10.20.1.20) jdu_catalog bazasiga catalog_setup va catalog_app rollari bilan scram-sha-256 orqali ulanishga ruxsat beradi.</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Web dan yangi autentifikatsiyali SELECT kerakli DB/user/qiymatni qaytaradi; P IP bilan, M odatiy DNS orqali.</td>
+<td>Web serverdan db.lab.test ga catalog_app DB roli bilan ulanish mumkin; SELECT natijasida jdu_catalog bazasi, catalog_app roli va 1 qiymati qaytadi.</td>
 </tr>
 <tr>
 <td>8</td>
-<td>To‘g‘ri parol ishlagan ayni tekshiruvda bitta noto‘g‘ri parol aniq rad etiladi.</td>
+<td>Web serverdan jdu_catalog bazasiga catalog_app rolining to‘g‘ri paroli bilan ulanish ishlaydi, noto‘g‘ri parol bilan ulanish rad etiladi.</td>
 </tr>
 <tr>
 <td>9</td>
-<td>Web dan postgres role, begona DB va boshqa profile taqiqlangan; hali yaratilmagan practice DB majburiy emas.</td>
+<td>Web serverdan postgres DB roli, postgres boshqaruv bazasi va boshqa jdu_catalog_practice bazasiga ulanish rad etiladi.</td>
 </tr>
 </tbody>
 </table>

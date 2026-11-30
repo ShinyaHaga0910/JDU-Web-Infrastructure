@@ -302,39 +302,39 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <tbody>
 <tr>
 <td>1</td>
-<td>DBサーバーでPostgreSQLの <code>16/main</code> が動作している。</td>
+<td>PostgreSQL16/mainがactiveである。</td>
 </tr>
 <tr>
 <td>2</td>
-<td><code>16/main</code> が標準のデータ保存先を使い、サーバー内ではOSユーザー <code>postgres</code> がローカル接続して管理できる。</td>
+<td>16/mainの設定・標準data directory・postgres/socket peer管理が妥当である。</td>
 </tr>
 <tr>
 <td>3</td>
-<td>PostgreSQLが <code>10.20.2.20:5432</code> で接続を待ち受けている。</td>
+<td>10.20.2.20:5432で待ち受ける。</td>
 </tr>
 <tr>
 <td>4</td>
-<td>課題用DBとその <code>public</code> スキーマの所有者が <code>catalog_setup</code> になっている。</td>
+<td>データベース jdu_catalog と、その public スキーマの所有者が catalog_setup になっている。</td>
 </tr>
 <tr>
 <td>5</td>
-<td><code>catalog_app</code> はログインできる。両ロールに管理者権限や、ロールの所属を通じた権限昇格がない。</td>
+<td>DBロール catalog_app でログインできる。catalog_setup と catalog_app に管理者権限や、他のロールを通じた権限昇格がない。</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Webサーバーから課題用DBと指定ロールへの接続だけを、SCRAM認証で許可する。</td>
+<td>pg_hba.confで、Webサーバー（10.20.1.20）から jdu_catalog への catalog_setup・catalog_app の接続を、scram-sha-256で許可する。</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Webサーバーから <code>db.lab.test</code> に <code>catalog_app</code> で接続し、課題用DBで指定のSELECTが成功する。</td>
+<td>Webサーバーから db.lab.test にDBロール catalog_app で接続でき、SELECTの結果がデータベース jdu_catalog、接続ロール catalog_app、値 1 になる。</td>
 </tr>
 <tr>
 <td>8</td>
-<td>正しいパスワードで接続でき、誤ったパスワードは拒否される。</td>
+<td>Webサーバーから jdu_catalog へ catalog_app の正しいパスワードで接続でき、誤ったパスワードでの接続は拒否される。</td>
 </tr>
 <tr>
 <td>9</td>
-<td>Webサーバーから許可外のデータベースやロールで接続しようとすると拒否される。</td>
+<td>Webサーバーから、DBロール postgres、管理用データベース postgres、別のデータベース jdu_catalog_practice への接続が拒否される。</td>
 </tr>
 </tbody>
 </table>

@@ -314,27 +314,27 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>4</td>
-<td>Владельцем БД и schema public является соответствующая setup-role.</td>
+<td>Владелец базы jdu_catalog и её схемы public - catalog_setup.</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Runtime LOGIN; нет superuser/CREATEDB/CREATEROLE/REPLICATION/BYPASSRLS и повышающих membership. Setup LOGIN при сборке или NOLOGIN после неё.</td>
+<td>Роль БД catalog_app допускает вход. У catalog_setup и catalog_app нет прав администратора и повышения прав через другие роли.</td>
 </tr>
 <tr>
 <td>6</td>
-<td>HBA допускает SCRAM лишь для перечисленных DB/role с Web /32, без широких разрешений.</td>
+<td>pg_hba.conf разрешает с Web-сервера (10.20.1.20) подключения к jdu_catalog ролей catalog_setup и catalog_app с scram-sha-256.</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Новый аутентифицированный SELECT с Web возвращает нужные DB/user/значение; P по IP, M через обычный DNS.</td>
+<td>С Web-сервера доступно подключение к db.lab.test ролью БД catalog_app; SELECT возвращает базу jdu_catalog, роль catalog_app и значение 1.</td>
 </tr>
 <tr>
 <td>8</td>
-<td>Один неверный пароль явно отклонён в том же запуске, где правильный работает.</td>
+<td>С Web-сервера подключение к jdu_catalog ролью catalog_app с правильным паролем успешно, с неверным паролем - отклонено.</td>
 </tr>
 <tr>
 <td>9</td>
-<td>С Web запрещены postgres-role, посторонняя DB и чужой profile; ещё не созданная practice DB не обязательна.</td>
+<td>С Web-сервера отклоняются подключения ролью БД postgres, к административной базе postgres и к другой базе jdu_catalog_practice.</td>
 </tr>
 </tbody>
 </table>

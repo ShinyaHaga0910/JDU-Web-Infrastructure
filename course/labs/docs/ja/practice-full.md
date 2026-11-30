@@ -1145,7 +1145,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 
 WebサーバーのSSM端末：ssm-user
 
-コマンドを実行し、`catalog_practice_app` に設定したパスワードを2回入力する。入力は画面に表示されず、採点で接続を確認できるようWebサーバーの保護されたファイルに保存される。自分のPCの採点ページでP3を確認する。
+コマンドを実行し、P3.6でDBロール `catalog_practice_app` に設定したものと同じパスワードを2回入力する。ここで新しいパスワードを決めるのではない。入力は画面に表示されず、採点で接続を確認できるようWebサーバーの保護されたファイルに保存される。採点では、保存したパスワードでWebサーバーからDBへの接続が成功することを確認する。その後、誤ったパスワードやDBロール `postgres`、許可していないDBへの接続が拒否されるかを自動で確認する。拒否の設定はP3.3の `pg_hba.conf` に記載している。自分のPCの採点ページでP3を確認する。
 
 ![Webサーバーの端末でP3.6の既存パスワードを入力し、database_secret.pyがWeb内のroot専用ファイルへ保存する。DB側のパスワードを設定する作業はP3.6で行っている。](../../assets/ja/p3-step-8.png)
 

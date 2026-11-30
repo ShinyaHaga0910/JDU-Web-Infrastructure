@@ -12,6 +12,18 @@ const value={operation:'start',task_id:'M1',job_id:'11111111-1111-4111-8111-1111
 const headers={cookie,origin:env.PUBLIC_ORIGIN,'content-type':'application/x-www-form-urlencoded'};
 const credentials={env,verify:async t=>{if(t!==token)throw Error();return{sub:'1234567890'};},sessions:{check:async s=>s===session}};
 const request=(path,options={})=>new Request(env.PUBLIC_ORIGIN+path,{headers:{cookie},...options});
+
+test('DB criteria identify the exact database, role and connection instead of P/M shorthand',()=>{
+  const labels=JSON.parse(readFileSync(new URL('./check-labels.json',import.meta.url),'utf8'));
+  for(const lang of ['ja','ru','uz']) {
+    assert.match(labels[lang].WEB05_WEB_SQL_P4,/10\.20\.2\.20/);
+    assert.match(labels[lang].WEB05_WEB_SQL_P4,/jdu_catalog_practice/);
+    assert.match(labels[lang].WEB05_WEB_SQL_P4,/catalog_practice_app/);
+    assert.match(labels[lang].WEB05_WEB_SQL_M4,/db\.lab\.test/);
+    assert.match(labels[lang].WEB05_WRONG_TARGET_DENIED_P4,/postgres/);
+    assert.match(labels[lang].WEB05_BAD_PASSWORD_DENIED_P4,/catalog_practice_app/);
+  }
+});
 test('legacy practice list and detail retain their old score projection',()=>{
   const grade={raw_earned:5,raw_maximum:64,selected:{P0:{raw_earned:1},M0:{raw_earned:4}},
     current:{P1:{raw_earned:3,raw_maximum:8,evaluable:false}}};
