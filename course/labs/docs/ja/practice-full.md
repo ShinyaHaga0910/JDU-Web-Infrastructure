@@ -531,18 +531,20 @@ Web自身では200、踏み台からは接続失敗。本文を作り直す前�
 
 DNSサーバーのSSM端末：ssm-user
 
-DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。続けて、編集する設定ファイル2つの控えを作る。
+DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。設定に失敗したときに元へ戻せるよう、編集する設定ファイル2つのバックアップを作る。
+
+![DNSサーバーにBINDを導入し、3つの設定ファイルを用意する。](../../assets/ja/p2-step-1.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
 # 1. 配布サーバーのパッケージ一覧を更新する。
 sudo apt-get update
-# 2. 配布サーバーから bind9 bind9-utils と、動作に必要なパッケージをインストールする。
+# 2. 配布サーバーから bind9 bind9-utils をインストールする。
 sudo apt-get install bind9 bind9-utils
-# 3. 元ファイルを控えへコピーする。既存の控えは上書きしない。
+# 3. 設定に失敗したときに元へ戻せるよう、設定ファイルのバックアップを作る。
 sudo cp -an /etc/bind/named.conf.options /etc/bind/named.conf.options.before-p2
-# 4. 元ファイルを控えへコピーする。既存の控えは上書きしない。
+# 4. 設定に失敗したときに元へ戻せるよう、設定ファイルのバックアップを作る。
 sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 ```
 
@@ -606,6 +608,7 @@ DNSサーバーのSSM端末：ssm-user
 既存の `named.conf.local` の末尾に次のブロックを追加する。`lab.test` のブロックが既にあれば、そのブロックを編集する。
 
 ```bash
+# 1. ゾーンファイルの保存先を指定するため、named.conf.localを開く。
 sudo nano /etc/bind/named.conf.local
 ```
 
@@ -620,11 +623,16 @@ zone "lab.test" {
 };
 ```
 
+`zone "lab.test"` は、このDNSサーバーが扱う名前の範囲を指定する。`type primary` は、名前とIPの登録内容をこのサーバーが保持する設定である。`file` は、その登録内容を保存するゾーンファイルのパスを指定する。`allow-transfer` と `allow-update` の `none` は、それぞれゾーン全体の転送と外部からの自動更新を許可しない設定である。
+
 nanoで `/etc/bind/zones/db.lab.test` を開き、下の設定を入力して保存する。
 
 ```bash
+# 2. ゾーンファイルを保存するディレクトリを作る。
 sudo mkdir -p /etc/bind/zones
+# 3. BINDがディレクトリへアクセスできるよう、権限を0755にする。
 sudo chmod 0755 /etc/bind/zones
+# 4. 名前とIPを登録するゾーンファイルを開く。
 sudo nano /etc/bind/zones/db.lab.test
 ```
 
@@ -640,13 +648,22 @@ guide IN A 10.20.1.20
 practice-db IN A 10.20.2.20
 ```
 
+このファイルには、`lab.test` の管理情報と、名前に対応するIPアドレスを記載した。`guide` は `guide.lab.test`、`practice-db` は `practice-db.lab.test` として扱われる。
+
+| 記載した項目 | 設定した内容 |
+| --- | --- |
+| `$TTL 300` | 回答をキャッシュして再利用できる時間を300秒にする |
+| `@ IN SOA ...` | `lab.test` の管理情報。`dns.lab.test.` はDNSサーバー名、`hostmaster.lab.test.` は管理者の連絡先 `hostmaster@lab.test` を表す |
+| `2026102301` | ゾーンの更新を区別するシリアル番号。レコードを変更したら、現在の値より大きい番号へ更新する |
+| `@ IN NS dns.lab.test.` | このゾーンを扱うDNSサーバーを指定する |
+| `dns IN A 10.20.2.10` | `dns.lab.test` をDNSサーバーの内部IPに対応させる |
+| `guide IN A 10.20.1.20` | `guide.lab.test` をWebサーバーの内部IPに対応させる |
+| `practice-db IN A 10.20.2.20` | `practice-db.lab.test` をDBサーバーの内部IPに対応させる |
+
 **期待する結果と読み方:**
 
 `guide.lab.test` はWebサーバーの `10.20.1.20`、`practice-db.lab.test` はDBサーバーの `10.20.2.20` に対応する。
 
-**うまくいかないとき:**
-
-すでにゾーンファイルがある場合は、既存の名前を残して練習用の2件を追加する。レコードを変更するたびに、SOAのシリアル番号を現在の値より増やす。
 
 #### P2.4 BINDを起動してDNSサーバー自身から問い合わせる
 
@@ -655,6 +672,8 @@ practice-db IN A 10.20.2.20
 DNSサーバーのSSM端末：ssm-user
 
 設定とゾーンファイルにエラーがないことを確かめてからBINDを起動する。`dig` はDNSに問い合わせてレスポンスを表示するコマンド。ここでは自分自身を指す `127.0.0.1` を問い合わせ先にする。
+
+![DNSサーバー内のシェルから127.0.0.1へ問い合わせ、BINDの回答を確認する。](../../assets/ja/p2-step-4.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -691,6 +710,8 @@ dig @127.0.0.1 guide.lab.test A +tcp
 
 `@10.20.2.10` は問い合わせを受けるDNSサーバーのアドレスである。回答されるWebサーバーのIP `10.20.1.20`、DBサーバーのIP `10.20.2.20` とは役割が異なる。`dig` の `SERVER` 行で問い合わせ先、`ANSWER SECTION` のAレコードで名前に対応するIPを確認する。
 
+![踏み台・Webサーバーのdigから内部DNSへ問い合わせ、回答を受け取る。](../../assets/ja/p2-step-5.png)
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
@@ -717,6 +738,8 @@ dig @10.20.2.10 lab.test AXFR
 踏み台サーバーとWebサーバーのSSM端末
 
 踏み台サーバーとWebサーバーを1台ずつ設定する。ブラウザやアプリが名前を調べるときに使うDNSを、Ubuntu OSのNetplanで `10.20.2.10` に指定する。
+
+![踏み台・WebサーバーのNetplan設定で、それぞれのUbuntu OSが使うDNSを指定する。](../../assets/ja/p2-step-6.png)
 
 まずネットワークインターフェース名とNetplanのファイル名を調べる。
 
@@ -768,6 +791,10 @@ DHCPでIPアドレスを受け取る設定を残し、DNSに限って自動取�
 
 Netplanの設定を反映する。`resolvectl dns` で実際に使うDNSサーバーを確かめ、`getent` でUbuntu OSが名前をどう解決するかを見る。その名前を使ってP1のファイルを取得する。
 
+![踏み台のcurlとFirefoxは、それぞれDNSでIPを得てからWebサーバーへHTTPリクエストを送る。](../../assets/ja/p2-step-7.png)
+
+青はcurl、緑はFirefoxの経路である。どちらも図の1でDNSからIPを得て、2でそのIPのWebサーバーへHTTPリクエストを送る。図は踏み台側の例であり、P2.7のコマンドはWebサーバーでも実行する。
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
@@ -801,7 +828,16 @@ dig成功/getent失敗ならclient resolverを調べる。FirefoxはDoH無効の
 
 RDP内のFirefox（踏み台）
 
-P0の手順で踏み台サーバーへRDP接続する。踏み台サーバー上のFirefoxで `http://10.20.1.20/practice.txt`、次に `http://guide.lab.test/practice.txt` を開く。最後に自分のPCの採点ページでP2を確認する。
+P0の手順で踏み台サーバーへRDP接続し、デスクトップを開く。この演習では **Firefox** を使う。
+
+1. デスクトップ左上の **Applications** をクリックする。
+2. **Internet → FireFox** を選ぶ。下の赤枠が押す場所を示している。
+
+![踏み台でApplications、Internet、FireFoxの順に選んでFirefoxを起動する。](../../assets/shared/firefox-launch-menu.png)
+
+Firefoxが開いたことを確認する。既定のブラウザにするか尋ねられた場合は **Not now** を選ぶ。
+
+Firefoxで `http://10.20.1.20/practice.txt`、次に `http://guide.lab.test/practice.txt` を開く。最後に自分のPCの採点ページでP2を確認する。
 
 **期待する結果と読み方:**
 

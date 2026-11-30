@@ -25,15 +25,16 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>P2.1 Установить BIND с сервера пакетов</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DNS-сервера: ssm-user</p>
-<p>На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Сделайте копии двух файлов перед редактированием.</p>
+<p>На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Создайте резервные копии двух файлов, чтобы восстановить исходные настройки при ошибке.</p>
+<p><img src="../../../assets/ru/p2-step-1.png" alt="На DNS-сервере устанавливают BIND и подготавливают три файла конфигурации." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Обновить список пакетов с внутреннего сервера.
 sudo apt-get update
-# 2. Установить bind9 bind9-utils и обязательные зависимости с сервера пакетов.
+# 2. Установить bind9 bind9-utils с внутреннего сервера пакетов.
 sudo apt-get install bind9 bind9-utils
-# 3. Скопировать исходный файл в резервную копию, не затирая существующую.
+# 3. Создать резервную копию настроек, чтобы восстановить их при ошибке.
 sudo cp -an /etc/bind/named.conf.options /etc/bind/named.conf.options.before-p2
-# 4. Скопировать исходный файл в резервную копию, не затирая существующую.
+# 4. Создать резервную копию настроек, чтобы восстановить их при ошибке.
 sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
@@ -95,7 +96,8 @@ options {
 <p>SSM-терминал DNS-сервера: ssm-user</p>
 <p>В <code>named.conf.local</code> укажите BIND путь к файлу зоны <code>lab.test</code>. В <code>db.lab.test</code> запишите A-записи, связывающие имена с адресами IPv4.</p>
 <p>Добавьте этот блок в конец <code>named.conf.local</code>. Если блок <code>lab.test</code> уже есть, отредактируйте его.</p>
-<pre><code class="language-bash">sudo nano /etc/bind/named.conf.local
+<pre><code class="language-bash"># 1. Открыть named.conf.local, чтобы указать путь к файлу зоны.
+sudo nano /etc/bind/named.conf.local
 </code></pre>
 <p><strong>Текст для ввода в nano</strong></p>
 <pre><code class="language-text">zone &quot;lab.test&quot; {
@@ -105,9 +107,13 @@ options {
     allow-update { none; };
 };
 </code></pre>
+<p><code>zone &quot;lab.test&quot;</code> задаёт область имён этого DNS-сервера. <code>type primary</code> означает, что сервер хранит исходные записи имён и IP. <code>file</code> указывает путь к файлу этих записей. Значение <code>none</code> у <code>allow-transfer</code> запрещает передачу всей зоны, а у <code>allow-update</code> — автоматическое обновление извне.</p>
 <p>Откройте <code>/etc/bind/zones/db.lab.test</code> в nano, введите настройки ниже и сохраните файл.</p>
-<pre><code class="language-bash">sudo mkdir -p /etc/bind/zones
+<pre><code class="language-bash"># 2. Создать каталог для файла зоны.
+sudo mkdir -p /etc/bind/zones
+# 3. Задать каталогу права 0755, чтобы BIND мог к нему обращаться.
 sudo chmod 0755 /etc/bind/zones
+# 4. Открыть файл зоны для записи имён и IP.
 sudo nano /etc/bind/zones/db.lab.test
 </code></pre>
 <p><strong>Текст для ввода в nano</strong></p>
@@ -119,14 +125,52 @@ dns IN A 10.20.2.10
 guide IN A 10.20.1.20
 practice-db IN A 10.20.2.20
 </code></pre>
+<p>В файле записаны сведения о зоне <code>lab.test</code> и IP для имён. Короткие имена <code>guide</code> и <code>practice-db</code> означают <code>guide.lab.test</code> и <code>practice-db.lab.test</code>.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Запись</th>
+<th scope="col">Что настроено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$TTL 300</code></td>
+<td>Ответ можно хранить в кэше и повторно использовать 300 секунд</td>
+</tr>
+<tr>
+<td><code>@ IN SOA ...</code></td>
+<td>Сведения о зоне <code>lab.test</code>: <code>dns.lab.test.</code> — имя DNS-сервера, <code>hostmaster.lab.test.</code> — адрес администратора <code>hostmaster@lab.test</code></td>
+</tr>
+<tr>
+<td><code>2026102301</code></td>
+<td>Серийный номер версии зоны. После изменения записей увеличьте его относительно текущего значения</td>
+</tr>
+<tr>
+<td><code>@ IN NS dns.lab.test.</code></td>
+<td>DNS-сервер, обслуживающий эту зону</td>
+</tr>
+<tr>
+<td><code>dns IN A 10.20.2.10</code></td>
+<td>Имя <code>dns.lab.test</code> связано с внутренним IP DNS-сервера</td>
+</tr>
+<tr>
+<td><code>guide IN A 10.20.1.20</code></td>
+<td>Имя <code>guide.lab.test</code> связано с внутренним IP Web-сервера</td>
+</tr>
+<tr>
+<td><code>practice-db IN A 10.20.2.20</code></td>
+<td>Имя <code>practice-db.lab.test</code> связано с внутренним IP сервера БД</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p><code>guide.lab.test</code> указывает на Web <code>10.20.1.20</code>, а <code>practice-db.lab.test</code> - на DB <code>10.20.2.20</code>.</p>
-<p><strong>Если не получилось:</strong></p>
-<p>Если файл зоны уже существует, сохраните его имена и добавьте две учебные записи. При каждом изменении записей увеличивайте серийный номер SOA.</p>
 <h3>P2.4 Запустить BIND и сделать запрос с DNS-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DNS-сервера: ssm-user</p>
 <p>Проверьте конфигурацию и файл зоны, затем запустите BIND. Команда <code>dig</code> отправляет DNS-запрос и выводит ответ. Адрес <code>127.0.0.1</code> указывает на сам DNS-сервер.</p>
+<p><img src="../../../assets/ru/p2-step-4.png" alt="Из оболочки DNS-сервера обращаются к 127.0.0.1 и проверяют ответ BIND." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Проверить конфигурацию BIND и подключённые zone.
 sudo named-checkconf -z
@@ -150,6 +194,7 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p>SSM-терминалы бастиона и Web-сервера</p>
 <p>Выполните команды на обоих серверах. <code>@10.20.2.10</code> в <code>dig</code> задаёт DNS только для данного запроса. <code>AXFR</code> запрашивает передачу записей зоны целиком. Проверьте, что передача запрещена.</p>
 <p><code>@10.20.2.10</code> — адрес DNS-сервера, которому отправляют запрос. IP Web-сервера <code>10.20.1.20</code> и БД <code>10.20.2.20</code> возвращаются в ответах и выполняют другую роль. Строка <code>SERVER</code> показывает адрес DNS, а A-запись в <code>ANSWER SECTION</code> — IP запрошенного имени.</p>
+<p><img src="../../../assets/ru/p2-step-5.png" alt="dig на бастионе и Web-сервере отправляет запросы внутреннему DNS и получает ответы." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Запросить guide.lab.test по UDP 53 и прочитать ответ.
 dig @10.20.2.10 guide.lab.test A
@@ -168,6 +213,7 @@ dig @10.20.2.10 lab.test AXFR
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминалы бастиона и Web-сервера</p>
 <p>Настройте бастион и Web-сервер по одному. В Netplan укажите <code>10.20.2.10</code> как DNS, которым Ubuntu пользуется для браузера и приложений.</p>
+<p><img src="../../../assets/ru/p2-step-6.png" alt="В Netplan бастиона и Web-сервера задают DNS для соответствующей Ubuntu OS." width="1040" height="680" loading="lazy"></p>
 <p>Сначала найдите имя сетевого интерфейса и имя файла Netplan.</p>
 <pre><code class="language-bash">ip -br link
 ls /etc/netplan
@@ -198,6 +244,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминалы бастиона и Web-сервера</p>
 <p>Примените Netplan. В <code>resolvectl dns</code> проверьте DNS, а через <code>getent</code> - разрешение имён в Ubuntu. Затем получите файл P1 по имени.</p>
+<p><img src="../../../assets/ru/p2-step-7.png" alt="curl и Firefox на бастионе сначала получают IP через DNS, затем отправляют HTTP-запрос Web-серверу." width="1040" height="680" loading="lazy"></p>
+<p>Синий маршрут относится к curl, зелёный — к Firefox. На этапе 1 оба получают IP через DNS, на этапе 2 отправляют HTTP-запрос Web-серверу по этому IP. На рисунке показан бастион; команды P2.7 выполните также на Web-сервере.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Сгенерировать конфигурацию netplan и проверить YAML перед применением.
 sudo netplan generate
@@ -221,7 +269,14 @@ curl -i http://guide.lab.test/practice.txt
 <h3>P2.8 Проверить страницу в браузере бастиона</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>Firefox на рабочем столе бастиона через RDP</p>
-<p>Подключитесь к бастиону по RDP как в P0. В его Firefox откройте <code>http://10.20.1.20/practice.txt</code>, затем <code>http://guide.lab.test/practice.txt</code>. На своём компьютере запустите проверку P2 на странице оценок.</p>
+<p>Подключитесь к бастиону по RDP как в P0 и откройте рабочий стол. В этой работе используйте <strong>Firefox</strong>.</p>
+<ol>
+<li>Нажмите <strong>Applications</strong> в левом верхнем углу рабочего стола.</li>
+<li>Выберите <strong>Internet → FireFox</strong>. Красные рамки показывают нужные пункты.</li>
+</ol>
+<p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Запуск Firefox на бастионе через Applications, Internet и FireFox." width="840" height="660" loading="lazy"></p>
+<p>Убедитесь, что Firefox открылся. Если предлагается сделать его браузером по умолчанию, нажмите <strong>Not now</strong>.</p>
+<p>В Firefox откройте <code>http://10.20.1.20/practice.txt</code>, затем <code>http://guide.lab.test/practice.txt</code>. На своём компьютере запустите проверку P2 на странице оценок.</p>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>По обоим адресам видно <code>JDU WEB-02 practice: HTTP response verified.</code> На странице оценок отображаются 13 критериев P2.</p>
 <h2 id="section-3">Пример чтения вывода (не вводить)</h2>

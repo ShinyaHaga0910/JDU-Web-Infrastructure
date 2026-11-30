@@ -30,6 +30,14 @@ P0〜P5・M0〜M5の全説明資料を確認し、残っていたP2・P4の推�
 
 3言語のP2・M2の6図は、公開／非公開サブネットとサーバーの位置を保ち、DNSの待受とforwardersを明示しています。P2はguide.lab.test、M2はweb.lab.testでのHTTP閲覧を示しました。個別／統合Markdown・HTML・6冊のPDF・配布ZIP・生成元を同期し、IPと採点条件の一致を自動検査します。[今回の資料検査](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/validation-2026-11-27-dns-ip-audit.public.json)。設定例の実行コマンド、採点条件、稼働中AWSは変更していません。
 
+## P2の手順別図・設定説明・Firefox起動案内（2026-11-30）
+
+P2.1のコメントを、設定を誤った場合に戻すためのバックアップという目的が伝わる表現にしました。P2.3の4コマンドには通し番号と操作目的を付け、nanoへ入力する設定本文を保ったまま、ゾーン宣言・転送／更新制限・TTL・SOA・シリアル番号・NS・Aレコードの意味を説明しています。P2.3の「うまくいかないとき」は削除しました。
+
+P2.1〜P2.3、P2.4、P2.5、P2.6、P2.7〜P2.8の5種類の図を、3言語で追加しました。DNS自身への設定・サーバー内部のdig・他サーバーからのdig・各OSのDNS設定・curlとFirefoxによる名前解決後のHTTPを分けています。Firefoxの起動は、本人のウォークスルー環境で取得したApplications → Internet → FireFoxの実画面を赤枠付きで掲載しました。URL入力のスクリーンショットは追加していません。
+
+個別／統合Markdown、HTML、Practice PDF3冊、配布ZIP、生成元を同期しました。実行コマンド、設定本文、採点条件、稼働中AWSは変更していません。[今回の資料検査](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/validation-2026-11-30-p2-illustrated.public.json)。教員の目視確認・母語校閲は別途です。本人によるP2通し実施の報告を、今回の改訂後教材の追加通し試験と混同しません。
+
 ## 練習番号と課題番号の対応
 
 DB接続をP3／M3、備品管理アプリの配置をP4／M4、公開範囲と最小権限をP5／M5と表示します。P4の練習用アプリをP5で整理し、M4で課題用DBに切り替える順序です。採点処理では既存の内部IDを使うため、保存済みの成績や署名済み配布物の番号は従来どおりです。

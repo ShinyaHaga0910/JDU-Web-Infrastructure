@@ -180,6 +180,10 @@ def annotated_blocks(module, index, source, lang):
             out.append(('bash','\n'.join(parts)));parts=[];psql=True
         prefix='--' if psql else '#'
         note=explanation(command,lang)
+        if (module,index)==('P2',1) and command.startswith('sudo cp '):
+            note=T('設定に失敗したときに元へ戻せるよう、設定ファイルのバックアップを作る。',
+                   'Создать резервную копию настроек, чтобы восстановить их при ошибке.',
+                   'Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun sozlama faylining backup nusxasini yaratish.')[lang]
         if (module,index)==('P1',3) and command=='sudo ss -lntp':
             note=T('NginxがTCPの80番ポート（例 0.0.0.0:80）で待ち受けていることを確認する。',
                    'Убедиться, что Nginx слушает TCP-порт 80, например 0.0.0.0:80.',

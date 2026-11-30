@@ -27,7 +27,8 @@ from content import MODULES,LANGS
 from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, POLICY, active_registry, display_task, display_task_references, task_page
 MODULES_BY_NUMBER = {int(m["id"][1:]): m for m in MODULES}
 MODULES = [MODULES_BY_NUMBER[n] for n in ACTIVE_NUMBERS]
-from build import KIT,EXPECTED_REGISTRY,MATERIAL_REVISION
+from build import KIT,EXPECTED_REGISTRY,MATERIAL_REVISION,L
+from dns_steps import P2_STEP_DIAGRAMS
 from checks import CHECKS
 from diagrams import diagram_stem
 from command_notes import annotated_blocks,command_groups,executable_only,explanation,CONFIG_STEPS
@@ -98,10 +99,11 @@ def main():
             ok(f'{lang}_{kind}_pdf_A4',all(abs(float(p.mediabox.width)-595.276)<1 and abs(float(p.mediabox.height)-841.890)<1 for p in pdf.pages))
             ok(f'{lang}_{kind}_pdf_text',len(text)>5000 and all(display_task(prefix+str(n)) in text for n in ACTIVE_NUMBERS) and '\ufffd' not in text and '\x00' not in text)
             images=sum(sum(obj.get_object().get('/Subtype')=='/Image' for obj in p.get('/Resources',{}).get('/XObject',{}).values()) for p in pdf.pages)
-            ok(f'{lang}_{kind}_pdf_figures',images==(19 if kind=='practice' else 8))
+            ok(f'{lang}_{kind}_pdf_figures',images==(19+len(P2_STEP_DIAGRAMS)+1 if kind=='practice' else 8))
             if kind=='practice':
                 expected=sum(sum(active for active,_ in command_groups(s['code'])) for m in MODULES for i,s in enumerate(m['steps'],1) if s['code'] and (m['id'],i) not in CONFIG_STEPS)
-                ok(f'{lang}_pdf_numbered_comments',len(re.findall(r'(?:#|--) \d+\.',text))==expected)
+                # P2.3 has four shell operations surrounding two unchanged configuration blocks.
+                ok(f'{lang}_pdf_numbered_comments',len(re.findall(r'(?:#|--) \d+\.',text))==expected+4)
                 ok(f'{lang}_pdf_comment_text',re.sub(r'\s+','',explanation('id -un',lang)) in re.sub(r'\s+','',text))
     for kind in ('practice','missions'):
         normalized={lang:[(info,executable_only(source)) for info,source in code[lang,kind]] for lang in LANGS}
@@ -162,13 +164,33 @@ def main():
                 task=prefix+str(number)
                 md=(ROOT/'docs'/lang/task_page(task)).read_text(encoding='utf-8')
                 images=[c for t in parser.parse(md) for c in t.children or [] if c.type=='image']
-                expected_images={'P0': 10, 'M0': 3, 'P1': 5}.get(task, 1)
+                expected_images={'P0': 10, 'M0': 3, 'P1': 5, 'P2': 7}.get(task, 1)
                 diagram_link=f'../../assets/{lang}/{diagram_stem(task)}.png'
                 ok(f'{lang}_{task}_diagram_in_page',len(images)==expected_images
                    and images[0].attrGet('src')==diagram_link and bool(images[0].content.strip()))
                 if task=='P0':
                     ok(f'{lang}_P0_resources_already_staged','stage_resources.py' not in md and 'YOUR-INSTALLATION-DIRECTORY' not in md)
                 if task=='P2':
+                    for step in P2_STEP_DIAGRAMS:
+                        source=f'../../assets/{lang}/p2-step-{step}.png'
+                        ok(f'{lang}_P2_{step}_diagram_once',sum(c.attrGet('src')==source for c in images)==1)
+                        step_path=ROOT/'assets'/lang/f'p2-step-{step}.png'
+                        with Image.open(step_path) as img:ok(f'{lang}_P2_{step}_diagram_size',img.size==(2080,1360))
+                        labels=[t.text for t in ET.parse(step_path.with_suffix('.svg')).iter('{http://www.w3.org/2000/svg}text')]
+                        expected_labels={
+                            1: {'/etc/bind/named.conf.options','/etc/bind/named.conf.local','/etc/bind/zones/db.lab.test','10.20.2.30'},
+                            4: {'Shell / dig','BIND 9','127.0.0.1','NOERROR / 10.20.1.20'},
+                            5: {'dig','UDP + TCP 53','10.20.1.10','10.20.1.20','10.20.2.10'},
+                            6: {'/etc/netplan/*.yaml','DNS: 10.20.2.10','use-dns: false'},
+                            7: {'curl','Firefox','1 DNS / UDP + TCP 53','2 HTTP / TCP 80','guide.lab.test → 10.20.1.20'},
+                        }[step]
+                        ok(f'{lang}_P2_{step}_diagram_operation',expected_labels<=set(labels))
+                    section=re.search(r'### P2\.3 .*?(?=\n### P2\.4 )',md,re.S).group()
+                    ok(f'{lang}_P2_3_numbered_shell_commands',re.findall(r'^# (\d+)\.',section,re.M)==['1','2','3','4'])
+                    ok(f'{lang}_P2_3_explains_settings','hostmaster@lab.test' in section and '`allow-transfer`' in section
+                       and ('**'+L['trouble'][lang]+':**') not in section)
+                    ok(f'{lang}_P2_firefox_launch_only',md.count('firefox-launch-menu.png')==1
+                       and 'Applications' in md and 'Internet' in md and 'FireFox' in md)
                     options=re.search(r'```text\n(acl .*?)\n```',md,re.S).group(1)
                     addresses=lambda pattern:set(re.search(pattern,options).group(1).replace(';',' ').split())
                     ok(f'{lang}_P2_query_sources',addresses(r'acl "jdu_clients"\s*\{([^}]+)\}')=={'127.0.0.1','10.20.1.10','10.20.1.20'})

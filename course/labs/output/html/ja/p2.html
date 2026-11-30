@@ -25,15 +25,16 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>P2.1 配布サーバーからBINDをインストールする</h3>
 <p><strong>実行環境:</strong></p>
 <p>DNSサーバーのSSM端末：ssm-user</p>
-<p>DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。続けて、編集する設定ファイル2つの控えを作る。</p>
+<p>DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。設定に失敗したときに元へ戻せるよう、編集する設定ファイル2つのバックアップを作る。</p>
+<p><img src="../../../assets/ja/p2-step-1.png" alt="DNSサーバーにBINDを導入し、3つの設定ファイルを用意する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 配布サーバーのパッケージ一覧を更新する。
 sudo apt-get update
-# 2. 配布サーバーから bind9 bind9-utils と、動作に必要なパッケージをインストールする。
+# 2. 配布サーバーから bind9 bind9-utils をインストールする。
 sudo apt-get install bind9 bind9-utils
-# 3. 元ファイルを控えへコピーする。既存の控えは上書きしない。
+# 3. 設定に失敗したときに元へ戻せるよう、設定ファイルのバックアップを作る。
 sudo cp -an /etc/bind/named.conf.options /etc/bind/named.conf.options.before-p2
-# 4. 元ファイルを控えへコピーする。既存の控えは上書きしない。
+# 4. 設定に失敗したときに元へ戻せるよう、設定ファイルのバックアップを作る。
 sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
@@ -95,7 +96,8 @@ options {
 <p>DNSサーバーのSSM端末：ssm-user</p>
 <p><code>named.conf.local</code> で、<code>lab.test</code> のゾーンファイルがどこにあるかをBINDに指定する。<code>db.lab.test</code> に、一つの名前とIPv4アドレスを一組にしてAレコードを書く。</p>
 <p>既存の <code>named.conf.local</code> の末尾に次のブロックを追加する。<code>lab.test</code> のブロックが既にあれば、そのブロックを編集する。</p>
-<pre><code class="language-bash">sudo nano /etc/bind/named.conf.local
+<pre><code class="language-bash"># 1. ゾーンファイルの保存先を指定するため、named.conf.localを開く。
+sudo nano /etc/bind/named.conf.local
 </code></pre>
 <p><strong>nanoに入力する内容</strong></p>
 <pre><code class="language-text">zone &quot;lab.test&quot; {
@@ -105,9 +107,13 @@ options {
     allow-update { none; };
 };
 </code></pre>
+<p><code>zone &quot;lab.test&quot;</code> は、このDNSサーバーが扱う名前の範囲を指定する。<code>type primary</code> は、名前とIPの登録内容をこのサーバーが保持する設定である。<code>file</code> は、その登録内容を保存するゾーンファイルのパスを指定する。<code>allow-transfer</code> と <code>allow-update</code> の <code>none</code> は、それぞれゾーン全体の転送と外部からの自動更新を許可しない設定である。</p>
 <p>nanoで <code>/etc/bind/zones/db.lab.test</code> を開き、下の設定を入力して保存する。</p>
-<pre><code class="language-bash">sudo mkdir -p /etc/bind/zones
+<pre><code class="language-bash"># 2. ゾーンファイルを保存するディレクトリを作る。
+sudo mkdir -p /etc/bind/zones
+# 3. BINDがディレクトリへアクセスできるよう、権限を0755にする。
 sudo chmod 0755 /etc/bind/zones
+# 4. 名前とIPを登録するゾーンファイルを開く。
 sudo nano /etc/bind/zones/db.lab.test
 </code></pre>
 <p><strong>nanoに入力する内容</strong></p>
@@ -119,14 +125,52 @@ dns IN A 10.20.2.10
 guide IN A 10.20.1.20
 practice-db IN A 10.20.2.20
 </code></pre>
+<p>このファイルには、<code>lab.test</code> の管理情報と、名前に対応するIPアドレスを記載した。<code>guide</code> は <code>guide.lab.test</code>、<code>practice-db</code> は <code>practice-db.lab.test</code> として扱われる。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">記載した項目</th>
+<th scope="col">設定した内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$TTL 300</code></td>
+<td>回答をキャッシュして再利用できる時間を300秒にする</td>
+</tr>
+<tr>
+<td><code>@ IN SOA ...</code></td>
+<td><code>lab.test</code> の管理情報。<code>dns.lab.test.</code> はDNSサーバー名、<code>hostmaster.lab.test.</code> は管理者の連絡先 <code>hostmaster@lab.test</code> を表す</td>
+</tr>
+<tr>
+<td><code>2026102301</code></td>
+<td>ゾーンの更新を区別するシリアル番号。レコードを変更したら、現在の値より大きい番号へ更新する</td>
+</tr>
+<tr>
+<td><code>@ IN NS dns.lab.test.</code></td>
+<td>このゾーンを扱うDNSサーバーを指定する</td>
+</tr>
+<tr>
+<td><code>dns IN A 10.20.2.10</code></td>
+<td><code>dns.lab.test</code> をDNSサーバーの内部IPに対応させる</td>
+</tr>
+<tr>
+<td><code>guide IN A 10.20.1.20</code></td>
+<td><code>guide.lab.test</code> をWebサーバーの内部IPに対応させる</td>
+</tr>
+<tr>
+<td><code>practice-db IN A 10.20.2.20</code></td>
+<td><code>practice-db.lab.test</code> をDBサーバーの内部IPに対応させる</td>
+</tr>
+</tbody>
+</table>
 <p><strong>期待する結果と読み方:</strong></p>
 <p><code>guide.lab.test</code> はWebサーバーの <code>10.20.1.20</code>、<code>practice-db.lab.test</code> はDBサーバーの <code>10.20.2.20</code> に対応する。</p>
-<p><strong>うまくいかないとき:</strong></p>
-<p>すでにゾーンファイルがある場合は、既存の名前を残して練習用の2件を追加する。レコードを変更するたびに、SOAのシリアル番号を現在の値より増やす。</p>
 <h3>P2.4 BINDを起動してDNSサーバー自身から問い合わせる</h3>
 <p><strong>実行環境:</strong></p>
 <p>DNSサーバーのSSM端末：ssm-user</p>
 <p>設定とゾーンファイルにエラーがないことを確かめてからBINDを起動する。<code>dig</code> はDNSに問い合わせてレスポンスを表示するコマンド。ここでは自分自身を指す <code>127.0.0.1</code> を問い合わせ先にする。</p>
+<p><img src="../../../assets/ja/p2-step-4.png" alt="DNSサーバー内のシェルから127.0.0.1へ問い合わせ、BINDの回答を確認する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. BINDの設定と参照zoneを構文検査する。
 sudo named-checkconf -z
@@ -150,6 +194,7 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p>踏み台サーバーとWebサーバーのSSM端末</p>
 <p>両方のサーバーで実行する。<code>dig</code> の <code>@10.20.2.10</code> は、その1回の問い合わせ先を指定する。<code>AXFR</code> はゾーンのレコードをまとめて転送するための指定で、この演習では拒否されることを確かめる。</p>
 <p><code>@10.20.2.10</code> は問い合わせを受けるDNSサーバーのアドレスである。回答されるWebサーバーのIP <code>10.20.1.20</code>、DBサーバーのIP <code>10.20.2.20</code> とは役割が異なる。<code>dig</code> の <code>SERVER</code> 行で問い合わせ先、<code>ANSWER SECTION</code> のAレコードで名前に対応するIPを確認する。</p>
+<p><img src="../../../assets/ja/p2-step-5.png" alt="踏み台・Webサーバーのdigから内部DNSへ問い合わせ、回答を受け取る。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. UDP 53で guide.lab.test を問い合わせ、応答を読む。
 dig @10.20.2.10 guide.lab.test A
@@ -168,6 +213,7 @@ dig @10.20.2.10 lab.test AXFR
 <p><strong>実行環境:</strong></p>
 <p>踏み台サーバーとWebサーバーのSSM端末</p>
 <p>踏み台サーバーとWebサーバーを1台ずつ設定する。ブラウザやアプリが名前を調べるときに使うDNSを、Ubuntu OSのNetplanで <code>10.20.2.10</code> に指定する。</p>
+<p><img src="../../../assets/ja/p2-step-6.png" alt="踏み台・WebサーバーのNetplan設定で、それぞれのUbuntu OSが使うDNSを指定する。" width="1040" height="680" loading="lazy"></p>
 <p>まずネットワークインターフェース名とNetplanのファイル名を調べる。</p>
 <pre><code class="language-bash">ip -br link
 ls /etc/netplan
@@ -198,6 +244,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p><strong>実行環境:</strong></p>
 <p>踏み台サーバーとWebサーバーのSSM端末</p>
 <p>Netplanの設定を反映する。<code>resolvectl dns</code> で実際に使うDNSサーバーを確かめ、<code>getent</code> でUbuntu OSが名前をどう解決するかを見る。その名前を使ってP1のファイルを取得する。</p>
+<p><img src="../../../assets/ja/p2-step-7.png" alt="踏み台のcurlとFirefoxは、それぞれDNSでIPを得てからWebサーバーへHTTPリクエストを送る。" width="1040" height="680" loading="lazy"></p>
+<p>青はcurl、緑はFirefoxの経路である。どちらも図の1でDNSからIPを得て、2でそのIPのWebサーバーへHTTPリクエストを送る。図は踏み台側の例であり、P2.7のコマンドはWebサーバーでも実行する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. netplan YAMLから設定を生成し、適用前の構文を検査する。
 sudo netplan generate
@@ -221,7 +269,14 @@ curl -i http://guide.lab.test/practice.txt
 <h3>P2.8 踏み台サーバーのブラウザで表示を確かめる</h3>
 <p><strong>実行環境:</strong></p>
 <p>RDP内のFirefox（踏み台）</p>
-<p>P0の手順で踏み台サーバーへRDP接続する。踏み台サーバー上のFirefoxで <code>http://10.20.1.20/practice.txt</code>、次に <code>http://guide.lab.test/practice.txt</code> を開く。最後に自分のPCの採点ページでP2を確認する。</p>
+<p>P0の手順で踏み台サーバーへRDP接続し、デスクトップを開く。この演習では <strong>Firefox</strong> を使う。</p>
+<ol>
+<li>デスクトップ左上の <strong>Applications</strong> をクリックする。</li>
+<li><strong>Internet → FireFox</strong> を選ぶ。下の赤枠が押す場所を示している。</li>
+</ol>
+<p><img src="../../../assets/shared/firefox-launch-menu.png" alt="踏み台でApplications、Internet、FireFoxの順に選んでFirefoxを起動する。" width="840" height="660" loading="lazy"></p>
+<p>Firefoxが開いたことを確認する。既定のブラウザにするか尋ねられた場合は <strong>Not now</strong> を選ぶ。</p>
+<p>Firefoxで <code>http://10.20.1.20/practice.txt</code>、次に <code>http://guide.lab.test/practice.txt</code> を開く。最後に自分のPCの採点ページでP2を確認する。</p>
 <p><strong>期待する結果と読み方:</strong></p>
 <p>どちらのURLでも <code>JDU WEB-02 practice: HTTP response verified.</code> が表示される。採点ページでP2の13項目を確認できる。</p>
 <h2 id="section-3">出力の読み取り例（入力しない）</h2>

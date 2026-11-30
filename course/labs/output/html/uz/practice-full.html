@@ -394,15 +394,16 @@ JDU WEB-02 practice: HTTP response verified.
 <h4>P2.1 Paketlar serveridan BIND o‘rnatish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DNS serverning SSM terminali: ssm-user</p>
-<p>DNS serverda paketlar ro‘yxatini yangilang va BIND hamda tekshiruv vositalarini o‘rnating. Tahrirdan oldin ikkita faylni nusxalang.</p>
+<p>DNS serverda paketlar ro‘yxatini yangilang, BIND va tekshiruv vositalarini o‘rnating. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun tahrirlanadigan ikkita faylning backup nusxasini yarating.</p>
+<p><img src="../../../assets/uz/p2-step-1.png" alt="DNS serverga BIND o‘rnatiladi va uchta sozlama fayli tayyorlanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ichki serverdagi paketlar ro‘yxatini yangilash.
 sudo apt-get update
-# 2. Paketlar serveridan bind9 bind9-utils va kerakli bog‘liqliklarni o‘rnatish.
+# 2. Ichki paket serveridan bind9 bind9-utils ni o‘rnatish.
 sudo apt-get install bind9 bind9-utils
-# 3. Asl fayldan nusxa olish; mavjud nusxani ustidan yozmaslik.
+# 3. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun sozlama faylining backup nusxasini yaratish.
 sudo cp -an /etc/bind/named.conf.options /etc/bind/named.conf.options.before-p2
-# 4. Asl fayldan nusxa olish; mavjud nusxani ustidan yozmaslik.
+# 4. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun sozlama faylining backup nusxasini yaratish.
 sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
@@ -464,7 +465,8 @@ options {
 <p>DNS serverning SSM terminali: ssm-user</p>
 <p><code>named.conf.local</code> da BIND ga <code>lab.test</code> zona fayli yo‘lini ko‘rsating. <code>db.lab.test</code> da nomni IPv4 manzili bilan bog‘lovchi A yozuvlarini yozing.</p>
 <p><code>named.conf.local</code> oxiriga blokni qo‘shing. <code>lab.test</code> bloki mavjud bo‘lsa uni tahrirlang.</p>
-<pre><code class="language-bash">sudo nano /etc/bind/named.conf.local
+<pre><code class="language-bash"># 1. Zona fayli yo‘lini ko‘rsatish uchun named.conf.local ni ochish.
+sudo nano /etc/bind/named.conf.local
 </code></pre>
 <p><strong>nano da kiritiladigan matn</strong></p>
 <pre><code class="language-text">zone &quot;lab.test&quot; {
@@ -474,9 +476,13 @@ options {
     allow-update { none; };
 };
 </code></pre>
+<p><code>zone &quot;lab.test&quot;</code> ushbu DNS server boshqaradigan nomlar sohasini belgilaydi. <code>type primary</code> nom va IP yozuvlari shu serverda saqlanishini bildiradi. <code>file</code> yozuvlar saqlanadigan zona faylining yo‘lini ko‘rsatadi. <code>allow-transfer</code> va <code>allow-update</code> uchun <code>none</code> mos ravishda butun zonani uzatish va tashqaridan avtomatik yangilashga ruxsat bermaydi.</p>
 <p><code>/etc/bind/zones/db.lab.test</code> faylini nano da ochib, quyidagi sozlamani kiriting va saqlang.</p>
-<pre><code class="language-bash">sudo mkdir -p /etc/bind/zones
+<pre><code class="language-bash"># 2. Zona fayli saqlanadigan katalogni yaratish.
+sudo mkdir -p /etc/bind/zones
+# 3. BIND katalogga kira olishi uchun ruxsatni 0755 qilish.
 sudo chmod 0755 /etc/bind/zones
+# 4. Nom va IP yoziladigan zona faylini ochish.
 sudo nano /etc/bind/zones/db.lab.test
 </code></pre>
 <p><strong>nano da kiritiladigan matn</strong></p>
@@ -488,14 +494,52 @@ dns IN A 10.20.2.10
 guide IN A 10.20.1.20
 practice-db IN A 10.20.2.20
 </code></pre>
+<p>Faylga <code>lab.test</code> zonasining boshqaruv ma’lumotlari va nomlarga mos IP manzillar yozildi. Qisqa <code>guide</code> va <code>practice-db</code> nomlari <code>guide.lab.test</code> va <code>practice-db.lab.test</code> sifatida ishlatiladi.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Yozuv</th>
+<th scope="col">Kiritilgan sozlama</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$TTL 300</code></td>
+<td>Javobni cache da 300 soniya saqlab, qayta ishlatish mumkin</td>
+</tr>
+<tr>
+<td><code>@ IN SOA ...</code></td>
+<td><code>lab.test</code> zona ma’lumotlari: <code>dns.lab.test.</code> — DNS server nomi, <code>hostmaster.lab.test.</code> — administratorning <code>hostmaster@lab.test</code> manzili</td>
+</tr>
+<tr>
+<td><code>2026102301</code></td>
+<td>Zona versiyasining seriya raqami. Yozuvlar o‘zgartirilganda joriy qiymatdan kattaroq raqamga yangilang</td>
+</tr>
+<tr>
+<td><code>@ IN NS dns.lab.test.</code></td>
+<td>Ushbu zonaga xizmat ko‘rsatadigan DNS server</td>
+</tr>
+<tr>
+<td><code>dns IN A 10.20.2.10</code></td>
+<td><code>dns.lab.test</code> DNS serverning ichki IP manziliga moslanadi</td>
+</tr>
+<tr>
+<td><code>guide IN A 10.20.1.20</code></td>
+<td><code>guide.lab.test</code> Web serverning ichki IP manziliga moslanadi</td>
+</tr>
+<tr>
+<td><code>practice-db IN A 10.20.2.20</code></td>
+<td><code>practice-db.lab.test</code> DB serverning ichki IP manziliga moslanadi</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p><code>guide.lab.test</code> Web serverning <code>10.20.1.20</code>, <code>practice-db.lab.test</code> DB serverning <code>10.20.2.20</code> manziliga mos keladi.</p>
-<p><strong>Ishlamasa:</strong></p>
-<p>Zona fayli mavjud bo‘lsa, mavjud nomlarni qoldirib ikkita mashq yozuvini qo‘shing. Yozuvlar o‘zgarganda SOA seriya raqamini oshiring.</p>
 <h4>P2.4 BIND ni ishga tushirib DNS serverning o‘zidan so‘rash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DNS serverning SSM terminali: ssm-user</p>
 <p>Sozlama va zona faylini tekshirib BIND ni ishga tushiring. <code>dig</code> DNS so‘rovini yuborib javobni ko‘rsatadi. <code>127.0.0.1</code> DNS serverning o‘zini bildiradi.</p>
+<p><img src="../../../assets/uz/p2-step-4.png" alt="DNS server shell idan 127.0.0.1 ga so‘rov yuborilib, BIND javobi tekshiriladi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. BIND config va ulangan zone sintaksisini tekshirish.
 sudo named-checkconf -z
@@ -519,6 +563,7 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p>Bastion va Web serverlarining SSM terminallari</p>
 <p>Buyruqlarni ikkala serverda bajaring. <code>dig</code> dagi <code>@10.20.2.10</code> faqat shu so‘rov uchun DNS serverni tanlaydi. <code>AXFR</code> zona yozuvlarini to‘liq ko‘chirishni so‘raydi. Unga ruxsat berilmaganini tekshiring.</p>
 <p><code>@10.20.2.10</code> — so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
+<p><img src="../../../assets/uz/p2-step-5.png" alt="Bastion va Web serverlaridagi dig ichki DNS ga so‘rov yuboradi va javob oladi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. UDP 53 orqali guide.lab.test ni so‘rab javobini o‘qish.
 dig @10.20.2.10 guide.lab.test A
@@ -537,6 +582,7 @@ dig @10.20.2.10 lab.test AXFR
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Bastion va Web serverlarining SSM terminallari</p>
 <p>Bastion va Web serverlarini bittadan sozlang. Brauzer va ilovalar nomni qidirganda Ubuntu ishlatadigan DNS sifatida Netplan da <code>10.20.2.10</code> ni belgilang.</p>
+<p><img src="../../../assets/uz/p2-step-6.png" alt="Bastion va Web serverlarining Netplan sozlamasida har bir Ubuntu OS ishlatadigan DNS belgilanadi." width="1040" height="680" loading="lazy"></p>
 <p>Avval tarmoq interfeysi nomini va Netplan fayli nomini toping.</p>
 <pre><code class="language-bash">ip -br link
 ls /etc/netplan
@@ -567,6 +613,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Bastion va Web serverlarining SSM terminallari</p>
 <p>Netplan sozlamasini qo‘llang. <code>resolvectl dns</code> da DNS serverni, <code>getent</code> orqali Ubuntu nomni qanday yechishini tekshiring. So‘ng P1 faylini nom bilan oling.</p>
+<p><img src="../../../assets/uz/p2-step-7.png" alt="Bastiondagi curl va Firefox avval DNS orqali IP ni oladi, keyin Web serverga HTTP so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
+<p>Ko‘k yo‘l curl ga, yashil yo‘l Firefox ga tegishli. Har ikkalasi 1-bosqichda DNS dan IP ni oladi, 2-bosqichda shu IP dagi Web serverga HTTP so‘rov yuboradi. Diagrammada Bastion tomoni ko‘rsatilgan; P2.7 buyruqlarini Web serverda ham bajaring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Netplan YAML dan config yaratib, qo‘llashdan oldin sintaksisni tekshirish.
 sudo netplan generate
@@ -590,7 +638,14 @@ curl -i http://guide.lab.test/practice.txt
 <h4>P2.8 Sahifani Bastion brauzerida tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>RDP orqali bastiondagi Firefox</p>
-<p>P0 dagidek Bastion serveriga RDP orqali ulaning. Uning Firefox brauzerida <code>http://10.20.1.20/practice.txt</code>, keyin <code>http://guide.lab.test/practice.txt</code> ni oching. O‘z kompyuteringizdagi baholash sahifasida P2 ni tekshiring.</p>
+<p>P0 dagidek Bastion serveriga RDP orqali ulanib, desktop ni oching. Ushbu mashqda <strong>Firefox</strong> ishlating.</p>
+<ol>
+<li>Desktop ning chap yuqori burchagidagi <strong>Applications</strong> ni bosing.</li>
+<li><strong>Internet → FireFox</strong> ni tanlang. Qizil ramkalar bosiladigan joylarni ko‘rsatadi.</li>
+</ol>
+<p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Bastionda Applications, Internet va FireFox orqali Firefox ni ochish." width="840" height="660" loading="lazy"></p>
+<p>Firefox ochilganini tekshiring. Uni standart brauzer qilish taklif etilsa, <strong>Not now</strong> ni tanlang.</p>
+<p>Firefox da <code>http://10.20.1.20/practice.txt</code>, keyin <code>http://guide.lab.test/practice.txt</code> ni oching. O‘z kompyuteringizdagi baholash sahifasida P2 ni tekshiring.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>Ikkala URL da <code>JDU WEB-02 practice: HTTP response verified.</code> ko‘rinadi. Baholash sahifasida P2 ning 13 mezoni chiqadi.</p>
 <h3>Natijani o‘qish namunasi (kiritmang)</h3>

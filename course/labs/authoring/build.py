@@ -18,6 +18,7 @@ from markdown_it import MarkdownIt
 from pages import write_pages, browser_check
 from command_notes import annotated_blocks, CONFIG_STEPS
 from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS as SERVER_LABELS
+from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
 from content import LANGS, T, PLACES, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
 from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, active_registry, display_task, display_task_references, task_page
@@ -232,12 +233,26 @@ def configuration_instructions(step_id, source, lang):
             'Fayl tarkibini quyidagi sozlama bilan almashtiring. nano da Ctrl+W qidiradi, Ctrl+O va Enter saqlaydi, Ctrl+X chiqadi.'))
     if step_id == 'P2.3':
         declaration, records = source.split('\n\n; /etc/bind/zones/db.lab.test\n')
-        return (editor('/etc/bind/named.conf.local', declaration.split('\n', 1)[1], directions=T(
+        lines = (editor('/etc/bind/named.conf.local', declaration.split('\n', 1)[1], directions=T(
                     '既存の `named.conf.local` の末尾に次のブロックを追加する。`lab.test` のブロックが既にあれば、そのブロックを編集する。',
                     'Добавьте этот блок в конец `named.conf.local`. Если блок `lab.test` уже есть, отредактируйте его.',
                     '`named.conf.local` oxiriga blokni qo‘shing. `lab.test` bloki mavjud bo‘lsa uni tahrirlang.'))
+                + [ZONE_DECLARATION_NOTES[lang], '']
                 + editor('/etc/bind/zones/db.lab.test', records,
-                         ('sudo mkdir -p /etc/bind/zones', 'sudo chmod 0755 /etc/bind/zones')))
+                         ('sudo mkdir -p /etc/bind/zones', 'sudo chmod 0755 /etc/bind/zones'))
+                + [ZONE_RECORD_NOTES[lang], ''])
+        comments = {
+            'sudo nano /etc/bind/named.conf.local': T('ゾーンファイルの保存先を指定するため、named.conf.localを開く。', 'Открыть named.conf.local, чтобы указать путь к файлу зоны.', 'Zona fayli yo‘lini ko‘rsatish uchun named.conf.local ni ochish.'),
+            'sudo mkdir -p /etc/bind/zones': T('ゾーンファイルを保存するディレクトリを作る。', 'Создать каталог для файла зоны.', 'Zona fayli saqlanadigan katalogni yaratish.'),
+            'sudo chmod 0755 /etc/bind/zones': T('BINDがディレクトリへアクセスできるよう、権限を0755にする。', 'Задать каталогу права 0755, чтобы BIND мог к нему обращаться.', 'BIND katalogga kira olishi uchun ruxsatni 0755 qilish.'),
+            'sudo nano /etc/bind/zones/db.lab.test': T('名前とIPを登録するゾーンファイルを開く。', 'Открыть файл зоны для записи имён и IP.', 'Nom va IP yoziladigan zona faylini ochish.'),
+        }
+        out=[];number=0
+        for line in lines:
+            if line in comments:
+                number+=1;out.append(f'# {number}. {comments[line][lang]}')
+            out.append(line)
+        return out
     if step_id == 'P2.6':
         return [
             T('まずネットワークインターフェース名とNetplanのファイル名を調べる。',
@@ -314,6 +329,9 @@ def make_markdown(reg, lang, kind):
                     out += session_connect_guide(lang)
                 if m['id']=='P1' and i in P1_STEP_DIAGRAMS:
                     out += [f'![{P1_STEP_DIAGRAMS[i][lang]}](../../assets/{lang}/p1-step-{i}.png)', '']
+                if m['id']=='P2' and i in P2_STEP_DIAGRAMS:
+                    out += [f'![{P2_STEP_DIAGRAMS[i][lang]}](../../assets/{lang}/p2-step-{i}.png)', '']
+                    if i==7:out += [P2_ROUTE_NOTE[lang], '']
                 if step_id=='P0.3':
                     rdp_steps = list(enumerate(RDP_STEPS, 1))
                     out += illustrated_steps(lang, rdp_steps[:2])

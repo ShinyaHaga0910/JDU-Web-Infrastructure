@@ -1,4 +1,6 @@
 """Parallel JA/RU/UZ prose and shared commands for P/M handbooks. No student secrets."""
+from dns_steps import BROWSER_GUIDE
+
 LANGS = ('ja', 'ru', 'uz')
 def T(ja, ru, uz):
     return dict(zip(LANGS, (ja, ru, uz)))
@@ -146,7 +148,7 @@ m = module('P2', T('内部DNSと通常の名前解決', 'Внутренний DN
  T('BINDのzone・A record・問い合わせ制限と、client側resolverを順に構築する。', 'Последовательно настроить zone, A-записи, ACL BIND и resolver клиентов.', 'BIND zone, A record, ACL va client resolver ni ketma-ket sozlash.'),
  T('guide.lab.test→10.20.1.20、practice-db.lab.test→10.20.2.20を設定する。P1のHTTPを名前で利用する。基盤の固定IPは変えない。', 'Настройте guide.lab.test → 10.20.1.20 и practice-db.lab.test → 10.20.2.20; откройте HTTP из P1 по имени. Фиксированные IP не меняются.', 'guide.lab.test → 10.20.1.20 va practice-db.lab.test → 10.20.2.20 ni sozlang; P1 HTTP ni nom orqali oching. Asosiy IP lar o‘zgarmaydi.'))
 step(m, T("配布サーバーからBINDをインストールする", "Установить BIND с сервера пакетов", "Paketlar serveridan BIND o‘rnatish"), 'dns',
- T("DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。続けて、編集する設定ファイル2つの控えを作る。", "На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Сделайте копии двух файлов перед редактированием.", "DNS serverda paketlar ro‘yxatini yangilang va BIND hamda tekshiruv vositalarini o‘rnating. Tahrirdan oldin ikkita faylni nusxalang."),
+ T("DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。設定に失敗したときに元へ戻せるよう、編集する設定ファイル2つのバックアップを作る。", "На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Создайте резервные копии двух файлов, чтобы восстановить исходные настройки при ошибке.", "DNS serverda paketlar ro‘yxatini yangilang, BIND va tekshiruv vositalarini o‘rnating. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun tahrirlanadigan ikkita faylning backup nusxasini yarating."),
  'sudo apt-get update\nsudo apt-get install bind9 bind9-utils\nsudo cp -an /etc/bind/named.conf.options /etc/bind/named.conf.options.before-p2\nsudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2',
  T("`bind9` と `bind9-utils` がインストールされ、2つの `.before-p2` ファイルができる。", "Установлены `bind9` и `bind9-utils`, появились две копии `.before-p2`.", "`bind9` va `bind9-utils` o‘rnatiladi va ikkita `.before-p2` nusxasi yaratiladi."),
  None)
@@ -187,9 +189,7 @@ dns IN A 10.20.2.10
 guide IN A 10.20.1.20
 practice-db IN A 10.20.2.20''',
  T("`guide.lab.test` はWebサーバーの `10.20.1.20`、`practice-db.lab.test` はDBサーバーの `10.20.2.20` に対応する。", "`guide.lab.test` указывает на Web `10.20.1.20`, а `practice-db.lab.test` — на DB `10.20.2.20`.", "`guide.lab.test` Web serverning `10.20.1.20`, `practice-db.lab.test` DB serverning `10.20.2.20` manziliga mos keladi."),
- T('すでにゾーンファイルがある場合は、既存の名前を残して練習用の2件を追加する。レコードを変更するたびに、SOAのシリアル番号を現在の値より増やす。',
-   'Если файл зоны уже существует, сохраните его имена и добавьте две учебные записи. При каждом изменении записей увеличивайте серийный номер SOA.',
-   'Zona fayli mavjud bo‘lsa, mavjud nomlarni qoldirib ikkita mashq yozuvini qo‘shing. Yozuvlar o‘zgarganda SOA seriya raqamini oshiring.'))
+ None)
 step(m, T("BINDを起動してDNSサーバー自身から問い合わせる", "Запустить BIND и сделать запрос с DNS-сервера", "BIND ni ishga tushirib DNS serverning o‘zidan so‘rash"), 'dns',
  T("設定とゾーンファイルにエラーがないことを確かめてからBINDを起動する。`dig` はDNSに問い合わせてレスポンスを表示するコマンド。ここでは自分自身を指す `127.0.0.1` を問い合わせ先にする。", "Проверьте конфигурацию и файл зоны, затем запустите BIND. Команда `dig` отправляет DNS-запрос и выводит ответ. Адрес `127.0.0.1` указывает на сам DNS-сервер.", "Sozlama va zona faylini tekshirib BIND ni ishga tushiring. `dig` DNS so‘rovini yuborib javobni ko‘rsatadi. `127.0.0.1` DNS serverning o‘zini bildiradi."),
  'sudo named-checkconf -z\nsudo named-checkzone lab.test /etc/bind/zones/db.lab.test\nsudo systemctl enable named\nsudo systemctl restart named\ndig @127.0.0.1 guide.lab.test A\ndig @127.0.0.1 guide.lab.test A +tcp',
@@ -219,7 +219,7 @@ step(m, T("DNSの設定を反映して名前でページを開く", "Приме�
  T("`resolvectl dns` のDNSは `10.20.2.10`。名前はそれぞれ `10.20.1.20` と `10.20.2.20` になり、HTTP `200` と `JDU WEB-02 practice: HTTP response verified.` が返る。", "DNS в `resolvectl dns` — `10.20.2.10`. Имена дают `10.20.1.20` и `10.20.2.20`. HTTP возвращает `200` и `JDU WEB-02 practice: HTTP response verified.`", "`resolvectl dns` da `10.20.2.10` chiqadi. Nomlar `10.20.1.20` va `10.20.2.20` ga yechiladi. HTTP `200` va `JDU WEB-02 practice: HTTP response verified.` qaytadi."),
  T('dig成功/getent失敗ならclient resolverを調べる。FirefoxはDoH無効の教師設定を維持する。', 'Если dig успешен, а getent нет, проверяйте resolver клиента. Сохраняйте настройку Firefox с отключённым DoH.', 'dig o‘tib getent o‘tmasa, client resolver ini tekshiring. Firefox dagi DoH o‘chirilgan sozlamani saqlang.'))
 step(m, T("踏み台サーバーのブラウザで表示を確かめる", "Проверить страницу в браузере бастиона", "Sahifani Bastion brauzerida tekshirish"), 'gui',
- T("P0の手順で踏み台サーバーへRDP接続する。踏み台サーバー上のFirefoxで `http://10.20.1.20/practice.txt`、次に `http://guide.lab.test/practice.txt` を開く。最後に自分のPCの採点ページでP2を確認する。", "Подключитесь к бастиону по RDP как в P0. В его Firefox откройте `http://10.20.1.20/practice.txt`, затем `http://guide.lab.test/practice.txt`. На своём компьютере запустите проверку P2 на странице оценок.", "P0 dagidek Bastion serveriga RDP orqali ulaning. Uning Firefox brauzerida `http://10.20.1.20/practice.txt`, keyin `http://guide.lab.test/practice.txt` ni oching. O‘z kompyuteringizdagi baholash sahifasida P2 ni tekshiring."),
+ BROWSER_GUIDE,
  '',
  T("どちらのURLでも `JDU WEB-02 practice: HTTP response verified.` が表示される。採点ページでP2の13項目を確認できる。", "По обоим адресам видно `JDU WEB-02 practice: HTTP response verified.` На странице оценок отображаются 13 критериев P2.", "Ikkala URL da `JDU WEB-02 practice: HTTP response verified.` ko‘rinadi. Baholash sahifasida P2 ning 13 mezoni chiqadi."),
  None)

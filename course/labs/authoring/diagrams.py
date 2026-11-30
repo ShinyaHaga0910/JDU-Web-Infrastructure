@@ -337,8 +337,12 @@ def mission_diagram(s):
         s.text(840,382,'127.0.0.1:80',17,color=MUTED,center=True)
 
 def write_diagrams(root):
+    from dns_steps import draw_dns_step, P2_STEP_DIAGRAMS
     counts={}
     for lang in LANGS:
+        for step,labels in P2_STEP_DIAGRAMS.items():
+            s=Scene(lang,f'P2.{step}');draw_dns_step(s,step)
+            s.finish(root/'assets'/lang/f'p2-step-{step}',labels[lang])
         for step,labels in P1_STEP_DIAGRAMS.items():
             s=Scene(lang,f'P1.{step}')
             p1_diagram(s,step)
