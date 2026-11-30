@@ -1,31 +1,32 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="text-scale" content="scale"><title>第8章 リレーショナルDBとSQLの基本</title><style>body{margin:0;color:#193047;background:#f7f9fc;font-family:system-ui,"Noto Sans JP",sans-serif;line-height:1.9}main{max-width:52rem;margin:auto;padding:2rem 1.25rem 4rem;background:white}h1{font-size:2rem;line-height:1.5}h2{font-size:1.4rem;margin-block-start:2.25rem;border-block-end:1px solid #c5d3e0;padding-block-end:.4rem}h3{font-size:1.1rem;margin-block-start:1.75rem}p{overflow-wrap:anywhere}a{color:#165f9d}a:focus-visible{outline:3px solid #9d651a;outline-offset:3px}code{font-size:.9em;background:#edf2f7;padding:.1em .25em;overflow-wrap:anywhere}figure{margin:1.5rem 0}img{display:block;max-inline-size:100%;block-size:auto}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #b8c5d2;padding:.65rem;text-align:start;vertical-align:top}th{background:#eaf1f8}.skip{display:block;padding:.5rem 1rem}@media print{@page{size:A4;margin:18mm}body{background:white;font-size:10.4pt}main{max-width:none;padding:0}h1,h2,h3{break-after:avoid}figure, tr{break-inside:avoid}#章末解答{break-before:page}.skip{display:none}}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#edf2f7;font-size:.9rem;line-height:1.7}pre code{font-size:inherit;background:none;padding:0}h1,h2,h3{overflow-wrap:anywhere}</style></head><body><a class="skip" href="#main">本文へ</a><main id="main"><h1 id="第8章-リレーショナルdbとsqlの基本">第8章 リレーショナルDBとSQLの基本</h1>
 <h2 id="この章で分かること">この章で分かること</h2>
 <p>学校の備品管理システムでは、備品の名前、数量、保管場所、一般向けに表示するかどうかを管理する。Webサーバーが一覧ページを作るたびに、保存したデータから必要な備品を取り出せる必要がある。</p>
-<p>本章では、データベースが管理する仕事を、備品の表から考える。表、行、列、主キーを理解した後、SQLでデータを読む意味と書き換える意味を学ぶ。SQLの例は説明用の表を使い、アプリのプログラムを書く作業とは分けて扱う。</p>
+<p>本章では、データベースにデータを任せる理由から考える。DBMSとクライアントの役割、表と制約、SQLによる取得と変更を学んだ後、送金と備品の残数を例に、途中で失敗する処理や同時に実行される処理をどう扱うかを説明する。トランザクション、ロック、データの見え方を順に学び、DBが整合性を守る仕組みを理解する。</p>
 <h2 id="81-備品の情報を、まとまりとして管理する">8.1 備品の情報を、まとまりとして管理する</h2>
 <p>備品を少数だけ記録するなら、テキストファイルや表計算でも一覧を作れる。しかし複数の担当者が同時に変更し、コードの重複を防ぎ、必要な行だけを探すとなると、保存する文章だけでなく、変更の順序や値の整合性を管理する必要がある。</p>
 <p><strong>データベース</strong>（DB）は、関連するデータを整理して管理するまとまりである。<strong>リレーショナルデータベース</strong>では、データを表として扱い、必要に応じて複数の表を関連付ける。</p>
-<p>例えば、数量を数値として管理すれば、6個ある備品だけを探したり、数量を増減したりできる。備品コードに重複を許さない制約を設ければ、同じコードの別の備品を登録しようとしたときに拒否できる。DBは値を保存するだけでなく、許された操作と整合性を管理する。</p>
+<p>例えば、数量を数値として管理すれば、6個ある備品だけを探したり、数量を増減したりできる。備品コードに重複を許さない制約を設ければ、同じコードの別の備品を登録しようとしたときに拒否できる。</p>
+<p>ここでいう<strong>整合性</strong>とは、データが決めた条件に矛盾しない状態を指す。「備品コードは重複しない」「貸出可能な数量は0以上」「送金の前後で二つの口座の合計残高が変わらない」といった条件である。保存先へ値を書き込めたことだけでは、その条件を守れたとは限らない。</p>
+<p>守る条件はシステムを設計する側が決める。DBMSは、設定された制約、トランザクション、同時アクセスの制御によって、その条件を守るための機能を提供する。どのようなSQLを一つにまとめ、競合する更新をどう扱うかも設計に含まれる。</p>
 <h2 id="82-dbを管理する側と使う側">8.2 DBを管理する側と使う側</h2>
 <p><strong>DBMS</strong>（Database Management System）は、DBを管理するソフトウェアである。今回のDBサーバー上では、<strong>PostgreSQL</strong>（ポストグレスキューエル）を使う。PostgreSQLはクライアントから接続を受け、データを読む・書く処理を実行する。</p>
 <p>一つのPostgreSQLで、練習用と本課題用など複数のデータベースを管理できる。接続時には、どのデータベースを使うかも指定する。コンピューターとしてのDBサーバー、管理ソフトウェアとしてのPostgreSQL、その中の個別のデータベースを区別しよう。</p>
 <p><strong>psql</strong>（ピー・エス・キュー・エル）は、端末からPostgreSQLへ接続し、SQLを入力して結果を見るためのソフトウェアである。起動すると、実行したコンピューター上でプロセスとして動く。<a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
 <p>今回の演習では、Webサーバーの端末でpsqlを起動する。するとWebサーバー上にpsqlのプロセスが動き、別のDBサーバー上で動くPostgreSQLへ接続する。psqlの画面へ入力したSQLはPostgreSQLへ送られ、DBサーバー側でデータの取得や変更が実行される。その結果がpsqlへ返り、Webサーバーの端末に表示される。</p>
 <p>このように、相手のサービスへ接続して利用する側のソフトウェアを<strong>クライアント</strong>という。psqlはDBを利用する側、PostgreSQLはDBを管理してSQLを処理する側である。Webサーバー上の備品管理アプリも、PostgreSQLへSQLを送るときはDBのクライアントになる。</p>
-<figure><img src="../../assets/figures/ch08-fig01-dbms.png" alt="Web側のpsqlやアプリが、DBサーバー上のPostgreSQL内の対象データベースを使う関係。" width="1800" height="1120"></figure>
-<p><strong>図8-1 クライアントとDBの間で働くDBMS。</strong> 左のpsqlがSQLを送り、右のPostgreSQLが処理して結果を返す。PostgreSQLの枠の中に重ねた四角は、管理される複数のデータベースを表す。接続時に、その中から使うデータベースを選ぶ。</p>
+<p>一つのアプリにも、同時に複数の利用者からアクセスが届く。その処理では、同じDBへ複数の接続が開かれることがある。DBMSは接続ごとのSQLを受け付けるため、同じ表を読む処理と変更する処理が重なる。後半では、この重なりが起きてもデータを正しく保つ仕組みを扱う。</p>
 <h2 id="83-表、行、列、型を読む">8.3 表、行、列、型を読む</h2>
 <p>次は、説明用の<code>lesson_item</code>という表である。表を<strong>テーブル</strong>、横に並ぶ一件のデータを<strong>行</strong>、縦に並ぶ各項目を<strong>列</strong>という。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">quantity</th><th scope="col">is_public</th></tr></thead><tbody><tr><td>1</td><td>Desk</td><td>6</td><td>true</td></tr><tr><td>2</td><td>Monitor</td><td>1</td><td>false</td></tr><tr><td>3</td><td>Keyboard</td><td>4</td><td>true</td></tr></tbody></table></div>
 <p>一行が一件の備品を表す。<code>name</code>列は名前、<code>quantity</code>列は数量、<code>is_public</code>列は一般向けに表示するかどうかである。<code>true</code>と<code>false</code>は、真・偽を表す値である。</p>
 <p>列には<strong>データ型</strong>を定める。例えば、名前は文字列、数量は整数、公開区分は真偽値として扱う。値が同じ文字で見えても、数値として保存した6と、文字列として保存した&#x27;6&#x27;では、使う演算や比較の意味が異なる。<a href="https://www.postgresql.org/docs/16/tutorial-table.html">表とデータ型</a></p>
-<figure><img src="../../assets/figures/ch08-fig02-table.png" alt="備品表の一行、一列、主キーを区別する。" width="1600" height="950"></figure>
-<p><strong>図8-2 一件を表す行と、項目を表す列。</strong> idは一件を区別する手掛かりである。表の見た目の何行目かを識別子として使うわけではない。</p>
 <h2 id="84-主キーと制約で、データの整合性を保つ">8.4 主キーと制約で、データの整合性を保つ</h2>
 <p><strong>主キー</strong>は、表の中の一行を一意に区別するために選ぶ列、または列の組である。上の例ではidを使う。同じ名前の備品が複数あっても、idが違えば別の行として区別できる。主キーには重複とNULLを許さない。</p>
 <p><strong>制約</strong>は、保存する値が満たす条件である。重複しないこと、必須の値が欠けないこと、数量が許された範囲であることなどを定める。NULLは値がないことを表し、数値の0や空の文字列とは異なる。<a href="https://www.postgresql.org/docs/16/ddl-constraints.html">制約</a></p>
+<p>例えば、数量を整数にするだけでは、-1という整数も保存できる。数量を必須にする<code>NOT NULL</code>と、0以上に限定する<code>CHECK (quantity &gt;= 0)</code>を設定すれば、数量が未設定の行や、数量が負になる変更をDBMSが拒否できる。型は「どんな種類の値か」、制約は「その中でどんな値を許すか」を定める。</p>
 <p>複数の表を関連付ける場合には、別の表のキーを参照する<strong>外部キー</strong>を使える。例えば保管場所を別の表で管理し、備品側でその場所のidを参照すれば、存在しない場所への関連付けを防げる。</p>
 <p>また、番号を自動で割り当てるために<strong>シーケンス</strong>という仕組みを使う場合がある。表へ行を追加する権限と、シーケンスから番号を取得する権限は別である。自動の番号には欠番が生じる場合もあり、番号を行数の代わりとして扱わない。<a href="https://www.postgresql.org/docs/16/functions-sequence.html">シーケンス</a></p>
+<p>ただし、「数量が0以上」という制約だけで、貸出処理がすべて正しくなるわけではない。二つの貸出処理が同じ残数を読み、それぞれ貸出できると判断してしまう場合がある。複数の操作や同時アクセスの関係は、8.7以降で扱う。</p>
 <h2 id="85-sqlで、必要な列と行を取り出す">8.5 SQLで、必要な列と行を取り出す</h2>
 <p><strong>SQL</strong>（Structured Query Language）は、DBへデータの取得や変更などを伝える言語である。データを読む基本の文が<strong>SELECT</strong>である。</p>
 <p><strong>説明用SQL：公開する備品の名前と数量を取り出す。入力場所はpsql内である。</strong></p>
@@ -41,18 +42,87 @@ ORDER BY name;</code></pre>
  Keyboard |        4
 (2 rows)</code></pre>
 <p>公開区分がfalseのMonitorは結果に含まれない。結果の列は二つで、行は二件である。SQLが選ぶ列と、WHEREが選ぶ行を分けて読む。<a href="https://www.postgresql.org/docs/16/tutorial-select.html">SELECTによる取得</a></p>
-<figure><img src="../../assets/figures/ch08-fig03-select.png" alt="表全体からWHEREで行を選び、SELECTで列を選び、結果として受け取る関係。" width="1800" height="1220"></figure>
-<p><strong>図8-3 SQL文と、条件・取得結果の対応。</strong> 図の上部に、例に使うSQLを載せている。 表示順を決めたい場合はORDER BYで指定する。保存されたときの順番や、以前表示された順番が、次の結果でも保証されるとは限らない。</p>
+<figure><img src="../../assets/figures/ch08-fig01-select.png" alt="表全体からWHEREで行を選び、SELECTで列を選び、結果として受け取る関係。" width="1800" height="1220"></figure>
+<p><strong>図8-1 SQL文と、条件・取得結果の対応。</strong> 図の上部に、例に使うSQLを載せている。表示順を決めたい場合はORDER BYで指定する。保存されたときの順番や、以前表示された順番が、次の結果でも保証されるとは限らない。</p>
 <h2 id="86-sqlでデータを変更する">8.6 SQLでデータを変更する</h2>
 <p><strong>INSERT</strong>は行の追加、<strong>UPDATE</strong>は既存の行の変更、<strong>DELETE</strong>は行の削除に使う。UPDATEとDELETEでは、WHEREの条件により対象を絞る。条件を付けなければ、対象の表のすべての行が変更・削除の対象になり得る。</p>
-<p><strong>説明用SQL：idが1の数量を変更し、確定せずに取り消す例。</strong></p>
-<pre><code>BEGIN;
-UPDATE lesson_item SET quantity = 7 WHERE id = 1;
-SELECT id, name, quantity FROM lesson_item WHERE id = 1;
-ROLLBACK;</code></pre>
-<p><strong>トランザクション</strong>は、複数の処理を一つのまとまりとして扱う仕組みである。<code>BEGIN</code>で始め、<code>COMMIT</code>で確定し、確定前なら<code>ROLLBACK</code>でそのトランザクション内の変更を取り消す。この例では、同じ接続で変更後の値を見た後に取り消している。COMMIT済みの変更を、後から単にROLLBACKして戻せるという意味ではない。<a href="https://www.postgresql.org/docs/16/tutorial-transactions.html">トランザクション</a></p>
+<p><strong>説明用SQL：備品を追加し、数量を変更し、追加した備品を削除する。入力場所はpsql内。</strong></p>
+<pre><code>INSERT INTO lesson_item (id, name, quantity, is_public)
+VALUES (4, &#x27;Mouse&#x27;, 3, true);
+
+UPDATE lesson_item SET quantity = 2 WHERE id = 4;
+
+DELETE FROM lesson_item WHERE id = 4;</code></pre>
+<p><code>INSERT</code>では列名と対応する値を指定する。<code>UPDATE</code>の<code>SET</code>では変更後の値を指定し、この例ではMouseの数量を3から2にする。<code>DELETE</code>では条件に一致する行そのものを削除する。これらのSQLは、DBMSが表の制約と操作するユーザーの権限を確認したうえで実行する。</p>
 <p>実際の備品管理アプリでは、管理画面の追加・変更をアプリがSQLへつなげる。一般の一覧を見る操作と、保存した値を変更する操作は、必要なDB権限も異なる。</p>
-<h2 id="87-sqlを入力する場所と、接続の結果を読む">8.7 SQLを入力する場所と、接続の結果を読む</h2>
+<h2 id="87-トランザクションで、複数の変更を一つにまとめる">8.7 トランザクションで、複数の変更を一つにまとめる</h2>
+<h3 id="一つの仕事が、複数のsqlになる">一つの仕事が、複数のSQLになる</h3>
+<p>ここからは、仕組みを説明するために架空の口座表<code>lesson_account</code>を使う。備品管理アプリの表ではない。<code>account_id</code>は口座の主キー、<code>balance</code>は残高であり、残高には0以上という制約があるとする。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">account_id</th><th scope="col">口座</th><th scope="col">balance</th></tr></thead><tbody><tr><td>1</td><td>A</td><td>1000</td></tr><tr><td>2</td><td>B</td><td>500</td></tr></tbody></table></div>
+<p>口座Aから口座Bへ100を送金するには、Aの残高を100減らす変更と、Bの残高を100増やす変更が必要になる。Aを900にした直後、Bを増やす前に処理が失敗したら、合計残高は1500から1400へ減ってしまう。二つのSQLをそれぞれ確定すると、片方だけが残る可能性がある。</p>
+<p><strong>トランザクション</strong>は、一つの仕事を構成するDBの操作をまとめ、変更をすべて確定するか、そのまとまりの変更をすべて取り消すかを扱う単位である。送金では、二つの残高変更を一つのトランザクションに含める。</p>
+<h3 id="begin、commit、rollbackの役割">BEGIN、COMMIT、ROLLBACKの役割</h3>
+<p><strong>説明用SQL：同じDB接続で、二つの更新を一つの送金として確定する。</strong></p>
+<pre><code>BEGIN;
+UPDATE lesson_account SET balance = balance - 100 WHERE account_id = 1;
+UPDATE lesson_account SET balance = balance + 100 WHERE account_id = 2;
+COMMIT;</code></pre>
+<p><code>BEGIN</code>はトランザクションを開始する。二つの<code>UPDATE</code>を実行しただけでは、このまとまりの変更はまだ確定していない。同じ接続からは変更後の値を読めるが、他の接続から未確定の残高を読むことはできない。<code>COMMIT</code>が成功すると、Aが900、Bが600という変更が一つのまとまりとして確定する。</p>
+<p>途中でSQLがエラーになった場合や、処理を取り消すと判断した場合は、<code>COMMIT</code>の代わりに<code>ROLLBACK</code>を実行する。すると、このトランザクションによる表の変更は取り消される。Aだけを減らした後で取り消しても、Aは1000、Bは500という開始前の状態に戻る。接続が確定前に切れた場合も、その接続の未確定の変更は取り消される。<a href="https://www.postgresql.org/docs/16/tutorial-transactions.html">トランザクションの開始・確定・取消</a></p>
+<figure><img src="../../assets/figures/ch08-fig02-transaction.png" alt="二つの残高変更をトランザクション内で行い、COMMITなら両方を確定し、ROLLBACKなら両方を取り消す流れ。" width="1800" height="1080"></figure>
+<p><strong>図8-2 送金の二つの更新を、一つの単位で確定・取消する。</strong> 枠内のSQLは同じ接続で実行する。二つの更新の片方だけを確定させないために、トランザクションの範囲を決める。</p>
+<p><code>COMMIT</code>が成功した後に<code>ROLLBACK</code>を実行しても、確定済みの送金は元に戻らない。取り消したい場合は、逆向きの送金など、業務に沿った別の処理が必要になる。また、DBの取消だけで、すでに渡した現金や送信済みのメールまで取り消せるわけではない。</p>
+<p>PostgreSQLでは、SQLを一つ実行する場合もトランザクションの中で処理される。psqlの標準的な自動確定の状態では、<code>BEGIN</code>を指定しないSQLは、一文ごとに成功時に確定する。複数のSQLをまとめたいときは、その開始と終了を明確にする必要がある。</p>
+<p>備品管理でも、残数を減らす変更と貸出記録の追加を一つにまとめれば、記録の追加が失敗したのに残数だけが減る状態を防げる。これは構成の考え方の例であり、今回の提供アプリに貸出機能があるという意味ではない。</p>
+<h2 id="88-同じデータへの同時アクセスで、何が起きるか">8.8 同じデータへの同時アクセスで、何が起きるか</h2>
+<p>トランザクションで複数のSQLをまとめても、同時に実行される別の処理との競合を、すべて自動で防げるとは限らない。ここでは送金の例と分け、残高1000の一つの口座に対して、二つの接続がそれぞれ700の出金を処理しようとする場合を考える。</p>
+<p>アプリが残高を読み、自分で引き算し、計算した結果をDBへ書き戻す方法では、次の順序が起こり得る。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">順序</th><th scope="col">接続Aの処理</th><th scope="col">接続Bの処理</th></tr></thead><tbody><tr><td>1</td><td>残高1000を読む</td><td></td></tr><tr><td>2</td><td></td><td>同じ残高1000を読む</td></tr><tr><td>3</td><td>700を引いた300を計算する</td><td>700を引いた300を計算する</td></tr><tr><td>4</td><td>残高を300に更新して確定する</td><td></td></tr><tr><td>5</td><td></td><td>古い1000から計算した300を更新値として書き、確定する</td></tr></tbody></table></div>
+<p>最終的な残高は300であり、0以上という制約にも違反していない。しかし、アプリが両方の出金を成功として扱うと、1400を出金したのに700しか減っていない。このように、先の更新の効果が後の書き込みで失われる問題を<strong>更新の消失</strong>という。</p>
+<p>接続Bの書き込みを接続Aの後に実行するだけでは、解決しない。Bが書こうとしている300は、Aの確定前に読んだ1000から計算した値だからである。読み取りと判断も含めて調整するか、DB内で現在の残高を条件付きで更新する必要がある。</p>
+<p>備品でも同じ問題が起きる。残り1台のMonitorを二つの処理が読み、どちらも「貸出可能」と判断して残数0を書き戻すと、保存された数量が負にならなくても、1台しかない備品を2台貸せると扱ってしまう。</p>
+<h2 id="89-ロックで、競合する更新を調整する">8.9 ロックで、競合する更新を調整する</h2>
+<h3 id="更新対象の行を、誰が変更しているかを管理する">更新対象の行を、誰が変更しているかを管理する</h3>
+<p><strong>ロック</strong>は、同じデータに対する競合する操作をDBMSが調整するための仕組みである。例えば、接続Aがある行を更新し、そのトランザクションをまだ終了していない間、接続Bが同じ行を更新しようとすると、Bは通常、Aが確定または取消するまで待つ。PostgreSQLの<code>UPDATE</code>は、必要な行のロックを自動で取得する。</p>
+<p>ここで待つ対象は、競合する操作である。DB全体を一列に並べ、すべての要求を到着順に実行するという意味ではない。別の行への更新などは並行して進められる。通常の行更新と行ロックの関係を理解することが、まず必要になる。<a href="https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS">PostgreSQLの行ロック</a></p>
+<h3 id="方法1：残高の条件と減算を、一つのupdateにする">方法1：残高の条件と減算を、一つのUPDATEにする</h3>
+<p>先ほどの出金なら、アプリで計算した300を書き戻す代わりに、DBへ次のSQLを送る方法がある。</p>
+<pre><code>UPDATE lesson_account
+SET balance = balance - 700
+WHERE account_id = 1 AND balance &gt;= 700
+RETURNING balance;</code></pre>
+<p><code>balance &gt;= 700</code>は「残高が700以上なら更新する」という条件であり、<code>balance - 700</code>はDB側で扱う残高から700を引く指定である。<code>RETURNING balance</code>は、実際に更新した行の変更後の残高を返す。<a href="https://www.postgresql.org/docs/16/sql-update.html">UPDATEとRETURNING</a></p>
+<p>PostgreSQLの標準の分離レベルで、同じ口座にこのSQLが二つ届いた場合を考える。一方が先に行を更新している間、もう一方は待つ。先の処理が残高を300にして確定すると、後の処理は更新後の行で条件をもう一度判定する。300は700以上ではないため、後の処理では行を更新しない。<a href="https://www.postgresql.org/docs/16/transaction-iso.html#XACT-READ-COMMITTED">競合するUPDATEでの条件の再判定</a></p>
+<p>この場合、先の処理は300を返す。後の処理は返す行がなく、psqlでは更新件数が<code>UPDATE 0</code>になる。<strong>アプリは更新できた件数を確認し、0件なら出金成功として扱わない必要がある。</strong> 条件に合う行がなかったことは、それ自体ではSQLのエラーにならない。</p>
+<p>備品の残数でも、<code>quantity = quantity - 1</code>という変更と<code>quantity &gt;= 1</code>という条件を同じ<code>UPDATE</code>へ含める考え方を使える。貸出記録の追加も必要なら、その更新と追加を8.7の一つのトランザクションにまとめる。</p>
+<h3 id="方法2：行をロックして読んでから、判断・更新する">方法2：行をロックして読んでから、判断・更新する</h3>
+<p>複数の値を読み、アプリで判断してから更新する必要がある場合は、更新予定の行をロックして読む方法がある。ここでも残高1000から始める、方法1とは別の例として考える。</p>
+<p><strong>説明用SQL：残高を確認している間、同じ行への競合する更新を待たせる。</strong></p>
+<pre><code>BEGIN;
+SELECT balance FROM lesson_account WHERE account_id = 1 FOR UPDATE;</code></pre>
+<p><code>FOR UPDATE</code>を付けると、選んだ行を更新用にロックして読む。接続Aが1000を読み、ロックを保持している間、接続Bが同じ行を<code>FOR UPDATE</code>で読もうとすると待つ。Aは700を出金できると判断し、同じ接続で更新して確定する。</p>
+<pre><code>UPDATE lesson_account SET balance = balance - 700 WHERE account_id = 1;
+COMMIT;</code></pre>
+<p>Aが確定するとロックが解放され、待っていたBが読み取りを進められる。標準の分離レベルでは、Bが受け取る残高は更新後の300である。Bの処理は700を出金できないと判断し、更新せず<code>ROLLBACK</code>で終了する。</p>
+<figure><img src="../../assets/figures/ch08-fig03-row-lock.png" alt="二つのDB接続が同じ口座行を更新用に読み、先の接続の確定まで後の接続が待ち、その後に残高300を読む流れ。" width="1800" height="1450"></figure>
+<p><strong>図8-3 ロックを取って読むことで、判断に使う残高も調整する。</strong> 左右は、1台のWebサーバーで開いた二つのDB接続を表す。図は接続Aが先に行をロックした場合を示す。縦方向が時間の進行であり、Bの読み取りはAの確定後に再開する。</p>
+<p>同じ接続・同じトランザクションの中で、読み取り、判断、更新を行うことが大切である。ロックを取って読んだ直後に確定してしまい、その後で判断・更新したのでは、その間の競合を防げない。また、<code>BEGIN</code>を付けただけの通常の<code>SELECT</code>は、<code>SELECT ... FOR UPDATE</code>と同じ行ロックを取る指定にはならない。</p>
+<h3 id="待ち時間とデッドロックにも注意する">待ち時間とデッドロックにも注意する</h3>
+<p>ロックを保持したまま処理が長引くと、同じ行を更新したい別の処理も待ち続ける。例えば、ロックを取った後に利用者が画面で入力するのを待つ設計では、DBの処理待ちを長くする。更新に必要な処理を短くまとめ、速やかに確定または取消する必要がある。</p>
+<p>二つの処理が、互いに相手の持つロックの解放を待つ状態を<strong>デッドロック</strong>という。例えばAが口座1をロックして口座2を待ち、Bが口座2をロックして口座1を待つ場合である。PostgreSQLはデッドロックを検出すると、一方のトランザクションをエラーにして待ち合いを解消する。</p>
+<p>複数の行を扱う処理では、口座IDの小さい順など、ロックする順序をそろえると、この種のデッドロックを防ぎやすい。エラーになった側の処理を再試行する場合は、取り消されたトランザクション全体をやり直す必要がある。<a href="https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-DEADLOCKS">デッドロックと取得順序</a></p>
+<h2 id="810-データの見え方と、dbが保証する範囲">8.10 データの見え方と、DBが保証する範囲</h2>
+<h3 id="ロック中でも、通常の読み取りはできる">ロック中でも、通常の読み取りはできる</h3>
+<p>PostgreSQLは、同じデータの複数の版を扱う<strong>MVCC</strong>（Multiversion Concurrency Control）という仕組みを使う。これにより、通常の<code>SELECT</code>では、自分から参照できる確定済みの版を読む。ある行が更新中でも、別の接続がその行を普通に読むたびに、更新の終了を待つ必要はない。<a href="https://www.postgresql.org/docs/16/mvcc-intro.html">MVCCによる同時アクセスの制御</a></p>
+<p>例えばAが残高を1000から300に変更し、まだ確定していない場合、別の接続Bの通常の<code>SELECT</code>は、その未確定の300を読まない。標準の分離レベルでは、読み取り開始前の確定済みの1000を読む。これは8.9の<code>SELECT ... FOR UPDATE</code>による待機とは異なる動きである。</p>
+<h3 id="分離レベルで、同時実行の扱いを決める">分離レベルで、同時実行の扱いを決める</h3>
+<p><strong>分離レベル</strong>は、他のトランザクションの変更をいつ参照するか、どのような競合を許すかを定める。PostgreSQLの標準は<strong>Read Committed</strong>で、通常の<code>SELECT</code>はその文を開始した時点の確定済みデータを読む。同じトランザクションで二回読んでも、その間に別の接続が更新を確定すれば、結果が変わることがある。</p>
+<p>さらに厳しい<strong>Serializable</strong>では、成功したトランザクション全体の結果が、どこかの順序で一つずつ実行した場合と同じになるよう制御する。単純に全処理を到着順に並べる方式ではなく、競合する処理をエラーにして、アプリにトランザクション全体の再試行を求める場合もある。必要な保証と再試行の設計を合わせて選ぶ。<a href="https://www.postgresql.org/docs/16/transaction-iso.html">トランザクションの分離レベル</a></p>
+<h3 id="トランザクションの四つの性質">トランザクションの四つの性質</h3>
+<p>DBのトランザクションを考えるとき、次の四つの性質をまとめて<strong>ACID</strong>と呼ぶ。<a href="https://www.postgresql.org/docs/16/glossary.html#GLOSSARY-ACID">PostgreSQL用語集のACID</a></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">性質</th><th scope="col">意味</th><th scope="col">口座の例で考えると</th></tr></thead><tbody><tr><td>原子性（Atomicity）</td><td>一つのまとまりの変更を、全部確定するか全部取り消す</td><td>送金元の減額だけを残さない</td></tr><tr><td>整合性（Consistency）</td><td>定めた条件を満たす状態から、条件を満たす状態へ変更する</td><td>残高の制約に加え、送金前後の合計が変わらない処理を設計する</td></tr><tr><td>分離性（Isolation）</td><td>同時に進む処理の見え方や競合を、選んだ分離レベルに従って扱う</td><td>未確定の残高を他の接続へ見せず、必要に応じて更新の競合を調整する</td></tr><tr><td>持続性（Durability）</td><td>確定済みの変更を、正常な永続化の設定の下で、障害後も保持できるよう記録する</td><td>確定した送金が、DBMSの再起動だけで消えないようにする</td></tr></tbody></table></div>
+<p>制約は許す値を定め、トランザクションは一緒に確定する変更の範囲を定める。ロックとデータの版の管理は、同時実行される操作を調整する。そのうえで、更新件数の確認や、残高不足時の処理、エラー時の再試行をアプリが行う。DBMSに任せる機能と、利用する側で決める処理の両方がそろって、整合性を保てる。</p>
+<h2 id="811-sqlを入力する場所と、接続の結果を読む">8.11 SQLを入力する場所と、接続の結果を読む</h2>
 <p>シェルへ入力する<code>psql</code>は、SQLを入力するためのソフトウェアを起動するコマンドである。起動後は、そのコンピューター上でpsqlのプロセスが動く。起動したpsqlの中で、SELECTなどのSQLを入力する。psqlが表示する接続先名付きのプロンプトは、OSのシェルのプロンプトと区別する。</p>
 <p>psqlには、SQL以外に<code>\conninfo</code>や<code>\q</code>などの<strong>メタコマンド</strong>もある。<code>\conninfo</code>は接続情報を表示し、<code>\q</code>はpsqlを終了する。SQLのように末尾へセミコロンを加える必要はない。</p>
 <p>アプリ用の表をまだ作っていない段階でも、接続先と実行者を調べられる。</p>
@@ -60,7 +130,7 @@ ROLLBACK;</code></pre>
 <pre><code>SELECT current_database(), current_user;
 SELECT 1;</code></pre>
 <p>最初のSQLは、現在のデータベース名とDB側の実行者を返す。二つ目は定数を返すため、備品表がなくてもSQLが処理されることを確認できる。ただし、接続できたことと、個別の備品表を読む権限があることは別である。</p>
-<p>練習・課題4では、WebサーバーからDBサーバーへ認証して接続し、SQLを実行できる構成を作る。接続条件とDBの権限を、次の第9章で詳しく扱う。</p>
+<p>練習・課題3では、WebサーバーからDBサーバーへ認証して接続し、SQLを実行できる構成を作る。接続条件とDBの権限を、次の第9章で詳しく扱う。</p>
 <h2 id="章末問題">章末問題</h2>
 <h3 id="問1">問1</h3>
 <p>PostgreSQL、個別のデータベース、psqlは、それぞれ何を担当するか。</p>
@@ -70,6 +140,14 @@ SELECT 1;</code></pre>
 <p>主キーには、表を画面へ表示したときの行番号ではなく、一件を区別する値を使うのはなぜか。</p>
 <h3 id="問4">問4</h3>
 <p>DBへ接続してSELECT 1に成功すれば、備品表のUPDATEも許されていると言えるか。</p>
+<h3 id="問5">問5</h3>
+<p>口座Aを減額した後、口座Bを増額する前に送金処理が失敗した。二つの更新を一つのトランザクションにしておくのはなぜか。</p>
+<h3 id="問6">問6</h3>
+<p>二つの接続がともに残高1000を読み、700を引いた300を書き戻す。書き込みを順番に行うだけでは、なぜ出金を正しく扱えないか。</p>
+<h3 id="問7">問7</h3>
+<p>口座Aの行を接続1がFOR UPDATEでロックしている。別の接続が同じ行をFOR UPDATEで読む場合と、通常のSELECTで読む場合は、標準の分離レベルでどう異なるか。</p>
+<h3 id="問8">問8</h3>
+<p>残数1以上を条件に数量を1減らすUPDATEを実行したところ、更新件数が0件だった。アプリは貸出成功としてよいか。</p>
 <h2 id="章末解答">章末解答</h2>
 <h3 id="問1">問1</h3>
 <p>PostgreSQLはDBを管理するソフトウェア、個別のデータベースは管理するデータのまとまり、psqlは接続してSQLを送るクライアントである。</p>
@@ -79,11 +157,24 @@ SELECT 1;</code></pre>
 <p>取得条件や並べ方によって表示上の位置は変わる。主キーは位置によらず同じ行を一意に識別するために使う。</p>
 <h3 id="問4">問4</h3>
 <p>言えない。接続と定数のSQLの処理は確認できるが、表の存在と、その表を変更する権限は別に必要である。</p>
+<h3 id="問5">問5</h3>
+<p>片方だけが確定すると、送金前後の合計残高が変わってしまう。一つにまとめておけば、失敗時にROLLBACKして、今回の表の変更をすべて取り消せる。</p>
+<h3 id="問6">問6</h3>
+<p>後の接続も、先の確定前に読んだ古い1000から計算した300を書いている。両方を出金成功とすると、1400を出金しても700しか減らない。DB内の条件付き更新や、行をロックした読み取りから判断・更新までを一つにまとめる方法が必要である。</p>
+<h3 id="問7">問7</h3>
+<p>FOR UPDATEでは、同じ行のロックが解放されるまで待ち、その後の行を読んでロックする。通常のSELECTは、行の更新ロックだけを理由に待たず、参照できる確定済みの版を読む。未確定の変更を読むわけではない。</p>
+<h3 id="問8">問8</h3>
+<p>貸出成功としてはいけない。条件に合う行を更新できておらず、残数を確保できていない。0件はSQL自体のエラーとは限らないため、アプリが更新件数を確認して結果を分ける。</p>
 <h2 id="参考資料">参考資料</h2>
-<p>確認日：2026-11-03。psqlの説明は2026-11-13に再確認した。lesson_itemは説明用の表であり、課題の備品データとは別の例である。</p>
+<p>確認日：2026-11-30。PostgreSQL 16の公式文書で、トランザクション、行ロック、分離レベル、MVCC、条件付きUPDATEの扱いを確認した。lesson_itemとlesson_accountは説明用の表であり、課題の備品データとは別の例である。SQLと出力値は仕組みを説明するための例である。</p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/tutorial-table.html">PostgreSQLの表と型</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/tutorial-select.html">SELECT</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/ddl-constraints.html">制約</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/tutorial-transactions.html">トランザクション</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/functions-sequence.html">シーケンス</a></p>
-<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p></main></body></html>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/sql-update.html">UPDATEとRETURNING</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/explicit-locking.html">行ロックとデッドロック</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/transaction-iso.html">トランザクションの分離レベル</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/mvcc-intro.html">MVCC</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/glossary.html#GLOSSARY-ACID">ACIDとトランザクションの性質</a></p></main></body></html>

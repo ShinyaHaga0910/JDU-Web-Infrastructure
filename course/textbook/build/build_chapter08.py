@@ -1,4 +1,4 @@
-"""Build chapter 9 from its editable source and diagrams."""
+"""Build chapter 8 from its editable source and diagrams."""
 from build_chapter01 import ROOT, build
 from chapter_figures_07_13 import BUILDERS
 
