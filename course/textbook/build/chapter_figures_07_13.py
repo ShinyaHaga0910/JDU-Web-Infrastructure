@@ -183,28 +183,94 @@ def chapter07():
 
 
 def chapter08():
-    s=Scene(1800,1220,'図に示したSELECT文からFROMで表、WHEREで行、SELECTで列、ORDER BYで順序を指定する対応を読む')
-    s.text(40,18,'図8-1  このSQLで、どの行・列を取り出すか',36)
-    s.rect(55,115,1690,360,'#f7f9fc',BLUE)
-    s.text(85,138,'例に使うSQL',30,BLUE)
-    for i,line in enumerate(('SELECT name, quantity','FROM lesson_item','WHERE is_public = true','ORDER BY name;')):
-        s.text(95,205+i*60,line,32)
-    entries=[('FROM lesson_item',['備品の表を選ぶ','Desk・Monitor・Keyboard']),
-             ('WHERE is_public = true',['公開する行を選ぶ','DeskとKeyboard']),
-             ('SELECT name, quantity',['名前と数量の列を得る','Desk：6、Keyboard：4'])]
-    for i,(heading,lines) in enumerate(entries):
-        x=55+i*575;c=(BLUE,GREEN,AMBER)[i]
-        s.rect(x,575,535,320,'#f7f9fc',c)
-        s.text(x+267,600,heading,29,c,center=True)
-        for j,line in enumerate(lines):s.text(x+267,685+j*77,line,28,center=True)
-        if i<2:s.arrow([(x+535,755),(x+575,755)],c)
-    s.text(55,965,'ORDER BY name：得られた行を、名前の昇順に並べる。',30)
-    s.text(55,1035,'上のSQLと同じ表・条件を例に、取り出す行と列の対応を示している。',29)
-    s.text(55,1105,'図は考え方を順に示すもの。DB内部の実際の処理順序を規定していない。',28)
-    s.save('ch08-fig01-select')
+    red='#b13c35'
+    def cross(s,x,y):
+        for a,b in (((x-17,y-17),(x+17,y+17)),((x-17,y+17),(x+17,y-17))):
+            s.draw.line((a,b),fill=red,width=6)
+            s.svg.append(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{red}" stroke-width="6"/>')
+    def speech(s,x,y,w,h,tip,color):
+        edge=x if tip[0]<x else x+w
+        points=[(edge,y+h/2-22),tip,(edge,y+h/2+22)]
+        s.draw.polygon(points,fill='#fff9f2',outline=color,width=2)
+        s.svg.append('<polygon points="'+' '.join(f'{a},{b}' for a,b in points)+f'" fill="#fff9f2" stroke="{color}" stroke-width="2"/>')
+        s.rect(x,y,w,h,'#fff9f2',color)
 
-    s=Scene(1800,1080,'同じ接続で二つの口座を更新し、確定なら両方を採用、取消なら両方を開始前の残高へ戻す')
-    s.text(40,18,'図8-2  送金を一つのトランザクションにまとめる',35)
+    s=Scene(1800,1260,'AWSのVPC内のWebサーバーで動くpsqlとアプリが、非公開サブネットのDBサーバーのPostgreSQLへ別々にSQLを送る二つの経路')
+    s.text(40,18,'図8-1  psqlとアプリから、DBサーバーへSQLを送る',35)
+    s.rect(35,100,1730,1110,'#f8fafc','#7991aa');s.text(60,118,'AWS',29)
+    s.rect(70,180,1660,990,'#f3f8f5',GREEN);s.text(95,197,'VPC',29,GREEN)
+    s.text(1070,205,'SQLの通信：TCPの5432番ポート',27,center=True)
+    s.rect(110,275,745,850,'#edf5fc',BLUE)
+    s.text(482,292,'公開サブネット',27,BLUE,center=True)
+    s.rect(145,365,675,720,'#ffffff',BLUE)
+    s.text(482,383,'EC2 Webサーバー',31,BLUE,center=True)
+    s.text(482,435,'10.20.1.20',27,center=True)
+    s.rect(180,510,605,190,'#edf5fc',BLUE)
+    s.text(482,525,'端末で起動したpsqlのプロセス',29,BLUE,center=True)
+    s.text(482,595,'人がSQLを入力する',30,center=True)
+    s.text(482,651,'返ってきた結果を端末に表示',27,center=True)
+    s.rect(180,805,605,230,'#edf7f0',GREEN)
+    s.text(482,825,'アプリのプロセス',31,GREEN,center=True)
+    s.text(482,891,'処理に必要なSQLを送る',29,center=True)
+    s.text(482,954,'DB接続用ライブラリを利用',27,center=True)
+    s.rect(1100,275,590,850,'#fff8ee',AMBER)
+    s.text(1395,292,'非公開サブネット',27,AMBER,center=True)
+    s.rect(1130,365,530,720,'#ffffff',GREEN)
+    s.text(1395,383,'EC2 DBサーバー',31,GREEN,center=True)
+    s.text(1395,435,'10.20.2.20',27,center=True)
+    s.rect(1160,510,470,525,'#edf7f0',GREEN)
+    s.text(1395,535,'PostgreSQL',35,GREEN,center=True)
+    s.text(1395,610,'SQLを処理する',29,center=True)
+    s.rect(1210,725,370,200,'#ffffff',GREEN)
+    s.text(1395,748,'データベース',29,GREEN,center=True)
+    s.text(1395,820,'表・データ',29,center=True)
+    for y,c in ((570,BLUE),(875,GREEN)):
+        s.arrow([(785,y),(1160,y)],c);s.text(967,y-50,'SQL',29,c,center=True)
+        s.arrow([(1160,y+90),(785,y+90)],c);s.text(967,y+109,'結果',28,c,center=True)
+    s.save('ch08-fig01-clients')
+
+    s=Scene(1800,1160,'主キーの重複、負の数量、数量の未設定を、それぞれ主キー、CHECK、NOT NULLの制約が拒否し、保存済みの行は保持する')
+    s.text(40,18,'図8-2  主キーと数量の制約が、不正な変更を拒否する',35)
+    s.rect(250,110,1300,120,'#edf7f0',GREEN)
+    s.text(900,135,'保存済みの行：id = 1 ／ Desk ／ quantity = 6',32,GREEN,center=True)
+    s.text(330,255,'行おうとするSQLの操作',29,BLUE,center=True)
+    s.text(1360,255,'PostgreSQLが拒否する理由',29,red,center=True)
+    cases=[(320,'別の備品を追加','id = 1 ／ Mouse ／ quantity = 3','PRIMARY KEY (id)','同じid = 1があるため、追加を拒否'),
+           (575,'Deskの数量を変更','quantity = -1','CHECK (quantity >= 0)','数量を0以上にする条件に違反する'),
+           (830,'Deskの数量を未設定にする','quantity = NULL','NOT NULL','数量を必須にする条件に違反する')]
+    for y,title,value,rule,reason in cases:
+        s.rect(80,y,530,165,'#edf5fc',BLUE)
+        s.text(345,y+17,title,28,BLUE,center=True);s.text(345,y+88,value,25,center=True)
+        s.arrow([(610,y+80),(815,y+80)],red);cross(s,840,y+80)
+        speech(s,1000,y,720,165,(875,y+80),red)
+        s.text(1360,y+17,rule,31,red,center=True);s.text(1360,y+91,reason,28,center=True)
+    s.save('ch08-fig02-constraints')
+
+    s=Scene(1800,1080,'保管場所の表にあるid1への関連付けは可能で、存在しないid9への関連付けは外部キー制約が拒否する')
+    s.text(40,18,'図8-3  外部キーで、存在する保管場所へ関連付ける',35)
+    s.rect(35,110,1730,910,'#f3f8f5',GREEN);s.text(65,130,'PostgreSQL内のデータベース',29,GREEN)
+    s.rect(100,260,580,420,'#ffffff',GREEN)
+    s.text(390,280,'保管場所の表',32,GREEN,center=True)
+    s.rect(135,380,510,100,'#edf7f0',GREEN)
+    s.text(390,409,'id = 1 ／ 倉庫A',31,center=True)
+    s.rect(135,525,510,100,'#edf7f0',GREEN)
+    s.text(390,553,'id = 2 ／ 教室B',31,center=True)
+    s.rect(1150,360,550,140,'#ffffff',BLUE)
+    s.text(1425,380,'備品の保管場所に1を指定',28,BLUE,center=True)
+    s.text(1425,437,'location_id = 1',29,center=True)
+    s.arrow([(1150,430),(680,430)],GREEN)
+    s.text(915,340,'登録済みのid = 1へ関連付ける',25,GREEN,center=True)
+    s.rect(1150,740,550,150,'#ffffff',BLUE)
+    s.text(1425,758,'備品の保管場所に9を指定',28,BLUE,center=True)
+    s.text(1425,822,'location_id = 9',29,center=True)
+    s.arrow([(1150,815),(895,815)],red);cross(s,865,815)
+    speech(s,100,760,580,180,(830,815),red)
+    s.text(390,780,'外部キー制約により拒否',30,red,center=True)
+    s.text(390,854,'id = 9の保管場所が存在しない',28,center=True)
+    s.save('ch08-fig03-foreign-key')
+
+    s=Scene(1800,1290,'送金の二つのSQLを一つのトランザクションで実行し、二番目のSQLが成功なら両方確定、エラーなら先の減額もROLLBACKで取り消す')
+    s.text(40,18,'図8-4  送金を確定する場合と、SQLエラーで取り消す場合',35)
     s.rect(250,110,1300,120,'#f7f9fc',BLUE)
     s.text(900,143,'開始前：口座A 1000 ／ 口座B 500',34,BLUE,center=True)
     s.arrow([(900,230),(900,295)],BLUE)
@@ -212,20 +278,28 @@ def chapter08():
     s.text(900,315,'BEGIN：同じDB接続で開始',32,BLUE,center=True)
     s.text(900,410,'① 口座Aを100減らす：1000 → 900',32,center=True)
     s.arrow([(900,465),(900,500)],BLUE)
-    s.text(900,535,'② 口座Bを100増やす：500 → 600',32,center=True)
+    s.text(900,535,'② 口座Bへ100を加算するSQLを実行',32,center=True)
     s.text(900,625,'この段階では、まだ確定していない',28,BLUE,center=True)
-    s.arrow([(900,700),(900,760),(450,760),(450,835)],GREEN)
-    s.arrow([(900,700),(900,760),(1350,760),(1350,835)],AMBER)
-    s.rect(60,835,780,190,'#edf7f0',GREEN)
-    s.text(450,855,'COMMIT：両方の変更を確定',32,GREEN,center=True)
-    s.text(450,940,'口座A 900 ／ 口座B 600',33,center=True)
-    s.rect(960,835,780,190,'#fff7e9',AMBER)
-    s.text(1350,855,'ROLLBACK：両方の変更を取消',32,AMBER,center=True)
-    s.text(1350,940,'口座A 1000 ／ 口座B 500',33,center=True)
-    s.save('ch08-fig02-transaction')
+    s.arrow([(900,700),(900,745)],BLUE)
+    points=[(900,745),(1140,815),(900,885),(660,815)]
+    s.draw.polygon(points,fill='#ffffff',outline=BLUE,width=2)
+    s.svg.append('<polygon points="'+' '.join(f'{x},{y}' for x,y in points)+f'" fill="#ffffff" stroke="{BLUE}" stroke-width="2"/>')
+    s.text(900,791,'②のSQLは成功？',31,BLUE,center=True)
+    s.arrow([(660,815),(450,815),(450,1060)],GREEN)
+    s.text(450,945,'成功',31,GREEN,center=True)
+    s.arrow([(1140,815),(1350,815),(1350,1060)],red);cross(s,1350,920)
+    speech(s,1435,860,300,120,(1380,920),red)
+    s.text(1585,878,'SQLエラー',30,red,center=True);s.text(1585,933,'発生',29,red,center=True)
+    s.rect(60,1060,780,190,'#edf7f0',GREEN)
+    s.text(450,1080,'COMMIT：両方の変更を確定',32,GREEN,center=True)
+    s.text(450,1165,'口座A 900 ／ 口座B 600',33,center=True)
+    s.rect(960,1060,780,190,'#fff7e9',AMBER)
+    s.text(1350,1080,'ROLLBACK：今回の変更を取消',32,AMBER,center=True)
+    s.text(1350,1165,'口座A 1000 ／ 口座B 500',33,center=True)
+    s.save('ch08-fig04-transaction')
 
     s=Scene(1800,1450,'Webサーバー上の二つの接続がDBサーバーの同じ口座行をFOR UPDATEで読み、後の接続は先の確定を待って更新後の300を読む')
-    s.text(40,18,'図8-3  同じ口座行をロックして読むときの順序',35)
+    s.text(40,18,'図8-5  同じ口座行をロックして読むときの順序',35)
     for x,w,title,detail,c in ((55,470,'同じWebサーバー内','接続A',BLUE),
                               (650,500,'DBサーバー','PostgreSQL',GREEN),
                               (1290,455,'同じWebサーバー内','接続B',AMBER)):
@@ -264,7 +338,7 @@ def chapter08():
     s.arrow([(1100,1140),(1290,1140)],GREEN)
     s.text(1517,1210,'④ 残高300を受け取る',28,GREEN,center=True)
     s.text(1517,1270,'残高不足のためROLLBACK',27,center=True)
-    s.save('ch08-fig03-row-lock')
+    s.save('ch08-fig05-row-lock')
 
 
 def chapter09():

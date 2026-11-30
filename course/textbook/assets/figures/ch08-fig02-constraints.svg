@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" role="img">
+<title>主キーの重複、負の数量、数量の未設定を、それぞれ主キー、CHECK、NOT NULLの制約が拒否し、保存済みの行は保持する</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="40" y="18" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="35" dominant-baseline="text-before-edge" text-anchor="start">図8-2  主キーと数量の制約が、不正な変更を拒否する</text>
+<rect x="250" y="110" width="1300" height="120" rx="18" fill="#edf7f0" stroke="#16745b" stroke-width="2"/>
+<text x="900" y="135" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="32" dominant-baseline="text-before-edge" text-anchor="middle">保存済みの行：id = 1 ／ Desk ／ quantity = 6</text>
+<text x="330" y="255" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">行おうとするSQLの操作</text>
+<text x="1360" y="255" fill="#b13c35" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQLが拒否する理由</text>
+<rect x="80" y="320" width="530" height="165" rx="18" fill="#edf5fc" stroke="#2165a7" stroke-width="2"/>
+<text x="345" y="337" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">別の備品を追加</text>
+<text x="345" y="408" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="25" dominant-baseline="text-before-edge" text-anchor="middle">id = 1 ／ Mouse ／ quantity = 3</text>
+<polyline points="610,400 815,400" fill="none" stroke="#b13c35" stroke-width="4"/><polygon points="815,400 800.5928463623571,406.9594485457797 800.5928463623571,393.0405514542203" fill="#b13c35"/>
+<line x1="823" y1="383" x2="857" y2="417" stroke="#b13c35" stroke-width="6"/>
+<line x1="823" y1="417" x2="857" y2="383" stroke="#b13c35" stroke-width="6"/>
+<polygon points="1000,380.5 875,400 1000,424.5" fill="#fff9f2" stroke="#b13c35" stroke-width="2"/>
+<rect x="1000" y="320" width="720" height="165" rx="18" fill="#fff9f2" stroke="#b13c35" stroke-width="2"/>
+<text x="1360" y="337" fill="#b13c35" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">PRIMARY KEY (id)</text>
+<text x="1360" y="411" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">同じid = 1があるため、追加を拒否</text>
+<rect x="80" y="575" width="530" height="165" rx="18" fill="#edf5fc" stroke="#2165a7" stroke-width="2"/>
+<text x="345" y="592" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Deskの数量を変更</text>
+<text x="345" y="663" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="25" dominant-baseline="text-before-edge" text-anchor="middle">quantity = -1</text>
+<polyline points="610,655 815,655" fill="none" stroke="#b13c35" stroke-width="4"/><polygon points="815,655 800.5928463623571,661.9594485457797 800.5928463623571,648.0405514542203" fill="#b13c35"/>
+<line x1="823" y1="638" x2="857" y2="672" stroke="#b13c35" stroke-width="6"/>
+<line x1="823" y1="672" x2="857" y2="638" stroke="#b13c35" stroke-width="6"/>
+<polygon points="1000,635.5 875,655 1000,679.5" fill="#fff9f2" stroke="#b13c35" stroke-width="2"/>
+<rect x="1000" y="575" width="720" height="165" rx="18" fill="#fff9f2" stroke="#b13c35" stroke-width="2"/>
+<text x="1360" y="592" fill="#b13c35" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">CHECK (quantity &gt;= 0)</text>
+<text x="1360" y="666" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">数量を0以上にする条件に違反する</text>
+<rect x="80" y="830" width="530" height="165" rx="18" fill="#edf5fc" stroke="#2165a7" stroke-width="2"/>
+<text x="345" y="847" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Deskの数量を未設定にする</text>
+<text x="345" y="918" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="25" dominant-baseline="text-before-edge" text-anchor="middle">quantity = NULL</text>
+<polyline points="610,910 815,910" fill="none" stroke="#b13c35" stroke-width="4"/><polygon points="815,910 800.5928463623571,916.9594485457797 800.5928463623571,903.0405514542203" fill="#b13c35"/>
+<line x1="823" y1="893" x2="857" y2="927" stroke="#b13c35" stroke-width="6"/>
+<line x1="823" y1="927" x2="857" y2="893" stroke="#b13c35" stroke-width="6"/>
+<polygon points="1000,890.5 875,910 1000,934.5" fill="#fff9f2" stroke="#b13c35" stroke-width="2"/>
+<rect x="1000" y="830" width="720" height="165" rx="18" fill="#fff9f2" stroke="#b13c35" stroke-width="2"/>
+<text x="1360" y="847" fill="#b13c35" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">NOT NULL</text>
+<text x="1360" y="921" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">数量を必須にする条件に違反する</text>
+</svg>
