@@ -212,7 +212,7 @@ def google_test_access(sm, account, source, expires, school_client_id):
             or not isinstance(data['email'], str) or not re.fullmatch(r'[a-z0-9.]+@gmail\.com', data['email'])
             or not isinstance(data['client_secret'], str) or not re.fullmatch(r'GOCSPX-[A-Za-z0-9_-]{16,256}', data['client_secret'])
             or not isinstance(data['lab_id'], str) or not re.fullmatch(r'lab-[a-f0-9]{20}', data['lab_id'])
-            or type(data['expires_at']) is not int or not now < data['expires_at'] <= min(now + 7 * 86400, int(expires))):
+            or type(data['expires_at']) is not int or not now < data['expires_at'] <= int(expires)):
         raise ValueError('Invalid Google test configuration or deadline')
     email_digest = hashlib.sha256(data['email'].encode('ascii')).hexdigest()
     return arn, f"{data['lab_id']}:{email_digest}:{data['expires_at']}"

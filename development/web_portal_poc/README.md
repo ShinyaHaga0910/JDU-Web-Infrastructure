@@ -109,7 +109,9 @@ Webで検証したGoogle identityと有効な10分sessionから5分間の登録�
 
 学内向けと別のGoogle Cloudプロジェクトを External / Testing に設定し、Web用OAuthクライアントにポータルの `/auth/google-test/callback` を登録します。対象のGoogleアカウントをテストユーザーに加えます。
 
-教師側のAWS Secrets Managerで `jdu/web-portal/<名前>/google-test` に `client_id`、`client_secret`、`email`、`lab_id`、`expires_at` をJSONで保存します。期限は現在から7日以内かつ学期末までのUnix時刻（秒）です。ポータルはGoogleが確認したGmailアドレス1件を受け入れ、署名済みIDの `sub` で学生を識別します。
+教師側のAWS Secrets Managerで `jdu/web-portal/<名前>/google-test` に `client_id`、`client_secret`、`email`、`lab_id`、`expires_at` をJSONで保存します。期限は教師が指定した将来の日時で、学期末を超えないUnix時刻（秒）にします。2か月など、検証に必要な期間を指定できます。ポータルはGoogleが確認したGmailアドレス1件を受け入れ、署名済みIDの `sub` で学生を識別します。
+
+期限を延長するときは、このシークレットの `expires_at` と、`jdu-web-infrastructure-portal-services` スタックの `GoogleTestAccess` の末尾の時刻を同じ値に更新します。メールアドレス・Lab・既存OAuthクライアントは保持します。Web側は設定を最大5分間キャッシュするため、反映直後は少し待ってテスト用ログインの転送を確認します。
 
 教師側で `setup-classroom.sh portal-enable --google-test-secret <シークレット名>` を実行し、検証担当者は `/auth/google-test?lang=ja` を開きます。初回登録には対象Labの学生側CloudShellが発行する連携コードを使います。検証用アカウントは教師画面を利用できません。期限前に終了する場合は `portal-enable` をオプションなしで実行します。
 

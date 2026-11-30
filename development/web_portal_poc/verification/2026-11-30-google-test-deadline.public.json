@@ -1,0 +1,29 @@
+{
+  "scope": "single_Gmail_test_login_deadline_extension",
+  "checked_on": "2026-11-30",
+  "expires_at_local": "2027-01-31T00:00:00+05:00",
+  "available_through_local_date": "2027-01-30",
+  "timezone": "Asia/Tashkent",
+  "deploy_validation_allows_future_deadline_up_to_semester_end": true,
+  "python_tests_passed": 9,
+  "node_tests_passed": 28,
+  "tests_skipped": 0,
+  "AWS_services_stack_status": "UPDATE_COMPLETE",
+  "AWS_secret_deadline_matches_enrollment_configuration": true,
+  "allowed_email_unchanged": true,
+  "allowed_lab_unchanged": true,
+  "OAuth_client_unchanged": true,
+  "other_stack_parameters_preserved": true,
+  "existing_code_artifacts_preserved": true,
+  "Google_redirect_verified": {
+    "status": 303,
+    "redirect_host": "accounts.google.com",
+    "redirect_path": "/o/oauth2/v2/auth",
+    "callback": [
+      "https://zmc2g027h11nvc69.gpb.lambda-web.us-east-1.on.aws/auth/google-test/callback"
+    ],
+    "school_domain_forced": false
+  },
+  "full_Google_sign_in_performed": false,
+  "student_environment_changed": false
+}
