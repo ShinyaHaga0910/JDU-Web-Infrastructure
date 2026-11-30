@@ -1,73 +1,156 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="text-scale" content="scale"><title>第9章 PostgreSQLの接続と認証</title><style>body{margin:0;color:#193047;background:#f7f9fc;font-family:system-ui,"Noto Sans JP",sans-serif;line-height:1.9}main{max-width:52rem;margin:auto;padding:2rem 1.25rem 4rem;background:white}h1{font-size:2rem;line-height:1.5}h2{font-size:1.4rem;margin-block-start:2.25rem;border-block-end:1px solid #c5d3e0;padding-block-end:.4rem}h3{font-size:1.1rem;margin-block-start:1.75rem}p{overflow-wrap:anywhere}a{color:#165f9d}a:focus-visible{outline:3px solid #9d651a;outline-offset:3px}code{font-size:.9em;background:#edf2f7;padding:.1em .25em;overflow-wrap:anywhere}figure{margin:1.5rem 0}img{display:block;max-inline-size:100%;block-size:auto}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #b8c5d2;padding:.65rem;text-align:start;vertical-align:top}th{background:#eaf1f8}.skip{display:block;padding:.5rem 1rem}@media print{@page{size:A4;margin:18mm}body{background:white;font-size:10.4pt}main{max-width:none;padding:0}h1,h2,h3{break-after:avoid}figure, tr{break-inside:avoid}#章末解答{break-before:page}.skip{display:none}}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#edf2f7;font-size:.9rem;line-height:1.7}pre code{font-size:inherit;background:none;padding:0}h1,h2,h3{overflow-wrap:anywhere}</style></head><body><a class="skip" href="#main">本文へ</a><main id="main"><h1 id="第9章-postgresqlの接続と認証">第9章 PostgreSQLの接続と認証</h1>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="text-scale" content="scale"><title>第9章 DBのセキュリティ設定</title><style>body{margin:0;color:#193047;background:#f7f9fc;font-family:system-ui,"Noto Sans JP",sans-serif;line-height:1.9}main{max-width:52rem;margin:auto;padding:2rem 1.25rem 4rem;background:white}h1{font-size:2rem;line-height:1.5}h2{font-size:1.4rem;margin-block-start:2.25rem;border-block-end:1px solid #c5d3e0;padding-block-end:.4rem}h3{font-size:1.1rem;margin-block-start:1.75rem}p{overflow-wrap:anywhere}a{color:#165f9d}a:focus-visible{outline:3px solid #9d651a;outline-offset:3px}code{font-size:.9em;background:#edf2f7;padding:.1em .25em;overflow-wrap:anywhere}figure{margin:1.5rem 0}img{display:block;max-inline-size:100%;block-size:auto}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #b8c5d2;padding:.65rem;text-align:start;vertical-align:top}th{background:#eaf1f8}.skip{display:block;padding:.5rem 1rem}@media print{@page{size:A4;margin:18mm}body{background:white;font-size:10.4pt}main{max-width:none;padding:0}h1,h2,h3{break-after:avoid}figure, tr{break-inside:avoid}#章末解答{break-before:page}.skip{display:none}}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#edf2f7;font-size:.9rem;line-height:1.7}pre code{font-size:inherit;background:none;padding:0}h1,h2,h3{overflow-wrap:anywhere}</style></head><body><a class="skip" href="#main">本文へ</a><main id="main"><h1 id="第9章-dbのセキュリティ設定">第9章 DBのセキュリティ設定</h1>
 <h2 id="この章で分かること">この章で分かること</h2>
-<p>Webサーバーのアプリが備品を読むには、DBサーバーへ接続し、適切なデータベースを選び、許可された操作を実行する必要がある。正しいパスワードだけを用意しても、このすべてが成立するわけではない。</p>
-<p>本章では、PostgreSQLの中のまとまり、OSユーザーとDBのロール、接続を受け付ける設定と認証、個々のSQL操作の権限を順に結び付ける。</p>
-<h2 id="91-postgresqlの中のまとまりを知る">9.1 PostgreSQLの中のまとまりを知る</h2>
-<p>今回のDBサーバーにはPostgreSQL 16を導入する。Ubuntu OSでは、<code>16/main</code>という<strong>クラスター</strong>を管理する。ここでのクラスターは、一つのPostgreSQLの管理単位である。</p>
-<p>その管理単位の中に複数の<strong>データベース</strong>を置ける。さらに、データベース内の<strong>スキーマ</strong>は、表などの名前を整理するまとまりである。例えば<code>public.catalog_item</code>は、publicスキーマ内のcatalog_item表を表す。</p>
-<p><code>pg_lsclusters</code>ではバージョン、クラスター名、ポート、稼働状態、保存先などを読む。今回、実際の処理を行うサービスは<code>postgresql@16-main</code>であり、まとめ役のサービスの表示だけで個別クラスターの状態を判断しない。</p>
-<h2 id="92-osユーザーとdbロールを区別する">9.2 OSユーザーとDBロールを区別する</h2>
-<p><strong>ロール</strong>（role）は、PostgreSQL内で権限を管理する単位である。ログインできるロール、他のロールへ権限をまとめて与えるロールなどとして利用できる。ロールはクラスター内で管理され、個別のデータベースだけに属するOSユーザーではない。<a href="https://www.postgresql.org/docs/16/database-roles.html">DBロール</a></p>
-<p>今回のDBサーバーには、OSユーザーとしての<code>postgres</code>と、DBの管理ロールとしての<code>postgres</code>がある。同じ名前でも管理する場所が違う。OSのroot権限やsudoが、そのまま別サーバーのDBへの接続資格になるわけではない。</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">種類</th><th scope="col">主な仕事</th></tr></thead><tbody><tr><td>OSの管理用ユーザー</td><td>PostgreSQLの設定ファイル、サービス、ログなどを管理する</td></tr><tr><td>DBの管理ロール</td><td>データベースやロールを作成し、権限を管理する</td></tr><tr><td>構築用ロール</td><td>アプリ用の表や初期データなどを準備する</td></tr><tr><td>通常アプリ用ロール</td><td>一覧の取得や管理画面の保存に必要なSQLを実行する</td></tr></tbody></table></div>
-<p><strong>LOGIN</strong>は、そのロールとして直接接続できる属性である。<strong>SUPERUSER</strong>はDB内の広い管理権限を持つ属性であり、LOGINと同じ意味ではない。通常アプリのために管理ロールの権限を使い続けず、用途を分ける。</p>
-<h2 id="93-所有者と、許された操作を分ける">9.3 所有者と、許された操作を分ける</h2>
-<p>DBや表などには<strong>所有者</strong>がいる。所有者はその対象の管理を行えるため、通常アプリを表の所有者にすると、必要以上の操作が可能になる。今回の構成では、構築用と通常用を分け、通常用へ必要な権限を与える。</p>
-<p><strong>GRANT</strong>は権限を与え、<strong>REVOKE</strong>は与えられている権限を取り除くSQLである。例えば、DBへのCONNECT、スキーマへのUSAGE、表へのSELECTは対象が異なる権限である。<a href="https://www.postgresql.org/docs/16/ddl-priv.html">権限</a></p>
-<p><strong>説明用SQL：lesson_appへ表を読む権限を与える例。</strong></p>
-<pre><code>GRANT SELECT ON public.lesson_item TO lesson_app;</code></pre>
-<p>これは特定の表の読取りを許す例であり、表の作成、変更、削除をすべて許す指定ではない。INSERTやUPDATEを必要とする機能には、それぞれに対応する権限を検討する。番号を採番する場合には、シーケンス側の権限も別に読む。<a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></p>
-<h2 id="94-webサーバーからdbへ届く条件をつなげる">9.4 WebサーバーからDBへ届く条件をつなげる</h2>
-<p>接続の前には、Webサーバーが<code>db.lab.test</code>からDBサーバーの内部IP<code>10.20.2.20</code>を得る。その後、TCPでDBサーバーの5432番ポートへ接続する。</p>
-<figure><img src="../../assets/figures/ch09-fig01-connection.png" alt="名前解決、通信許可、待受、認証、SQL権限という接続条件を分ける。" width="1600" height="1120"></figure>
-<p><strong>図9-1 接続してSQLを使うまでの条件。</strong> 左から順に関係する範囲を読む。パスワードが正しいことは、この中の認証に関わる一つの条件である。</p>
-<p>SG（AWSのSecurity Group）がWebサーバーからDBサーバーへの通信を許し、PostgreSQLが正しいIP・ポートで待ち受けている必要がある。<code>listen_addresses</code>は、PostgreSQL自身のどのアドレスで受け付けるかを決める。接続元の許可リストではない。<a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">待受設定</a></p>
-<p>今回の待受はDBサーバーの内部IPを使う。サービスの起動、待受IP、SG、名前解決をそれぞれ対応させる。DBサーバーはインターネットから直接使う入口として公開しない。</p>
-<h2 id="95-pg_hbaconfで接続条件と認証方式を読む">9.5 pg_hba.confで接続条件と認証方式を読む</h2>
-<p>PostgreSQLは、<code>pg_hba.conf</code>で接続する方法、対象DB、ロール、送信元、認証方式を定める。HBAは<strong>Host-Based Authentication</strong>の略である。</p>
-<p><strong>設定の説明例：説明用DB・ロールへの接続を、Webサーバー一台から許す一行。</strong></p>
-<pre><code>host lesson_catalog lesson_app 10.20.1.20/32 scram-sha-256</code></pre>
-<p><code>host</code>はTCP/IPによる接続、<code>lesson_catalog</code>はDB名、<code>lesson_app</code>は接続するロール、<code>10.20.1.20/32</code>は送信元のWebサーバー一台、<code>scram-sha-256</code>はパスワード認証に使う方式である。</p>
-<p>HBAは上から読み、<strong>最初に接続条件が一致した行</strong>を使う。その行で認証が失敗しても、下の別の行へ移って試し直すわけではない。広すぎる許可行が先にあれば、後に置いた制限より先に使われる。<a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">HBAの照合</a></p>
-<p><code>local</code>は同じDBサーバー内のUnixソケット接続を扱う。今回、OSのpostgresから管理する接続では<code>peer</code>によりOSユーザーを照合する。WebサーバーからのTCP接続では、対応するhost行とパスワード認証を使う。<code>password_encryption</code>を変えても、以前のパスワードの保存形式が自動ですべて更新されるわけではない。</p>
-<h2 id="96-接続した相手と実行者をsqlで読む">9.6 接続した相手と実行者をSQLで読む</h2>
-<p>接続するときは、接続先ホスト、ポート、DB名、ロールをそろえる。パスワードは端末の非表示入力で渡し、共有資料やコマンドの引数へ書かない。</p>
-<p><strong>実行場所：Webサーバーの端末。説明用DB・ロールへ接続する例。</strong></p>
-<pre><code>psql -h db.lab.test -p 5432 \
-  -U lesson_app -d lesson_catalog -W</code></pre>
-<p><code>-h</code>はホスト、<code>-p</code>はポート、<code>-U</code>はDBロール、<code>-d</code>はデータベースを指定する。<code>-W</code>はパスワード入力を求めるオプションである。実際には、自分の構成で作成した対象を指定する。</p>
+<p>備品管理アプリは、WebサーバーからDBサーバーへ接続し、備品を読むSQLや、追加・変更するSQLを送る。その接続を誰に許し、どのデータにどの操作を許すかを決める必要がある。</p>
+<p>本章では、PostgreSQL 16を使ってDBのセキュリティ設定を学ぶ。まず保護する対象であるDB・スキーマ・表を区別し、次にOSユーザーとDBロール、所有者と操作権限を理解する。そのうえで、Webサーバーからの接続を許可する設定ファイルと、設定の反映・接続確認を説明する。</p>
+<h2 id="91-postgresqlが管理するdb・スキーマ・表">9.1 PostgreSQLが管理するDB・スキーマ・表</h2>
+<h3 id="権限を設定する対象を、内側へ順に見る">権限を設定する対象を、内側へ順に見る</h3>
+<p><strong>DBサーバー</strong>は、Ubuntu OSが動くコンピューターである。その中で、DBMSの<strong>PostgreSQL</strong>がプロセスとして動き、クライアントから届いたSQLを処理する。</p>
+<p>PostgreSQLは、一つ以上の<strong>データベース</strong>を管理する。今回の構成では、練習用の<code>jdu_catalog_practice</code>と、課題用の<code>jdu_catalog</code>を使う。接続する際にDB名を指定し、そのDBのデータを操作する。</p>
+<p>DBの中には、表などの名前を整理する<strong>スキーマ</strong>がある。スキーマは、複数の表などをまとめる区画である。例えば、<code>public</code>というスキーマの中に、備品の<code>catalog_item</code>表を置ける。一つ一つの表には、C8で学んだ行と列があり、データが記録される。<a href="https://www.postgresql.org/docs/16/ddl-schemas.html">DB・スキーマ・表の関係</a></p>
+<figure><img src="../../assets/figures/ch09-fig01-objects.png" alt="DBサーバーのUbuntu OS内で動くPostgreSQLが練習用と課題用のDBを管理し、それぞれのDB内のpublicスキーマに備品表と管理操作の記録表を置く関係。" width="1800" height="1160"></figure>
+<p><strong>図9-1 DBサーバー、PostgreSQL、DB、スキーマ、表の関係。</strong> 表まで用意した後の構成を示し、主な2表を描いている。<code>public.catalog_item</code>は「publicスキーマ内のcatalog_item表」という指定である。publicは区画の名前で、ネットワークの公開範囲は9.4以降の設定で扱う。</p>
+<p>DBへの接続、スキーマの利用、表の読み取りは、それぞれ設定する対象が異なる。9.3では、この三つの枠に対応する権限を説明する。表の所有者や権限を指定するときも、どのDBの、どのスキーマにある、どの表なのかを見分ける必要がある。</p>
+<h3 id="演習で表示される16mainの意味">演習で表示される16/mainの意味</h3>
+<p>PostgreSQLでは、一組のデータベース群と、それらに共通するDBロールなどを管理する単位を<strong>データベースクラスター</strong>という。図9-1の二つのDBは、同じ管理単位に含まれる。</p>
+<p>今回のUbuntu OS上では、バージョン16のPostgreSQLの管理単位に<code>main</code>という名前が付く。<code>pg_lsclusters</code>では、バージョンが16、名前がmainであること、ポート、稼働状態、データの保存先を確認する。<code>16/main</code>はこの組を表す。</p>
+<p>このPostgreSQLをOS上で起動・停止するサービス名が<code>postgresql@16-main</code>である。サービスや設定ファイルの場所に16とmainが出てくるのは、このPostgreSQLを指定するためである。</p>
+<h2 id="92-osユーザーとdbユーザーを分けて考える">9.2 OSユーザーとDBユーザーを分けて考える</h2>
+<h3 id="1-ubuntu-osが管理するosユーザー">1. Ubuntu OSが管理するOSユーザー</h3>
+<p>OSユーザーは、サーバーにあるファイルやプロセスを、どの権限で操作するかを決めるための利用者である。DBサーバーの設定ファイルの編集や、サービスの再起動もOS上の操作になる。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">OSユーザー</th><th scope="col">このサーバーでの使い方</th></tr></thead><tbody><tr><td><code>ssm-user</code></td><td>Session Managerの端末で作業し、許可された管理操作ではsudoを使う</td></tr><tr><td><code>root</code></td><td>設定ファイルの編集やサービス管理など、OSの広い管理権限を持つ</td></tr><tr><td><code>postgres</code></td><td>PostgreSQLのプロセスを動かし、データファイルなどを扱うためのOSユーザー</td></tr></tbody></table></div>
+<h3 id="2-postgresqlが管理するdbロール">2. PostgreSQLが管理するDBロール</h3>
+<p><strong>DBロール</strong>は、PostgreSQLの中で接続やデータ操作の権限を管理する単位である。接続できる属性を持つロールを、DBユーザーとして利用する。DBロールは同じPostgreSQLの管理単位で共有され、各DBで何を許可するかを別に設定する。<a href="https://www.postgresql.org/docs/16/database-roles.html">DBロール</a></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">DBロール</th><th scope="col">PostgreSQLの中での使い方</th></tr></thead><tbody><tr><td><code>postgres</code></td><td>DBやロールの作成、権限の設定などを行うDBの管理ロール</td></tr><tr><td><code>catalog_practice_app</code></td><td>練習用DBへ接続する際に使うアプリ用ロール</td></tr><tr><td><code>catalog_app</code></td><td>課題用DBへ接続する際に使うアプリ用ロール</td></tr></tbody></table></div>
+<figure><img src="../../assets/figures/ch09-fig02-identities.png" alt="同じDBサーバーのUbuntu OSが管理するOSユーザーと、PostgreSQLが管理するDBロールを別の枠に示し、OSユーザーpostgresの権限でPostgreSQLのプロセスが動く関係。" width="1800" height="1090"></figure>
+<p><strong>図9-2 OSユーザーとDBロールの管理場所。</strong> OSのpostgresとDBロールのpostgresは、名前が同じでも別々の利用者である。前者はOSのファイルやプロセスの権限、後者はPostgreSQL内の権限に使う。</p>
+<p>例えば、WebサーバーでOSユーザー<code>ssm-user</code>がpsqlを起動し、<code>-U catalog_practice_app</code>を指定して接続できる。この場合、SQLの実行者として扱われるのは、DBロールのcatalog_practice_appである。WebサーバーのOSユーザーを、DBサーバーにも同じ名前で作る必要はない。</p>
+<h3 id="loginとsuperuserは、ロールに設定する属性">LOGINとSUPERUSERは、ロールに設定する属性</h3>
+<p><code>LOGIN</code>と<code>SUPERUSER</code>は、DBロールの性質を指定する<strong>属性</strong>の名前である。これらの名前のユーザーが用意されているという意味ではない。<a href="https://www.postgresql.org/docs/16/role-attributes.html">ロールの属性</a></p>
+<p class="bullet">・ <strong>LOGIN / NOLOGIN：</strong> そのロール名を使ってDBへ直接接続できるかを決める。LOGINであっても、実際に接続するには認証や接続先DBの条件を満たす必要がある。</p>
+<p class="bullet">・ <strong>SUPERUSER / NOSUPERUSER：</strong> PostgreSQL内で、ログインの可否を除く権限チェックを迂回できる管理者にするかを決める。アプリ用ロールにはNOSUPERUSERを使い、必要な操作だけを許可する。</p>
+<p>例えば、ロールを作るSQLの次の部分は、この二つの属性を指定している。</p>
+<pre><code>CREATE ROLE catalog_practice_app LOGIN NOSUPERUSER;</code></pre>
+<p>これは「catalog_practice_appという名前のロールを作り、その名前で接続できるようにする。ただしDBのスーパーユーザーにはしない」という意味である。</p>
+<p><code>CREATE ROLE</code>でこの二つの属性を省略すると、既定はNOLOGINとNOSUPERUSERになる。<code>CREATE USER</code>という書き方ではLOGINが含まれる。ロール名と属性を分けて読むことが大切である。</p>
+<p>なお、備品管理アプリの画面でログインする利用者も、DBロールとは別である。アプリの利用者が画面を操作すると、アプリが自分に設定されたDBロールを使ってDBへ接続する。</p>
+<h2 id="93-dbロールを所有者にすることと、操作を許可すること">9.3 DBロールを所有者にすることと、操作を許可すること</h2>
+<h3 id="所有者は、dbの中の対象ごとに決める">所有者は、DBの中の対象ごとに決める</h3>
+<p>DB、スキーマ、表などには、<strong>所有者となるDBロール</strong>を登録する。所有者は、その対象の構造の変更や削除などを行える管理主体である。通常は、その対象を作ったDBロールが所有者になる。<a href="https://www.postgresql.org/docs/16/ddl-priv.html">所有者と操作権限</a></p>
+<p>これはOSのファイルの所有者とは別の仕組みである。DB・スキーマ・表にはそれぞれ所有者があり、例えば、DBの所有者と、その中の表の所有者を別のDBロールにすることもできる。</p>
+<p>今回の練習では、DBとpublicスキーマの所有者に<code>catalog_practice_setup</code>というDBロールを使う。後半で用意する表もこのロールで準備する。一方、アプリが接続するときは<code>catalog_practice_app</code>を使い、必要な操作の権限を与える。</p>
+<h3 id="webアプリは、設定されたdbロールとして接続する">Webアプリは、設定されたDBロールとして接続する</h3>
+<p>Webサーバー上のアプリには、DBの接続先、DB名、DBロール名、パスワードなどを設定する。PostgreSQLは、そのDBロールの資格で接続を認証し、送られたSQLの操作権限を確認する。</p>
+<p>Webアプリのプロセスを動かすOSユーザーと、このDBロールは別である。今回のアプリはWebサーバー上のOSユーザー<code>catalog</code>で動くが、DBサーバーへの接続ではアプリ用のDBロールを指定する。通信を受け付けるために、DBサーバー上で接続元のOSユーザーへ切り替える仕組みではない。</p>
+<figure><img src="../../assets/figures/ch09-fig03-owner-privileges.png" alt="WebサーバーのOSユーザーcatalogで動くアプリがDBロールcatalog_practice_appとして接続し、PostgreSQLがそのロールへ許可された操作を確認する。表の所有者catalog_practice_setupは別のDBロールとして示す。" width="2000" height="1280"></figure>
+<p><strong>図9-3 アプリの実行者、DB接続の実行者、表の所有者。</strong> DB側でSQLの権限を確認するのは、接続に使ったDBロールである。表の所有者になることと、その表を読む許可を得ることを分けて考える。</p>
+<h3 id="所有者以外のロールにも、必要な操作を許可できる">所有者以外のロールにも、必要な操作を許可できる</h3>
+<p><strong>GRANT</strong>は権限を与え、<strong>REVOKE</strong>は与えた権限を取り除くSQLである。所有者以外にも、表を読む、行を追加する、行を変更するといった操作を許可できる。</p>
+<p>DBへ接続して表を読む場合、次の三つの対象を区別する。</p>
+<p class="bullet">・ <strong>DBへのCONNECT：</strong> 指定のデータベースへ接続する許可。</p>
+<p class="bullet">・ <strong>スキーマへのUSAGE：</strong> そのスキーマ内にある表などを参照して利用するための許可。</p>
+<p class="bullet">・ <strong>表へのSELECT：</strong> その表のデータを読み取る許可。</p>
+<p><strong>説明用SQL：図9-1の備品表が準備された状態で、読み取りに必要な権限を与える。</strong></p>
+<pre><code>GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_app;
+GRANT USAGE ON SCHEMA public TO catalog_practice_app;
+GRANT SELECT ON TABLE public.catalog_item TO catalog_practice_app;</code></pre>
+<p>最初はDB、次はスキーマ、最後は表を指定している。この許可により表を読むことができても、catalog_practice_appが表の所有者へ変わるわけではない。備品の追加や変更を行う機能には、INSERTやUPDATEなど、その操作に対応する権限も必要になる。<a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANTの対象と権限</a></p>
+<p>GRANTを実行しても、付与済みのほかの権限はそのまま残る。読み取りだけに制限したい場合は、既存の許可も確認してREVOKEで整理する。アプリの機能に必要な権限の具体的な設計は、第12章で扱う。</p>
+<h2 id="94-webサーバーからの接続とsqlを、どこで制限するか">9.4 Webサーバーからの接続とSQLを、どこで制限するか</h2>
+<p>接続先を名前で指定すると、Webサーバーは内部DNSからDBサーバーのIPアドレス<code>10.20.2.20</code>を取得する。練習では<code>practice-db.lab.test</code>、課題では<code>db.lab.test</code>という名前を使う。その後、TCPでDBサーバーの5432番ポートへ接続する。</p>
+<p>この通信では、制御する場所ごとに設定が分かれている。図9-4の①〜④に対応させて見ていこう。</p>
+<figure><img src="../../assets/figures/ch09-fig04-security.png" alt="AWSのSG、DBサーバー内のPostgreSQLの待受、HBAによる認証、DB・スキーマ・表の権限という四つの制御点を、WebサーバーからDBサーバーへの構成図に矢印付き吹き出しで示す。" width="2200" height="1490"></figure>
+<p><strong>図9-4 セキュリティ設定が働く場所。</strong> 吹き出しの矢印は、その設定が制御する境界や対象を指す。①はAWS、②〜④はDBサーバーのPostgreSQL側で制御する。</p>
+<h3 id="①-sgで、サーバー間の通信を制限する">① SGで、サーバー間の通信を制限する</h3>
+<p>DBサーバーに関連付けたSG（AWSのSecurity Group）で、WebサーバーからDBサーバーの5432番ポートへの通信を許可する。これはAWS側のネットワーク設定である。どのDBロールでSQLを実行するかの判断は、PostgreSQL側で行う。</p>
+<h3 id="②-postgresqlが接続を受け付けるip・ポートを決める">② PostgreSQLが接続を受け付けるIP・ポートを決める</h3>
+<p>PostgreSQL自身が、<code>10.20.2.20</code>の5432番ポートで接続を待ち受ける。<code>listen_addresses</code>はDBサーバー自身の待受IP、<code>port</code>は待受ポートを決める。接続してくるWebサーバーのIPは、次の③で扱う。<a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">待受設定</a></p>
+<h3 id="③-接続元・db・dbロールを照合して認証する">③ 接続元・DB・DBロールを照合して認証する</h3>
+<p>PostgreSQLは、送信元のIP、接続したいDB名、指定されたDBロールなどを<code>pg_hba.conf</code>のルールと照合する。一致したルールに従い、パスワード認証などを行う。ルールで許されない接続や、認証に失敗した接続を拒否する。</p>
+<h3 id="④-db・スキーマ・表の操作権限を確認する">④ DB・スキーマ・表の操作権限を確認する</h3>
+<p>PostgreSQLは、接続するDBへのCONNECT権限や、SQLで使うスキーマ・表の権限も確認する。パスワードが正しくても、必要な表のSELECT権限がなければ、その表を読むSQLは実行できない。</p>
+<p>①の設定はAWSで、②・③は次節のPostgreSQL設定ファイルで、④は9.3のGRANT・REVOKEなどのSQLで扱う。これらを組み合わせ、Webサーバーから必要なDBへ接続し、必要な操作だけを実行できるようにする。</p>
+<h2 id="95-postgresqlの設定ファイルへ記載し、反映する">9.5 PostgreSQLの設定ファイルへ記載し、反映する</h2>
+<p>9.4では制御する場所を説明した。ここでは、そのうち②の待受と③の認証を、どのファイルへ書き、どう反映するかを説明する。</p>
+<p>設定ファイルはDBサーバー内に保存する。内容を読み、その内容に従って動くのは<strong>PostgreSQL</strong>である。OS上の管理コマンドは、ファイルの編集やPostgreSQLの再起動などに使う。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">設定ファイル</th><th scope="col">決めること</th><th scope="col">図9-4との対応</th></tr></thead><tbody><tr><td><code>postgresql.conf</code></td><td>PostgreSQLが動作する際の設定。今回扱うのは待受IP、ポート、パスワード情報の保存方式など</td><td>②の待受</td></tr><tr><td><code>pg_hba.conf</code></td><td>接続方法、送信元、DB、DBロールに応じた許可・認証方式</td><td>③の接続条件と認証</td></tr></tbody></table></div>
+<h3 id="postgresqlの待受をpostgresqlconfに書く">PostgreSQLの待受をpostgresql.confに書く</h3>
+<p>今回のファイルは<code>/etc/postgresql/16/main/postgresql.conf</code>である。例えば、次の設定を使う。</p>
+<pre><code>listen_addresses = &#x27;10.20.2.20&#x27;
+port = 5432
+password_encryption = &#x27;scram-sha-256&#x27;</code></pre>
+<p>上の二行は、DBサーバーの内部IPと、そこで受け付けるポートを指定する。最後の行は、新しく設定するパスワード情報の保存方式を指定する。以前のパスワード情報が、この一行の変更だけで自動的に書き換わるわけではない。</p>
+<h3 id="接続条件と認証方式をpg_hbaconfに書く">接続条件と認証方式をpg_hba.confに書く</h3>
+<p>今回のファイルは<code>/etc/postgresql/16/main/pg_hba.conf</code>である。HBAは<strong>Host-Based Authentication</strong>の略で、接続してきた相手の認証を扱う。</p>
+<p>次は、P3で使うルールのうち、Webサーバーからアプリ用ロールで接続する一行である。</p>
+<pre><code>host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256</code></pre>
+<p>左から、次のように読む。</p>
+<p class="bullet">・ <code>host</code>：TCP/IPによる接続を扱う。</p>
+<p class="bullet">・ <code>jdu_catalog_practice</code>：接続先として許すDB名。</p>
+<p class="bullet">・ <code>catalog_practice_app</code>：接続に使うDBロール名。</p>
+<p class="bullet">・ <code>10.20.1.20/32</code>：送信元として許すWebサーバー一台のIP。</p>
+<p class="bullet">・ <code>scram-sha-256</code>：この接続で使うパスワード認証方式。</p>
+<p><code>listen_addresses</code>の<code>10.20.2.20</code>はDBサーバー自身のIPであり、HBAの<code>10.20.1.20/32</code>は接続してくるWebサーバーのIPである。どちらのサーバーの値を設定しているのかを区別しよう。</p>
+<p>HBAは上から読み、<strong>最初に接続条件が一致した行</strong>を使う。その行で認証が失敗すると、そこで接続を拒否する。下の別の行で認証を試し直す方式ではない。どの行にも一致しなければ接続を拒否し、認証方式に<code>reject</code>を指定した行も、その条件に合う接続を拒否する。<a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">HBAの照合</a></p>
+<p>DBサーバー内で行う管理接続には、次のような行も使う。</p>
+<pre><code>local all postgres peer</code></pre>
+<p><code>local</code>は、同じDBサーバー内のUnixソケットによる接続を扱う。<code>peer</code>は、OSから取得した利用者名を照合する認証方式である。この例では、OSユーザーpostgresで起動したpsqlから、DBロールpostgresとして接続する。OSとDBの同名の利用者を対応させられるのは、この認証ルールを選んでいるためである。WebサーバーからのTCP接続には、先ほどのhost行とパスワード認証を使う。<a href="https://www.postgresql.org/docs/16/auth-peer.html">peer認証</a></p>
+<h3 id="ファイルを保存した後、postgresqlに読み直させる">ファイルを保存した後、PostgreSQLに読み直させる</h3>
+<p>ファイルを編集して保存することと、動作中のPostgreSQLが設定を読み直すことは別の操作である。<code>listen_addresses</code>と<code>port</code>は、PostgreSQLの再起動で反映する。</p>
+<p><strong>実行場所：DBサーバーのOS端末。</strong></p>
+<pre><code>sudo systemctl restart postgresql@16-main
+systemctl is-active postgresql@16-main</code></pre>
+<p>最初の行で、Ubuntu OSのsystemdを通じてPostgreSQLを再起動する。起動したPostgreSQLが設定ファイルを読み、変更した待受などを使う。次の行で、起動状態が<code>active</code>であることを確認する。</p>
+<p>HBAだけを変更した場合は、サービスを停止せず<code>sudo systemctl reload postgresql@16-main</code>で再読込する方法もある。P3では待受設定も変更するため、両方のファイルを保存した後に再起動する。<a href="https://www.postgresql.org/docs/16/config-setting.html">設定の読込と再起動が必要な項目</a></p>
+<h3 id="接続先とdbロールを、webサーバーから確認する">接続先とDBロールを、Webサーバーから確認する</h3>
+<p>反映後はWebサーバー側でpsqlを起動し、設定した接続先・DB・DBロールで接続できるかを確かめる。</p>
+<p><strong>実行場所：WebサーバーのOS端末。</strong></p>
+<pre><code>psql -h practice-db.lab.test -p 5432 \
+  -U catalog_practice_app -d jdu_catalog_practice -W</code></pre>
+<p><code>-h</code>は接続先、<code>-p</code>はポート、<code>-U</code>はDBロール、<code>-d</code>はDB名を指定する。<code>-W</code>はパスワード入力を求めるオプションである。入力したパスワードの文字は、画面に表示されない。</p>
 <p><strong>実行場所：接続後のpsql内。</strong></p>
 <pre><code>SELECT current_database(), current_user;</code></pre>
-<p><strong>表示例：説明用DBとロールの場合。</strong></p>
-<pre><code> current_database | current_user
-------------------+--------------
- lesson_catalog   | lesson_app
+<p><strong>表示例：練習用DBとロールで接続した場合。</strong></p>
+<pre><code>   current_database   |     current_user
+----------------------+----------------------
+ jdu_catalog_practice | catalog_practice_app
 (1 row)</code></pre>
-<p>この結果は、SQLを処理しているDBと実行者を示す。WebサーバーのOSユーザー名や、アプリ管理画面のログイン名ではない。</p>
+<p>この結果は、SQLを実行しているDB名とDBロールを示す。OSのユーザー名や、備品管理アプリの画面にログインした利用者名とは区別する。課題用ではDB名を<code>jdu_catalog</code>、DBロールを<code>catalog_app</code>に対応させる。</p>
 <h2 id="章末問題">章末問題</h2>
 <h3 id="問1">問1</h3>
-<p>OSユーザーpostgresと、DBロールpostgresは同じ管理対象か。</p>
+<p>publicスキーマとcatalog_item表は、どのような関係か。</p>
 <h3 id="問2">問2</h3>
-<p>listen_addressesとHBAの送信元IPは、それぞれどちら側のアドレスを指定するか。</p>
+<p>OSユーザーpostgresとDBロールpostgresは、何を管理するための利用者か。</p>
 <h3 id="問3">問3</h3>
-<p>HBAで最初に一致した行のパスワード認証が失敗したら、下の行で認証をやり直すか。</p>
+<p>LOGINとSUPERUSERはユーザー名か。LOGINがあるアプリ用ロールに、SUPERUSERも付ける必要があるか。</p>
 <h3 id="問4">問4</h3>
-<p>ログインに成功すれば、すべての表をUPDATEできるか。</p>
+<p>備品の表をアプリから読みたい。アプリ用のDBロールを、その表の所有者にしなければならないか。</p>
+<h3 id="問5">問5</h3>
+<p>listen_addressesの10.20.2.20と、HBAの10.20.1.20/32は、それぞれどのサーバーのIPか。これらのファイルを読み、接続を制御するソフトウェアは何か。</p>
+<h3 id="問6">問6</h3>
+<p>HBAで最初に一致した行のパスワード認証に失敗した。下の行で認証をやり直すか。また、認証に成功すれば、すべての表をUPDATEできるか。</p>
 <h2 id="章末解答">章末解答</h2>
 <h3 id="問1">問1</h3>
-<p>異なる。OSユーザーはUbuntu OSが管理し、DBロールはPostgreSQLが管理する。同名でも権限と照合する場所を区別する。</p>
+<p>スキーマは表などの名前を整理する区画であり、catalog_itemはpublicスキーマ内に置く表である。public.catalog_itemでその表を指定する。</p>
 <h3 id="問2">問2</h3>
-<p>listen_addressesはDBサーバー自身が待ち受けるIP、HBAの送信元は接続してくるWebサーバーなどのIPである。</p>
+<p>OSユーザーはUbuntu OSのファイルやプロセスの権限に使う。DBロールはPostgreSQL内のDBや表などへの権限に使う。名前が同じでも別に管理される。</p>
 <h3 id="問3">問3</h3>
-<p>やり直さない。最初に条件が一致した行で認証する。その認証の失敗は、後続の行へ移る理由にならない。</p>
+<p>いずれもDBロールへ設定する属性である。LOGINはそのロール名で直接接続するための属性であり、SUPERUSERを付ける必要はない。アプリ用ロールはNOSUPERUSERとし、必要な操作の権限を個別に与える。</p>
 <h3 id="問4">問4</h3>
-<p>できない。接続の認証と、各表で許可する操作は別であり、必要なSQL権限が要る。</p>
+<p>所有者にする必要はない。接続先DBへのCONNECT、スキーマへのUSAGE、対象表へのSELECTなど、必要な権限を与えられる。表を読む権限と、構造変更なども行える所有者の権限は異なる。</p>
+<h3 id="問5">問5</h3>
+<p>10.20.2.20は待ち受けるDBサーバー自身のIP、10.20.1.20/32は接続してくるWebサーバー一台のIPである。これらの設定を読むのはPostgreSQLであり、OS上の管理コマンドで再起動などを行って読み直させる。</p>
+<h3 id="問6">問6</h3>
+<p>下の行で試し直すことはしない。認証に成功しても、各表で実行できる操作はDBロールに与えられた権限に従う。必要なUPDATE権限がなければ更新できない。</p>
 <h2 id="参考資料">参考資料</h2>
-<p>確認日：2026-11-03。lesson_catalog、lesson_appは接続条件を読むための説明用の名前である。</p>
+<p>確認日：2026-11-30。設定例はP3/M3と提供アプリの設定・SQLに照合した。表の構成図と権限の例は、後半で表まで準備された状態も含めて説明している。出力例は説明用であり、この改訂で取得した実機出力ではない。</p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/ddl-schemas.html">DB・スキーマ・表</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/database-roles.html">DBロール</a></p>
-<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/ddl-priv.html">権限</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/role-attributes.html">ロールの属性</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/ddl-priv.html">所有者と権限</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">待受設定</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">HBA</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/auth-peer.html">peer認証</a></p>
+<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/config-setting.html">設定の読込</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
 <p class="bullet">・ <a href="../../../labs/docs/ja/p3.md">練習P3</a></p></main></body></html>

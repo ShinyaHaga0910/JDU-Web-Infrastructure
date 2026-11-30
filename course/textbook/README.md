@@ -2,6 +2,8 @@
 
 後半授業の教科書。日本語全13章（第1〜13章）の本文・図・HTML・PDFを作成済み。[章・節の設計](../textbook-outline.md)と既存P/Mの構成に対応させている。文章は教員が編集しやすい章別Markdownを正本とする。OS・Linux教材の説明形式をそのまま踏襲することを優先せず、全体像・各部の役割・実作業とのつながりを分かりやすく示す。
 
+2026-11-30：[第9章 DBのセキュリティ設定](docs/ja/09-postgresql-connections.md)を改訂した。DB・スキーマ・表、OSユーザーとDBロール、所有者と操作権限を四つの構成図で区別する。接続の制御箇所と設定ファイルを対応させ、接続確認を9.5へ統合した。章別HTML・PDFと統合版へ反映した。
+
 2026-11-30：[第8章](docs/ja/08-databases-and-sql.md)を改訂した。送金と備品の残数を例に、整合性・トランザクション・同時更新・行ロック・データの見え方を順に説明する。重複図を整理し、章別HTML・PDFと統合版へ反映した。
 
 2026-11-17：削除済みのストレージの旧第8章を詰め、第1〜13章の連番へ整理した。旧第9〜14章は第8〜13章に対応する。練習P0〜P5と課題M0〜M5はテーマごとに同じ番号を使う。現行の配点は[演習の案内](../labs/README.md)を参照。
@@ -31,7 +33,7 @@ Pは手順付きの練習、Mは別の対象を自分で設定する課題であ
 | C1〜C3 | 全体像、AWSのネットワーク、接続と作業場所 | P0 | M0・以後の共通準備 |
 | C4〜C5 | HTTPの仕組み、Nginxによる静的配信 | P1 | M1 |
 | C6〜C7 | DNSの仕組み、BINDと通常の名前解決 | P2 | M2 |
-| C8〜C9 | DBとSQL、PostgreSQLの接続・認証 | P3 | M3 |
+| C8〜C9 | DBとSQL、DBのセキュリティ設定 | P3 | M3 |
 | C10〜C11 | Web・アプリ・DBの連携、配置と設定 | P4 | M4 |
 | C12 | 公開範囲、最小権限、構築用権限の終了 | P5 | M5 |
 | C13 | 運用・保守、ITILに沿った障害対応 | 全Pで参照 | 全Mで参照 |
@@ -68,7 +70,7 @@ P5を先に行うのは、P4で使った構築用の一時設定を片付けて�
 - [第8章 リレーショナルDBとSQLの基本](docs/ja/08-databases-and-sql.md)
 - [第8章 閲覧用HTML](output/html/web_textbook_ch08_ja.html)
 - [第8章 A4縦PDF](output/pdf/web_textbook_ch08_ja.pdf)
-- [第9章 PostgreSQLの接続と認証](docs/ja/09-postgresql-connections.md)
+- [第9章 DBのセキュリティ設定](docs/ja/09-postgresql-connections.md)
 - [第9章 閲覧用HTML](output/html/web_textbook_ch09_ja.html)
 - [第9章 A4縦PDF](output/pdf/web_textbook_ch09_ja.pdf)
 - [第10章 WebサーバーとアプリとDBの連携](docs/ja/10-web-app-and-database.md)

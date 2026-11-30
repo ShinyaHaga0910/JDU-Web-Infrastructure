@@ -28,7 +28,7 @@ MではPで練習した操作を、課題で指定されたファイル名・DNS
 | システムの全体像と接続 | [C1 Webシステムの構成](../textbook/docs/ja/01-web-system.md)<br>[C2 AWSのネットワークと通信経路](../textbook/docs/ja/02-network-paths.md)<br>[C3 サーバーへの接続と作業場所](../textbook/docs/ja/03-connecting-and-working.md) | [P0 環境と実行場所](#p0-共通登録コード方式で接続を練習する) → [M0 環境と実行場所](docs/ja/m0.md) | P0は1/1、M0は4/4 |
 | HTTPでファイルを配信する | [C4 HTTPの仕組み](../textbook/docs/ja/04-http-requests-and-responses.md)<br>[C5 Nginxで静的ファイルを配信](../textbook/docs/ja/05-nginx-static-files.md) | [P1](docs/ja/p1.md) → [M1](docs/ja/m1.md) | 8/8 |
 | DNSで名前を解決する | [C6 DNSによる名前解決](../textbook/docs/ja/06-dns-name-resolution.md)<br>[C7 内部DNSの設定と動作確認](../textbook/docs/ja/07-internal-dns-configuration.md) | [P2](docs/ja/p2.md) → [M2](docs/ja/m2.md) | 13/13 |
-| PostgreSQLの接続と認証 | [C8 リレーショナルDBとSQL](../textbook/docs/ja/08-databases-and-sql.md)<br>[C9 PostgreSQLの接続と認証](../textbook/docs/ja/09-postgresql-connections.md) | [P3](docs/ja/p3.md) → [M3](docs/ja/m3.md) | 9/9 |
+| PostgreSQLの接続と認証 | [C8 リレーショナルDBとSQL](../textbook/docs/ja/08-databases-and-sql.md)<br>[C9 DBのセキュリティ設定](../textbook/docs/ja/09-postgresql-connections.md) | [P3](docs/ja/p3.md) → [M3](docs/ja/m3.md) | 9/9 |
 | 提供アプリを練習用DBへ接続する | [C10 Web・アプリ・DBの連携](../textbook/docs/ja/10-web-app-and-database.md)<br>[C11 提供アプリの配置と初期設定](../textbook/docs/ja/11-application-deployment.md) | [P4](docs/ja/p4.md) | 13/13 |
 | 練習環境の公開範囲と権限を整える | [C12 公開範囲と最小権限](../textbook/docs/ja/12-access-and-least-privilege.md) | [P5](docs/ja/p5.md) | 16/16 |
 | 提供アプリを自力課題用DBへ接続する | 必要な箇所をC10・C11で読み返す | [M4](docs/ja/m4.md) | 13/13 |

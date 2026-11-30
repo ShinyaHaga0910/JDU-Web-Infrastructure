@@ -2,15 +2,15 @@
   "chapter": 9,
   "language": "ja",
   "draft": "editable prose skeleton",
-  "pages": 7,
+  "pages": 13,
   "a4": true,
-  "text_blocks_checked": 77,
+  "text_blocks_checked": 165,
   "missing_text": [],
-  "figures": 1,
+  "figures": 4,
   "answer_starts_on_new_page": true,
   "teacher_visual_review": "not performed",
   "student_trial": "not performed",
   "aws_operations": "none",
-  "sha256": "ffda8e697004ec9751295c02e0746a990bfe96b7e898bd82e122f9e7b6349e93",
-  "code_blocks": 5
+  "sha256": "319c9b1bd2c7ff9728ed4d2e4260322312212907e329e9812615bcfa4dc9c534",
+  "code_blocks": 9
 }
