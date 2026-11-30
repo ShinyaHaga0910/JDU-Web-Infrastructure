@@ -139,3 +139,7 @@ _http_labels = _json.loads((_Path(__file__).resolve().parents[3] / 'development/
 for _lang in ('ja', 'ru', 'uz'):
     for _cid in ('WEB02_CONFIG_VALID', 'WEB02_FILE', 'WEB02_LOCAL_HTTP'):
         CHECKS[_cid][_lang] = _http_labels[_lang][_cid].replace('{file}', '/var/www/jdu-mission/mission.txt').replace('{root}', '/var/www/jdu-mission').replace('{path}', '/mission.txt')
+    # Mission 2 and the portal share the same student-facing DNS criteria.
+    for _cid in CHECKS:
+        if _cid.startswith('WEB03_'):
+            CHECKS[_cid][_lang] = _http_labels[_lang][_cid]

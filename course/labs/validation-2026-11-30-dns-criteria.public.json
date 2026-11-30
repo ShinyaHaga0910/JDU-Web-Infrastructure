@@ -1,0 +1,82 @@
+{
+  "scope": "D12_P_M_materials_local_checks_not_AWS_walkthrough",
+  "checked_on": "2026-11-30",
+  "languages": [
+    "ja",
+    "ru",
+    "uz"
+  ],
+  "material_revision": "r1.5",
+  "practice_tasks": 6,
+  "practice_steps": 41,
+  "task_pages": 36,
+  "task_diagrams": 36,
+  "numbered_command_comments_per_language": 153,
+  "executable_source_preserved": true,
+  "explained_steps": 7,
+  "module_understanding_questions": 1,
+  "communication_routes": 7,
+  "worked_output_examples": 3,
+  "mission_tasks": 6,
+  "scored_checks": 123,
+  "raw_points": 123,
+  "checks_passed": 4847,
+  "bash_blocks_syntax_checked": 42,
+  "pdfs": {
+    "web_lab_missions_ja.pdf": {
+      "pages": 12,
+      "bytes": 1038290
+    },
+    "web_lab_missions_ru.pdf": {
+      "pages": 12,
+      "bytes": 998413
+    },
+    "web_lab_missions_uz.pdf": {
+      "pages": 12,
+      "bytes": 964482
+    },
+    "web_lab_practice_ja.pdf": {
+      "pages": 46,
+      "bytes": 4060767
+    },
+    "web_lab_practice_ru.pdf": {
+      "pages": 46,
+      "bytes": 3938256
+    },
+    "web_lab_practice_uz.pdf": {
+      "pages": 44,
+      "bytes": 3886441
+    }
+  },
+  "distribution_id": "web-course-class193548-20261103-r3",
+  "registry_sha256": "3feeb3d8a9225e6e19e06f68367b07c6cb4a657f05818c146ccb22cfcd654c33",
+  "package_sha256": "f61e2b5fd7a34f88bf411fe702b24b5b3e2c52196cb05f188b1d90b5f71bdfb6",
+  "new_material_AWS_walkthrough": false,
+  "native_language_review": false,
+  "teacher_visual_review": false,
+  "class_ready": false,
+  "dns_criteria_labels_updated": true,
+  "scoring_rules_unchanged": true,
+  "portal_tests_passed": 98,
+  "pdf_qa": {
+    "pdfs": [
+      {
+        "language": "ja",
+        "pages": 12,
+        "words_within_page": 651
+      },
+      {
+        "language": "ru",
+        "pages": 12,
+        "words_within_page": 2070
+      },
+      {
+        "language": "uz",
+        "pages": 12,
+        "words_within_page": 2065
+      }
+    ],
+    "commands_preserved": true,
+    "out_of_bounds_words": 0
+  }
+}

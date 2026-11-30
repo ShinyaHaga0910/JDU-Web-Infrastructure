@@ -103,9 +103,9 @@ const criteriaText={
   uz:{criterion:'Baholash mezoni',PASS:'Bajarildi',FAIL:'Tuzating',UNKNOWN:'Tekshirilmagan',NOT_APPLICABLE:'Tatbiq etilmaydi'},
 };
 const outcomes={
-  ja:{pass:'合格',fix:'修正が必要',unknown:'確認できない項目があります',practice:'確認完了',count:'項目クリア'},
-  ru:{pass:'Зачтено',fix:'Нужны исправления',unknown:'Не всё удалось проверить',practice:'Проверка завершена',count:'критериев выполнено'},
-  uz:{pass:'O‘tdi',fix:'Tuzatish kerak',unknown:'Ayrim bandlarni tekshirib bo‘lmadi',practice:'Tekshiruv tugadi',count:'mezon bajarildi'},
+  ja:{pass:'合格',fix:'修正が必要',unknown:'確認できない項目があります',blocked:'環境設定の確認が必要です',blockedNote:'課題の採点は完了しましたが、演習環境の確認で問題があり、成績の確定を保留しています。教師に確認してください。',practice:'確認完了',count:'項目クリア'},
+  ru:{pass:'Зачтено',fix:'Нужны исправления',unknown:'Не всё удалось проверить',blocked:'Нужно проверить настройки среды',blockedNote:'Критерии задания проверены, но проверка среды выявила проблему. Результат пока не включён в итоговую оценку. Обратитесь к преподавателю.',practice:'Проверка завершена',count:'критериев выполнено'},
+  uz:{pass:'O‘tdi',fix:'Tuzatish kerak',unknown:'Ayrim bandlarni tekshirib bo‘lmadi',blocked:'Muhit sozlamalarini tekshirish kerak',blockedNote:'Vazifa mezonlari tekshirildi, ammo muhit tekshiruvida muammo aniqlandi. Natija yakuniy bahoga hali qo‘shilmadi. O‘qituvchiga murojaat qiling.',practice:'Tekshiruv tugadi',count:'mezon bajarildi'},
 };
 const checkOrder=['FAIL','UNKNOWN','PASS','NOT_APPLICABLE'];
 const validCriterion=c=>c && /^WEB[A-Z0-9_]{1,60}$/.test(c.id||'') && checkOrder.includes(c.status);
@@ -117,7 +117,7 @@ function criteriaTable(lang,checks,task) {
     const file=task==='P1'?'/var/www/jdu-practice/practice.txt':'/var/www/jdu-mission/mission.txt';
     const root=task==='P1'?'/var/www/jdu-practice':'/var/www/jdu-mission';
     const path=task==='P1'?'/practice.txt':'/mission.txt';
-    const label=(labels[lang][c.id]||c.id).replaceAll('{file}',file).replaceAll('{root}',root).replaceAll('{path}',path);
+    const label=(labels[lang][`${c.id}_${task}`]||labels[lang][c.id]||c.id).replaceAll('{file}',file).replaceAll('{root}',root).replaceAll('{path}',path);
     return `<tr data-check-id="${escape(c.id)}"><th scope="row">${escape(label)}</th>
       <td><span class="check-status ${style}">${escape(t[c.status])}</span></td></tr>`;
   }).join('');
@@ -200,12 +200,13 @@ export function checkHtml(lang,{config,session,token,selected,result,grade,maxim
   if (!value || value.task_id!==selected.task_id || !Array.isArray(value.checks) || value.checks.length>40 || !Number.isInteger(s?.raw_earned) || !Number.isInteger(s?.raw_maximum) || s.raw_earned<0 || s.raw_earned>s.raw_maximum || !Number.isFinite(Date.parse(value.checked_at))) throw Error('Invalid result');
   if (!value.checks.every(validCriterion)) throw Error('Invalid check');
   const showCriteria=tasks.includes(selected.task_id) && s.raw_maximum>0;
-  const outcome=!s.evaluable?'unknown':showCriteria && s.raw_earned<s.raw_maximum?'fix'
+  const outcome=!s.evaluable?(s.readiness_ok===false && s.unresolved===0?'blocked':'unknown'):showCriteria && s.raw_earned<s.raw_maximum?'fix'
     :s.counts_toward_assessment?'pass':'practice';
   const copy=outcomes[lang];
   const count=showCriteria?`<p class="check-count"><strong>${s.raw_earned} / ${s.raw_maximum}</strong> ${escape(copy.count)}</p>`:'';
   const criteria=showCriteria && value.checks.length ? criteriaTable(lang,value.checks,selected.task_id) : '';
   return content+`<div class="check-heading check-outcome check-outcome-${outcome}"><h3>${escape(copy[outcome])}</h3>${count}</div>`
+    +(outcome==='blocked'?`<p role="alert">${escape(copy.blockedNote)}</p>`:'')
     +submissionHtml(lang,result,selected,{config,session,token})+criteria;
 }
 export const progressScript=`

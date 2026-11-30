@@ -65,6 +65,43 @@ test('every active task shows its point count and criteria on completion and in 
   }
 });
 function body(v=value){return new URLSearchParams({...v,csrf:checkToken(configFrom(env),session,token,v)}).toString();}
+
+test('DNS results name the task records, DNS destination and transport without changing the 13-point rubric',()=>{
+  const registry=JSON.parse(readFileSync(new URL('../../01_roles/cyber_security/tools/web_lab_assessment/assessment-registry.json',import.meta.url),'utf8'));
+  for(const task of ['P2','M2']) {
+    const ids=registry.tasks.find(t=>t.id===task).progress_scored_checks;
+    assert.equal(ids.length,13);
+    const selected={...value,task_id:task};
+    const result={status:'ok',job:{...selected,phase:'report_ready'},result:{task_id:task,checked_at:'2026-11-30T00:00:00Z',
+      checks:ids.map(id=>({id,status:'PASS'})),score:{raw_earned:13,raw_maximum:13,counts_toward_assessment:true,evaluable:true}}};
+    for(const lang of ['ja','ru','uz']) {
+      const html=checkHtml(lang,{selected,result,config:configFrom(env),session,token});
+      assert.equal((html.match(/data-check-id=/g)||[]).length,13);
+      assert.match(html,/10\.20\.2\.10/);assert.match(html,/UDP 53/);assert.match(html,/TCP 53/);
+      assert.ok(html.includes(task==='P2'?'guide.lab.test':'web.lab.test'));
+      assert.ok(html.includes(task==='P2'?'/practice.txt':'/mission.txt'));
+      assert.doesNotMatch(html,/水増し|追加の正当な練習名/);
+      if(task==='P2')assert.match(html,/practice-db\.lab\.test/);
+    }
+  }
+});
+
+test('a failed environment gate is distinguished from unconfirmed task criteria and clears after a valid recheck',()=>{
+  for(const task of tasks) {
+  const selected={...value,task_id:task},maximum=CHECK_MAXIMA[task];
+  const result={status:'ok',job:{...selected,phase:'report_ready'},result:{task_id:task,checked_at:'2026-11-30T00:00:00Z',
+    checks:[{id:'WEB03_SERVICE',status:'PASS'}],score:{raw_earned:maximum,raw_maximum:maximum,counts_toward_assessment:true,evaluable:false,readiness_ok:false,unresolved:0}}};
+  for(const lang of ['ja','ru','uz']) {
+    const render=()=>checkHtml(lang,{selected,result,config:configFrom(env),session,token});
+    assert.match(render(),/check-outcome-blocked/);assert.doesNotMatch(render(),/check-outcome-unknown|check-outcome-pass/);
+    result.result.score.unresolved=1;
+    assert.match(render(),/check-outcome-unknown/);
+    Object.assign(result.result.score,{unresolved:0,readiness_ok:true,evaluable:true});
+    assert.match(render(),/check-outcome-pass/);assert.doesNotMatch(render(),/check-outcome-blocked/);
+    Object.assign(result.result.score,{readiness_ok:false,evaluable:false});
+  }
+  }
+});
 test('displayed P and M labels are consecutive and match the course',()=>{
   const policy=JSON.parse(readFileSync(new URL('../../../course/curriculum.json',import.meta.url),'utf8'));
   const labels={...policy.practice_display_ids,...policy.mission_display_ids};
