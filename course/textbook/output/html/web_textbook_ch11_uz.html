@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>11-bob. Tayyor ilovani joylashtirish va dastlabki sozlash</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head>
+<body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch10_uz.html">← Oldingi bob</a><a href="web_textbook_ch12_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch11_ru.html">Русский</a><a lang="ja" href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/textbook/docs/ja/11-application-deployment.md">日本語</a></nav>
+<main>
+<h1 id="bob.tayyor-ilovani-joylashtirish-va-dastlabki-sozlash">11-bob. Tayyor ilovani joylashtirish va dastlabki sozlash</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">11.1 Kod, bog‘liqliklar, sozlamalar va ma’lumotlar</a></li><li><a href="#section-3">11.2 Ilova uchun alohida Python muhiti</a></li><li><a href="#section-4">11.3 Ilovani boshqarish va ishga tushirish huquqlarini ajratish</a></li><li><a href="#section-5">11.4 Ilovaning DB ga ulanish sozlamalari</a></li><li><a href="#section-6">11.5 Jadvallar, boshlang‘ich ma’lumot va ilova administratori</a></li><li><a href="#section-7">11.6 Tayyorlash va odatiy ishlash uchun DB rollari</a></li><li><a href="#section-8">11.7 Systemd ishga tushirish va Nginx sozlamasini moslash</a></li><li><a href="#section-9">11.8 Practice va mission orasida sozlamani almashtirish</a></li><li><a href="#section-10">Bob yakunidagi savollar</a></li><li><a href="#section-11">Bob savollariga javoblar</a></li><li><a href="#section-12">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Jihozlar ilovasi ishlashi uchun dasturni Web serverga ko‘chirgach, uning ish muhitini tayyorlash kerak. Ilova DB manzilini bilmasa, ro‘yxatni ololmaydi. Ulanish mavjud bo‘lsa ham, jadval yoki huquqlar yetishmasa, jihoz qo‘shib yoki o‘zgartirib bo‘lmaydi.</p>
+<p>Sozlamalar OS va ilovaga qaysi dasturdan foydalanish, ma’lumotni qayerdan olish va qaysi huquqlar bilan ishlashni bildiradi. Shu sabab ishga tushmayotgan ilova bilan ishlayotgan, ammo DB ga ulanmayotgan ilovada turli joylar tekshiriladi.</p>
+<p>10-bobda brauzer, Nginx, Gunicorn, ilova va DB birga qanday ishlashini ko‘rdik. Bu bobda ularni tayyorlashdan maqsadni va sabablarni tushuntiramiz. Beshinchi mashq va topshiriq mavzusida tayyor ilovani DB bilan ishlaydigan qilib sozlaysiz.</p>
+<h2 id="section-2">11.1 Kod, bog‘liqliklar, sozlamalar va ma’lumotlar</h2>
+<p>Jihoz miqdorini 4 dan 6 ga o‘zgartirish uchun DB dagi qiymat yangilanadi. Mashq DB sidan topshiriq DB siga o‘tish uchun ilovaning ulanish sozlamasi o‘zgaradi. Ikkala holatda ham ro‘yxatni tuzadigan kod o‘zgarmaydi. Qaysi qismga murojaat qilish maqsadga bog‘liq.</p>
+<p><strong>Kod</strong> ro‘yxat olish va saqlash kabi amallarni yozadi. <strong>Bog‘liq paketlar</strong> — Django va DB ulanish kutubxonasi kabi kod ishlatadigan komponentlar. <strong>Sozlamalar</strong> — ulanish manzili va ishlash vaqtida kerakli qiymatlar. <strong>Ma’lumotlar</strong> — DB da saqlangan jihoz va administrator yozuvlari.</p>
+<p>Ularni ajratish orqali bir xil kod bilan boshqa DB ga ulanish va boshqa jihozlarni saqlash mumkin. Parol alohida saqlanadi, shunda umumiy dasturda maxfiy qiymat bo‘lmaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Qism</th>
+<th>Bu muhitda qayerda saqlanadi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tayyor ilova kodi</td>
+<td>Web serverdagi /opt/jdu-catalog/app</td>
+</tr>
+<tr>
+<td>Python muhiti va bog‘liqliklar</td>
+<td>Web serverdagi /opt/jdu-catalog/venv</td>
+</tr>
+<tr>
+<td>Ilovaning maxfiy sozlamalari</td>
+<td>Web serverdagi /etc/jdu-catalog/app.env kabi fayllar</td>
+</tr>
+<tr>
+<td>Uzatiladigan CSS va boshqa statik resurslar</td>
+<td>Web serverdagi /var/lib/jdu-catalog/static</td>
+</tr>
+<tr>
+<td>Jihozlar va boshqa DB ma’lumotlari</td>
+<td>DB serverda PostgreSQL boshqaradigan baza</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-3">11.2 Ilova uchun alohida Python muhiti</h2>
+<p>Tayyor kod Django va DB kutubxonasi funksiyalarini chaqiradi. Shuning uchun kod bilan birga kerakli paketlar ham o‘rnatiladi. Paket yetishmasa, shu funksiya chaqirilganda xato chiqib, amal to‘xtaydi.</p>
+<p>Paket versiyalarining imkoniyatlari va ishlashi farqlanishi mumkin. Tayyor kodga mos versiyalarni tanlash va ularni OS hamda boshqa ilovalar paketlaridan ajratish qulay. <strong>venv</strong> shu Web serverda alohida katalog sifatida Python muhiti yaratadi. <a href="https://docs.python.org/3/library/venv.html">Python venv</a></p>
+<p><code>/opt/jdu-catalog/venv</code> ichida venv yaratiladi. Ichki paket serveridan belgilangan versiyalar o‘rnatiladi. Django va Gunicorn ham shu muhitda bo‘ladi.</p>
+<p>Dastlabki tayyorgarlik <code>/opt/jdu-catalog/venv/bin/python</code> orqali, xizmat esa shu venv ichidagi Gunicorn orqali ishga tushadi. Fayl yo‘lini aniq belgilash ikkala bosqichda ham bir xil paketlarni ishlatishga imkon beradi.</p>
+<h2 id="section-4">11.3 Ilovani boshqarish va ishga tushirish huquqlarini ajratish</h2>
+<p>Web ilova brauzerdan kirgan qiymatlarni qayta ishlaydi. OS jarayoni sifatida u ishga tushirgan foydalanuvchining huquqlariga ega. Root nomidan ishga tushirish ilovaga butun OS ni o‘zgartirish imkonini berardi.</p>
+<p>Ro‘yxat chiqarish va miqdorni DB ga yozish uchun bunday huquqlar kerak emas. Ilova kodni o‘qib bajara oladigan maxsus <strong>catalog</strong> OS foydalanuvchisi nomidan ishlaydi.</p>
+<p>Kod va venv ni root boshqaradi. Catalog ularni erkin o‘zgartira olmaydi. Bajarish va tahrirlash huquqlari ajratilganda, ilovadagi nosozlik orqali keyingi ishga tushishda ishlatiladigan kod yoki paketlar o‘zgartirilishidan himoyalanadi.</p>
+<p>OS administratori fayl va sozlamalarni tayyorlaydi, ilova esa kerakli huquqlar bilan ishlaydi. Catalog OS jarayonini ishga tushiradi. Ilova administratori boshqaruv sahifasiga boshqa hisob bilan kiradi.</p>
+<h2 id="section-5">11.4 Ilovaning DB ga ulanish sozlamalari</h2>
+<p>Ilova ma’lumotlarni DB server orqali o‘qiydi va yozadi. Web serverdagi sozlamada manzil, foydalaniladigan baza va ulanishdan keyingi huquqlar ko‘rsatiladi.</p>
+<p>8-bobda ko‘rganimizdek, bitta PostgreSQL bir nechta bazani boshqarishi mumkin. Server nomi mashq yoki topshiriq bazasini tanlamaydi. Bir bazada ham bajariladigan amallar DB roliga bog‘liq.</p>
+<table>
+<thead>
+<tr>
+<th>Sozlama</th>
+<th>Vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DB_HOST</td>
+<td>DB server manzili: db.lab.test</td>
+</tr>
+<tr>
+<td>DB_PORT</td>
+<td>PostgreSQL qabul porti: 5432</td>
+</tr>
+<tr>
+<td>DB_NAME</td>
+<td>PostgreSQL boshqaradigan qaysi bazani ishlatish</td>
+</tr>
+<tr>
+<td>DB_USER</td>
+<td>Amallarni qaysi DB roli huquqi bilan bajarish</td>
+</tr>
+<tr>
+<td>DB_PASSWORD</td>
+<td>Shu rol autentifikatsiyasi uchun parol</td>
+</tr>
+</tbody>
+</table>
+<p>Mashq bajarilayotganda topshiriq DB si tanlansa, boshqa jihozlar o‘qilishi yoki boshqa joyga yozilishi mumkin. Server nomi, DB nomi va DB roli birgalikda ma’lumot va ruxsatlarni tanlaydi.</p>
+<p>Hamma o‘qiy oladigan fayldagi parol nomaqbul ulanish uchun ishlatilishi mumkin. Sozlama egasi root bo‘lgan, huquqi <code>0600</code> oddiy faylda saqlanadi. Faqat root uni o‘qiydi va yozadi.</p>
+<p>Systemd tizim boshqaruvchisi <code>EnvironmentFile</code> da ko‘rsatilgan sozlamalarni o‘qib, <strong>muhit o‘zgaruvchilari</strong> sifatida ilova jarayoniga uzatadi. Jarayon qiymatga nom bilan murojaat qiladi. Catalog ga faylni bevosita o‘qish huquqini berish shart emas. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">Systemd ish muhiti</a></p>
+<p>Dastlabki tayyorgarlik yordamchisi ham sozlamani boshqaruv huquqi bilan o‘qiydi va kerakli qiymatlarni uzatib, ruxsat etilgan amalni catalog huquqi bilan bajaradi. Ikkala holatda ham jarayon autentifikatsiya qiymatlarini oladi va maxfiy fayl himoyalanadi.</p>
+<p>Sozlama tekshiruvi natijasi, fayl egasi va huquqlariga qarang. Maxfiy qiymatlarni to‘liq ekranga chiqarmang. DB, RDP va ilova administratori parollari turli kirishlar uchun ishlatiladi.</p>
+<h2 id="section-6">11.5 Jadvallar, boshlang‘ich ma’lumot va ilova administratori</h2>
+<p>Faqat ulanishning o‘zi yetarli emas. Ilovaga nom va miqdor kabi ustunlar hamda ularga mos jadvallar kerak. DB ichida ilova kutadigan tuzilma yaratiladi.</p>
+<p><strong>Migratsiya</strong> tayyor ta’rif bo‘yicha jadval kabi tuzilmalarni DB ga qo‘llaydi. Bu yerda kodga mos ta’riflar berilgan. Tayyorlash amali Web serverda boshlanib, sozlash roli bilan DB serverga ulanadi. <a href="https://docs.djangoproject.com/en/5.2/topics/migrations/">Django migratsiyalari</a></p>
+<p>Jadvallar tayyorlangach, ular to‘ldiriladi.</p>
+<ul>
+<li><strong>Seed orqali boshlang‘ich ma’lumot.</strong> Ro‘yxatda darhol ma’lumot chiqishi uchun tayyor, to‘qima jihozlar kiritiladi.</li>
+<li><strong>Ilova administratori.</strong> Jihoz qo‘shadigan va o‘zgartiradigan mas’ul xodim ro‘yxatga olinadi. Hisob ma’lumotlari DB da saqlanadi, kirish va huquqlarni tekshirishda ishlatiladi.</li>
+</ul>
+<p><img src="../../assets/figures/ch11-fig01-phases-uz.svg" alt="Sozlash roli bilan tayyorlashdan odatiy rol bilan ishlashga o‘tish." /></p>
+<p><strong>11-1-rasm. Bir martalik tayyorlash va odatiy ishga tushirish.</strong> Avval jadvallar, boshlang‘ich yozuvlar va administrator tayyorlanadi, so‘ng ilova ishga tushadi.</p>
+<p>Keyingi ishga tushishlarda saqlangan jihoz va administratorlar ishlatiladi. Har safar DB boshlang‘ich holatga qaytarilmaydi, bir xil yozuvlar qayta yaratilmaydi. Yordamchi amal mavjud holatni topsa, saqlangan ma’lumotlar hisobga olinadi.</p>
+<h2 id="section-7">11.6 Tayyorlash va odatiy ishlash uchun DB rollari</h2>
+<p>Dastlab jadval yaratish huquqi kerak. Kundalik ishlashda ro‘yxat uchun qatorlar o‘qiladi, boshqaruv sahifasi esa qatorlarni qo‘shadi va o‘zgartiradi. Kerakli amallar turlicha.</p>
+<p>Miqdorni o‘zgartiradigan ilova jadvalni ham o‘chira olsa, nosozlik yoki noto‘g‘ri foydalanish ta’siri kattalashadi. Tuzilmani yaratadigan sozlash roli va odatiy o‘qish-yozish roli ajratiladi.</p>
+<p>Jadvallar tayyorlangach, odatiy rolga jihozlar uchun SELECT, INSERT va UPDATE, yordamchi jadvallar uchun kerakli amallar hamda zarur sequence’lar uchun USAGE beriladi. Muvaffaqiyatli autentifikatsiya ulanish imkonini beradi. Har bir amal uchun tegishli ruxsat ham kerak.</p>
+<p>Xizmat ishga tushganda DB_USER orqali odatiy rolni oladi. Huquq yetishmasa, rolni owner yoki superuser qilish o‘rniga qaysi obyektda qaysi amal kerakligini aniqlang. Sozlash ulanishini tugatish 12-bobda ko‘rsatiladi.</p>
+<h2 id="section-8">11.7 Systemd ishga tushirish va Nginx sozlamasini moslash</h2>
+<p>Foydalanuvchi sahifani ochganda ishlov berish uchun Gunicorn ishga tushib, so‘rov kutishi kerak. Bunda OS foydalanuvchisi, kod, Python muhiti va DB sozlamalari tanlanadi. Systemd ularni yozib, jarayonni xizmat sifatida boshqaradi.</p>
+<p><strong>Unit fayli</strong> systemd ga xizmatni qanday ishga tushirishni aytadi. <code>jdu-catalog.service</code> ishga tushirish va qayta ishga tushirish shartlarini saqlaydi. Avtomatik start yoqilsa, Ubuntu yuklangach ilova ham ishga tushadi.</p>
+<p><strong>Berilgan unit faylidan misol.</strong></p>
+<pre><code class="language-ini">User=catalog
+WorkingDirectory=/opt/jdu-catalog/app
+EnvironmentFile=/etc/jdu-catalog/app.env
+</code></pre>
+<p><code>User</code> OS foydalanuvchisini, <code>WorkingDirectory</code> ish katalogini, <code>EnvironmentFile</code> kerakli qiymatlar faylini belgilaydi. Ular oldin tayyorlangan foydalanuvchi, kod manzili va DB sozlamalariga mos. <code>ExecStart</code> venv ichidagi Gunicorn bilan ilovani ishga tushirib, <code>127.0.0.1:8000</code> da tinglashni belgilaydi.</p>
+<p><img src="../../assets/figures/ch11-fig02-service-uz.svg" alt="Systemd unit, ishga tushadigan jarayon va Nginx uzatish manzili." /></p>
+<p><strong>11-2-rasm. Tayyor komponentlar va xizmatni ishga tushirish shartlari.</strong> Ishga tushiruvchi foydalanuvchi, kod yo‘li, sozlamalar va dastur moslanadi.</p>
+<p>Brauzer HTTP so‘rovi Nginx ga keladi. Ommaviy 80 va boshqaruv 8080-portlaridagi kirishlarda uzatish manzili Gunicorn ning shu Web serverdagi haqiqiy tinglash manziliga mos bo‘lishi kerak.</p>
+<p>Brauzer sahifani ko‘rsatish uchun HTML va CSS olishi kerak. <code>collectstatic</code> CSS kabi resurslarni Nginx uzatadigan katalogga yig‘adi. Bizda bu <code>/var/lib/jdu-catalog/static</code>. Unga maxfiy sozlamalar joylanmaydi. Avvalgi statik URL lar ham ishlashda davom etadi.</p>
+<p>Yangi unit faylini systemd ga tanitish uchun <code>systemctl daemon-reload</code> bajaring. Nginx uzatish sozlamasi o‘zgarsa, Nginx uchun <code>reload</code> ishlating. Ilova startda oladigan DB qiymatlari o‘zgarsa, xizmatni qayta ishga tushirib, yangi jarayonga yangi qiymatlarni bering. Qo‘llash usuli o‘zgargan komponentga bog‘liq.</p>
+<h2 id="section-9">11.8 Practice va mission orasida sozlamani almashtirish</h2>
+<p>Mashq va topshiriq bir xil ilovadan foydalanadi. Jihoz va administratorlar alohida saqlanadi. Mashqdagi qo‘shimcha yoki o‘zgarish topshiriq ma’lumotlariga ta’sir qilmasligi uchun turli DB va rollar ishlatiladi.</p>
+<p><strong>Profil</strong> practice yoki mission sozlamalarining nomlangan to‘plami. Profil o‘zgarsa, ilova oladigan DB nomi va roli ham o‘zgaradi. Bir xil kod boshqa jihoz va administrator yozuvlarini ishlatadi.</p>
+<table>
+<thead>
+<tr>
+<th>Qism</th>
+<th>Almashtirishda nimaga e’tibor beriladi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kod va venv</td>
+<td>Bir xil versiya ishlatiladi, qayta joylashtirish shart emas</td>
+</tr>
+<tr>
+<td>DB nomi va roli</td>
+<td>Ikkalasini bir profilga moslab tanlang</td>
+</tr>
+<tr>
+<td>Vaqtinchalik sozlash</td>
+<td>Tanlangan profilni tayyorlash uchun ishlatiladi va yakunda tugatiladi</td>
+</tr>
+<tr>
+<td>Ishlayotgan ilova</td>
+<td>Eski qiymatlar qolmasligi uchun xizmat to‘xtatiladi, profil aniq almashtiriladi va xizmat qayta ishga tushiriladi</td>
+</tr>
+</tbody>
+</table>
+<p>Faylni almashtirish oldin ishga tushgan jarayon qiymatlarini o‘zgartirmaydi. Xizmatni to‘xtating, profilni aniq tanlang va yangi sozlama bilan ishga tushiring. To‘g‘ri DB nomi va rol kerakli ma’lumotga kerakli huquq bilan ulanishni ta’minlaydi.</p>
+<p>Amallar tartibi <strong>P4 → P5 → M4 → M5</strong>. P4 da mashq ilovasi ishga tushadi. P5 da mashq uchun sozlash ulanishi tugatiladi. Keyin M4 da topshiriq profiliga o‘tiladi. Vaqtinchalik sozlamalarni aralashtirmang.</p>
+<p>Beshinchi mashq va topshiriq mavzusida kod, paket, sozlama, DB tayyorgarligi va xizmat birlashtiriladi. 12-bobda kerakli ishni saqlagan holda ochiqlik va huquqlar cheklanadi.</p>
+<h2 id="section-10">Bob yakunidagi savollar</h2>
+<h3 id="savol-1">Savol 1</h3>
+<p>Nega Python paketlari alohida venv ichiga o‘rnatiladi?</p>
+<h3 id="savol-2">Savol 2</h3>
+<p>Nega odatiy ilova sozlash roli bilan ishlab qolmasligi kerak?</p>
+<h3 id="savol-3">Savol 3</h3>
+<p>Nega DB sozlamasi faylini hamma o‘qiy olmasligi kerak? Ilova root ga tegishli fayldan qiymatlarni qanday oladi?</p>
+<h3 id="savol-4">Savol 4</h3>
+<p>Practice dan mission ga o‘tganda kod bir xil bo‘lsa, DB nomi va rolini tanlash shartmi?</p>
+<h2 id="section-11">Bob savollariga javoblar</h2>
+<h3 id="savol-1-1">Savol 1</h3>
+<p>Paketlarni Ubuntu muhitidan ajratish va tayyor kodga mos versiyalarni o‘rnatish uchun.</p>
+<h3 id="savol-2-1">Savol 2</h3>
+<p>Sozlash rolida kundalik ishga kerak bo‘lmagan, masalan, tuzilmani o‘zgartirish huquqi qoladi. Odatiy rolga faqat kerakli amallar beriladi.</p>
+<h3 id="savol-3-1">Savol 3</h3>
+<p>DB paroli nomaqbul ulanishda ishlatilmasligi uchun. Systemd boshqaruvchisi yoki ruxsatli tayyorlash amali faylni o‘qib, qiymatlarni ilova jarayoniga muhit o‘zgaruvchilari orqali beradi.</p>
+<h3 id="savol-4-1">Savol 4</h3>
+<p>Ha. Kod bir xil bo‘lsa ham, qaysi ma’lumot va amal tanlanishi DB va rolga bog‘liq.</p>
+<h2 id="section-12">Manbalar</h2>
+<p>Asl matn tekshirilgan sana: 2026-11-13. Joylashtirish, profil va huquqlar tayyor ilova va P4/P5 tuzilmasiga asoslanadi.</p>
+<ul>
+<li><a href="https://docs.python.org/3/library/venv.html">Python venv</a></li>
+<li><a href="https://docs.djangoproject.com/en/5.2/topics/migrations/">Django migratsiyalari</a></li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">Systemd ish muhiti</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/01_roles/cyber_security/tools/web_lab_catalog/README.md">Tayyor ilova</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/uz/p4.md">P4 mashqi</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/uz/p5.md">P5 mashqi</a></li>
+</ul>
+</main>
+<footer class="bar"><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch10_uz.html">← Oldingi bob</a><a href="web_textbook_ch12_uz.html">Keyingi bob →</a><a href="../../docs/uz/11-application-deployment.md">Markdown</a></footer></body></html>

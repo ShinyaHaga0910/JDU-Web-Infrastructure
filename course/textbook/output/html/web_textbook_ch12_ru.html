@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 12. Границы доступа и минимальные привилегии</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head>
+<body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch11_ru.html">← Предыдущая глава</a><a href="web_textbook_ch13_ru.html">Следующая глава →</a><a lang="uz" href="web_textbook_ch12_uz.html">O‘zbekcha</a><a lang="ja" href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/textbook/docs/ja/12-access-and-least-privilege.md">日本語</a></nav>
+<main>
+<h1 id="section">Глава 12. Границы доступа и минимальные привилегии</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что изучим в этой главе</a></li><li><a href="#section-2">12.1 Где применяется контроль доступа</a></li><li><a href="#section-3">12.2 Проектирование прав</a></li><li><a href="#section-4">12.3 Защита веб-сервера и приложения</a></li><li><a href="#section-5">12.4 Настройки безопасности PostgreSQL</a></li><li><a href="#section-6">12.5 Завершение использования прав развёртывания</a></li><li><a href="#section-7">Вопросы к главе</a></li><li><a href="#section-8">Ответы на вопросы</a></li><li><a href="#section-9">Источники</a></li></ol></details>
+<h2 id="section-1">Что изучим в этой главе</h2>
+<p>У приложения есть публичный вход для просмотра списка и административный вход для добавления и изменения позиций. Сетевые разрешения, пользователь ОС, права в БД и полномочия в панели настраиваются на своих уровнях.</p>
+<p>При недостатке прав нужные функции перестают работать. Избыточные права увеличивают ущерб от ошибки или злоупотребления. Разберём, что разрешать и где применять ограничения.</p>
+<h2 id="section-2">12.1 Где применяется контроль доступа</h2>
+<p>Между ПК пользователя и записью в БД находятся разные серверы и программы. Каждый компонент ограничивает операции на своём уровне.</p>
+<table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Что определяет</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сеть AWS</td>
+<td>Какие источники могут подключаться к каким портам EC2</td>
+</tr>
+<tr>
+<td>Nginx</td>
+<td>Какие входы и URL принимает и какие запросы передаёт приложению</td>
+</tr>
+<tr>
+<td>ОС</td>
+<td>Кто запускает процессы, читает и записывает файлы</td>
+</tr>
+<tr>
+<td>СУБД (PostgreSQL)</td>
+<td>Как проверять подключение и какие операции разрешать ролям</td>
+</tr>
+<tr>
+<td>Приложение учёта</td>
+<td>Кто входит, просматривает, добавляет и изменяет оборудование</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../../assets/figures/ch12-fig01-boundaries-ru.svg" alt="ПК, шлюз AWS, VPC, бастион, веб-сервер, сервер БД и границы контроля доступа." /></p>
+<p><strong>Рис. 12-1. Пути трафика и контроль доступа.</strong> Фиолетовые рамки обозначают SG, связанные с EC2. Пунктирные стрелки идут от пояснений к границам SG, Nginx, ОС, приложения или СУБД. Сплошные синие, зелёные и коричневые стрелки обозначают рабочий трафик.</p>
+<p>SG контролирует входящий и исходящий трафик связанной EC2. Например, порт 8080 веб-сервера доступен с бастиона, а порт 5432 сервера БД — с веб-сервера. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">Группы безопасности AWS</a></p>
+<p>После доставки запроса Nginx проверяет вход и URL, приложение — личность и полномочия, PostgreSQL — разрешена ли операция SQL для роли. Администратор приложения не получает автоматически права администрирования ОС или СУБД.</p>
+<h2 id="section-3">12.2 Проектирование прав</h2>
+<p>Сначала определите, кто, зачем и какую операцию выполняет. Пользователь смотрит публичный список. Администратор просматривает, добавляет и меняет оборудование. Удаление и изменение прав других пользователей не входят в задачу.</p>
+<p>Для списка нужен SELECT, для добавления — INSERT, для изменения количества или места — UPDATE. Права только на чтение обеспечат просмотр, но не добавление и изменение.</p>
+<p>Процессу изменения количества не нужно право удалять таблицу целиком. Избыточные права расширяют возможный ущерб от ошибки или атаки.</p>
+<p><strong>Принцип минимальных привилегий</strong> требует выдать ровно те права, которые нужны рабочим функциям. Сопоставляйте каждое разрешение с задачей.</p>
+<h2 id="section-4">12.3 Защита веб-сервера и приложения</h2>
+<p>Пользователь смотрит список на порту 80. Администратор открывает панель из браузера бастиона по внутреннему IP на порту 8080.</p>
+<p>Nginx отвечает 404 на запрос <code>/admin/</code> через публичный порт 80. Порт 8080 принимает соединения только с внутреннего адреса бастиона.</p>
+<p>В пересылаемый запрос Nginx добавляет <strong>заголовок</strong> с признаком входа. Здесь это <code>X-JDU-Entry</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Вход Nginx</th>
+<th>Значение при пересылке</th>
+<th>Значение признака</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Порт 80</td>
+<td>X-JDU-Entry: public</td>
+<td>Публичный вход</td>
+</tr>
+<tr>
+<td>Порт 8080</td>
+<td>X-JDU-Entry: admin</td>
+<td>Административный вход</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Значение перезаписывает Nginx.</strong> Он устанавливает признак фактического входа независимо от значения клиента. Поля формы, например название и количество, при этом не меняются. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Директива proxy_set_header</a></p>
+<p><strong>Приложение проверяет признак входа.</strong> Запрос панели должен прийти от Nginx на том же сервере с административным признаком. Затем проверяются вход администратора и права на операцию.</p>
+<p>Как в главе 11, приложение запускается от catalog, а код и venv управляются root. Catalog не может переписывать код. Секретный файл принадлежит root, защищён режимом 0600 и не помещается в каталог HTTP-раздачи.</p>
+<p>Администратору доступны просмотр, добавление и изменение. Удаление и управление пользователями или группами не разрешены. Полномочия человека в приложении и операции SQL роли БД настраиваются отдельно.</p>
+<h2 id="section-5">12.4 Настройки безопасности PostgreSQL</h2>
+<p>PostgreSQL сопоставляет источник, БД и роль с правилами HBA и проверяет подлинность указанным способом. После подключения SQL ограничивается правами роли. Настройки подключения разобраны в главе 9.</p>
+<p>БД содержит оборудование, данные аутентификации и записи действий администратора. Операции выбираются для каждого объекта по назначению данных.</p>
+<table>
+<thead>
+<tr>
+<th>Объект</th>
+<th>Права обычной роли</th>
+<th>Для чего</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Оборудование (catalog_item)</td>
+<td>SELECT, INSERT, UPDATE</td>
+<td>Список, добавление и изменение</td>
+</tr>
+<tr>
+<td>Пользователи (auth_user)</td>
+<td>SELECT и UPDATE только столбцов last_login и password</td>
+<td>Аутентификация, время последнего входа и разрешённые вспомогательные операции</td>
+</tr>
+<tr>
+<td>Таблицы соответствия прав</td>
+<td>SELECT</td>
+<td>Чтение доступных пользователю действий</td>
+</tr>
+<tr>
+<td>Временные сеансы (django_session)</td>
+<td>SELECT, INSERT, UPDATE, DELETE</td>
+<td>Ведение и очистка данных сеанса</td>
+</tr>
+<tr>
+<td>Журнал действий (django_admin_log)</td>
+<td>SELECT, INSERT</td>
+<td>Запись и чтение журнала</td>
+</tr>
+<tr>
+<td>История миграций (django_migrations)</td>
+<td>Доступ не выдаётся</td>
+<td>Учёт применения структуры</td>
+</tr>
+<tr>
+<td>Последовательности</td>
+<td>USAGE для нужных объектов</td>
+<td>Выдача ID новым позициям и журналу</td>
+</tr>
+</tbody>
+</table>
+<p>Устаревшие записи сеанса удаляют. Удаление оборудования здесь не требуется. Необходимость DELETE зависит от объекта.</p>
+<p>В таблице пользователей обновляют только необходимые столбцы, например время входа. UPDATE всей таблицы расширяет возможность менять свойства администратора и права. История миграций нужна при подготовке и не изменяется при обычной работе с оборудованием.</p>
+<p><strong>Последовательность</strong> выдаёт номера новым строкам, например ID оборудования. Обычной роли нужен USAGE для получения номера. Право произвольно менять состояние последовательности не требуется. При проверке читайте сведения о правах, не выдавая и не меняя номера. <a href="https://www.postgresql.org/docs/16/sql-grant.html">PostgreSQL GRANT</a></p>
+<h3 id="section-5">Проверка фактических прав в БД</h3>
+<p>Прямые разрешения роли не всегда показывают все доступные операции. Владелец может изменить или удалить таблицу. Права также могут наследоваться от другой роли.</p>
+<p><strong>PUBLIC</strong> в PostgreSQL обозначает все роли БД. Это не публикация в Интернете. Действие может быть разрешено через PUBLIC даже без прямого разрешения.</p>
+<p>Фактически доступные в соединении операции определяются <strong>эффективными правами</strong>. Готовый SQL проверяет, что обычная роль не владелец и не суперпользователь, убирает лишние разрешения, в том числе через PUBLIC и на отдельных столбцах, затем выдаёт нужные права.</p>
+<p><strong>Где выполнять: административный psql на сервере БД с подключением к нужной базе.</strong></p>
+<pre><code class="language-text">\du
+\dp public.*
+</code></pre>
+<p><code>\du</code> показывает атрибуты ролей, а <code>\dp</code> — права на объекты. <code>r</code> означает SELECT, <code>a</code> — INSERT, <code>w</code> — UPDATE, <code>d</code> — DELETE. Различайте права на таблицу и отдельный столбец, учитывайте владение и другие источники прав. <a href="https://www.postgresql.org/docs/16/ddl-priv.html">Владение и права</a>, <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
+<h2 id="section-6">12.5 Завершение использования прав развёртывания</h2>
+<p><strong>Если роль развёртывания сохраняет доступ, утечка учётных данных открывает её расширенные права.</strong> Роль владеет таблицами и может создавать, изменять или удалять их.</p>
+<p>Использование временных учётных записей прекращают. Ненужные удаляют, а ролям, которые должны остаться владельцами, отключают путь входа. Приложение работает с <strong>обычной ролью</strong>, которая имеет права на необходимые операции.</p>
+<p>Здесь роль setup владеет БД и таблицами и сохраняется как владелец. Подключения и использование учётных данных прекращают следующими мерами.</p>
+<table>
+<thead>
+<tr>
+<th>Что прекращаем</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Новые входы роли развёртывания</td>
+<td>NOLOGIN запрещает новые прямые входы</td>
+</tr>
+<tr>
+<td>Пароль роли</td>
+<td>PASSWORD NULL удаляет сохранённые парольные данные</td>
+</tr>
+<tr>
+<td>Уже открытые соединения</td>
+<td>Сеансы завершают, чтобы прекратить дальнейшие операции</td>
+</tr>
+<tr>
+<td>Временные параметры на веб-сервере</td>
+<td>Удаляют временный файл с паролем развёртывания</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NOLOGIN</strong> не завершает уже открытые сеансы. Их закрывают отдельно. При проектировании членства следите, чтобы обычная роль не наследовала права развёртывания. <a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></p>
+<p><img src="../../assets/figures/ch12-fig02-retirement-ru.svg" alt="Риски прав развёртывания, отключение доступа и переход к обычной роли." /></p>
+<p><strong>Рис. 12-2. Снижение риска при переходе к эксплуатации.</strong> Слева подготовка, справа обычная работа, в центре меры перехода. Временный файл удаляют, роль сохраняют владельцем, отключив её вход и удалив пароль.</p>
+<p>Настройки обычного подключения, БД, таблицы, данные и код остаются нужны. Удаляя временный файл, сохраните рабочую конфигурацию. Владение не передаётся обычной роли, поскольку это дало бы ей лишние полномочия.</p>
+<p>В шестой теме практики и заданий закроете доступ развёртывания и уберёте временные параметры, сохранив рабочие функции.</p>
+<h2 id="section-7">Вопросы к главе</h2>
+<h3 id="section-8">Вопрос 1</h3>
+<p>Достаточно ли обычной роли БД прав только на чтение?</p>
+<h3 id="section-9">Вопрос 2</h3>
+<p>Гарантирует ли отсутствие прямого GRANT DELETE невозможность удаления?</p>
+<h3 id="section-10">Вопрос 3</h3>
+<p>Чем опасен доступ роли развёртывания после запуска? Закрывает ли NOLOGIN открытые соединения?</p>
+<h3 id="section-11">Вопрос 4</h3>
+<p>Кто перезаписывает заголовок входа и что после этого проверяет приложение?</p>
+<h2 id="section-8">Ответы на вопросы</h2>
+<h3 id="section-13">Вопрос 1</h3>
+<p>Нет. Нужно добавлять и изменять оборудование и обслуживать вспомогательные данные. Права выбирают по функции и таблице.</p>
+<h3 id="section-14">Вопрос 2</h3>
+<p>Нет. Учитывают эффективные права через владение, PUBLIC и членство в других ролях.</p>
+<h3 id="section-15">Вопрос 3</h3>
+<p>Утечка данных входа может позволить изменять или удалять таблицы с расширенными правами. NOLOGIN запрещает новые прямые входы. Старые соединения завершают отдельно.</p>
+<h3 id="section-16">Вопрос 4</h3>
+<p>Nginx задаёт заголовок по фактическому входу. Приложение проверяет, что запрос переслал Nginx через административный вход, а администратор вошёл и имеет право на операцию.</p>
+<h2 id="section-9">Источники</h2>
+<p>Дата проверки оригинала: 2026-11-17. Настройки сопоставлены с конфигурацией Nginx, проверкой входа, SQL прав и процедурой завершения соединений развёртывания.</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">Группы безопасности AWS</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Директива proxy_set_header</a></li>
+<li><a href="https://www.postgresql.org/docs/16/ddl-priv.html">Права PostgreSQL</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></li>
+<li><a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/ru/p5.md">Практика P5</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/ru/m5.md">Задание M5</a></li>
+</ul>
+</main>
+<footer class="bar"><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch11_ru.html">← Предыдущая глава</a><a href="web_textbook_ch13_ru.html">Следующая глава →</a><a href="../../docs/ru/12-access-and-least-privilege.md">Markdown</a></footer></body></html>

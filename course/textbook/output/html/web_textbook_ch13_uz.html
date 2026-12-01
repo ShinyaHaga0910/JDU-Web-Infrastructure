@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>13-bob. Ekspluatatsiya, texnik xizmat va nosozlikdan tiklash</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head>
+<body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch12_uz.html">← Oldingi bob</a><a lang="ru" href="web_textbook_ch13_ru.html">Русский</a><a lang="ja" href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/textbook/docs/ja/13-observation-and-recovery.md">日本語</a></nav>
+<main>
+<h1 id="bob.ekspluatatsiya-texnik-xizmat-va-nosozlikdan-tiklash">13-bob. Ekspluatatsiya, texnik xizmat va nosozlikdan tiklash</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">13.1 Ekspluatatsiya, texnik xizmat va nosozlik</a></li><li><a href="#section-3">13.2 ITIL bo‘yicha insidentlarni boshqarish</a></li><li><a href="#section-4">13.3 Alomat va ta’sir doirasini aniqlash</a></li><li><a href="#section-5">13.4 Tekshirish va tashxis: nosoz qismni ajratish</a></li><li><a href="#section-6">13.5 Sababga mos tuzatish va tiklash</a></li><li><a href="#section-7">13.6 Tiklanishni tekshirish va ishni yopish</a></li><li><a href="#section-8">13.7 Yozuvlar va takrorlanishning oldini olish</a></li><li><a href="#section-9">Bob yakunidagi savollar</a></li><li><a href="#section-10">Bob savollariga javoblar</a></li><li><a href="#section-11">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Jihozlar tizimi qurilgach ham ish davom etadi. Ro‘yxat ochilishi, jihozlar to‘g‘ri qo‘shilishi va o‘zgarishi, boshqaruv esa faqat ruxsatli odamlarga ochiq bo‘lishi kerak.</p>
+<p>Ekspluatatsiya, texnik xizmat va nosozlikni tushuntiramiz. Ro‘yxat ochilmay qolgan misolda alomatni aniqlaymiz, sog‘lom tizim bilan solishtiramiz, sabab doirasini toraytiramiz va mos tuzatishni tanlaymiz.</p>
+<h2 id="section-2">13.1 Ekspluatatsiya, texnik xizmat va nosozlik</h2>
+<p><strong>Ekspluatatsiya</strong> — tizimni kundalik foydalanish uchun ishlab turadigan holatda saqlash. Masalan, xizmat holati va loglarni kuzatish, «ro‘yxat ochilmayapti» degan xabarni tekshirish.</p>
+<p><strong>Texnik xizmat</strong> — funksiyalar va xavfsizlikni saqlash uchun sozlamani tuzatish yoki yangilanish qo‘llash. Ekspluatatsiyada topilgan muammo texnik xizmatda tuzatilishi mumkin. <a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html">AWS ekspluatatsiya tamoyillari</a></p>
+<p><strong>Nosozlik</strong> — kutilgan funksiya yoki to‘g‘ri natija mavjud emasligi. Ro‘yxat ochilmasligi, vakolatli administrator saqlay olmasligi yoki kerakli ma’lumot kelmasligi shular jumlasidan. Butun server yoki faqat bir funksiya ishdan chiqishi mumkin.</p>
+<p>Alomatni aniqlab, sababni tekshiramiz va kerakli ishni qaytaramiz. Bu <strong>tiklash</strong> deyiladi. Shundan keyin ekspluatatsiya va texnik xizmat davom etadi.</p>
+<h2 id="section-3">13.2 ITIL bo‘yicha insidentlarni boshqarish</h2>
+<p>Kelishilmagan javobda ma’lumot yetishmaydi, bir xil ish takrorlanadi va tiklash kechikadi. Xabar qanday qabul qilinishi, qanday ustuvorlik berilishi va tiklanish qanday tekshirilishi oldindan kelishiladi.</p>
+<p><strong>ITIL</strong> IT xizmatlarini boshqarish uchun keng qo‘llanadigan asosdir. <strong>Insidentlarni boshqarish</strong> xizmat uzilishi yoki sifat pasayishining foydalanuvchiga ta’sirini kamaytirib, xizmatni tez tiklashga qaratilgan. Ro‘yxatning ochilmasligi ham shu tartibda ko‘riladi. <a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-incident-management-3684">ITIL insidentlarni boshqarish</a></p>
+<p>Quyidagi besh bosqich o‘quv uchun tuzilgan. Amaldagi tartib va mas’ullarni tashkilot belgilaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Bosqich</th>
+<th>Amal va maqsad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Aniqlash va qabul</td>
+<td>Monitoring yoki foydalanuvchi xabaridan hodisani bilish</td>
+</tr>
+<tr>
+<td>2 Vaziyat va ustuvorlik</td>
+<td>Alomat, ta’sirlangan foydalanuvchi va funksiyalarni aniqlash</td>
+</tr>
+<tr>
+<td>3 Tekshirish va tashxis</td>
+<td>Kutilgan va haqiqiy natijani solishtirib, sababni toraytirish</td>
+</tr>
+<tr>
+<td>4 Chora va tiklash</td>
+<td>Xavfsiz vaqtinchalik usul yoki tuzatish bilan ishlashni qaytarish</td>
+</tr>
+<tr>
+<td>5 Tasdiqlash va yopish</td>
+<td>Kerakli funksiyani tekshirish, xabar berish va ishni yopish</td>
+</tr>
+</tbody>
+</table>
+<p>Javob vaqtida alomatlar, tekshiruv va choralar ulashiladi va jurnal yangilanadi. Tiklangach sabab va takrorlanishni oldini olish usuli ko‘riladi. Axborot almashish va takomillashtirish ham jarayonning qismi.</p>
+<h2 id="section-4">13.3 Alomat va ta’sir doirasini aniqlash</h2>
+<p>Avval qayerda, qanday amal va qanday natija bo‘lganini aniqlang. «Ulanmayapti» degan xabar IP aniqlanmayaptimi, Web serverga yetib bormayaptimi yoki ilova xato qilyaptimi, ko‘rsatmaydi.</p>
+<p>Misol: foydalanuvchi bastion brauzerida jihozlar ro‘yxati ochilmasligini aytdi.</p>
+<table>
+<thead>
+<tr>
+<th>Tekshiriladigan ma’lumot</th>
+<th>Misol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ish joyi</td>
+<td>RDP orqali ochilgan bastiondagi brauzer</td>
+</tr>
+<tr>
+<td>Manzil</td>
+<td><a href="http://web.lab.test/">http://web.lab.test/</a></td>
+</tr>
+<tr>
+<td>Kutilgan natija</td>
+<td>Ochiq jihozlar ro‘yxati</td>
+</tr>
+<tr>
+<td>Haqiqiy natija</td>
+<td>Ro‘yxat o‘rniga brauzerda ulanish xatosi</td>
+</tr>
+</tbody>
+</table>
+<p>Brauzer xabari, kodi va yuklanish holatini tekshiring. Uzoq javobsizlik (timeout) va nom aniqlash xatosi boshqa sabablarga ega bo‘lishi mumkin. Sahifa chiqmagani DNS server to‘xtaganini isbotlamaydi. <a href="https://support.mozilla.org/ja/kb/server-not-found-connection-problem">Firefox ulanish xatolari</a></p>
+<p>Bu ichki nom bastion kabi ichki DNS ishlatadigan kompyuterlar uchun. Odatdagi DNS ni ishlatadigan foydalanuvchi PC sidan shu nom ishlamasligi boshqa holat.</p>
+<p>Bitta bastiondagi muammo va barcha oddiy foydalanuvchilarning ro‘yxati ochilmasligi turli ta’sirga ega. Masalani o‘zingiz hal qila olmasangiz, alomat va ta’sirni tegishli xodimga yetkazing.</p>
+<h2 id="section-5">13.4 Tekshirish va tashxis: nosoz qismni ajratish</h2>
+<p>Avval bastion brauzerida hammasi to‘g‘ri ishlaganda amal tartibini ko‘rib chiqamiz.</p>
+<ol>
+<li>Bastion OS i web.lab.test uchun kerak bo‘lsa ichki DNS dan 10.20.1.20 ni oladi.</li>
+<li>Brauzer Web serverning shu IP manzilidagi 80-portiga HTTP so‘rovi yuboradi.</li>
+<li>Nginx shu serverdagi Gunicorn ga uzatadi, ilova DB serverdan jihozlarni oladi.</li>
+<li>Ro‘yxat HTTP javobi sifatida qaytarilib brauzerda ko‘rinadi.</li>
+</ol>
+<p>Sahifa chiqmasligi qaysi qadam bajarilmaganini aytmaydi. Brauzer xatosi va o‘sha manbadan kuzatuv natijalarini birlashtirib ishlashi tasdiqlangan qismlarni ajrating.</p>
+<p>Bitta bastiondan Nginx uzatadigan bir xil statik faylni, masalan practice.txt ni, ichki IP va nom bilan so‘rang. IP bilan ishlasa, lekin nom bilan ishlamasa, HTTP yo‘li va statik uzatish ishlayapti. Keyin nomdan IP olishni tekshiring.</p>
+<p>Ishlaydigan va ishlamaydigan qismlarni ajratib, sabab doirasini toraytirish <strong>nosozlikni lokalizatsiya qilish</strong> deyiladi. Solishtirish keyingi tekshiruvni tanlashga yordam beradi. Bir natija sababni isbotlamaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Solishtirish natijasi</th>
+<th>Keyingi tekshiruv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bir fayl IP bilan olinadi, nom bilan olinmaydi</td>
+<td>Nom yozilishi, OS DNS sozlamasi, ichki DNS javobi</td>
+</tr>
+<tr>
+<td>Statik fayl olinadi, ro‘yxat xato beradi</td>
+<td>Gunicorn, ilova, uzatish manzili, DB ulanishi va ishlovi</td>
+</tr>
+<tr>
+<td>Ro‘yxat chiqadi, vakolatli administrator saqlay olmaydi</td>
+<td>Boshqaruv kirishi, autentifikatsiya, huquqlar, qiymatlar va DB ga yozish</td>
+</tr>
+</tbody>
+</table>
+<p>Statik faylning ochilishi ilova va DB ishlashini tasdiqlamaydi. Qaysi bo‘g‘in tekshirilganini yozib oling.</p>
+<h3 id="savolga-mos-vosita">Savolga mos vosita</h3>
+<p>Bastionda getent bilan web.lab.test ni tekshiring, so‘ng ichki DNS ni aniq ko‘rsatib dig natijasi bilan solishtiring. Dig to‘g‘ri IP qaytarsa, lekin getent ishlamasa, bastion OS i odatda qaysi DNS ga so‘rov yuborishini tekshiring.</p>
+<p>Avval maqsadni belgilang, keyin unga mos buyruqni tanlang. DNS muammosida Nginx ni avval qayta ishga tushirish shart emas. OS nomni aniqlay oladimi va belgilangan DNS nima javob beradi, tekshiring.</p>
+<table>
+<thead>
+<tr>
+<th>Vosita</th>
+<th>Tekshiruv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>getent</td>
+<td>OS ning odatiy usuli bilan nomdan IP olish</td>
+</tr>
+<tr>
+<td>dig</td>
+<td>Ko‘rsatilgan DNS server javobi</td>
+</tr>
+<tr>
+<td>systemctl</td>
+<td>Nginx yoki ilova xizmati ishlashi</td>
+</tr>
+<tr>
+<td>ss</td>
+<td>Tinglash IP, port va jarayon</td>
+</tr>
+<tr>
+<td>curl</td>
+<td>Shu joydan HTTP status, header va tana</td>
+</tr>
+<tr>
+<td>psql va SELECT</td>
+<td>Belgilangan rol bilan DB ga ulanish va ma’lumot o‘qish</td>
+</tr>
+<tr>
+<td>AWS sozlamalari va joriy qiymatlar</td>
+<td>Maqsad IP va SG ruxsatlarini tekshirish</td>
+</tr>
+</tbody>
+</table>
+<p>7-bobdagi kabi faqat dig bilan ichki DNS ga bevosita so‘rov muvaffaqiyatli bo‘lsa, OS ning odatiy DNS manzilini tekshirish kerak.</p>
+<p>Buyruq ish joyiga qarang. Web serverdagi curl muvaffaqiyati foydalanuvchi PC sidan ham shu kirishga yetishni isbotlamaydi. Har safar manba va maqsadni aniqlang.</p>
+<h3 id="log-va-sozlamalardan-sababni-tekshirish">Log va sozlamalardan sababni tekshirish</h3>
+<p>Ilova yo‘li xato qilgandek ko‘rinsa ham, xizmat to‘xtagan, uzatish manzili noto‘g‘ri yoki DB ulanishi uzilgan bo‘lishi mumkin. Loglar nima bo‘lganini, sozlamalar esa nima bo‘lishi kerakligini ko‘rsatadi.</p>
+<p>502 Nginx ning uzatish manzilini tekshirishga sabab bo‘lishi mumkin. 500 da ilova ishlovi yoki DB ulanishi xatolarini logdan qidiring. Kodning o‘zi yetarli emas: vaqt va URL bilan mos yozuv izlang.</p>
+<p><strong>Bajarish joyi: Web serverning boshqaruv terminali. Ilovaning oxirgi log yozuvlarini o‘qish.</strong></p>
+<pre><code class="language-bash">sudo journalctl -u jdu-catalog -n 20 --no-pager
+</code></pre>
+<p>Journalctl systemd xizmatlarining logini o‘qiydi. Misol jdu-catalog xizmatining oxirgi 20 yozuvini chiqaradi. Nginx kirish logi va DB logi alohida. <a href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html">journalctl</a></p>
+<p>Ilova joylashtirilgach ommaviy Nginx logi <code>/var/log/nginx/jdu-catalog-public.access.log</code> da. Faqat oldingi access.log ga qaramang. Faol sozlama ishlatgan log, server, xizmat va vaqtni tekshiring.</p>
+<p>Xato haqida ulashganda kerakli xato nomi va obyektni yuboring. Parol va maxfiy fayl mazmunini yubormang. Qiymat va fayl huquqlarini tekshirish uchun sozlama tekshiruvi va atributlar ko‘rinishidan foydalaning.</p>
+<h2 id="section-6">13.5 Sababga mos tuzatish va tiklash</h2>
+<p>Bastion OS ida noto‘g‘ri DNS manzili belgilangan deylik. 7-bob bo‘yicha sozlamani to‘g‘rilab, ichki DNS server 10.20.2.10 dan foydalaning. Bu bevosita javob beradigan DNS odatiy aniqlashda ishlatilmagani muammosini tuzatadi.</p>
+<p>Sozlamadan keyin uni tekshiring va qo‘llang. Faylni saqlash va ishlayotgan OS yoki xizmatga qo‘llash ikki qadam. Nginx da sintaksis tekshiriladi va sozlama qayta o‘qitiladi. <a href="https://nginx.org/en/docs/control.html">Nginx sozlamasini qo‘llash</a></p>
+<p>Shoshilinch holatda sabab to‘liq aniqlanmasdan oldin xavfsiz vaqtinchalik yo‘l ta’sirni kamaytiradi. Masalan, avval ishlagan sozlamaga qaytib xizmatni tiklang, keyin o‘zgarish sababini o‘rganing. Vaqtinchalik tiklash va doimiy profilaktika alohida maqsadga ega.</p>
+<p>Ko‘p sozlamani bir yo‘la o‘zgartirish qaysi biri yordam berganini yashiradi. DB huquqi bo‘lsa, jadval va amalni, tarmoq bo‘lsa, yo‘l va tinglashni tekshiring. Manbani cheklanmagan qilmang va odatiy DB rolini superuser qilmang.</p>
+<h2 id="section-7">13.6 Tiklanishni tekshirish va ishni yopish</h2>
+<p>Dastlab muammo bo‘lgan bastion OS i endi nomni hal qilishini tekshiring. O‘sha brauzerda o‘sha URL ni ochib jihozlar chiqishini ko‘ring. Buyruq natijasiga qo‘shimcha ravishda foydalanuvchi funksiyasini tekshiring.</p>
+<p>Saqlash amallari va ma’lumotlar to‘g‘ri ishlashini, ommaviy kirishdan boshqaruv sahifasi ochilmasligini tekshiring. Tiklangan funksiyalarni xabar qiling va hodisani yoping. Vaqtinchalik yo‘l ishlatilsa qolgan ishlarni ayting.</p>
+<h2 id="section-8">13.7 Yozuvlar va takrorlanishning oldini olish</h2>
+<p>Aniqlash vaqti, alomat va ta’sir, tekshiruv, chora va tiklanish natijasini ish davomida yozib boring. Jurnal faktlarni ulashadi va takror tekshirish yoki o‘zgarishlarni adashtirishni kamaytiradi. <a href="https://sre.google/workbook/incident-response/">Google SRE insidentlarga javob</a></p>
+<p>Misolda bastionda nom bilan sahifa ochilmadi, ichki DNS to‘g‘ri IP berdi, OS manzili tekshirilib tuzatildi, o‘sha brauzer va URL bilan ro‘yxat qaytdi. Bu ketma-ketlik nima asosida qayerga chora qo‘llanganini ko‘rsatadi.</p>
+<p>So‘ng sozlama nega buzilganini, oldindan aniqlash mumkinligini va o‘zgartirish hamda tekshirishni qanday yaxshilashni ko‘rib chiqing. Maqsad aybdor qidirish emas, takrorlanishni kamaytirish. <a href="https://sre.google/workbook/postmortem-culture/">Google SRE tiklanishdan keyingi tahlil</a></p>
+<p>Tizim ishlatilgan paytda kundalik nazorat, kerakli yangilanish, nosozliklarga javob va yaxshilash takrorlanadi. Ekspluatatsiya va texnik xizmat tizimni ishlatishga yaroqli saqlaydi.</p>
+<h2 id="section-9">Bob yakunidagi savollar</h2>
+<h3 id="savol-1">Savol 1</h3>
+<p>Tizim qurilgach ekspluatatsiya va texnik xizmat nega kerak? Har biri nima qiladi?</p>
+<h3 id="savol-2">Savol 2</h3>
+<p>Bastiondan bir fayl IP bilan olindi, nom bilan olinmadi. Nima ishlaydi va keyin nima tekshiriladi?</p>
+<h3 id="savol-3">Savol 3</h3>
+<p>Statik fayl olinsa, ilova va DB ham sog‘lommi?</p>
+<h3 id="savol-4">Savol 4</h3>
+<p>Insidentlarni boshqarishda ustuvor maqsad nima? Jurnal va keyingi tahlil nima beradi?</p>
+<h2 id="section-10">Bob savollariga javoblar</h2>
+<h3 id="savol-1-1">Savol 1</h3>
+<p>Ishlash va xavfsizlikni saqlash uchun. Ekspluatatsiyada holat va xabarlar kuzatiladi, texnik xizmatda nosozlik tuzatiladi va yangilanadi.</p>
+<h3 id="savol-2-1">Savol 2</h3>
+<p>O‘sha manbadan HTTP va statik kontent ishlaydi. Nom yozilishi, bastion OS DNS sozlamasi va ichki DNS javobini tekshiring.</p>
+<h3 id="savol-3-1">Savol 3</h3>
+<p>Yo‘q. Nginx tayyor faylni qaytaradi. Ro‘yxatga Gunicorn, ilova va DB ham kerak.</p>
+<h3 id="savol-4-1">Savol 4</h3>
+<p>Ta’sirni kamaytirish va xizmatni tez tiklash. Jurnal fakt va choralarni ulashadi, tahlil esa takrorlanishni oldini oladi va javobni yaxshilaydi.</p>
+<h2 id="section-11">Manbalar</h2>
+<p>Asl matn tekshirilgan sana: 2026-11-17. Bobdagi holat ish tartibi va tashxisni tushuntiruvchi misol.</p>
+<ul>
+<li><a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil4-practices-incident-management-3684">ITIL insidentlarni boshqarish</a></li>
+<li><a href="https://sre.google/workbook/incident-response/">Google SRE insidentlarga javob</a></li>
+<li><a href="https://sre.google/workbook/postmortem-culture/">Google SRE insident tahlili</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html">AWS ekspluatatsiya</a></li>
+<li><a href="https://nginx.org/en/docs/control.html">Nginx sozlamasini qo‘llash</a></li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html">journalctl</a></li>
+<li><a href="https://support.mozilla.org/ja/kb/server-not-found-connection-problem">Ichki DNS sozlamasi va tekshiruvi</a></li>
+<li><a href="web_textbook_ch07_uz.html">undefined</a></li>
+</ul>
+</main>
+<footer class="bar"><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch12_uz.html">← Oldingi bob</a><a href="../../docs/uz/13-observation-and-recovery.md">Markdown</a></footer></body></html>
