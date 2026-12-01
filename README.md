@@ -26,7 +26,7 @@ AWSの画面からURLを探す場合は、教師用Learner Labの **CloudFormati
 
 ## AWS演習環境の構築
 
-### 教師・学生が各1回実行する新手順（ウォークスルー用）
+### 共通登録コード方式（教師・学生が各1回実行）
 
 AWS Academyで対象のLearner Labを開始し、米国東部（バージニア北部、`us-east-1`）のCloudShellに次を貼り付けます。開始画面で English・Japanese・Русский・O‘zbekcha を選ぶと、その後の入力案内、進捗、完了結果、エラー案内が選択した言語で表示されます。
 
@@ -80,28 +80,6 @@ curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastruc
 
 言語を選び、対象のLabが複数ある場合は画面で選びます。新しく決めた4〜128文字のパスワードを2回入力すると、入力した文字が `*` で表示されます。以前のパスワードと共通登録コードの入力は不要です。完了後は新しいパスワードで `labuser` として接続します。
 
-## 従来の配布手順（教材用S3を使用）
-
-### 教師側
-
-AWS Academyで対象クラスの**教師用Learner Lab**を開始し、米国東部（バージニア北部、`us-east-1`）のCloudShellで次を実行します。
-
-```bash
-url='https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/8b080f940957fe3898e65d5a31978f581aa86dd0/development/01_roles/cyber_security/tools/web_lab_teacher/install_teacher.py'
-script=$(mktemp) &&
-  curl -fsS "$url" -o "$script" &&
-  printf '%s  %s\n' 'f943d815e52f38442e292ffd5f74a15b4327c00618a2b8afa3a0d97ee384a2a6' "$script" |
-    sha256sum -c - &&
-  python3 -B "$script"
-```
-
-スクリプトはCloudShellからAWSアカウントを取得し、CloudFormationで教師用のVPC、EC2、固定IPv4、採点API、DynamoDB、非公開S3を構築します。Class IDやAWSアカウント番号の入力は不要です。構築後に採点APIへのHTTPS接続と保存先の設定を検査します。作成せずに事前確認を行う場合は、最後の行に `--plan` を追加します。
-
-学生へ案内する前に、教材を登録し、新しい採点先に対応する署名済み配布物と学校Googleログイン付き課題画面を準備します。 [教師用スクリプトの詳細](development/01_roles/cyber_security/tools/web_lab_teacher/README.md) · [初回の配布・登録手順](course/labs/INITIAL-WORKFLOW.md)
-
-### 学生側
-
-自分の**学生用Learner Lab**を開始し、同じリージョンのCloudShellを開きます。教師から案内された共通配布物の署名と有効期限を確認し、本人用の暗号化配布を受け取ります。その後、初回手順に沿ってCloudFormationで演習用EC2 5台を作成し、採点登録へ進みます。 [初回構築の手順](course/labs/INITIAL-WORKFLOW.md) · [共通準備 P0](course/labs/docs/ja/p0.md)
 
 ## 学習の入口
 
@@ -122,7 +100,7 @@ script=$(mktemp) &&
 
 教材改訂r1.1では、49段階すべてのコマンド/設定の意味、各Pの仕組みと理解確認、通信経路と出力の読み取り例を追加しています。Mには自分で作業と確認方法を整理する案内を付けています。
 
-正式配布r3は2027年1月31日末（UZT）まで有効です。11/03、新5台をCloudFormationで作成し、初期登録・教材配置・Google/AWS連携・実SSMからのP1/M1設定・ブラウザ確認・成績原本保存・教師表示まで受入済みです。[教師/学生の初回ワークフローとコマンド](course/labs/INITIAL-WORKFLOW.md)を参照してください。**全41手順の学生試読・母語校閲・教師の目視確認は未実施**で、[validation](course/labs/VALIDATION.md)と実機受入の範囲を分けています。全授業のCLASS_READYはfalseのままです。
+正式配布r3は2027年1月31日末（UZT）まで有効です。11/03、新5台をCloudFormationで作成し、初期登録・教材配置・Google/AWS連携・実SSMからのP1/M1設定・ブラウザ確認・成績原本保存・教師表示まで受入済みです。現在の環境構築は[学生側のコマンド](#学生側のコマンド)を参照してください。**全41手順の学生試読・母語校閲・教師の目視確認は未実施**で、[validation](course/labs/VALIDATION.md)と実機受入の範囲を分けています。全授業のCLASS_READYはfalseのままです。
 
 ## 制作担当者
 
