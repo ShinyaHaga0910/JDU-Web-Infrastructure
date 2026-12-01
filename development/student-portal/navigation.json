@@ -4,34 +4,55 @@
   "ja": {
     "setup": "初回環境構築",
     "setup_intro": "教師から受け取った共通登録コードを用意し、CloudShellで次のコマンドを実行します。",
-    "setup_finish": "セットアップ完了の表示が出たら、C1から読み進めます。",
+    "setup_finish": "セットアップ完了の表示が出たら、採点システムに自分の演習環境を登録します。",
     "neighbours": "前後の教材",
     "previous": "前のページ",
     "next": "次のページ",
     "contents": "目次に戻る",
     "grading": "採点",
-    "grade": "採点する"
+    "grade": "採点する",
+    "registration_title": "採点システムに初回登録する",
+    "registration_steps": [
+      "教師から配布された採点URLを開き、大学のGoogleアカウント（@jdu.uz）でログインします。",
+      "「初回登録」画面に表示された「CloudShellで実行するコマンド」をコピーし、初回セットアップを行った自分の学生用Learner LabのCloudShellで実行します。複数の演習環境が表示された場合は、今回使うものを選びます。",
+      "CloudShellに表示された jdu-link1. で始まる連携コードを1行すべてコピーし、同じ初回登録ページの「連携コード」欄に貼り付けて「連携する」を押します。発行から10分を過ぎた場合は、その画面のコマンドを再実行して新しいコードを取得します。",
+      "採点ページに課題一覧が表示されたら登録完了です。すでに課題一覧が開いている場合は登録済みです。C1に進みます。"
+    ]
   },
   "uz": {
     "setup": "Muhitni dastlabki sozlash",
     "setup_intro": "O‘qituvchi bergan ro‘yxatdan o‘tish kodini tayyorlang va CloudShell’da quyidagi buyruqni bajaring.",
-    "setup_finish": "Sozlash tugagani ko‘rsatilgach, C1 dan boshlang.",
+    "setup_finish": "Sozlash tugagach, amaliyot muhitingizni baholash tizimida ro‘yxatdan o‘tkazing.",
     "neighbours": "Oldingi va keyingi materiallar",
     "previous": "Oldingi sahifa",
     "next": "Keyingi sahifa",
     "contents": "Mundarijaga qaytish",
     "grading": "Baholash",
-    "grade": "Natijani tekshirish"
+    "grade": "Natijani tekshirish",
+    "registration_title": "Baholash tizimida dastlabki ro‘yxatdan o‘tish",
+    "registration_steps": [
+      "O‘qituvchi bergan baholash havolasini oching va universitetning Google hisobi (@jdu.uz) bilan kiring.",
+      "«Birinchi ro‘yxatdan o‘tish» sahifasida ko‘rsatilgan CloudShell buyrug‘ini nusxalang. Uni dastlabki sozlashni bajargan o‘z Learner Lab’ingizdagi CloudShell’da ishga tushiring. Bir nechta amaliyot muhiti ko‘rsatilsa, hozir foydalanayotgan muhitni tanlang.",
+      "CloudShell’da ko‘rsatilgan jdu-link1. bilan boshlanuvchi bog‘lash kodini to‘liq bir qator qilib nusxalang. Shu ro‘yxatdan o‘tish sahifasidagi «Bog‘lash kodi» maydoniga joylashtiring va «Bog‘lash» tugmasini bosing. 10 daqiqa o‘tgan bo‘lsa, o‘sha sahifadagi buyruqni qayta bajarib, yangi kod oling.",
+      "Baholash sahifasida topshiriqlar ro‘yxati ko‘rinsa, ro‘yxatdan o‘tish tugagan. Ro‘yxat avvaldan ochilgan bo‘lsa, muhitingiz ro‘yxatdan o‘tgan. C1 ga o‘ting."
+    ]
   },
   "ru": {
     "setup": "Первоначальная настройка среды",
     "setup_intro": "Подготовьте выданный преподавателем код регистрации и выполните следующую команду в CloudShell.",
-    "setup_finish": "Когда появится сообщение о завершении настройки, начните с C1.",
+    "setup_finish": "После завершения настройки зарегистрируйте свою учебную среду в системе проверки заданий.",
     "neighbours": "Предыдущий и следующий материалы",
     "previous": "Предыдущая страница",
     "next": "Следующая страница",
     "contents": "К оглавлению",
     "grading": "Оценивание",
-    "grade": "Проверить задание"
+    "grade": "Проверить задание",
+    "registration_title": "Первичная регистрация в системе проверки заданий",
+    "registration_steps": [
+      "Откройте ссылку на систему проверки заданий, которую выдал преподаватель, и войдите с университетским аккаунтом Google (@jdu.uz).",
+      "На странице «Первичная регистрация» скопируйте команду CloudShell. Выполните её в CloudShell своего студенческого Learner Lab, где вы делали первоначальную настройку. Если появится несколько учебных сред, выберите ту, с которой сейчас работаете.",
+      "Скопируйте из CloudShell всю строку кода, начинающуюся с jdu-link1. Вставьте её в поле «Код привязки» на той же странице регистрации и нажмите «Привязать». Если прошло 10 минут, повторно выполните команду с этой страницы, чтобы получить новый код.",
+      "Когда появится список заданий, регистрация завершена. Если список открылся сразу, среда уже зарегистрирована. Переходите к C1."
+    ]
   }
 }

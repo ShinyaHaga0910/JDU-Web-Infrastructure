@@ -45,6 +45,10 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     const commandIndex = setup.indexOf('setup-classroom.sh');
     assert.ok(setup.indexOf('09-open-cloudshell.png') < commandIndex);
     assert.ok(commandIndex < setup.indexOf('10-select-setup-language.png'));
+    const registration = setup.match(/<h2 id="grading-registration">[^<]+<\/h2>\s*<ol>([\s\S]*?)<\/ol>/);
+    assert.ok(registration && registration.index > setup.indexOf('12-choose-bastion-password.png'));
+    assert.equal((registration[1].match(/<li>/g) ?? []).length, 4);
+    assert.match(registration[1], /@jdu\.uz[\s\S]+CloudShell[\s\S]+jdu-link1\./);
     assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
     assert.ok(setup.includes('href="' + lang + '-c01.html"'));
     assert.equal((index.match(/<section class="unit">/g) ?? []).length, 8);
