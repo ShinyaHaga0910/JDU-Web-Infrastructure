@@ -51,6 +51,10 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     assert.ok(registration && registration.index > setup.indexOf('12-choose-bastion-password.png'));
     assert.equal((registration[1].match(/<li>/g) ?? []).length, 4);
     const visibleSteps = [...registration[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
+    if (navigation.grading_url) {
+      const gradingHome = new URL('/', navigation.grading_url).href;
+      assert.ok(visibleSteps[0].includes('href="' + gradingHome + '"'), lang + ' setup link');
+    }
     assert.match(visibleSteps[2], /jdu-link1\.[\s\S]+14-grading-link-code-cloudshell\.png/);
     assert.ok(visibleSteps[2].indexOf(pasteImage) > visibleSteps[2].indexOf('14-grading-link-code-cloudshell.png'));
     assert.ok(visibleSteps[3].includes('16-grading-registration-complete-ja.png'));
@@ -86,6 +90,7 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
           ? navigation.grading_url + '?lang=' + lang + '&amp;task_id=' + internalTask
           : navigation.grading_guide_url;
         assert.ok(page.includes('href="' + gradeLink + '"'), file);
+        if (navigation.grading_url) assert.ok(!page.includes(navigation.grading_guide_url), file);
       } else {
         assert.ok(!page.includes(navigation.grading_guide_url), file);
         if (navigation.grading_url) assert.ok(!page.includes(navigation.grading_url), file);
