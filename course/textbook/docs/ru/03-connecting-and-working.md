@@ -46,7 +46,7 @@
 
 Значок терминала открывает окно команд самого посредника. Просмотр настроек в нём покажет настройки посредника. Чтобы проверить веб-сервер, подключитесь из терминала к веб-серверу по SSH. Этот шаг описан в разделе 3.3.
 
-![Пример Microsoft: внутри окна удалённого подключения Windows показан рабочий стол Linux Xfce со значками.](../../assets/figures/ch03-fig02-rdp-desktop-example-ru.svg)
+![Пример Microsoft: внутри окна удалённого подключения Windows показан рабочий стол Linux Xfce со значками.](../../assets/figures/ch03-fig02-rdp-desktop-example.png)
 
 **Рис. 3-2. Пример подключения по RDP из Windows к Linux.** Внешний заголовок принадлежит окну RDP Windows, внутри — рабочий стол Linux. В лаборатории также используется Xfce, но фон, значки и адрес отличаются. Источник: Microsoft Learn «[Use xrdp with Linux](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/use-remote-desktop)», © Microsoft, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изображение приведено без изменений.
 
@@ -80,7 +80,7 @@ AWS назначает каждому инстансу EC2 **идентифик�
 
 Найдите сервер в столбце «Name» и скопируйте полный «Instance ID» с префиксом `i-` из той же строки. Имя учебного веб-сервера оканчивается на `-web`. По ссылке ID тот же идентификатор виден на странице сведений.
 
-![В списке EC2 выделены «Instances» и столбец «Instance ID». Пять серверов в состоянии Running.](../../assets/figures/ch03-fig04-ec2-instance-id-highlighted-ru.svg)
+![В списке EC2 выделены «Instances» и столбец «Instance ID». Пять серверов в состоянии Running.](../../assets/figures/ch03-fig04-ec2-instance-id-example.png)
 
 **Рис. 3-4. Список инстансов EC2.** Пример из лаборатории. Слева выделен пункт «Instances», в таблице — столбец ID. Для подключения используйте ID из своей среды. [Инструкция AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html)
 
