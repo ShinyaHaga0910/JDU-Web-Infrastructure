@@ -1,0 +1,279 @@
+[CmdletBinding()]
+param([string]$RepoRoot = (Join-Path $PSScriptRoot '../..'))
+
+$ErrorActionPreference = 'Stop'
+$RepoRoot = (Resolve-Path -LiteralPath $RepoRoot).Path
+$dist = Join-Path $PSScriptRoot 'dist'
+$github = 'https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/'
+$gitRoot = @("--git-dir=$RepoRoot/.git", "--work-tree=$RepoRoot")
+$revision = & git @gitRoot rev-parse HEAD
+if ($LASTEXITCODE -ne 0 -or $revision -notmatch '^[a-f0-9]{40}$') { throw 'Cannot identify the source revision.' }
+$sourceFiles = @{}
+$tracked = & git @gitRoot -c core.quotepath=false ls-files -- course development README.md
+if ($LASTEXITCODE -ne 0) { throw 'Cannot list the tracked teaching materials.' }
+foreach ($path in $tracked) { $sourceFiles[$path] = $true }
+
+$null = ConvertFrom-Markdown -InputObject '# init'
+$pipelineBuilder = [Markdig.MarkdownPipelineBuilder]::new()
+$null = [Markdig.MarkdownExtensions]::UseAdvancedExtensions($pipelineBuilder)
+$null = [Markdig.MarkdownExtensions]::DisableHtml($pipelineBuilder)
+$pipeline = $pipelineBuilder.Build()
+
+$languages = [ordered]@{
+  uz = @{
+    name = 'Oʻzbekcha'; course = 'Veb infratuzilmasi'; index = 'Oʻquv rejasi'; start = '1-bobni oʻqish'
+    intro = 'Boblarni oʻqing, mashqlarni bajaring va mustaqil topshiriqqa oʻting.'
+    chapter = 'Darslik'; practice = 'Mashq'; mission = 'Topshiriq'; nextChapter = 'Keyingi bob'; nextPractice = 'Mashqqa oʻtish'; nextMission = 'Topshiriqqa oʻtish'
+    previous = 'Oldingi material'; finish = 'Oʻquv rejasiga qaytish'; github = 'GitHubʻda koʻrish'; fallback = 'Bu bob hozircha yapon tilida.'
+    setup = 'Muhitni tayyorlash (日本語)'; skip = 'Materialga oʻtish'
+  }
+  ru = @{
+    name = 'Русский'; course = 'Веб-инфраструктура'; index = 'План курса'; start = 'Читать главу 1'
+    intro = 'Читайте главы, выполняйте практические упражнения и переходите к самостоятельным заданиям.'
+    chapter = 'Учебник'; practice = 'Практика'; mission = 'Задание'; nextChapter = 'Следующая глава'; nextPractice = 'Перейти к практике'; nextMission = 'Перейти к заданию'
+    previous = 'Предыдущий материал'; finish = 'Вернуться к плану курса'; github = 'Открыть на GitHub'; fallback = 'Эта глава пока доступна на японском языке.'
+    setup = 'Подготовка среды (日本語)'; skip = 'Перейти к материалу'
+  }
+  ja = @{
+    name = '日本語'; course = 'Webインフラストラクチャー'; index = '学習の順番'; start = '第1章を読む'
+    intro = '章を読んで手順付きの練習を行い、別の構成を自力で作るミッションへ進みます。'
+    chapter = '教科書'; practice = '練習問題'; mission = 'ミッション'; nextChapter = '次の章を読む'; nextPractice = '練習問題に進む'; nextMission = 'ミッションに進む'
+    previous = '前の教材'; finish = '学習の順番に戻る'; github = 'GitHubで開く'; fallback = ''
+    setup = '演習環境の準備'; skip = '教材本文へ移動'
+  }
+}
+$groups = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sequence.json') -Raw | ConvertFrom-Json -AsHashtable)
+$order = @($groups | ForEach-Object { $_.items })
+$curriculum = Get-Content -LiteralPath (Join-Path $RepoRoot 'course/curriculum.json') -Raw | ConvertFrom-Json -AsHashtable
+$chapters = @($curriculum.active_textbook_chapters | ForEach-Object { 'c{0:d2}' -f [int]$_ })
+$tasks = @(
+  foreach ($id in $curriculum.active_order) {
+    $display = $curriculum.practice_display_ids[$id] ?? $curriculum.mission_display_ids[$id] ?? $id
+    $display.ToLowerInvariant()
+  }
+)
+if (($order.Where({$_ -like 'c*'}) -join ',') -cne ($chapters -join ',') -or
+    ($order.Where({$_ -notlike 'c*'}) -join ',') -cne ($tasks -join ',')) {
+  throw 'The portal sequence does not match the active curriculum.'
+}
+
+function Escape([string]$value) { [System.Net.WebUtility]::HtmlEncode($value) }
+
+function IndexFile([string]$language) {
+  if ($language -eq 'uz') { return 'index.html' }
+  return "$language.html"
+}
+
+function PageFile([string]$language, [string]$id) { "$language-$id.html" }
+
+function Kind([string]$id) {
+  switch ($id[0]) {
+    'c' { 'chapter' }
+    'p' { 'practice' }
+    'm' { 'mission' }
+  }
+}
+
+function GithubUrl([string]$path, [string]$suffix = '') {
+  $encoded = ($path.Split('/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+  "$github$encoded$suffix"
+}
+
+$entries = @{}
+$readerBySource = @{}
+foreach ($language in @('ja', 'uz', 'ru')) {
+  foreach ($id in $order) {
+    $kind = Kind $id
+    if ($kind -eq 'chapter') {
+      $number = $id.Substring(1)
+      $prefix = "course/textbook/docs/$language/$number-"
+      $matches = @($sourceFiles.Keys.Where({ $_.StartsWith($prefix) -and $_.EndsWith('.md') }))
+      if ($matches.Count -gt 1) { throw "Multiple Markdown files found for $language $id." }
+      $source = $matches | Select-Object -First 1
+    } else {
+      $source = "course/labs/docs/$language/$id.md"
+    }
+    if ($source -and $sourceFiles.ContainsKey($source)) {
+      $content = Get-Content -LiteralPath (Join-Path $RepoRoot $source) -Encoding utf8 -Raw
+      $heading = [regex]::Match($content, '(?m)^#\s+([^\r\n]+)').Groups[1].Value.Trim()
+      if (!$heading) { throw "Missing H1 in $source." }
+      $title = $heading -replace '^(?:第\d+章|[PM]\d+)\s+', ''
+      $entry = @{ source = $source; lang = $language; title = $title; content = $content }
+      $readerBySource[$source] = $id
+    } elseif ($kind -eq 'chapter' -and $language -ne 'ja') {
+      $entry = $entries["ja-$id"]
+    } else {
+      throw "Required Markdown missing for $language $id."
+    }
+    $entries["$language-$id"] = $entry
+  }
+}
+
+$assets = @{}
+function RenderMarkdown($entry, [string]$language) {
+  $document = [Markdig.Markdown]::Parse($entry.content, $pipeline)
+  $baseUri = [uri]("https://course.invalid/" + $entry.source)
+  foreach ($link in [Markdig.Syntax.MarkdownObjectExtensions]::Descendants[Markdig.Syntax.Inlines.LinkInline]($document)) {
+    if (!$link.Url -or $link.Url.StartsWith('#')) { continue }
+    $target = [uri]::new($baseUri, $link.Url)
+    if ($target.Scheme -notin @('http', 'https', 'mailto')) {
+      $link.Url = '#'
+      continue
+    }
+    if ($target.Host -ne 'course.invalid') { continue }
+
+    $path = [uri]::UnescapeDataString($target.AbsolutePath.TrimStart('/'))
+    $suffix = $target.Query + $target.Fragment
+    if ($link.IsImage) {
+      if ($path -notmatch '^course/(textbook|labs)/assets/.+\.(png|jpe?g|gif|webp)$' -or
+          !$sourceFiles.ContainsKey($path)) { throw "Unsupported image $path in $($entry.source)." }
+      $assetId = 'assets/' + ($path -replace '^course/(textbook|labs)/assets/', '$1/')
+      $assets[$assetId] = $path
+      $link.Url = $assetId + $suffix
+      continue
+    }
+    if ($readerBySource.ContainsKey($path)) {
+      $linkedId = $readerBySource[$path]
+      $linkLanguage = $language
+      if ($entry.source -match '^course/labs/' -and $path -match '^course/labs/docs/(ja|uz|ru)/' -and
+          $Matches[1] -ne $entry.lang) { $linkLanguage = $Matches[1] }
+      $link.Url = (PageFile $linkLanguage $linkedId) + $suffix
+    } elseif ($path -match '^course/textbook/output/pdf/web_textbook_ch(\d\d)_[a-z]{2}\.pdf$' -and !$suffix) {
+      $link.Url = PageFile $language "c$($Matches[1])"
+    } elseif ($path -eq 'course/textbook/README.md' -or
+              $path -match '^course/labs/docs/(ja|uz|ru)/(practice|missions)\.md$') {
+      $link.Url = IndexFile $language
+    } else {
+      if (!$sourceFiles.ContainsKey($path)) { throw "Broken source link $path in $($entry.source)." }
+      $link.Url = GithubUrl $path $suffix
+    }
+  }
+  $html = [Markdig.Markdown]::ToHtml($document, $pipeline)
+  return $html.Replace('<table>', '<div class="table-scroll" tabindex="0"><table>').Replace('</table>', '</table></div>')
+}
+
+function ItemLinks($group, [string]$language, [string]$active, [switch]$showKind) {
+  $labels = $languages[$language]
+  foreach ($id in $group.items) {
+    $href = PageFile $language $id
+    $displayId = $id.ToUpperInvariant()
+    $title = Escape $entries["$language-$id"].title
+    $current = if ($id -eq $active) { ' aria-current="page"' } else { '' }
+    $kind = if ($showKind) { '<span class="item-kind">' + (Escape $labels[(Kind $id)]) + '</span>' } else { '' }
+    "<li><a href=""$href""$current><span class=""code"">$displayId</span><span class=""item-title"">$title</span>$kind</a></li>"
+  }
+}
+
+function Shell([string]$language, [string]$title, [string]$body, [string]$active = '') {
+  $labels = $languages[$language]
+  $indexHref = IndexFile $language
+  $switcher = foreach ($languageKey in $languages.Keys) {
+    $url = if ($active) { PageFile $languageKey $active } else { IndexFile $languageKey }
+    $current = if ($languageKey -eq $language) { ' aria-current="page"' } else { '' }
+    $name = Escape $languages[$languageKey].name
+    "<a href=""$url"" lang=""$languageKey"" hreflang=""$languageKey""$current>$name</a>"
+  }
+  $menu = foreach ($group in $groups) {
+    $open = if ($active -in $group.items) { ' open' } else { '' }
+    $name = Escape $group.titles[$language]
+    $links = (ItemLinks $group $language $active) -join ""
+    "<details$open><summary>$name</summary><ul>$links</ul></details>"
+  }
+  $portalName = Escape $labels.course
+  $indexName = Escape $labels.index
+  $skip = Escape $labels.skip
+@"
+<!doctype html>
+<html lang="$language">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file: https:; base-uri 'none'; form-action 'none'">
+<meta name="source-revision" content="$revision">
+<title>$(Escape $title) · JDU</title>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<a class="skip" href="#main">$skip</a>
+<header><div class="bar"><a class="brand" href="$indexHref"><span>JDU</span>$portalName</a><nav class="languages" aria-label="Language">$($switcher -join '')</nav></div></header>
+<div class="layout">
+<nav class="sidebar" aria-label="$indexName"><a class="sidebar-home" href="$indexHref">$indexName</a>$($menu -join '')</nav>
+<main id="main" tabindex="-1">$body</main>
+</div>
+</body>
+</html>
+"@
+}
+
+# The build owns this exact output directory. Clear it so removed pages and assets stay removed.
+if (Test-Path -LiteralPath $dist) {
+  $oldDist = Get-Item -LiteralPath $dist
+  if ($oldDist.FullName -cne $dist -or ($oldDist.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    throw 'The output directory must be a regular dist directory next to the build script.'
+  }
+  Remove-Item -LiteralPath $dist -Recurse -Force
+}
+New-Item -ItemType Directory -Path $dist | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'portal.css') -Destination $dist
+
+foreach ($language in $languages.Keys) {
+  $labels = $languages[$language]
+  $portalName = Escape $labels.course
+  $start = Escape $labels.start
+  $firstHref = PageFile $language $order[0]
+  $intro = Escape $labels.intro
+  $units = foreach ($group in $groups) {
+    '<section class="unit"><h2>' + (Escape $group.titles[$language]) +
+      '</h2><ol>' + ((ItemLinks $group $language '' -showKind) -join '') + '</ol></section>'
+  }
+  $body = "<section class=""hero""><h1>$portalName</h1><p>$intro</p><a class=""button primary"" href=""$firstHref"">$start →</a></section>" + ($units -join "")
+  Set-Content -LiteralPath (Join-Path $dist (IndexFile $language)) -Encoding utf8 -Value (Shell $language $labels.course $body)
+
+  for ($i = 0; $i -lt $order.Count; $i++) {
+    $id = $order[$i]
+    $entry = $entries["$language-$id"]
+    $previous = if ($i -gt 0) {
+      $previousId = $order[$i - 1]
+      '<a class="button" rel="prev" href="' + (PageFile $language $previousId) + '"><small>← ' +
+        (Escape $labels.previous) + '</small>' + (Escape $entries["$language-$previousId"].title) + '</a>'
+    } else { '<span></span>' }
+    $next = if ($i + 1 -lt $order.Count) {
+      $nextId = $order[$i + 1]
+      $key = 'next' + (Kind $nextId)
+      '<a class="button primary" rel="next" href="' + (PageFile $language $nextId) + '"><small>' +
+        (Escape $labels[$key]) + ' →</small>' + (Escape $entries["$language-$nextId"].title) + '</a>'
+    } else {
+      '<a class="button primary" href="' + (IndexFile $language) + '">' + (Escape $labels.finish) + ' →</a>'
+    }
+    $notice = if ($entry.lang -ne $language) { '<p class="notice">' + (Escape $labels.fallback) + '</p>' } else { '' }
+    $setup = if ($id -eq 'p0') {
+      '<p><a href="' + (GithubUrl 'course/labs/README.md' '#p0-共通登録コード方式で接続を練習する') + '">' + (Escape $labels.setup) + '</a></p>'
+    } else { '' }
+    $label = Escape $labels[(Kind $id)]
+    $sourceLink = Escape (GithubUrl $entry.source)
+    $sourceLabel = Escape $labels.github
+    $fileCode = $id.ToUpperInvariant()
+    $documentHtml = RenderMarkdown $entry $language
+    $body = @"
+<div class="reader">
+<div class="reader-bar"><span>$fileCode · $label</span><a href="$sourceLink">$sourceLabel ↗</a></div>
+$notice
+<article lang="$($entry.lang)" class="markdown">
+$documentHtml
+$setup
+</article>
+</div>
+<nav class="pager" aria-label="$(Escape $labels.index)">$previous$next</nav>
+"@
+    Set-Content -LiteralPath (Join-Path $dist (PageFile $language $id)) -Encoding utf8 -Value (Shell $language $entry.title $body $id)
+  }
+}
+
+foreach ($key in $assets.Keys) {
+  $destination = Join-Path $dist $key
+  New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
+  Copy-Item -LiteralPath (Join-Path $RepoRoot $assets[$key]) -Destination $destination
+}
+Write-Output "Built $($order.Count) materials × $($languages.Count) languages with $($assets.Count) referenced images."
+
