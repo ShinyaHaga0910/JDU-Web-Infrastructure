@@ -1,0 +1,162 @@
+{
+  "labels": {
+    "ja": {
+      "heading": "AWS AcademyからAWSコンソールを開く",
+      "command": "CloudShellで初回セットアップを実行する"
+    },
+    "uz": {
+      "heading": "AWS Academy orqali AWS konsolini ochish",
+      "command": "CloudShell’da dastlabki sozlash buyrug‘ini bajarish"
+    },
+    "ru": {
+      "heading": "Как открыть консоль AWS через AWS Academy",
+      "command": "Запуск первоначальной настройки в CloudShell"
+    }
+  },
+  "steps": [
+    {
+      "file": "01-course-invitation.png",
+      "size": [
+        1872,
+        850
+      ],
+      "box": [
+        1004,
+        536,
+        213,
+        61
+      ],
+      "text": {
+        "ja": "AWS Academyから届いた「Course Invitation」を開き、コース番号が［200077］であることを確認して「Get Started」を押します。",
+        "uz": "AWS Academy yuborgan «Course Invitation» xatini oching. Kurs raqami [200077] ekanini tekshiring va «Get Started» tugmasini bosing.",
+        "ru": "Откройте письмо «Course Invitation» от AWS Academy. Проверьте, что номер курса — [200077], и нажмите «Get Started»."
+      }
+    },
+    {
+      "file": "02-student-login.png",
+      "size": [
+        615,
+        724
+      ],
+      "box": [
+        46,
+        118,
+        141,
+        41
+      ],
+      "text": {
+        "ja": "AWS Academyのログイン画面が表示されたら、「Student Login」を押します。",
+        "uz": "AWS Academy kirish sahifasi ochilsa, «Student Login» tugmasini bosing.",
+        "ru": "Если открылась страница входа в AWS Academy, нажмите «Student Login»."
+      }
+    },
+    {
+      "file": "03-canvas-login.png",
+      "size": [
+        614,
+        772
+      ],
+      "box": [
+        53,
+        554,
+        480,
+        61
+      ],
+      "text": {
+        "ja": "Canvasで自分のメールアドレスとパスワードを入力して「Log In」を押します。",
+        "uz": "Canvas sahifasida o‘z elektron pochta manzilingiz va parolingizni kiriting, so‘ng «Log In» tugmasini bosing.",
+        "ru": "Введите в Canvas свой адрес электронной почты и пароль, затем нажмите «Log In»."
+      }
+    },
+    {
+      "file": "04-course-200077.png",
+      "size": [
+        1417,
+        714
+      ],
+      "box": [
+        919,
+        318,
+        303,
+        68
+      ],
+      "text": {
+        "ja": "Dashboardで「AWS Academy Learner Lab [200077]」を選びます。カードの下に表示されるコースコードの末尾が「200077」であることを確認してください。",
+        "uz": "Dashboard sahifasidan «AWS Academy Learner Lab [200077]» kursini tanlang. Kartochkadagi kurs kodi «200077» bilan tugashini tekshiring.",
+        "ru": "На странице Dashboard выберите «AWS Academy Learner Lab [200077]». Проверьте, что код курса на карточке заканчивается на «200077»."
+      }
+    },
+    {
+      "file": "05-modules.png",
+      "size": [
+        1386,
+        815
+      ],
+      "box": [
+        15,
+        77,
+        95,
+        33
+      ],
+      "text": {
+        "ja": "コースを開いたら、左側のメニューで最初に「Modules」を押します。",
+        "uz": "Kurs ochilgach, avval chap menyudagi «Modules» bandini bosing.",
+        "ru": "Открыв курс, сначала нажмите «Modules» в меню слева."
+      }
+    },
+    {
+      "file": "06-launch-learner-lab.png",
+      "size": [
+        947,
+        863
+      ],
+      "box": [
+        334,
+        798,
+        337,
+        43
+      ],
+      "text": {
+        "ja": "Modulesの一覧を下にスクロールし、「AWS Academy Learner Lab」内の「Launch AWS Academy Learner Lab」を押します。",
+        "uz": "Modules ro‘yxatini pastga aylantiring va «AWS Academy Learner Lab» bo‘limidagi «Launch AWS Academy Learner Lab» havolasini bosing.",
+        "ru": "Прокрутите список Modules вниз и в разделе «AWS Academy Learner Lab» нажмите «Launch AWS Academy Learner Lab»."
+      }
+    },
+    {
+      "file": "07-start-lab.png",
+      "size": [
+        1509,
+        739
+      ],
+      "box": [
+        934,
+        20,
+        100,
+        32
+      ],
+      "text": {
+        "ja": "Learner Lab画面の上部にある「Start Lab」を押します。左上の「AWS」の横にあるランプが緑になるまで待ちます。",
+        "uz": "Learner Lab sahifasining yuqorisidagi «Start Lab» tugmasini bosing. Yuqori chapdagi «AWS» yonidagi indikator yashil rangga o‘tguncha kuting.",
+        "ru": "Нажмите «Start Lab» вверху страницы Learner Lab. Дождитесь, пока индикатор рядом с «AWS» в левом верхнем углу станет зелёным."
+      }
+    },
+    {
+      "file": "08-open-aws-console.png",
+      "size": [
+        1473,
+        725
+      ],
+      "box": [
+        107,
+        12,
+        69,
+        32
+      ],
+      "text": {
+        "ja": "ランプが緑になったら、左上の「AWS」を押します。AWS Management Consoleが別のタブで開いたことを確認してください。",
+        "uz": "Indikator yashil bo‘lgach, yuqori chapdagi «AWS» havolasini bosing. AWS Management Console yangi ichki oynada ochilganini tekshiring.",
+        "ru": "Когда индикатор станет зелёным, нажмите «AWS» в левом верхнем углу. Убедитесь, что AWS Management Console открылась в новой вкладке."
+      }
+    }
+  ]
+}

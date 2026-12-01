@@ -9,6 +9,10 @@ const navigation = JSON.parse(fs.readFileSync(new URL('./navigation.json', impor
 const curriculum = JSON.parse(fs.readFileSync(new URL('../../course/curriculum.json', import.meta.url)));
 const displayTasks = {...curriculum.practice_display_ids, ...curriculum.mission_display_ids};
 const languages = ['ja', 'uz', 'ru'];
+const setupScreens = [
+  '01-course-invitation.png', '02-student-login.png', '03-canvas-login.png', '04-course-200077.png',
+  '05-modules.png', '06-launch-learner-lab.png', '07-start-lab.png', '08-open-aws-console.png',
+];
 const read = (name) => fs.readFileSync(new URL(name, site), 'utf8');
 
 test('Web Infrastructure lessons and labs are linked in the existing curriculum order', () => {
@@ -29,6 +33,10 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     const setup = read(lang + '-setup.html');
     const setupIndex = index.indexOf('class="course-setup"');
     assert.ok(setupIndex >= 0 && setupIndex < index.indexOf('<section class="unit">'));
+    assert.deepEqual([...setup.matchAll(/<img src="assets\/labs\/setup\/([^"]+)"/g)].map((match) => match[1]), setupScreens);
+    assert.equal((setup.match(/<rect .*?vector-effect="non-scaling-stroke"/g) ?? []).length, setupScreens.length);
+    assert.equal((setup.match(/class="sidebar-marker" aria-hidden="true">▶/g) ?? []).length, 2);
+    assert.ok(setup.indexOf('08-open-aws-console.png') < setup.indexOf('setup-classroom.sh'));
     assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
     assert.ok(setup.includes('href="' + lang + '-c01.html"'));
     assert.equal((index.match(/<section class="unit">/g) ?? []).length, 8);
@@ -39,6 +47,7 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
       assert.ok(index.includes('href="' + file + '"'), file);
       assert.match(page, /<article lang="(?:ja|uz|ru)" class="markdown">\s*<h1\b/);
       assert.match(page, /github\.com\/ShinyaHaga0910\/JDU-Web-Infrastructure\/blob\/main\/course\/(?:textbook|labs)\/docs\//);
+      if (id.startsWith('m')) assert.doesNotMatch(page, /<h1[^>]*>[^<]*[（(][0-9０-９]+[）)]<\/h1>/, file);
       assert.ok(!page.includes('JDU-Networking-Basics-portal'), file);
       if (i > 0) assert.ok(page.includes('rel="prev" href="' + lang + '-' + order[i - 1] + '.html"'), file);
       else assert.ok(page.includes('rel="prev" href="' + lang + '-setup.html"'), file);

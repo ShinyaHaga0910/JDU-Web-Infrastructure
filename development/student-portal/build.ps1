@@ -47,6 +47,7 @@ $languages = [ordered]@{
 }
 $groups = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sequence.json') -Raw | ConvertFrom-Json -AsHashtable)
 $navigation = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'navigation.json') -Raw | ConvertFrom-Json -AsHashtable
+$setupWalkthrough = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'setup-walkthrough.json') -Encoding utf8 -Raw | ConvertFrom-Json -AsHashtable
 $setupReadme = Get-Content -LiteralPath (Join-Path $RepoRoot 'README.md') -Encoding utf8 -Raw
 $setupCommand = [regex]::Match($setupReadme, '(?ms)^#### 学生側のコマンド[ \t]*\r?\n.*?^```bash\r?\n(.*?)^```').Groups[1].Value.Trim()
 if (!$setupCommand -or !$setupCommand.EndsWith(' student')) { throw 'Missing the student setup command in README.md.' }
@@ -118,6 +119,9 @@ foreach ($language in @('ja', 'uz', 'ru')) {
     }
     if ($source -and $sourceFiles.ContainsKey($source)) {
       $content = Get-Content -LiteralPath (Join-Path $RepoRoot $source) -Encoding utf8 -Raw
+      if ($kind -eq 'mission') {
+        $content = $content -replace '(?m)^(#\s+M\d+[^\r\n]*?)[ \t]+[（(][0-9０-９]+[）)][ \t]*(?=\r?$)', '$1'
+      }
       $heading = [regex]::Match($content, '(?m)^#\s+([^\r\n]+)').Groups[1].Value.Trim()
       if (!$heading) { throw "Missing H1 in $source." }
       $title = $heading -replace '^(?:第\d+章|[PM]\d+)\s+', ''
@@ -133,6 +137,11 @@ foreach ($language in @('ja', 'uz', 'ru')) {
 }
 
 $assets = @{}
+foreach ($step in $setupWalkthrough.steps) {
+  $path = 'course/labs/assets/setup/' + $step.file
+  if (!$sourceFiles.ContainsKey($path)) { throw "Missing setup screenshot $path." }
+  $assets['assets/labs/setup/' + $step.file] = $path
+}
 function RenderMarkdown($entry, [string]$language) {
   $markdown = $entry.content -replace '(?ms)^<!-- jdu:top:start -->\r?\n.*?^<!-- jdu:top:end -->\r?\n', ''
   $markdown = $markdown -replace '(?ms)^<!-- jdu:bottom:start -->\r?\n.*?^<!-- jdu:bottom:end -->', "`nJDUCOURSEPOSITION`n"
@@ -209,12 +218,13 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
   $skip = Escape $labels.skip
   $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="assets/reading.css">' }
   $brandName = if ($ForGitHubPages) { '' } else { $portalName }
+  $sidebarMarker = '<span class="sidebar-marker" aria-hidden="true">▶</span>'
   $setupLink = '<a class="sidebar-home" href="' + (PageFile $language 'setup') + '">' +
-    (Escape $navigation[$language].setup) + '</a>'
+    $sidebarMarker + (Escape $navigation[$language].setup) + '</a>'
   $pageLayout = if ($ForGitHubPages -and !$active) {
     "<main id=""main"" class=""course-plan"" tabindex=""-1"">$body</main>"
   } else {
-    "<div class=""layout""><nav class=""sidebar"" aria-label=""$indexName""><a class=""sidebar-home"" href=""$indexHref"">$indexName</a>$setupLink$($menu -join '')</nav><main id=""main"" tabindex=""-1"">$body</main></div>"
+    "<div class=""layout""><nav class=""sidebar"" aria-label=""$indexName""><a class=""sidebar-home"" href=""$indexHref"">$sidebarMarker$indexName</a>$setupLink$($menu -join '')</nav><main id=""main"" tabindex=""-1"">$body</main></div>"
   }
 @"
 <!doctype html>
@@ -272,9 +282,31 @@ foreach ($language in $languages.Keys) {
   }
   Set-Content -LiteralPath (Join-Path $dist (IndexFile $language)) -Encoding utf8 -Value (Shell $language $labels.course $body)
   $setupClass = if ($ForGitHubPages) { 'markdown markdown-body' } else { 'markdown' }
+  $setupSteps = foreach ($step in $setupWalkthrough.steps) {
+    $image = 'assets/labs/setup/' + $step.file
+    $width, $height = $step.size
+    $x, $y, $boxWidth, $boxHeight = $step.box
+    $instruction = Escape $step.text[$language]
+    @"
+<li>
+<p>$instruction</p>
+<div class="setup-screen">
+<img src="$image" width="$width" height="$height" alt="" loading="lazy">
+<svg viewBox="0 0 $width $height" aria-hidden="true" focusable="false">
+<rect x="$x" y="$y" width="$boxWidth" height="$boxHeight" vector-effect="non-scaling-stroke"></rect>
+</svg>
+</div>
+</li>
+"@
+  }
   $setupBody = @"
 <div class="reader"><article lang="$language" class="$setupClass">
 <h1>$setupName</h1>
+<h2>$(Escape $setupWalkthrough.labels[$language].heading)</h2>
+<ol class="setup-steps">
+$($setupSteps -join "`n")
+</ol>
+<h2>$(Escape $setupWalkthrough.labels[$language].command)</h2>
 <p>$(Escape $navWords.setup_intro)</p>
 <pre><code class="language-bash">$(Escape $setupCommand)</code></pre>
 <p>$(Escape $navWords.setup_finish)</p>
@@ -356,4 +388,3 @@ foreach ($key in $assets.Keys) {
   Copy-Item -LiteralPath (Join-Path $RepoRoot $assets[$key]) -Destination $destination
 }
 Write-Output "Built $($order.Count) materials × $($languages.Count) languages with $($assets.Count) referenced images."
-

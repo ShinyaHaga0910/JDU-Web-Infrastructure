@@ -15,7 +15,8 @@ header { background: var(--header); color: var(--accent-dark); }
 .skip:focus { top: .75rem; }
 .layout { max-width: 86rem; margin: auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; display: grid; grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
 .sidebar { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; padding: .35rem .2rem .7rem; }
-.sidebar-home { display: inline-block; margin: 0 0 .75rem; font-weight: 700; }
+.sidebar-home { display: block; padding: .55rem 0; font-size: .9rem; font-weight: 650; }
+.sidebar-marker { margin-inline-end: .45em; color: var(--ink); font-size: .75em; }
 .sidebar details { border-top: 1px solid var(--line); padding: .55rem 0; }
 .sidebar summary { cursor: pointer; font-weight: 650; font-size: .9rem; }
 .sidebar ul { list-style: none; margin: .4rem 0 0; padding: 0; }
@@ -48,6 +49,11 @@ header { background: var(--header); color: var(--accent-dark); }
 .markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown blockquote, .table-scroll { margin: 0 0 1rem; }
 .markdown ul, .markdown ol { padding-inline-start: 1.8rem; }
 .markdown img { display: block; max-width: 100%; height: auto; margin: .65rem auto; }
+.setup-steps li + li { margin-top: 1.5rem; }
+.setup-screen { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; break-inside: avoid; }
+.markdown .setup-screen img { display: block; width: auto; height: auto; max-width: 100%; margin: 0; }
+.setup-screen svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.setup-screen rect { fill: none; stroke: #e02229; stroke-width: 3px; }
 .markdown code { font: .89em ui-monospace, SFMono-Regular, Consolas, monospace; background: #eaf3fb; padding: .14em .28em; border-radius: .28rem; }
 .markdown pre { overflow: auto; background: #edf5fc; padding: .85rem 1rem; border-radius: .4rem; color: var(--ink); }
 .markdown pre code { background: transparent; padding: 0; overflow-wrap: normal; }
@@ -74,4 +80,3 @@ header { background: var(--header); color: var(--accent-dark); }
   .reader { border: 0; }
   .markdown pre { white-space: pre-wrap; }
 }
-
