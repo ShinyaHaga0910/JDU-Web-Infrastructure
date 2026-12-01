@@ -1,15 +1,15 @@
 {
   "labels": {
     "ja": {
-      "heading": "AWS AcademyからAWSコンソールを開く",
+      "heading": "AWS AcademyからCloudShellを開く",
       "command": "CloudShellで初回セットアップを実行する"
     },
     "uz": {
-      "heading": "AWS Academy orqali AWS konsolini ochish",
+      "heading": "AWS Academy orqali CloudShell’ni ochish",
       "command": "CloudShell’da dastlabki sozlash buyrug‘ini bajarish"
     },
     "ru": {
-      "heading": "Как открыть консоль AWS через AWS Academy",
+      "heading": "Как открыть CloudShell через AWS Academy",
       "command": "Запуск первоначальной настройки в CloudShell"
     }
   },
@@ -156,6 +156,24 @@
         "ja": "ランプが緑になったら、左上の「AWS」を押します。AWS Management Consoleが別のタブで開いたことを確認してください。",
         "uz": "Indikator yashil bo‘lgach, yuqori chapdagi «AWS» havolasini bosing. AWS Management Console yangi ichki oynada ochilganini tekshiring.",
         "ru": "Когда индикатор станет зелёным, нажмите «AWS» в левом верхнем углу. Убедитесь, что AWS Management Console открылась в новой вкладке."
+      }
+    },
+    {
+      "file": "09-open-cloudshell.png",
+      "size": [
+        1912,
+        905
+      ],
+      "box": [
+        10,
+        870,
+        111,
+        30
+      ],
+      "text": {
+        "ja": "AWSコンソールの右上で「United States (N. Virginia)」を選び、左下の赤枠で示した「CloudShell」を押します。黒い端末が開き、タブに「us-east-1」、端末に「$」が表示されたら、次のコマンドを実行できます。",
+        "uz": "AWS konsolining yuqori o‘ng burchagida «United States (N. Virginia)» mintaqasini tanlang. Pastki chap burchakda qizil ramka bilan ko‘rsatilgan «CloudShell» tugmasini bosing. Qora terminal ochilib, uning varag‘ida «us-east-1» va terminalda «$» paydo bo‘lgach, keyingi buyruqni bajarishingiz mumkin.",
+        "ru": "В правом верхнем углу консоли AWS выберите регион «United States (N. Virginia)». В левом нижнем углу нажмите «CloudShell», выделенную красной рамкой. Когда откроется чёрный терминал, на вкладке появится «us-east-1», а в терминале — приглашение «$», можно выполнить следующую команду."
       }
     }
   ]
