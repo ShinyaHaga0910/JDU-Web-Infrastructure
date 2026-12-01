@@ -137,11 +137,31 @@ foreach ($language in @('ja', 'uz', 'ru')) {
 }
 
 $assets = @{}
-foreach ($step in $setupWalkthrough.steps) {
+foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps)) {
   $path = 'course/labs/assets/setup/' + $step.file
   if (!$sourceFiles.ContainsKey($path)) { throw "Missing setup screenshot $path." }
   $assets['assets/labs/setup/' + $step.file] = $path
 }
+function RenderSetupSteps($steps, [string]$language) {
+  foreach ($step in $steps) {
+    $image = 'assets/labs/setup/' + $step.file
+    $width, $height = $step.size
+    $x, $y, $boxWidth, $boxHeight = $step.box
+    $instruction = Escape $step.text[$language]
+    @"
+<li>
+<p>$instruction</p>
+<div class="setup-screen">
+<img src="$image" width="$width" height="$height" alt="" loading="lazy">
+<svg viewBox="0 0 $width $height" aria-hidden="true" focusable="false">
+<rect x="$x" y="$y" width="$boxWidth" height="$boxHeight" vector-effect="non-scaling-stroke"></rect>
+</svg>
+</div>
+</li>
+"@
+  }
+}
+
 function RenderMarkdown($entry, [string]$language) {
   $markdown = $entry.content -replace '(?ms)^<!-- jdu:top:start -->\r?\n.*?^<!-- jdu:top:end -->\r?\n', ''
   $markdown = $markdown -replace '(?ms)^<!-- jdu:bottom:start -->\r?\n.*?^<!-- jdu:bottom:end -->', "`nJDUCOURSEPOSITION`n"
@@ -292,23 +312,8 @@ foreach ($language in $languages.Keys) {
   }
   Set-Content -LiteralPath (Join-Path $dist (IndexFile $language)) -Encoding utf8 -Value (Shell $language $labels.course $body)
   $setupClass = if ($ForGitHubPages) { 'markdown markdown-body' } else { 'markdown' }
-  $setupSteps = foreach ($step in $setupWalkthrough.steps) {
-    $image = 'assets/labs/setup/' + $step.file
-    $width, $height = $step.size
-    $x, $y, $boxWidth, $boxHeight = $step.box
-    $instruction = Escape $step.text[$language]
-    @"
-<li>
-<p>$instruction</p>
-<div class="setup-screen">
-<img src="$image" width="$width" height="$height" alt="" loading="lazy">
-<svg viewBox="0 0 $width $height" aria-hidden="true" focusable="false">
-<rect x="$x" y="$y" width="$boxWidth" height="$boxHeight" vector-effect="non-scaling-stroke"></rect>
-</svg>
-</div>
-</li>
-"@
-  }
+  $setupSteps = RenderSetupSteps $setupWalkthrough.steps $language
+  $promptSteps = RenderSetupSteps $setupWalkthrough.prompt_steps $language
   $setupBody = @"
 <div class="reader"><article lang="$language" class="$setupClass">
 <h1>$setupName</h1>
@@ -319,6 +324,10 @@ $($setupSteps -join "`n")
 <h2>$(Escape $setupWalkthrough.labels[$language].command)</h2>
 <p>$(Escape $navWords.setup_intro)</p>
 <pre><code class="language-bash">$(Escape $setupCommand)</code></pre>
+<h3>$(Escape $setupWalkthrough.labels[$language].prompts)</h3>
+<ol class="setup-steps">
+$($promptSteps -join "`n")
+</ol>
 <p>$(Escape $navWords.setup_finish)</p>
 <p><a href="$(GithubUrl 'README.md' '#学生側のコマンド')">$(Escape $labels.github)</a></p>
 <nav class="pager"><a rel="next" class="button primary" href="$firstHref">$(Escape $navWords.next)（C1）</a>

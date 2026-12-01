@@ -2,15 +2,18 @@
   "labels": {
     "ja": {
       "heading": "AWS AcademyからCloudShellを開く",
-      "command": "CloudShellで初回セットアップを実行する"
+      "command": "CloudShellで初回セットアップを実行する",
+      "prompts": "コマンド実行後の入力"
     },
     "uz": {
       "heading": "AWS Academy orqali CloudShell’ni ochish",
-      "command": "CloudShell’da dastlabki sozlash buyrug‘ini bajarish"
+      "command": "CloudShell’da dastlabki sozlash buyrug‘ini bajarish",
+      "prompts": "Buyruq bajarilgach kiritiladigan ma’lumotlar"
     },
     "ru": {
       "heading": "Как открыть CloudShell через AWS Academy",
-      "command": "Запуск первоначальной настройки в CloudShell"
+      "command": "Запуск первоначальной настройки в CloudShell",
+      "prompts": "Что вводить после запуска команды"
     }
   },
   "steps": [
@@ -174,6 +177,62 @@
         "ja": "AWSコンソールの右上で「United States (N. Virginia)」を選び、左下の赤枠で示した「CloudShell」を押します。黒い端末が開き、タブに「us-east-1」、端末に「$」が表示されたら、次のコマンドを実行できます。",
         "uz": "AWS konsolining yuqori o‘ng burchagida «United States (N. Virginia)» mintaqasini tanlang. Pastki chap burchakda qizil ramka bilan ko‘rsatilgan «CloudShell» tugmasini bosing. Qora terminal ochilib, uning varag‘ida «us-east-1» va terminalda «$» paydo bo‘lgach, keyingi buyruqni bajarishingiz mumkin.",
         "ru": "В правом верхнем углу консоли AWS выберите регион «United States (N. Virginia)». В левом нижнем углу нажмите «CloudShell», выделенную красной рамкой. Когда откроется чёрный терминал, на вкладке появится «us-east-1», а в терминале — приглашение «$», можно выполнить следующую команду."
+      }
+    }
+  ],
+  "prompt_steps": [
+    {
+      "file": "10-select-setup-language.png",
+      "size": [
+        587,
+        250
+      ],
+      "box": [
+        30,
+        209,
+        251,
+        30
+      ],
+      "text": {
+        "ja": "最初に、表示言語に対応する番号を入力して Enter を押します。1 は英語、2 は日本語、3 はロシア語、4 はウズベク語です。",
+        "uz": "Avval til raqamini kiriting va Enter tugmasini bosing. 1 — inglizcha, 2 — yaponcha, 3 — ruscha, 4 — o‘zbekcha.",
+        "ru": "Сначала введите номер языка и нажмите Enter. 1 — английский, 2 — японский, 3 — русский, 4 — узбекский."
+      }
+    },
+    {
+      "file": "11-paste-enrollment-code.png",
+      "size": [
+        569,
+        190
+      ],
+      "box": [
+        23,
+        163,
+        255,
+        24
+      ],
+      "text": {
+        "ja": "共通登録コードの入力欄が表示されたら、教師から配布されたコードをコピーして貼り付け、Enter を押します。",
+        "uz": "Ro‘yxatdan o‘tish kodi so‘ralganda, o‘qituvchi bergan umumiy kodni nusxalab, shu maydonga joylashtiring va Enter tugmasini bosing.",
+        "ru": "Когда появится поле для кода регистрации, скопируйте общий код, который выдал преподаватель, вставьте его в поле и нажмите Enter."
+      }
+    },
+    {
+      "file": "12-choose-bastion-password.png",
+      "size": [
+        986,
+        107
+      ],
+      "box": [
+        41,
+        79,
+        383,
+        25
+      ],
+      "text": {
+        "ja": "踏み台サーバーのデスクトップに接続するためのパスワードを、4〜128文字で自由に決めます。入力して Enter を押し、確認欄でも同じパスワードを入力して Enter を押します。入力した文字は「*」で表示されます。",
+        "uz": "Bastion serverining ish stoliga ulanish uchun 4–128 belgidan iborat parol tanlang. Uni kiriting va Enter tugmasini bosing. Tasdiqlash so‘ralganda, o‘sha parolni yana kiriting va Enter tugmasini bosing. Kiritilgan belgilar «*» ko‘rinishida chiqadi.",
+        "ru": "Придумайте пароль длиной от 4 до 128 символов для подключения к рабочему столу сервера-посредника. Введите его и нажмите Enter. Для подтверждения введите тот же пароль и снова нажмите Enter. Введённые символы отображаются как «*»."
       }
     }
   ]
