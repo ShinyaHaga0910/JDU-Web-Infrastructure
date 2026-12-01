@@ -46,6 +46,7 @@ $languages = [ordered]@{
   }
 }
 $groups = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'sequence.json') -Raw | ConvertFrom-Json -AsHashtable)
+$navigation = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'navigation.json') -Raw | ConvertFrom-Json -AsHashtable
 $order = @($groups | ForEach-Object { $_.items })
 $groupByItem = @{}
 foreach ($group in $groups) {
@@ -53,10 +54,13 @@ foreach ($group in $groups) {
 }
 $curriculum = Get-Content -LiteralPath (Join-Path $RepoRoot 'course/curriculum.json') -Raw | ConvertFrom-Json -AsHashtable
 $chapters = @($curriculum.active_textbook_chapters | ForEach-Object { 'c{0:d2}' -f [int]$_ })
+$taskIds = @{}
 $tasks = @(
   foreach ($id in $curriculum.active_order) {
     $display = $curriculum.practice_display_ids[$id] ?? $curriculum.mission_display_ids[$id] ?? $id
-    $display.ToLowerInvariant()
+    $key = $display.ToLowerInvariant()
+    $taskIds[$key] = $id
+    $key
   }
 )
 if (($order.Where({$_ -like 'c*'}) -join ',') -cne ($chapters -join ',') -or
@@ -67,7 +71,8 @@ if (($order.Where({$_ -like 'c*'}) -join ',') -cne ($chapters -join ',') -or
 function Escape([string]$value) { [System.Net.WebUtility]::HtmlEncode($value) }
 
 function IndexFile([string]$language) {
-  if ($language -eq 'uz') { return 'index.html' }
+  $defaultLanguage = if ($ForGitHubPages) { 'ja' } else { 'uz' }
+  if ($language -eq $defaultLanguage) { return 'index.html' }
   return "$language.html"
 }
 
@@ -126,7 +131,9 @@ foreach ($language in @('ja', 'uz', 'ru')) {
 
 $assets = @{}
 function RenderMarkdown($entry, [string]$language) {
-  $document = [Markdig.Markdown]::Parse($entry.content, $pipeline)
+  $markdown = $entry.content -replace '(?ms)^<!-- jdu:top:start -->\r?\n.*?^<!-- jdu:top:end -->\r?\n', ''
+  $markdown = $markdown -replace '(?ms)^<!-- jdu:bottom:start -->\r?\n.*?^<!-- jdu:bottom:end -->', "`nJDUCOURSEPOSITION`n"
+  $document = [Markdig.Markdown]::Parse($markdown, $pipeline)
   $baseUri = [uri]("https://course.invalid/" + $entry.source)
   foreach ($link in [Markdig.Syntax.MarkdownObjectExtensions]::Descendants[Markdig.Syntax.Inlines.LinkInline]($document)) {
     if (!$link.Url -or $link.Url.StartsWith('#')) { continue }
@@ -197,7 +204,13 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
   $portalName = Escape $labels.course
   $indexName = Escape $labels.index
   $skip = Escape $labels.skip
-  $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="../assets/reading.css">' }
+  $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="assets/reading.css">' }
+  $brandName = if ($ForGitHubPages) { '' } else { $portalName }
+  $pageLayout = if ($ForGitHubPages -and !$active) {
+    "<main id=""main"" class=""course-plan"" tabindex=""-1"">$body</main>"
+  } else {
+    "<div class=""layout""><nav class=""sidebar"" aria-label=""$indexName""><a class=""sidebar-home"" href=""$indexHref"">$indexName</a>$($menu -join '')</nav><main id=""main"" tabindex=""-1"">$body</main></div>"
+  }
 @"
 <!doctype html>
 <html lang="$language">
@@ -213,11 +226,8 @@ $readingStyle
 </head>
 <body>
 <a class="skip" href="#main">$skip</a>
-<header><div class="bar"><a class="brand" href="$indexHref"><span>JDU</span>$portalName</a><nav class="languages" aria-label="Language">$($switcher -join '')</nav></div></header>
-<div class="layout">
-<nav class="sidebar" aria-label="$indexName"><a class="sidebar-home" href="$indexHref">$indexName</a>$($menu -join '')</nav>
-<main id="main" tabindex="-1">$body</main>
-</div>
+<header><div class="bar"><a class="brand" href="$indexHref"><span>JDU</span>$brandName</a><nav class="languages" aria-label="Language">$($switcher -join '')</nav></div></header>
+$pageLayout
 </body>
 </html>
 "@
@@ -236,6 +246,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'portal.css') -Destination $dist
 
 foreach ($language in $languages.Keys) {
   $labels = $languages[$language]
+  $navWords = $navigation[$language]
   $portalName = Escape $labels.course
   $start = Escape $labels.start
   $firstHref = PageFile $language $order[0]
@@ -246,7 +257,11 @@ foreach ($language in $languages.Keys) {
       '</h2><ol>' + ((ItemLinks $group $language '' -showKind) -join '') + '</ol>' +
       (GroupNote $group $language) + '</section>'
   }
-  $body = "<section class=""hero""><h1>$portalName</h1><p>$intro</p><a class=""button primary"" href=""$firstHref"">$start →</a></section>" + ($units -join "")
+  $body = if ($ForGitHubPages) {
+    "<h1>$portalName</h1>" + ($units -join "")
+  } else {
+    "<section class=""hero""><h1>$portalName</h1><p>$intro</p><a class=""button primary"" href=""$firstHref"">$start →</a></section>" + ($units -join "")
+  }
   Set-Content -LiteralPath (Join-Path $dist (IndexFile $language)) -Encoding utf8 -Value (Shell $language $labels.course $body)
 
   for ($i = 0; $i -lt $order.Count; $i++) {
@@ -255,18 +270,15 @@ foreach ($language in $languages.Keys) {
     $previous = if ($i -gt 0) {
       $previousId = $order[$i - 1]
       '<a class="button" rel="prev" href="' + (PageFile $language $previousId) + '"><small>← ' +
-        (Escape $labels.previous) + '</small>' + (DisplayId $previousId) + ' ' +
+        (Escape $navWords.previous) + '</small>' + (DisplayId $previousId) + ' ' +
         (Escape $entries["$language-$previousId"].title) + '</a>'
-    } else { '<span></span>' }
+    } else { '' }
     $next = if ($i + 1 -lt $order.Count) {
       $nextId = $order[$i + 1]
-      $key = 'next' + (Kind $nextId)
       '<a class="button primary" rel="next" href="' + (PageFile $language $nextId) + '"><small>' +
-        (Escape $labels[$key]) + ' →</small>' + (DisplayId $nextId) + ' ' +
+        (Escape $navWords.next) + ' →</small>' + (DisplayId $nextId) + ' ' +
         (Escape $entries["$language-$nextId"].title) + '</a>'
-    } else {
-      '<a class="button primary" href="' + (IndexFile $language) + '">' + (Escape $labels.finish) + ' →</a>'
-    }
+    } else { '' }
     $notice = if ($entry.lang -ne $language) { '<p class="notice">' + (Escape $labels.fallback) + '</p>' } else { '' }
     $setup = if ($id -eq 'p0') {
       '<p><a href="' + (GithubUrl 'course/labs/README.md' '#p0-共通登録コード方式で接続を練習する') + '">' + (Escape $labels.setup) + '</a></p>'
@@ -277,7 +289,31 @@ foreach ($language in $languages.Keys) {
     $fileCode = DisplayId $id
     $lessonNote = GroupNote $groupByItem[$id] $language
     $articleClass = if ($ForGitHubPages) { 'markdown markdown-body' } else { 'markdown' }
+    $grading = if ($taskIds.ContainsKey($id)) {
+      $gradingUrl = Escape "$($navigation.grading_url)?lang=$language&task_id=$($taskIds[$id])"
+      '<h2>' + (Escape $navWords.grading) + '</h2><p><a class="button primary" href="' + $gradingUrl +
+        '">' + (Escape $navWords.grade) + '</a></p>'
+    }
+    $neighbours = Escape $navWords.neighbours
+    $indexLabel = Escape $navWords.contents
+    $indexHref = IndexFile $language
+    $controls = @"
+<section class="course-navigation">
+$grading
+$lessonNote
+<h2>$neighbours</h2>
+<nav class="pager" aria-label="$neighbours">$previous<strong>$fileCode</strong>$next</nav>
+<h2>$indexLabel</h2>
+<p><a class="button primary" href="$indexHref">$indexLabel</a></p>
+</section>
+"@
     $documentHtml = RenderMarkdown $entry $language
+    $marker = '<p>JDUCOURSEPOSITION</p>'
+    if ($documentHtml.Contains($marker)) {
+      $documentHtml = $documentHtml.Replace($marker, $controls)
+    } else {
+      $documentHtml += $controls
+    }
     $body = @"
 <div class="reader">
 <div class="reader-bar"><span>$fileCode · $label</span><a href="$sourceLink">$sourceLabel ↗</a></div>
@@ -286,9 +322,7 @@ $notice
 $documentHtml
 $setup
 </article>
-$lessonNote
 </div>
-<nav class="pager" aria-label="$(Escape $labels.index)">$previous$next</nav>
 "@
     Set-Content -LiteralPath (Join-Path $dist (PageFile $language $id)) -Encoding utf8 -Value (Shell $language $entry.title $body $id)
   }

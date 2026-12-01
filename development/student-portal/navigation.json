@@ -1,0 +1,27 @@
+{
+  "grading_url": "https://zmc2g027h11nvc69.gpb.lambda-web.us-east-1.on.aws/checks",
+  "ja": {
+    "neighbours": "前後の教材",
+    "previous": "前のページ",
+    "next": "次のページ",
+    "contents": "目次に戻る",
+    "grading": "採点",
+    "grade": "採点する"
+  },
+  "uz": {
+    "neighbours": "Oldingi va keyingi materiallar",
+    "previous": "Oldingi sahifa",
+    "next": "Keyingi sahifa",
+    "contents": "Mundarijaga qaytish",
+    "grading": "Baholash",
+    "grade": "Natijani tekshirish"
+  },
+  "ru": {
+    "neighbours": "Предыдущий и следующий материалы",
+    "previous": "Предыдущая страница",
+    "next": "Следующая страница",
+    "contents": "К оглавлению",
+    "grading": "Оценивание",
+    "grade": "Проверить задание"
+  }
+}

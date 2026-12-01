@@ -5,6 +5,9 @@ import { test } from 'node:test';
 const site = new URL('./dist/', import.meta.url);
 const units = JSON.parse(fs.readFileSync(new URL('./sequence.json', import.meta.url)));
 const order = units.flatMap((unit) => unit.items);
+const navigation = JSON.parse(fs.readFileSync(new URL('./navigation.json', import.meta.url)));
+const curriculum = JSON.parse(fs.readFileSync(new URL('../../course/curriculum.json', import.meta.url)));
+const displayTasks = {...curriculum.practice_display_ids, ...curriculum.mission_display_ids};
 const languages = ['ja', 'uz', 'ru'];
 const read = (name) => fs.readFileSync(new URL(name, site), 'utf8');
 
@@ -41,7 +44,16 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
         assert.match(page, /<p class="course-note">[^<]+<\/p>/);
       }
       for (const choice of languages) assert.ok(page.includes('href="' + choice + '-' + id + '.html"'), file);
-      if (id.startsWith('p') || id.startsWith('m')) assert.ok(page.includes('<article lang="' + lang + '"'), file);
+      assert.ok(page.includes('class="course-navigation"'), file);
+      assert.ok(!page.includes('JDUCOURSEPOSITION'), file);
+      if (id.startsWith('p') || id.startsWith('m')) {
+        assert.ok(page.includes('<article lang="' + lang + '"'), file);
+        const internalTask = curriculum.active_order.find((key) => (displayTasks[key] ?? key).toLowerCase() === id);
+        const gradeLink = navigation.grading_url + '?lang=' + lang + '&amp;task_id=' + internalTask;
+        assert.ok(page.includes('href="' + gradeLink + '"'), file);
+      } else {
+        assert.ok(!page.includes(navigation.grading_url), file);
+      }
     }
   }
 });
