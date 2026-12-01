@@ -35,9 +35,10 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     const setup = read(lang + '-setup.html');
     const setupIndex = index.indexOf('class="course-setup"');
     assert.ok(setupIndex >= 0 && setupIndex < index.indexOf('<section class="unit">'));
+    const pasteImage = lang === 'ja' ? '15-grading-link-code-pasted-ja.png' : '13-grading-initial-registration-uz.png';
     assert.deepEqual([...setup.matchAll(/<img src="assets\/labs\/setup\/([^"]+)"/g)].map((match) => match[1]),
-      [...setupScreens, '13-grading-initial-registration-uz.png']);
-    assert.equal((setup.match(/<rect .*?vector-effect="non-scaling-stroke"/g) ?? []).length, setupScreens.length);
+      [...setupScreens, '14-grading-link-code-cloudshell.png', pasteImage, '16-grading-registration-complete-ja.png']);
+    assert.equal((setup.match(/<rect .*?vector-effect="non-scaling-stroke"/g) ?? []).length, setupScreens.length + 4);
     const sidebar = setup.match(/<nav class="sidebar"[^>]*>([\s\S]*?)<\/nav>/)[1];
     assert.match(sidebar, /<a class="sidebar-home" href="[^"]+">1． /);
     assert.match(sidebar, /<a class="sidebar-home" href="[^"]+" aria-current="page">2． /);
@@ -49,7 +50,10 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     const registration = setup.match(/<h2 id="grading-registration">[^<]+<\/h2>\s*<ol>([\s\S]*?)<\/ol>/);
     assert.ok(registration && registration.index > setup.indexOf('12-choose-bastion-password.png'));
     assert.equal((registration[1].match(/<li>/g) ?? []).length, 4);
-    assert.match(setup.slice(registration.index + registration[0].length), /^\s*<figure class="setup-screen">\s*<img src="assets\/labs\/setup\/13-grading-initial-registration-uz\.png"[^>]+alt="[^"]+"/);
+    const visibleSteps = [...registration[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
+    assert.match(visibleSteps[2], /jdu-link1\.[\s\S]+14-grading-link-code-cloudshell\.png/);
+    assert.ok(visibleSteps[2].indexOf(pasteImage) > visibleSteps[2].indexOf('14-grading-link-code-cloudshell.png'));
+    assert.ok(visibleSteps[3].includes('16-grading-registration-complete-ja.png'));
     assert.match(registration[1], /@jdu\.uz[\s\S]+CloudShell[\s\S]+jdu-link1\./);
     assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
     assert.ok(setup.includes('href="' + lang + '-c01.html"'));
