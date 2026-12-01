@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 6. Как DNS разрешает имена</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch05_ru.html">← Предыдущая глава</a><a href="web_textbook_ch07_ru.html">Следующая глава →</a><a lang="uz" href="web_textbook_ch06_uz.html">O‘zbekcha</a></nav><main><h1>Глава 6. Как DNS разрешает имена</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что вы узнаете из этой главы</a></li><li><a href="#section-2">6.1 Получение IP-адреса по имени</a></li><li><a href="#section-3">6.2 Область имён, за которую отвечает DNS-сервер</a></li><li><a href="#section-4">6.3 Кто запрашивает имя и кто хранит данные</a></li><li><a href="#section-5">6.4 Как сведения об имени хранятся в записях DNS</a></li><li><a href="#section-6">6.5 Кеш и TTL сокращают повторные запросы</a></li><li><a href="#section-7">6.6 Где ищутся ответы для внутренних и внешних имён</a></li><li><a href="#section-8">6.7 Проверка разрешения имени и последующего подключения</a></li><li><a href="#section-9">Вопросы к главе</a></li><li><a href="#section-10">Ответы на вопросы</a></li><li><a href="#section-11">Источники</a></li></ol></details>
+<h2 id="section-1">Что вы узнаете из этой главы</h2>
+<p>В предыдущей главе мы получали файл по IP. Открытие <code>http://10.20.1.20/example.txt</code> в браузере посредника ведёт на веб-сервер. С ростом числа серверов сложно помнить адреса и сообщать пользователям каждое изменение.</p>
+<p><strong>DNS</strong> (Domain Name System) помогает получить IP-адрес по имени, например <code>web.lab.test</code>. Проследим путь от ввода имени до подключения. В курсе мы строим внутренний DNS системы учёта.</p>
+<h2 id="section-2">6.1 Получение IP-адреса по имени</h2>
+<h3>Имя помогает человеку выбрать узел</h3>
+<p>Сопоставим имя <code>web.lab.test</code> с IP-адресом <code>10.20.1.20</code>. Человек указывает сервер именем, компьютер использует найденный адрес. Получение IP и других сведений по имени — <strong>разрешение имён</strong>.</p>
+<p>DNS работает с разными сведениями помимо IP. Сначала рассмотрим поиск IPv4-адреса имени.</p>
+<h3>Что происходит после ввода имени</h3>
+<p>Откроем <code>http://web.lab.test/example.txt</code> в браузере посредника. Предположим, что внутренний DNS уже настроен. Если готового результата ещё нет, выполняются следующие шаги.</p>
+<ol>
+<li>
+<p>Браузер извлекает из URL имя <code>web.lab.test</code>.</p>
+</li>
+<li>
+<p>Механизм разрешения имён посредника запрашивает у настроенного DNS IPv4-адрес web.lab.test.</p>
+</li>
+<li>
+<p>DNS-сервер отвечает <code>10.20.1.20</code> по своим данным.</p>
+</li>
+<li>
+<p>Посредник подключается по этому IP к порту TCP 80 веб-сервера.</p>
+</li>
+<li>
+<p>Браузер отправляет запрос HTTP к <code>/example.txt</code> и получает ответ.</p>
+</li>
+</ol>
+<p><img src="../../assets/figures/ch06-fig01-dns-then-http.png" alt="Посредник получает IP веб-сервера от внутреннего DNS, затем подключается к веб-серверу по HTTP."></p>
+<p><strong>Рис. 6-1. Разрешение имени и получение страницы.</strong> Читайте сверху. Зелёные стрелки — запрос DNS, синие — HTTP к веб-серверу. Страницу возвращает веб-сервер, HTTP не проходит через DNS.</p>
+<h2 id="section-3">6.2 Область имён, за которую отвечает DNS-сервер</h2>
+<p>Теперь рассмотрим DNS-сервер, принимающий запросы, и область имён, которую он обслуживает.</p>
+<h3>Иерархия доменных имён</h3>
+<p>Имя вроде <code>web.lab.test</code> — <strong>доменное имя</strong>. Части между точками — <strong>метки</strong>. Иерархию удобнее читать справа: в <code>test</code> находится <code>lab.test</code>, а в нём — <code>web.lab.test</code>.</p>
+<p>Иерархия начинается с <strong>корня</strong>, обозначаемого <code>.</code>. Имя до корня включительно — <strong>полное доменное имя (FQDN, Fully Qualified Domain Name)</strong>. В конфигурации завершающая точка, как в <code>web.lab.test.</code>, показывает полноту имени. В URL браузера её обычно опускают. <a href="https://www.rfc-editor.org/rfc/rfc9499.html">Имена DNS и FQDN</a></p>
+<p><img src="../../assets/figures/ch06-fig02-names-and-zone.png" alt="Иерархия корня, test, lab.test, web.lab.test и граница зоны lab.test."></p>
+<p><strong>Рис. 6-2. Иерархия и зона обслуживания.</strong> DNS-сервер отвечает за цветную область <code>lab.test</code>. Рамки обозначают области имён, а не расположение компьютеров.</p>
+<p>Область, управляемая DNS-сервером, — <strong>зона</strong>. В зоне <code>lab.test</code> регистрируют имена и адреса веб-сервера и других узлов. Часть иерархии можно делегировать другому DNS, но <code>lab.test</code> здесь управляется как одна зона.</p>
+<h3>Внутренний DNS и DNS, которым пользуется смартфон</h3>
+<p><strong>Учебный DNS используется внутри системы учёта.</strong> Данные <code>lab.test</code> находятся на DNS-сервере в VPC. Посредник и веб-сервер будут обращаться к нему.</p>
+<p>Внутренняя сеть организации — <strong>интрасеть</strong>. Здесь это система учёта в VPC. <strong>Интернет</strong> объединяет сети по всему миру. Сведения о внутренних и публичных именах ведут отдельно.</p>
+<p>Смартфон обычно автоматически получает DNS от сети. В мобильной сети его сообщает оператор, дома — маршрутизатор или провайдер. Домашний маршрутизатор может принимать и пересылать запросы дальше. Например, в сети SoftBank и домашней оптоволоконной сети адреса DNS могут отличаться. Для оптоволокна они также зависят от провайдера и маршрутизатора. <a href="https://support.apple.com/ja-jp/102766">DNS маршрутизатора и провайдера</a></p>
+<p>Адрес DNS можно поменять в настройках устройства или браузера. Запрос идёт настроенному серверу, а не автоматически выбранному «ближайшему». Этот DNS выясняет данные по публичному имени. <a href="https://support.google.com/chrome/answer/10468685?hl=ja">Настройки DNS браузера</a></p>
+<p>Регистрация имени во внутреннем DNS не публикует его автоматически в интернете.</p>
+<p><img src="../../assets/figures/ch06-fig03-internet-intranet.png" alt="Граница разделяет смартфон и публичный DNS в интернете и посредник с внутренним DNS в интрасети."></p>
+<p><strong>Рис. 6-3. DNS в интернете и интрасети.</strong> Слева синий интернет, справа зелёная внутренняя сеть, посередине граница. Смартфон обращается к DNS, указанному сетью. Посредник получает внутренний IP <code>web.lab.test</code> от внутреннего DNS.</p>
+<p>На настроенном посреднике <code>http://web.lab.test/example.txt</code> открывается. Смартфон в обычной сети по тому же URL не получит адрес лабораторного веб-сервера. У его DNS нет записи, а у смартфона нет прямого пути к DNS в VPC.</p>
+<p><code>test</code> зарезервировано для тестирования. Мы не публикуем <code>lab.test</code> как общедоступный домен. <a href="https://www.rfc-editor.org/rfc/rfc2606.html">Тестовый домен .test</a></p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Внутренний DNS лаборатории</th>
+<th>Публичные данные DNS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Область имени</td>
+<td>Система учёта</td>
+<td>Пользователи интернета</td>
+</tr>
+<tr>
+<td>Хранение</td>
+<td>Зона lab.test на DNS-сервере в VPC</td>
+<td>Публичный DNS, обслуживающий домен</td>
+</tr>
+<tr>
+<td>Смартфон</td>
+<td>Обычная сеть и DNS не разрешают внутреннее имя</td>
+<td>Публичные сведения доступны через настроенный DNS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-4">6.3 Кто запрашивает имя и кто хранит данные</h2>
+<h3>Резолвер выполняет запросы</h3>
+<p><strong>Резолвер</strong> принимает запрос на разрешение имени от браузера или приложения и выполняет нужные обращения. ОС предоставляет механизм запроса, а DNS-сервер, выясняющий ответ у других серверов, тоже выполняет роль резолвера.</p>
+<p>Браузер посредника обращается к механизму разрешения имён Ubuntu. ОС запрашивает настроенный DNS. Нужны и запись на DNS-сервере, и настройка его использования на посреднике.</p>
+<h3>Обслуживание имён в интернете распределено</h3>
+<p>Ни один DNS-сервер не хранит все интернет-имена. Данные распределены по иерархии. При поиске <code>www.example.com</code> без сохранённых сведений резолвер проходит по указаниям от корневого DNS к DNS <code>.com</code> и затем к серверу нужного домена.</p>
+<p>Корневой DNS указывает, у какого сервера спрашивать дальше. DNS <code>.com</code> указывает, кто обслуживает <code>example.com</code>. Резолвер следует подсказкам и возвращает запрашивающей стороне найденный ответ.</p>
+<p><img src="../../assets/figures/ch06-fig04-public-resolution.png" alt="Резолвер идёт по указаниям от корневого DNS к DNS, отвечающему за домен."></p>
+<p><strong>Рис. 6-4. Распределение данных DNS в интернете.</strong> Слева — резолвер, справа — уровни DNS. Показан порядок, когда нужные сведения ещё не сохранены.</p>
+<p><strong>Рекурсивный резолвер</strong> сам проходит по указаниям или поручает поиск другому резолверу. В последнем случае выбранный сервер — <strong>форвардер</strong>. <a href="https://www.rfc-editor.org/rfc/rfc1034.html#section-4.3.1">Обработка запросов DNS</a></p>
+<h3>BIND для внутреннего DNS</h3>
+<p>В Ubuntu работает <strong>BIND 9</strong>. Для <code>lab.test</code> BIND отвечает по своей зоне. Другие имена для разрешённых клиентов он разрешает с помощью форвардера.</p>
+<p>Ответ из своей зоны и работа через форвардер разобраны в разделе 6.6. <a href="https://bind9.readthedocs.io/en/v9.18.39/chapter1.html">Настройка DNS в BIND</a></p>
+<h2 id="section-5">6.4 Как сведения об имени хранятся в записях DNS</h2>
+<h3>Типы записей</h3>
+<p>Каждая единица данных DNS — <strong>ресурсная запись</strong>, или просто <strong>запись</strong>. Тип определяет её содержание.</p>
+<table>
+<thead>
+<tr>
+<th>Тип</th>
+<th>Сведения</th>
+<th>Пример в лаборатории</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>IPv4-адрес имени</td>
+<td>10.20.1.20 для web.lab.test</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>Имя DNS-сервера зоны</td>
+<td>dns.lab.test для lab.test</td>
+</tr>
+<tr>
+<td>SOA</td>
+<td>Сведения об управлении зоной</td>
+<td>Серийный номер и интервал проверки</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>Псевдоним другого имени</td>
+<td>Сопоставление одного имени с другим</td>
+</tr>
+</tbody>
+</table>
+<p>NS содержит <strong>имя</strong> DNS-сервера зоны. Для IPv4-подключения нужен его адрес, например из A-записи. CNAME не задаёт IP напрямую: дальше ищут сведения о целевом имени. <a href="https://www.rfc-editor.org/rfc/rfc1035.html#section-3.3">Типы записей DNS</a></p>
+<h3>Как читать A-запись</h3>
+<p>Ниже пример данных IPv4 для <code>web.lab.test</code>.</p>
+<p><strong>Пример записи DNS. Это не команда.</strong></p>
+<pre><code class="language-text">web.lab.test.  300  IN  A  10.20.1.20
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Часть</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>web.lab.test.</td>
+<td>Полное имя записи, с завершающей точкой</td>
+</tr>
+<tr>
+<td>300</td>
+<td>TTL, максимальное время обычного кеширования, в секундах</td>
+</tr>
+<tr>
+<td>IN</td>
+<td>Класс DNS, используемый в интернете и во внутреннем DNS</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Тип записи для IPv4-адреса</td>
+</tr>
+<tr>
+<td>10.20.1.20</td>
+<td>IPv4-адрес этого имени</td>
+</tr>
+</tbody>
+</table>
+<h3>Сокращённая запись имён в файле зоны</h3>
+<p>BIND может хранить сведения в <strong>файле зоны</strong>. Ниже пример для зоны <code>lab.test</code>.</p>
+<p><strong>Фрагмент файла зоны для разбора записей.</strong></p>
+<pre><code class="language-text">$ORIGIN lab.test.
+$TTL 300
+@ IN SOA dns.lab.test. hostmaster.lab.test. (
+    2026110301 3600 600 604800 300 )
+@   IN NS dns.lab.test.
+dns IN A 10.20.2.10
+web IN A 10.20.1.20
+</code></pre>
+<p><code>$ORIGIN lab.test.</code> задаёт базовое имя файла. Относительное имя <code>web</code> без точки дополняется до <code>web.lab.test.</code>. <code>@</code> означает саму базу, здесь <code>lab.test.</code>. <code>$TTL 300</code> задаёт 300 секунд для записей без своего TTL. <a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html#example-com-base-zone-file">Файл зоны BIND</a></p>
+<p>В SOA поле <code>dns.lab.test.</code> задаёт основной DNS-сервер. <code>hostmaster.lab.test.</code> записывает адрес почты администратора в формате DNS; здесь это <code>hostmaster@lab.test</code>.</p>
+<p>Первое значение в скобках <code>2026110301</code> — <strong>серийный номер (serial)</strong>, его увеличивают при изменении записей. Далее: интервал проверки обновления другими серверами, повтор после ошибки, срок хранения без обновления и время, связанное с кешированием отрицательных ответов, например об отсутствии имени. Это интервалы в секундах для управления зоной.</p>
+<p>Serial обозначает версию зоны, а TTL из следующего раздела — срок использования кеша. Повышение serial и истечение срока уже сохранённой записи — разные процессы.</p>
+<h2 id="section-6">6.5 Кеш и TTL сокращают повторные запросы</h2>
+<h3>Когда повторный запрос не нужен</h3>
+<p><strong>Кеш</strong> временно хранит полученные данные. ОС и резолверы могут сохранять предыдущие DNS-ответы. Годные данные в кеше уменьшают число запросов и время ожидания.</p>
+<p>Если посредник сохранил IP для <code>web.lab.test</code>, он может использовать его повторно. Новая загрузка страницы не всегда вызывает новый запрос к внутреннему DNS.</p>
+<h3>TTL ограничивает срок использования данных</h3>
+<p><strong>TTL</strong> (Time to Live) — предельное время использования DNS-данных из кеша. При TTL 300 секунд данные обычно годны до 300 секунд с момента получения. Через 120 секунд останется 180. Использование записи не сбрасывает TTL до 300.</p>
+<p><img src="../../assets/figures/ch06-fig05-cache-ttl.png" alt="При TTL 300 секунд через 120 секунд остаётся 180. После истечения срока следующий поиск вызовет запрос."></p>
+<p><strong>Рис. 6-5. Срок кеша уменьшается со временем.</strong> Показаны данные с TTL 300 секунд. После истечения срока обычно нужен новый запрос. Рамки обозначают сохранённые данные, а не серверы.</p>
+<p>После смены IP на DNS-сервере старые данные могут оставаться в кеше. Изменение не обязательно видно всем устройствам одновременно. <a href="https://www.rfc-editor.org/rfc/rfc2181.html#section-8">TTL и кеш DNS</a></p>
+<p>Ответ «имя не существует» тоже может кешироваться. Новая запись может быть недоступна тем, у кого сохранился старый отрицательный ответ. <a href="https://www.rfc-editor.org/rfc/rfc2308.html">Кеширование отрицательных ответов</a></p>
+<h2 id="section-7">6.6 Где ищутся ответы для внутренних и внешних имён</h2>
+<h3>Внутренний DNS хранит сведения lab.test</h3>
+<p>Внутренний адрес DNS — <code>10.20.2.10</code>. На запрос посредника о <code>web.lab.test</code> BIND проверяет свою зону <code>lab.test</code> и возвращает записанный IP.</p>
+<p>Если имени и имён под ним в зоне нет, BIND отвечает <strong>NXDOMAIN</strong>, например для <code>absent.lab.test</code>. Отсутствующее имя собственной зоны он не ищет во внешнем DNS.</p>
+<h3>Внешние имена передаются форвардеру</h3>
+<p>Внешнее имя вроде <code>aws.amazon.com</code> не входит в зону <code>lab.test</code>. При отсутствии кеша BIND обращается к форвардеру. Здесь это служба DNS AWS по адресу <code>10.20.0.2</code>.</p>
+<p>DNS AWS — предоставляемая AWS служба разрешения, отдельная от внутреннего DNS на EC2. Для VPC <code>10.20.0.0/16</code> она также доступна по <code>10.20.0.2</code> — адресу сети плюс 2. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html">DNS, предоставляемый AWS</a></p>
+<p><img src="../../assets/figures/ch06-fig06-internal-and-forward.png" alt="В VPC показаны посредник, SG, внутренний DNS и DNS AWS, в интернете — публичная DNS и веб-сервер Google. HTTPS после разрешения блокируется на границе SG."></p>
+<p><strong>Рис. 6-6. Имя разрешается, но исходящий HTTPS блокируется SG.</strong> ① Посредник спрашивает внутренний DNS об имени Google. ② Внутренний DNS выясняет публичные данные через DNS AWS. ③ IP возвращается посреднику. ④ HTTPS-подключение браузера блокируется на границе SG. Красный крест — точка блокировки, пунктир — недоступный путь, круг — служба DNS AWS.</p>
+<p>Настройка <code>forward only</code> поручает внешние имена форвардеру. Если он недоступен, BIND не начинает самостоятельный поиск от корня. Посредник и веб-сервер используют <code>10.20.2.10</code>, а внутренний DNS при необходимости — <code>10.20.0.2</code>. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-forward">Форвардеры BIND</a></p>
+<h3>Разрешение имени Google и открытие страницы</h3>
+<p>Новые HTTP/HTTPS-подключения к обычным внешним сайтам не разрешены. DNS AWS — базовая служба VPC, и обычными исходящими правилами SG её DNS-запросы не блокируются. Поэтому можно получить внешний IP при ограничении доступа к сайтам. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">DNS AWS и группы безопасности</a></p>
+<p>После настройки DNS рассмотрим ввод <code>https://google.com/</code> в браузере посредника, открытого по RDP.</p>
+<table>
+<thead>
+<tr>
+<th>Операция</th>
+<th>Узлы</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Разрешение google.com</td>
+<td>Посредник → внутренний DNS → DNS AWS</td>
+<td>При работающем DNS получаем IP</td>
+</tr>
+<tr>
+<td>Получение страницы Google</td>
+<td>Посредник → IP Google, порт 443</td>
+<td>Нет исходящего разрешения, обычно тайм-аут</td>
+</tr>
+</tbody>
+</table>
+<p>Веб-страница не проходит через форвардер. Получив IP, посредник сам пытается подключиться к Google по TCP. Страница может не открыться при успешном разрешении имени.</p>
+<p>При прямом открытии Google на ПК источник другой. Результат зависит от сети ПК, а не только от исходящих ограничений лабораторной VPC.</p>
+<h2 id="section-8">6.7 Проверка разрешения имени и последующего подключения</h2>
+<h3>Просмотр результата DNS в тексте</h3>
+<p><strong>dig</strong> отправляет DNS-запрос и показывает результат. В примере с посредника запрашиваем IPv4 веб-сервера у конкретного DNS.</p>
+<p><strong>Где выполнять: терминал посредника. Пример после регистрации записи на DNS-сервере.</strong></p>
+<pre><code class="language-bash">dig @10.20.2.10 web.lab.test A
+</code></pre>
+<p><code>@10.20.2.10</code> задаёт DNS-сервер, <code>web.lab.test</code> — имя, <code>A</code> — тип записи IPv4. Команда запрашивает только DNS, веб-страницу не получает.</p>
+<p><strong>Пример: строки вывода dig, относящиеся к результату.</strong></p>
+<pre><code class="language-text">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 12001
+;; ANSWER SECTION:
+web.lab.test.  300  IN  A  10.20.1.20
+;; SERVER: 10.20.2.10#53(10.20.2.10) (UDP)
+</code></pre>
+<p><code>status: NOERROR</code> — результат DNS, <code>ANSWER SECTION</code> — секция ответов. Для <code>web.lab.test.</code> вернулось <code>10.20.1.20</code>. По строке <code>SERVER</code> видно, что запрос шёл к <code>10.20.2.10</code>. <a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html#dig-dns-lookup-utility">DNS-запрос через dig</a></p>
+<p>Запрос обычно идёт на UDP 53. DNS также использует TCP 53, иногда и для обычного разрешения. Успех по UDP не подтверждает доступность по TCP. <a href="https://www.rfc-editor.org/rfc/rfc7766.html">TCP для DNS</a></p>
+<h3>Подключение к веб-серверу после разрешения имени</h3>
+<p>После ответа <code>10.20.1.20</code> браузер подключается к порту 80 веб-сервера. Даже при правильном DNS страница недоступна, если сервер остановлен либо ошибочны настройки прослушивания Nginx или разрешения SG.</p>
+<p>Если URL по IP работает, а по имени нет, проверьте разрешение. Если имя даёт правильный IP, проверьте последующий HTTP-обмен.</p>
+<p>В практике и задании 2 зарегистрируем внутренние имена и настроим посредник и веб-сервер на этот DNS. В главе 7 свяжем настройки DNS-сервера и Ubuntu на стороне клиента.</p>
+<h2 id="section-9">Вопросы к главе</h2>
+<h3>Вопрос 1</h3>
+<p>В браузере посредника открывают <code>http://web.lab.test/example.txt</code>. Какое имя запрашивает DNS и куда затем идёт HTTP?</p>
+<h3>Вопрос 2</h3>
+<p>Разрешит ли смартфон в обычной интернет-сети <code>web.lab.test</code> после настройки внутреннего DNS? Объясните почему.</p>
+<h3>Вопрос 3</h3>
+<p>Что обозначают 300, A и 10.20.1.20 в записи <code>web.lab.test. 300 IN A 10.20.1.20</code>?</p>
+<h3>Вопрос 4</h3>
+<p>TTL сохранённой записи равен 300 секундам. Сколько останется через 120 секунд? Вернётся ли TTL к 300 при повторном использовании?</p>
+<h3>Вопрос 5</h3>
+<p>Чем различается поиск для отсутствующего <code>absent.lab.test</code> и для <code>aws.amazon.com</code> во внутреннем DNS? Считайте, что под первым именем тоже ничего не зарегистрировано.</p>
+<h3>Вопрос 6</h3>
+<p>Почему браузер посредника может не открыть Google, даже если IP получен?</p>
+<h2 id="section-10">Ответы на вопросы</h2>
+<h3>Вопрос 1</h3>
+<p>DNS запрашивает <code>web.lab.test</code>. A-запись возвращает <code>10.20.1.20</code>. HTTP использует TCP на порту 80 этого сервера. <code>/example.txt</code> — путь HTTP-запроса.</p>
+<h3>Вопрос 2</h3>
+<p>В обычной сети нет. Имя зарегистрировано в зоне lab.test внутреннего DNS в VPC и не опубликовано для DNS смартфона.</p>
+<h3>Вопрос 3</h3>
+<p>300 — TTL в секундах для обычного кеша, A — тип записи IPv4, 10.20.1.20 — адрес этого имени.</p>
+<h3>Вопрос 4</h3>
+<p>Останется 180 секунд. Использование записи не вернёт TTL к 300: срок уменьшается с момента получения.</p>
+<h3>Вопрос 5</h3>
+<p>Для absent.lab.test проверяется зона lab.test и возвращается NXDOMAIN без пересылки. aws.amazon.com вне зоны; при отсутствии кеша запрос отправляется форвардеру.</p>
+<h3>Вопрос 6</h3>
+<p>DNS и HTTPS — отдельные соединения. В SG посредника нет исходящего разрешения на подключение к Google. Даже с известным IP HTTPS блокируется, обычно до тайм-аута.</p>
+<h2 id="section-11">Источники</h2>
+<p>Проверено 2026-11-03. Сведения о DNS AWS, SG и DNS клиентов повторно проверены 2026-11-26. Записи, файл зоны и вывод dig приведены как примеры.</p>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1034.html">RFC 1034 Domain Names - Concepts and Facilities</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1035.html">RFC 1035 Domain Names - Implementation and Specification</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9499.html">RFC 9499 DNS Terminology</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2181.html#section-8">RFC 2181 — TTL DNS</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2308.html">RFC 2308 — кеширование отрицательных ответов</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2606.html">RFC 2606 — доменные имена для тестов</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7766.html">RFC 7766 — TCP для DNS</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html">BIND 9 Configurations and Zone Files</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/chapter1.html">BIND 9 Introduction to DNS and BIND 9</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-forward">BIND 9 forward / forwarders</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html#dig-dns-lookup-utility">BIND 9 dig</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html">AWS Understanding Amazon DNS</a></li>
+<li><a href="https://support.apple.com/ja-jp/102766">Apple — настройки маршрутизатора и DNS</a></li>
+<li><a href="https://support.google.com/chrome/answer/10468685?hl=ja">Chrome — настройки DNS</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">AWS Security group rules</a></li>
+<li><a href="web_textbook_ch05_ru.html">Глава 5</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/ru/p2.md">Практическая работа P2</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/ru/06-dns-name-resolution.md">Markdown</a></footer></body></html>

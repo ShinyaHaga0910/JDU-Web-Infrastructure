@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 4. Как запросить страницу по HTTP</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch03_ru.html">← Предыдущая глава</a><a href="web_textbook_ch05_ru.html">Следующая глава →</a><a lang="uz" href="web_textbook_ch04_uz.html">O‘zbekcha</a></nav><main><h1>Глава 4. Как запросить страницу по HTTP</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что вы узнаете из этой главы</a></li><li><a href="#section-2">4.1 Как URL задаёт узел и ресурс</a></li><li><a href="#section-3">4.2 Отправка HTTP-запроса после подключения</a></li><li><a href="#section-4">4.3 Как GET и POST указывают цель запроса</a></li><li><a href="#section-5">4.4 Результат и данные в HTTP-ответе</a></li><li><a href="#section-6">4.5 Коды состояния и отсутствие связи</a></li><li><a href="#section-7">4.6 Сравнение браузера и curl</a></li><li><a href="#section-8">4.7 Доступность HTTP и шифрование</a></li><li><a href="#section-9">Вопросы к главе</a></li><li><a href="#section-10">Ответы на вопросы</a></li><li><a href="#section-11">Источники</a></li></ol></details>
+<h2 id="section-1">Что вы узнаете из этой главы</h2>
+<p>При открытии списка браузер отображает названия и количество оборудования. Он запрашивает страницу у веб-сервера и показывает полученные данные.</p>
+<p><strong>HTTP</strong> (Hypertext Transfer Protocol) задаёт формат обмена. Браузер отправляет <strong>запрос</strong>, веб-сервер возвращает <strong>ответ</strong>.</p>
+<p>Разберём на примере HTTP/1.1 получение короткого текста из <code>example.txt</code> на веб-сервере. В приложении учёта браузер точно так же отправляет запрос и получает ответ.</p>
+<ul>
+<li>Как URL указывает узел и запрашиваемый ресурс?</li>
+<li>Чем установление соединения отличается от HTTP-запроса?</li>
+<li>Что содержат запрос и ответ?</li>
+<li>Чем ответ 404 отличается от отсутствия ответа?</li>
+<li>Что показывают браузер и вывод curl?</li>
+</ul>
+<h2 id="section-2">4.1 Как URL задаёт узел и ресурс</h2>
+<p>Строка <code>http://...</code> в адресной строке браузера — <strong>URL</strong> (Uniform Resource Locator). Она задаёт протокол, узел, порт и запрашиваемый ресурс.</p>
+<p>Возьмём URL, по которому ПК запрашивает пример файла у публичного IP веб-сервера.</p>
+<p><strong>Пример URL: публичный IP приведён для иллюстрации.</strong></p>
+<pre><code class="language-text">http://203.0.113.20:80/example.txt
+</code></pre>
+<p><img src="../../assets/figures/ch04-fig01-url.png" alt="Части URL: http, публичный IP веб-сервера, порт 80 и путь example.txt."></p>
+<p><strong>Рис. 4-1. Четыре части URL.</strong> <code>http</code> — протокол, <code>203.0.113.20</code> — веб-сервер, <code>80</code> — порт, <code>/example.txt</code> — путь к ресурсу. Этот IP иллюстративный; для подключения используйте выделенный адрес.</p>
+<h3>IP-адрес и путь</h3>
+<p>IP-адрес выбирает веб-сервер, <strong>путь</strong> — нужный ресурс. Например, <code>/example.txt</code> может обозначать демонстрационный текст, а <code>/</code> — главную страницу того же сайта.</p>
+<p>Путь URL не обязан совпадать с абсолютным путём на диске. Настройки могут сопоставить <code>/example.txt</code> с файлом либо передать запрос приложению. Браузер запрашивает ресурс, а сервер определяет способ обработки.</p>
+<h3>Как определить пропущенный порт</h3>
+<p>Если в HTTP URL порт пропущен, обычно используется 80. Следующие два адреса указывают один сервер, порт и путь.</p>
+<pre><code class="language-text">http://203.0.113.20:80/example.txt
+http://203.0.113.20/example.txt
+</code></pre>
+<p>При использовании 8080, например для управления приложением, добавьте к URL <code>:8080</code>. URL HTTP без порта ведёт к порту 80. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.1">HTTP URL и порт по умолчанию</a></p>
+<h2 id="section-3">4.2 Отправка HTTP-запроса после подключения</h2>
+<h3>Установление TCP-соединения</h3>
+<p>При открытии HTTP URL с новым подключением браузер соединяется с портом TCP 80. TCP на двух узлах выполняет <strong>трёхэтапное рукопожатие</strong>.</p>
+<p>① ПК посылает <strong>SYN</strong>, запрашивая соединение.</p>
+<p>② Веб-сервер отвечает <strong>SYN＋ACK</strong>, подтверждая запрос и сообщая о начале обмена со своей стороны.</p>
+<p>③ ПК подтверждает получение ответа пакетом <strong>ACK</strong>.</p>
+<p>Стороны передают начальные номера последовательности для упорядочивания данных. После подключения браузер отправляет, например, <code>GET /example.txt HTTP/1.1</code>. Установленное соединение можно использовать для следующих запросов. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5">RFC 9293 — установление TCP-соединения</a></p>
+<p><img src="../../assets/figures/ch04-fig02-roundtrip.png" alt="ПК и веб-сервер обмениваются SYN, SYN＋ACK и ACK, после чего передаются запрос и ответ HTTP."></p>
+<p><strong>Рис. 4-2. Трёхэтапное рукопожатие и HTTP.</strong> Читайте сверху вниз. Первые три стрелки — подключение TCP, две нижние — направления сообщений HTTP.</p>
+<h3>Передача сообщений HTTP через TCP</h3>
+<p>Начальная строка и заголовки запроса HTTP/1.1 передаются TCP как поток байтов. TCP при необходимости делит поток. Единица передачи называется <strong>сегментом TCP</strong>.</p>
+<p><strong>Заголовок TCP</strong> содержит порты источника и назначения и номера последовательности. Далее идут <strong>данные TCP</strong>, где передаются методы <code>GET</code> или <code>POST</code>, строка <code>200 OK</code>, заголовки и тело HTTP.</p>
+<p><img src="../../assets/figures/ch04-fig03-tcp-data.png" alt="Запрос HTTP разделён на два сегмента TCP. В каждом есть заголовок TCP и часть данных HTTP."></p>
+<p><strong>Рис. 4-3. Где находится HTTP в TCP.</strong> Строка <code>Host:</code> разделена посередине. TCP доставляет данные принимающей программе по порядку. Веб-сервер разбирает байты на начальную строку, заголовки и тело.</p>
+<p>По сети сегменты TCP идут внутри IP-пакетов. Границы выбирает TCP, поэтому одно сообщение HTTP может занять несколько сегментов. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">RFC 9293 — обзор TCP</a> · <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-2.1">RFC 9112 — формат сообщений HTTP/1.1</a></p>
+<h2 id="section-4">4.3 Как GET и POST указывают цель запроса</h2>
+<p>Кроме адреса и пути указывают нужное действие. Его определяет <strong>метод HTTP</strong>. Рассмотрим <strong>GET</strong> и <strong>POST</strong>.</p>
+<p>GET запрашивает содержимое. POST отправляет данные для обработки. Сравним методы.</p>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Цель запроса</th>
+<th>Пример в системе учёта</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>Получить страницу или файл</td>
+<td>Открыть список оборудования</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>Передать данные для обработки</td>
+<td>Ввести название и количество и сохранить</td>
+</tr>
+</tbody>
+</table>
+<h3>GET: получение страницы или файла</h3>
+<p>Список оборудования и example.txt получают методом GET. При открытии URL из адресной строки обычно также отправляется GET. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET">Метод GET</a></p>
+<p><strong>Пример GET-запроса: это содержимое запроса, а не команда терминала.</strong></p>
+<pre><code class="language-text">GET /example.txt HTTP/1.1
+Host: 203.0.113.20
+</code></pre>
+<p><code>GET</code> указывает действие получения, <code>/example.txt</code> — ресурс, <code>HTTP/1.1</code> — версию HTTP. Из первой строки сервер узнаёт, что запрошено и как с этим работать.</p>
+<p><code>Host: 203.0.113.20</code> — один из <strong>заголовков</strong> запроса. Заголовок в формате <code>имя-поля: значение</code> передаёт дополнительные сведения, например назначение. В примере заголовок Host содержит IP-адрес из URL.</p>
+<p>Если в URL задано имя, оно попадает и в Host. Сервер использует его для выбора сайта, в том числе среди нескольких сайтов на одном узле. DNS определяет IP по имени, а Host сообщает, к какому сайту относится запрос. <a href="https://nginx.org/en/docs/http/request_processing.html">Обработка запроса веб-сервером</a></p>
+<p>Host и другие заголовки используются и в GET, и в POST. Метод задаёт цель, заголовки передают дополнительные сведения. После заголовков идёт пустая строка, затем — тело, если оно есть.</p>
+<h3>POST: отправка данных для обработки</h3>
+<p>При добавлении оборудования вводят название и количество и нажимают «Сохранить». Данные передаются веб-серверу с запросом на регистрацию. Для этого используют POST. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">Метод POST</a></p>
+<p>POST передаёт название, количество и другие данные в <strong>теле запроса</strong>. Приложение обрабатывает их и возвращает ответ браузеру. POST подходит для разных способов обработки переданных данных, включая добавление записей.</p>
+<p><img src="../../assets/figures/ch04-fig04-request.png" alt="В POST показаны строка запроса с методом, путём и версией HTTP, заголовки, пустая строка и тело с названием и количеством."></p>
+<p><strong>Рис. 4-4. Структура HTTP-запроса.</strong> <strong>Строка запроса</strong> начинается с метода. В примере POST после пустой строки идут введённые данные. Пример GET заканчивается пустой строкой после заголовков. <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-3">RFC 9112 — строка запроса</a></p>
+<p>Просмотр списка и отправка данных на сохранение имеют разные цели. Публичный список загружается через GET, сохранение в интерфейсе с посредника отправляется через POST.</p>
+<h2 id="section-5">4.4 Результат и данные в HTTP-ответе</h2>
+<h3>Просмотр ответа с помощью curl</h3>
+<p><strong>curl</strong> получает данные по URL. Параметр <code>-i</code> показывает заголовки ответа вместе с телом.</p>
+<p>Пусть <code>/example.txt</code> на веб-сервере возвращает строку <code>School inventory server</code>. Команда в терминале посредника отправит запрос на порт 80 веб-сервера.</p>
+<p><strong>Где выполнять: терминал посредника.</strong> Укажите внутренний IP веб-сервера. Путь показан на рис. 4-6.</p>
+<pre><code class="language-bash">curl -i http://10.20.1.20/example.txt
+</code></pre>
+<p><strong>Пример ответа в терминале. Дата и некоторые другие заголовки опущены.</strong></p>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 24
+
+School inventory server
+</code></pre>
+<p>Терминал показывает состояние, заголовки, пустую строку и тело. То, что браузер оформляет как страницу, curl показывает текстом.</p>
+<h3>Три части ответа</h3>
+<p>Первая строка <code>HTTP/1.1 200 OK</code> — <strong>строка состояния</strong> с итогом обработки. <code>200</code> — <strong>код состояния</strong>, обозначающий успех, <code>OK</code> — словесное описание.</p>
+<p><code>Content-Type</code> и <code>Content-Length</code> — заголовки. <code>Content-Type: text/plain</code> обозначает обычный текст, <code>Content-Length: 24</code> — длину в байтах. Тело занимает 24 байта с завершающим переводом строки.</p>
+<p>После заголовков пустая строка отделяет <strong>тело</strong>. В примере получены данные <code>School inventory server</code>. Заголовок описывает данные, например их тип, тело содержит сами данные.</p>
+<p><img src="../../assets/figures/ch04-fig05-response.png" alt="Строка состояния, заголовки и тело HTTP-ответа сопоставлены с пояснениями."></p>
+<p><strong>Рис. 4-5. Структура HTTP-ответа.</strong> Слева — полученное сообщение, справа — смысл частей. Запрос начинается с метода, ответ — с результата. В обоих случаях заголовки отделены от возможного тела пустой строкой.</p>
+<h3>Браузер отображает данные по типу тела</h3>
+<p>Браузер обычно показывает текст тела. Заголовки вроде <code>200 OK</code> и <code>Content-Type</code> не выведены на страницу, но помогают браузеру решить, как обработать данные.</p>
+<p>Для HTML-страницы используют, например, <code>Content-Type: text/html</code>. Браузер читает HTML и размещает текст и ссылки. Для указанных изображений или CSS он может отправить дополнительные запросы. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">Запросы и ответы HTTP</a></p>
+<h2 id="section-6">4.5 Коды состояния и отсутствие связи</h2>
+<h3>Как читать полученный ответ</h3>
+<p>Код состояния HTTP показывает результат обработки запроса веб-сервером. Ниже — основные примеры из курса.</p>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200 OK</code></td>
+<td>Запрос выполнен. Для GET ресурс обычно находится в теле</td>
+</tr>
+<tr>
+<td><code>302 Found</code></td>
+<td>Перейдите на другой URL из заголовка Location</td>
+</tr>
+<tr>
+<td><code>403 Forbidden</code></td>
+<td>Запрос понят, в доступе отказано</td>
+</tr>
+<tr>
+<td><code>404 Not Found</code></td>
+<td>Ресурс не найден или его существование не раскрывается</td>
+</tr>
+<tr>
+<td><code>500 Internal Server Error</code></td>
+<td>Сервер не смог завершить обработку из-за ошибки</td>
+</tr>
+<tr>
+<td><code>502 Bad Gateway</code></td>
+<td>Промежуточный веб-сервер не получил нормальный ответ от вышестоящего сервера или приложения</td>
+</tr>
+</tbody>
+</table>
+<p>Если неверный путь дал 404, какой-то узел принял HTTP-запрос и ответил. Чтобы определить, тот ли это сервер, проверьте адрес в URL.</p>
+<p>При 302 браузер может сам открыть URL из Location. Первый ответ будет 302, а на экране — страница назначения. Различайте код первого ответа и итоговую страницу. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">Коды состояния HTTP</a></p>
+<h3>Если HTTP-ответ не получен</h3>
+<p><strong>Отказ в соединении</strong> означает, что TCP-соединение не приняли. <strong>Истечение времени ожидания</strong> означает, что подключение или ответ не завершились вовремя. Без HTTP-ответа невозможно прочитать код вроде 200 или 404.</p>
+<p>Блокировка трафика группой безопасности и ответ 403 от веб-сервера требуют разных проверок. Группа безопасности не формирует ответ 403.</p>
+<p>Тайм-аут не указывает однозначно на маршрут, остановку сервера или задержку обработки. Сначала выясните, был ли HTTP-ответ, затем прочитайте его код и тело.</p>
+<h2 id="section-7">4.6 Сравнение браузера и curl</h2>
+<h3>Как показывается результат</h3>
+<p>В разделе 4.4 на посреднике выполняли <code>curl -i</code>. Браузер строит страницу, а <code>curl -i</code> показывает код, заголовки и тело текстом. Вывод содержит полученный от сервера ответ. <a href="https://curl.se/docs/manpage.html#-i">Просмотр заголовков ответа в curl</a></p>
+<p><code>curl -i</code> обычно не следует автоматически по перенаправлению 302, а показывает первый ответ.</p>
+<h3>Проверка одного ресурса из разных точек</h3>
+<table>
+<thead>
+<tr>
+<th>Источник</th>
+<th>URL и точка входа</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Браузер ПК</td>
+<td>Публичный IP, как в <code>http://203.0.113.20/example.txt</code>, и порт 80</td>
+</tr>
+<tr>
+<td>Браузер или curl на посреднике</td>
+<td>Внутренний IP и порт 80 по адресу <code>http://10.20.1.20/example.txt</code></td>
+</tr>
+<tr>
+<td>curl на веб-сервере</td>
+<td>Порт 80 того же сервера по адресу <code>http://127.0.0.1/example.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>203.0.113.20</code> — пример публичного адреса. Для подключения найдите «Public IPv4 address» веб-сервера в EC2 и подставьте его.</p>
+<p><img src="../../assets/figures/ch04-fig06-internal-http.png" alt="curl на посреднике внутри VPC посылает запрос на 10.20.1.20:80 веб-сервера и получает ответ."></p>
+<p><strong>Рис. 4-6. Трафик от посредника к веб-серверу.</strong> Выполните <code>curl</code> на посреднике слева. Запрос идёт внутри VPC к порту 80 адреса <code>10.20.1.20</code>, ответ возвращается в том же TCP-соединении.</p>
+<p>Проверка с ПК показывает доступ из интернета, с посредника — из VPC. Успех с самого веб-сервера не доказывает доступность с ПК.</p>
+<h2 id="section-8">4.7 Доступность HTTP и шифрование</h2>
+<p>В примерах изучаем HTTP через URL <code>http://</code>. Успешный обмен показывает, что можно получить страницу или данные. Сам обмен по <code>http://</code> не шифруется.</p>
+<p>В интернете <strong>HTTPS</strong> защищает обмен с помощью TLS. URL начинается с <code>https://</code>, а порт по умолчанию — 443. Серверу нужны настройки TLS и сертификата. Различайте сообщения HTTP и механизм их защиты. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.2">HTTP и HTTPS</a></p>
+<p>В главе 5 разберём, как настраивается выдача файла из Nginx по HTTP-запросу.</p>
+<h2 id="section-9">Вопросы к главе</h2>
+<h3>Вопрос 1</h3>
+<p>Что обозначают IP-адрес, номер порта и <code>/example.txt</code> в <code>http://203.0.113.20:80/example.txt</code>?</p>
+<h3>Вопрос 2</h3>
+<p>Что передают состояние, заголовки и тело HTTP-ответа?</p>
+<h3>Вопрос 3</h3>
+<p>Что известно при получении 404 и при тайм-ауте без HTTP-ответа?</p>
+<h3>Вопрос 4</h3>
+<p>Что выводит параметр <code>-i</code> команды <code>curl -i</code>?</p>
+<h2 id="section-10">Ответы на вопросы</h2>
+<h3>Вопрос 1</h3>
+<p>IP выбирает веб-сервер, 80 — его порт, <code>/example.txt</code> — путь к запрашиваемому ресурсу.</p>
+<h3>Вопрос 2</h3>
+<p>Состояние передаёт результат, заголовки — сведения вроде типа тела, тело — текст, HTML или другие данные. Их разделяет пустая строка.</p>
+<h3>Вопрос 3</h3>
+<p>При 404 какой-то узел ответил на HTTP-запрос этим кодом. По тайм-ауту нельзя установить, дошёл ли запрос до HTTP-обработки и где возникло ожидание.</p>
+<h3>Вопрос 4</h3>
+<p>Показывает заголовки вместе с телом. Можно прочитать состояние, Content-Type и другие сведения.</p>
+<h2 id="section-11">Источники</h2>
+<p>Проверено 2026-11-24. URL, запросы, ответы и тело приведены для иллюстрации.</p>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293 Transmission Control Protocol</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 HTTP Semantics</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9112.html">RFC 9112 HTTP/1.1</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">MDN HTTP messages</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN HTTP response status codes</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET">MDN GET</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">MDN POST</a></li>
+<li><a href="https://nginx.org/en/docs/http/request_processing.html">Nginx How nginx processes a request</a></li>
+<li><a href="https://curl.se/docs/manpage.html">curl manual</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5737.html">RFC 5737 — IPv4-адреса для документации</a></li>
+<li><a href="web_textbook_ch03_ru.html">Глава 3</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/ru/04-http-requests-and-responses.md">Markdown</a></footer></body></html>

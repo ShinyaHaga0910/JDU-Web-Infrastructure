@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>9-bob. DB security sozlamalari</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch08_uz.html">← Oldingi bob</a><a lang="ru" href="web_textbook_ch09_ru.html">Русский</a></nav><main><h1>9-bob. DB security sozlamalari</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">9.1 PostgreSQL'dagi DB, schema va table</a></li><li><a href="#section-3">9.2 OS foydalanuvchisi va DB role</a></li><li><a href="#section-4">9.3 DB role ownership'i va operation privilege'lari</a></li><li><a href="#section-5">9.4 Web server ulanishi va SQL qayerda cheklanadi?</a></li><li><a href="#section-6">9.5 PostgreSQL configuration file'larini tahrirlash va qo‘llash</a></li><li><a href="#section-7">Bob yakunidagi savollar</a></li><li><a href="#section-8">Bob savollariga javoblar</a></li><li><a href="#section-9">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Jihozlar application'i Web server'dan DB'ga ulanadi va o‘qish, qo‘shish yoki o‘zgartirish SQL'ini yuboradi. Kim ulanishi va qaysi data uchun qaysi amalni bajarishi mumkinligini belgilash kerak.</p>
+<p>PostgreSQL 16 security sozlamalarini o‘rganamiz. Avval DB, schema va table, keyin OS foydalanuvchisi, DB role, owner va privilege'larni ajratamiz. So‘ng Web server access configuration'i, uni qo‘llash va ulanishni tekshirishga o‘tamiz.</p>
+<h2 id="section-2">9.1 PostgreSQL'dagi DB, schema va table</h2>
+<h3>Privilege beriladigan obyektlarni tashqaridan ichkariga o‘qish</h3>
+<p><strong>DB server</strong> — Ubuntu OS ishlaydigan kompyuter. Ichida DBMS <strong>PostgreSQL</strong> process sifatida ishlaydi va client yuborgan SQL'ni bajaradi.</p>
+<p>PostgreSQL bir yoki bir nechta <strong>database</strong>'ni boshqaradi. Practice uchun <code>jdu_catalog_practice</code>, Mission uchun <code>jdu_catalog</code> ishlatiladi. Ulanishda DB nomi tanlanadi va uning data'si bilan ishlanadi.</p>
+<p><strong>Schema</strong> DB ichida table nomlarini tartiblovchi bo‘lim. Masalan, <code>public</code> schema'sida jihozlar <code>catalog_item</code> table'i bo‘lishi mumkin. Har table'da C8 dagi row va column'larda data yoziladi. <a href="https://www.postgresql.org/docs/16/ddl-schemas.html">DB, schema va table</a></p>
+<p><img src="../../assets/figures/ch09-fig01-objects.png" alt="Ubuntu'dagi PostgreSQL Practice va Mission DB'larini boshqaradi. Har bir public schema'da jihoz table'i va boshqaruv amallari yozuvi bor."></p>
+<p><strong>9-1-rasm. DB server, PostgreSQL, DB, schema va table.</strong> Table'lar tayyorlangach, asosiy ikki table ko‘rsatilgan. <code>public.catalog_item</code> — public schema'dagi catalog_item table'i. public bo‘lim nomi. Network access 9.4 dan boshlab.</p>
+<p>DB'ga ulanish, schema ishlatish va table o‘qish turli obyektlarda sozlanadi. 9.3 uch privilege doirasini tushuntiradi. Owner yoki privilege belgilaganda DB, schema va table'ni aniq ajrating.</p>
+<h3>Lab'dagi 16/main ma’nosi</h3>
+<p><strong>Database cluster</strong> — PostgreSQL boshqaradigan database'lar guruhi hamda ularga umumiy DB role'lar kabi obyektlar. 9-1 dagi ikki DB bitta cluster'da.</p>
+<p>Ubuntu'da PostgreSQL 16 cluster nomi <code>main</code>. <code>pg_lsclusters</code> versiya 16, nom main, port, holat va data path'ni ko‘rsatadi. <code>16/main</code> shu juftlikni bildiradi.</p>
+<p>OS'da PostgreSQL'ni boshlovchi va to‘xtatuvchi service <code>postgresql@16-main</code>. Service va fayl yo‘llaridagi 16 va main shu cluster'ni tanlaydi.</p>
+<h2 id="section-3">9.2 OS foydalanuvchisi va DB role</h2>
+<h3>1. Ubuntu boshqaradigan OS foydalanuvchilari</h3>
+<p>OS foydalanuvchisi fayl va process'lar uchun amal huquqlarini belgilaydi. DB server configuration'ini tahrirlash va service restart ham OS amallari.</p>
+<table>
+<thead>
+<tr>
+<th>OS foydalanuvchisi</th>
+<th>Server'dagi vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssm-user</code></td>
+<td>Session Manager terminal'ida ishlaydi, ruxsat etilgan boshqaruv amallarida sudo ishlatadi</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td>Fayl tahrirlash va service boshqaruvi kabi keng OS huquqlari</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td>PostgreSQL process'ini ishga tushiradi, data file'lari bilan ishlaydi</td>
+</tr>
+</tbody>
+</table>
+<h3>2. PostgreSQL boshqaradigan DB role'lar</h3>
+<p><strong>DB role</strong> — PostgreSQL'da ulanish va data privilege'lari uchun birlik. Login attribute'i bor role DB foydalanuvchisi sifatida ishlatiladi. Role'lar cluster'da umumiy, har DB uchun ruxsatlar alohida. <a href="https://www.postgresql.org/docs/16/database-roles.html">DB role'lar</a></p>
+<table>
+<thead>
+<tr>
+<th>DB role</th>
+<th>PostgreSQL'dagi vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>DB va role yaratish, privilege sozlash uchun boshqaruv role'i</td>
+</tr>
+<tr>
+<td><code>catalog_practice_app</code></td>
+<td>Practice DB'siga ulanadigan application role'i</td>
+</tr>
+<tr>
+<td><code>catalog_app</code></td>
+<td>Mission DB'siga ulanadigan application role'i</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../../assets/figures/ch09-fig02-identities.png" alt="OS foydalanuvchilari va DB role'lar alohida. PostgreSQL process'i OS postgres huquqlari bilan ishlaydi."></p>
+<p><strong>9-2-rasm. OS foydalanuvchilari va DB role'lar qayerda boshqariladi.</strong> OS postgres va DB postgres bir nomli alohida identifikatorlar. Birinchisi OS fayl va process, ikkinchisi PostgreSQL privilege'i uchun.</p>
+<p>Web server OS foydalanuvchisi <code>ssm-user</code> psql'ni ishga tushirib <code>-U catalog_practice_app</code> bilan ulansa, SQL catalog_practice_app DB role'ida bajariladi. Web server OS foydalanuvchisini DB server'da yaratish shart emas.</p>
+<h3>LOGIN va SUPERUSER role attribute'lari</h3>
+<p><code>LOGIN</code> va <code>SUPERUSER</code> DB role <strong>attribute</strong> nomlari. Ular foydalanuvchi nomlari emas. <a href="https://www.postgresql.org/docs/16/role-attributes.html">Role attribute'lari</a></p>
+<ul>
+<li><strong>LOGIN / NOLOGIN.</strong> Role nomi bilan DB'ga bevosita kirish mumkinligini belgilaydi. LOGIN bo‘lsa ham authentication va DB shartlari bajariladi.</li>
+<li><strong>SUPERUSER / NOSUPERUSER.</strong> PostgreSQL'dagi privilege tekshiruvlarini, login'dan tashqari, chetlab o‘ta oladigan administratorni belgilaydi. Application NOSUPERUSER va faqat zarur privilege'larni oladi.</li>
+</ul>
+<p>Quyidagi SQL qismi role uchun ikki attribute'ni belgilaydi.</p>
+<pre><code class="language-sql">CREATE ROLE catalog_practice_app LOGIN NOSUPERUSER;
+</code></pre>
+<p>catalog_practice_app role'i yaratiladi, shu nom bilan kirishga ruxsat bor, DB superuser huquqi berilmaydi.</p>
+<p><code>CREATE ROLE</code> da ikkala attribute yozilmasa, default NOLOGIN va NOSUPERUSER. <code>CREATE USER</code> yozuvi LOGIN'ni o‘z ichiga oladi. Role nomini attribute'dan ajrating.</p>
+<p>Application sahifasiga kiruvchi odam ham DB role'dan alohida. Odam sahifada amal bajarganda, application DB'ga o‘z sozlangan role'i bilan ulanadi.</p>
+<h2 id="section-4">9.3 DB role ownership'i va operation privilege'lari</h2>
+<h3>Har DB obyektining owner'i</h3>
+<p>DB, schema va table uchun <strong>owner DB role</strong> ro‘yxatga olinadi. Owner tuzilmani o‘zgartirish yoki obyektni o‘chirish kabi amallarni bajaradi. Odatda yaratuvchi role owner bo‘ladi. <a href="https://www.postgresql.org/docs/16/ddl-priv.html">Owner va privilege'lar</a></p>
+<p>Bu OS fayl ownership'idan alohida. DB, schema va table har biri owner'ga ega. DB va ichidagi table owner'lari turli role bo‘lishi mumkin.</p>
+<p>Practice DB va public schema owner'i <code>catalog_practice_setup</code>. Keyingi table'lar ham shu role bilan tayyorlanadi. Application <code>catalog_practice_app</code> orqali ulanib, faqat kerakli privilege'larni oladi.</p>
+<h3>Web application sozlangan DB role bilan ulanadi</h3>
+<p>Application uchun server manzili, DB nomi, role va password sozlanadi. PostgreSQL shu role credential'ini tekshiradi hamda SQL privilege'larini baholaydi.</p>
+<p>Application process'ining OS foydalanuvchisi boshqa. Web server'da u <code>catalog</code> sifatida ishlaydi, DB'ga application role'i bilan ulanadi. DB server ulanishda client OS foydalanuvchisiga o‘tmaydi.</p>
+<p><img src="../../assets/figures/ch09-fig03-owner-privileges.png" alt="catalog OS foydalanuvchisi application'ni ishlatadi. U catalog_practice_app role'ida ulanadi. PostgreSQL privilege'ni tekshiradi. catalog_practice_setup table owner'i."></p>
+<p><strong>9-3-rasm. Application process'i, DB role va table owner.</strong> SQL privilege'i DB ulanish role'i bo‘yicha tekshiriladi. Table owner bo‘lish va uni o‘qishga ruxsat olish alohida.</p>
+<h3>Boshqa role'larga zarur amallarni berish</h3>
+<p><strong>GRANT</strong> privilege beradi, <strong>REVOKE</strong> olib tashlaydi. Owner bo‘lmagan role'ga ham table o‘qish, row qo‘shish yoki o‘zgartirish ruxsatlari beriladi.</p>
+<p>DB'ga ulanib table o‘qishda uch obyektni ajrating.</p>
+<ul>
+<li><strong>DB uchun CONNECT.</strong> Belgilangan database'ga ulanish.</li>
+<li><strong>Schema uchun USAGE.</strong> Schema ichidagi table va boshqa obyektlarga murojaat qilish.</li>
+<li><strong>Table uchun SELECT.</strong> Table data'sini o‘qish.</li>
+</ul>
+<p><strong>SQL misoli: 9-1 dagi tayyor jihoz table'i uchun o‘qish privilege'lari.</strong></p>
+<pre><code class="language-sql">GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_app;
+GRANT USAGE ON SCHEMA public TO catalog_practice_app;
+GRANT SELECT ON TABLE public.catalog_item TO catalog_practice_app;
+</code></pre>
+<p>Avval DB, keyin schema, oxirida table. O‘qish ruxsati catalog_practice_app'ni owner qilmaydi. Qo‘shish va o‘zgartirishga INSERT va UPDATE kabi qo‘shimcha privilege'lar kerak. <a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT obyektlari va privilege'lari</a></p>
+<p>GRANT oldingi privilege'larni olib tashlamaydi. Faqat read uchun mavjud grant'larni tekshirib REVOKE bilan cheklang. Application privilege loyihasi 12-bobda.</p>
+<h2 id="section-5">9.4 Web server ulanishi va SQL qayerda cheklanadi?</h2>
+<p>Nom orqali Web server ichki DNS'dan DB IP'si <code>10.20.2.20</code> ni oladi. Practice nomi <code>practice-db.lab.test</code>, Mission nomi <code>db.lab.test</code>. Keyin TCP orqali DB 5432'ga ulanadi.</p>
+<p>Aloqa bir necha joyda nazorat qilinadi. 9-4-rasmdagi ①–④ ga qarang.</p>
+<p><img src="../../assets/figures/ch09-fig04-security.png" alt="Web–DB sxemasida AWS SG, PostgreSQL tinglashi, HBA authentication va DB/schema/table privilege tekshiruvlari strelka bilan ko‘rsatilgan."></p>
+<p><strong>9-4-rasm. Security tekshiruvlari joyi.</strong> Strelkalar nazorat qilinadigan chegara yoki obyektni ko‘rsatadi. ① AWS'da, ②–④ DB server PostgreSQL'ida.</p>
+<h3>① SG'da server'lar orasidagi traffic cheklovi</h3>
+<p>DB SG'sida Web server'dan DB 5432'ga traffic ruxsat etiladi. Bu AWS network sozlamasi. SQL qaysi role bilan bajarilishini PostgreSQL hal qiladi.</p>
+<h3>② PostgreSQL tinglaydigan IP va port</h3>
+<p>PostgreSQL <code>10.20.2.20</code> ning 5432-port'ini tinglaydi. <code>listen_addresses</code> DB server'ning tinglash IP'si, <code>port</code> port'ini belgilaydi. Ulanadigan Web server IP'si ③ da. <a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">Tinglash sozlamasi</a></p>
+<h3>③ Source, DB va role asosida authentication</h3>
+<p>PostgreSQL source IP, DB va role'ni <code>pg_hba.conf</code> qoidalari bilan solishtiradi. Mos qoida password kabi authentication usulini belgilaydi. Ruxsatsiz yoki authentication xatoli ulanish rad etiladi.</p>
+<h3>④ DB, schema va table privilege'larini tekshirish</h3>
+<p>PostgreSQL DB uchun CONNECT va SQL ishlatadigan schema/table privilege'larini tekshiradi. To‘g‘ri password table SELECT'ini o‘zi bermaydi.</p>
+<p>① AWS'da, ②–③ keyingi PostgreSQL configuration file'larida, ④ 9.3 dagi GRANT va REVOKE bilan. Hammasi birga Web server'ga kerakli DB va amallarni ochadi.</p>
+<h2 id="section-6">9.5 PostgreSQL configuration file'larini tahrirlash va qo‘llash</h2>
+<p>9.4 nazorat joylarini ko‘rsatdi. Bu yerda ② tinglash va ③ authentication'ni qaysi faylga yozish va qo‘llashni o‘rganamiz.</p>
+<p>Fayllar DB server'da. Ularni <strong>PostgreSQL</strong> o‘qib ishlatadi. OS boshqaruv command'lari fayl tahriri yoki PostgreSQL restart'i uchun.</p>
+<table>
+<thead>
+<tr>
+<th>Configuration file</th>
+<th>Vazifasi</th>
+<th>9-4-rasm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgresql.conf</code></td>
+<td>PostgreSQL sozlamalari, jumladan listen IP, port va password ma’lumotini saqlash usuli</td>
+<td>② tinglash</td>
+</tr>
+<tr>
+<td><code>pg_hba.conf</code></td>
+<td>Connection turi, source, DB va role asosidagi ruxsat va authentication</td>
+<td>③ shart va authentication</td>
+</tr>
+</tbody>
+</table>
+<h3>PostgreSQL tinglashini postgresql.conf'da sozlash</h3>
+<p>Lab fayli <code>/etc/postgresql/16/main/postgresql.conf</code>. Quyidagi configuration misolini ko‘ring.</p>
+<pre><code class="language-text">listen_addresses = '10.20.2.20'
+port = 5432
+password_encryption = 'scram-sha-256'
+</code></pre>
+<p>Dastlabki ikki qator DB private IP va port'ni belgilaydi. Oxirgi qator yangi password ma’lumotining saqlash usulini tanlaydi. Mavjud password ma’lumoti faqat shu qator bilan avtomatik o‘zgarmaydi.</p>
+<h3>Ulanish shartlari va authentication'ni pg_hba.conf'da yozish</h3>
+<p>Lab fayli <code>/etc/postgresql/16/main/pg_hba.conf</code>. HBA — <strong>Host-Based Authentication</strong>, ulanuvchi tomon authentication'ini boshqaradi.</p>
+<p>Quyida P3'da Web server'dan application role'i bilan ulanish uchun ishlatiladigan qator bor.</p>
+<pre><code class="language-text">host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256
+</code></pre>
+<p>Chapdan o‘ngga o‘qing.</p>
+<ul>
+<li><code>host</code> — TCP/IP ulanishi.</li>
+<li><code>jdu_catalog_practice</code> — ruxsat etilgan DB nomi.</li>
+<li><code>catalog_practice_app</code> — ulanadigan DB role.</li>
+<li><code>10.20.1.20/32</code> — yagona Web server source IP'si.</li>
+<li><code>scram-sha-256</code> — password authentication usuli.</li>
+</ul>
+<p><code>listen_addresses</code> dagi <code>10.20.2.20</code> DB server'ning o‘z IP'si. HBA'dagi <code>10.20.1.20/32</code> ulanadigan Web server IP'si. Qaysi server nazarda tutilganini ajrating.</p>
+<p>HBA yuqoridan o‘qilib, <strong>birinchi mos shartli qator</strong> ishlatiladi. Authentication muvaffaqiyatsiz bo‘lsa, ulanish shu yerda rad etiladi va keyingi qator sinalmaydi. Mos qoida bo‘lmasa yoki usul <code>reject</code> bo‘lsa ham ulanish rad etiladi. <a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">HBA qoidalarini moslash</a></p>
+<p>DB server ichidagi boshqaruv ulanishi uchun bunday qator ishlatiladi.</p>
+<pre><code class="language-text">local all postgres peer
+</code></pre>
+<p><code>local</code> shu DB server'dagi Unix-domain socket'ni tanlaydi. <code>peer</code> OS bergan foydalanuvchi nomini tekshiradi. OS postgres psql'ni ishga tushirib DB postgres role'ida ulanadi. Bir xil nom aynan shu qoida orqali moslanadi. Web server TCP ulanishida yuqoridagi host va password ishlatiladi. <a href="https://www.postgresql.org/docs/16/auth-peer.html">peer authentication</a></p>
+<h3>Saqlangan configuration'ni PostgreSQL'ga qayta o‘qitish</h3>
+<p>Faylni tahrirlash va saqlash bilan ishlayotgan PostgreSQL'ning qayta o‘qishi alohida. <code>listen_addresses</code> va <code>port</code> restart orqali qo‘llanadi.</p>
+<p><strong>Bajarish joyi: DB server OS terminal'i.</strong></p>
+<pre><code class="language-bash">sudo systemctl restart postgresql@16-main
+systemctl is-active postgresql@16-main
+</code></pre>
+<p>Birinchi qator systemd orqali PostgreSQL'ni restart qiladi. Yangi process fayllarni o‘qib, masalan, yangi tinglash sozlamasini ishlatadi. Keyingi qator <code>active</code> holatini tekshiradi.</p>
+<p>Faqat HBA o‘zgarganda service to‘xtamasdan <code>sudo systemctl reload postgresql@16-main</code> bilan reload mumkin. P3 tinglashni ham o‘zgartiradi, shuning uchun ikkisini saqlab restart qilinadi. <a href="https://www.postgresql.org/docs/16/config-setting.html">Configuration reload va restart talablari</a></p>
+<h3>Web server'dan DB manzili va role'ni tekshirish</h3>
+<p>Configuration qo‘llangach Web server'da psql ishga tushirib, belgilangan manzil, DB va role bilan ulaning.</p>
+<p><strong>Bajarish joyi: Web server OS terminal'i.</strong></p>
+<pre><code class="language-bash">psql -h practice-db.lab.test -p 5432 \
+  -U catalog_practice_app -d jdu_catalog_practice -W
+</code></pre>
+<p><code>-h</code> manzil, <code>-p</code> port, <code>-U</code> DB role, <code>-d</code> DB nomini belgilaydi. <code>-W</code> password kiritishni so‘raydi. Terilgan belgilar ekranda chiqmaydi.</p>
+<p><strong>Bajarish joyi: ulangandan keyin psql ichida.</strong></p>
+<pre><code class="language-sql">SELECT current_database(), current_user;
+</code></pre>
+<p><strong>Misol: Practice DB'si va role'i bilan ulanish.</strong></p>
+<pre><code class="language-text">   current_database   |     current_user
+----------------------+----------------------
+ jdu_catalog_practice | catalog_practice_app
+(1 row)
+</code></pre>
+<p>Natija joriy DB va SQL bajarayotgan role'ni ko‘rsatadi. Bu OS foydalanuvchisi yoki application login'i emas. Mission'da DB <code>jdu_catalog</code>, role <code>catalog_app</code>.</p>
+<h2 id="section-7">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p>public schema va catalog_item table'i qanday bog‘langan?</p>
+<h3>2-savol</h3>
+<p>OS postgres va DB postgres qaysi huquqlarni boshqaradi?</p>
+<h3>3-savol</h3>
+<p>LOGIN va SUPERUSER foydalanuvchi nomlarimi? LOGIN'li application role'iga SUPERUSER kerakmi?</p>
+<h3>4-savol</h3>
+<p>Application jihozlar table'ini o‘qishi uchun role shu table owner'i bo‘lishi shartmi?</p>
+<h3>5-savol</h3>
+<p>listen_addresses 10.20.2.20 va HBA 10.20.1.20/32 qaysi server'lar IP'si? Fayllarni qaysi software o‘qib ulanishni boshqaradi?</p>
+<h3>6-savol</h3>
+<p>Birinchi mos HBA qatorida password xato bo‘ldi. Quyi qator sinovdan o‘tadimi? To‘g‘ri password barcha table uchun UPDATE beradimi?</p>
+<h2 id="section-8">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>Schema table va boshqa obyekt nomlari uchun bo‘lim. catalog_item public ichida. Uni public.catalog_item bilan belgilang.</p>
+<h3>2-savol</h3>
+<p>OS foydalanuvchisi Ubuntu fayl va process huquqlari uchun. DB role PostgreSQL DB va table privilege'lari uchun. Nom bir xil bo‘lsa ham alohida boshqariladi.</p>
+<h3>3-savol</h3>
+<p>Ikkalasi role attribute'i. LOGIN shu nom bilan bevosita ulanish uchun. SUPERUSER kerak emas. Application NOSUPERUSER va alohida kerakli privilege'larni oladi.</p>
+<h3>4-savol</h3>
+<p>Owner bo‘lish shart emas. DB CONNECT, schema USAGE va table SELECT kabi privilege'larni bering. O‘qish huquqi tuzilmani o‘zgartira oladigan owner huquqidan farq qiladi.</p>
+<h3>5-savol</h3>
+<p>10.20.2.20 — tinglovchi DB server, 10.20.1.20/32 — ulanadigan bitta Web server. PostgreSQL bu fayllarni o‘qiydi. OS boshqaruv command'i, masalan restart, qayta yuklatadi.</p>
+<h3>6-savol</h3>
+<p>Keyingi qatorlar sinalmaydi. Authentication o'tgach amallar role privilege'lariga bog‘liq. UPDATE ruxsatisiz table yangilanmaydi.</p>
+<h2 id="section-9">Manbalar</h2>
+<p>Tekshiruv: 2026-11-30. Misollar P3/M3 va application konfiguratsiyasi hamda SQL bilan solishtirilgan. Sxema va privilege'lar keyin table'lar tayyorlangan holatni ham ko‘rsatadi. Natijalar tushuntirish uchun namuna, ushbu tahrirda server'dan olingan chiqish emas.</p>
+<ul>
+<li><a href="https://www.postgresql.org/docs/16/ddl-schemas.html">DB, schema va table</a></li>
+<li><a href="https://www.postgresql.org/docs/16/database-roles.html">DB role'lar</a></li>
+<li><a href="https://www.postgresql.org/docs/16/role-attributes.html">Role attribute'lari</a></li>
+<li><a href="https://www.postgresql.org/docs/16/ddl-priv.html">Owner va privilege'lar</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></li>
+<li><a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">Tinglash sozlamasi</a></li>
+<li><a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">HBA</a></li>
+<li><a href="https://www.postgresql.org/docs/16/auth-peer.html">peer authentication</a></li>
+<li><a href="https://www.postgresql.org/docs/16/config-setting.html">Configuration yuklash</a></li>
+<li><a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/uz/p3.md">Practice P3</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/09-postgresql-connections.md">Markdown</a></footer></body></html>

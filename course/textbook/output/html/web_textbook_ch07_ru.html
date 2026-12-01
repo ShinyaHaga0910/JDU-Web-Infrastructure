@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 7. Настройка и проверка внутреннего DNS</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch06_ru.html">← Предыдущая глава</a><a href="web_textbook_ch08_ru.html">Следующая глава →</a><a lang="uz" href="web_textbook_ch07_uz.html">O‘zbekcha</a></nav><main><h1>Глава 7. Настройка и проверка внутреннего DNS</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что вы узнаете из этой главы</a></li><li><a href="#section-2">7.1 Три части конфигурации BIND 9</a></li><li><a href="#section-3">7.2 В каких файлах задаются параметры</a></li><li><a href="#section-4">7.3 Запись имён и IP-адресов в файл зоны</a></li><li><a href="#section-5">7.4 Порядок проверки DNS и настройки клиентов</a></li><li><a href="#section-6">7.5 Проверка и применение конфигурации на DNS-сервере</a></li><li><a href="#section-7">7.6 Проверка ответа через dig с клиентских серверов</a></li><li><a href="#section-8">7.7 Настройка DNS по умолчанию в Ubuntu на клиентах</a></li><li><a href="#section-9">7.8 Подключение к существующему веб-серверу по имени</a></li><li><a href="#section-10">Вопросы к главе</a></li><li><a href="#section-11">Ответы на вопросы</a></li><li><a href="#section-12">Источники</a></li></ol></details>
+<h2 id="section-1">Что вы узнаете из этой главы</h2>
+<p>Для разрешения имени нужно подготовить отвечающий DNS и использующего его клиента. В системе учёта имена регистрируют на DNS и используют с посредника и веб-сервера.</p>
+<p>Разберём настройки BIND, прямой запрос DNS, обычное разрешение в Ubuntu и открытие сайта по имени. Обращайте внимание на сервер выполнения.</p>
+<h2 id="section-2">7.1 Три части конфигурации BIND 9</h2>
+<p>На DNS-сервере работает BIND 9. Исполняемая программа — <code>named</code>, служба в Ubuntu — <code>named</code>. BIND — название ПО, named — имя программы или службы.</p>
+<p>Три части — общая политика, объявление зоны и её записи. Главный файл Ubuntu <code>/etc/bind/named.conf</code> включает остальные файлы конфигурации.</p>
+<table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>Что задаёт</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/etc/bind/named.conf.options</td>
+<td>Адрес прослушивания, клиенты с доступом и форвардер для внешних имён</td>
+</tr>
+<tr>
+<td>/etc/bind/named.conf.local</td>
+<td>Обслуживание зоны lab.test и путь к её файлу</td>
+</tr>
+<tr>
+<td>/etc/bind/zones/db.lab.test</td>
+<td>Сведения о зоне и записи, например соответствия имён и IP</td>
+</tr>
+</tbody>
+</table>
+<p>Сохраните файлы, проверьте и примените к службе. Как и у Nginx, сохранённые настройки отличаются от уже загруженных в named. <a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html">Конфигурация и зоны BIND</a></p>
+<h2 id="section-3">7.2 В каких файлах задаются параметры</h2>
+<p>Сначала сопоставим параметры и файлы. <code>named.conf.options</code> задаёт общие настройки, <code>named.conf.local</code> объявляет зоны. Оба файла находятся на DNS-сервере.</p>
+<p><strong>ACL определяется вне <code>options { ... }</code> и <code>zone &quot;lab.test&quot; { ... }</code>.</strong> Параметры вроде <code>allow-query</code> ссылаются на ACL, ограничивая клиентов. Не все настройки находятся в <code>zone</code>. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-acl">Блоки конфигурации BIND</a></p>
+<p>Таблица показывает расположение в примере. Некоторые параметры допустимы в разных блоках. <code>allow-transfer</code> можно задать в <code>options</code> или <code>zone</code>, а значение внутри <code>zone</code> действует для этой зоны.</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Файл и блок</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. acl</td>
+<td>named.conf.options, вне options</td>
+<td>Именует список IP-адресов источников</td>
+</tr>
+<tr>
+<td>2. listen-on / listen-on-v6</td>
+<td>named.conf.options, блок options</td>
+<td>Адреса DNS-сервера для приёма запросов</td>
+</tr>
+<tr>
+<td>3. recursion</td>
+<td>named.conf.options, блок options</td>
+<td>Включение рекурсивного разрешения, например внешних имён</td>
+</tr>
+<tr>
+<td>4. allow-query</td>
+<td>named.conf.options, блок options</td>
+<td>Кто может отправлять запросы</td>
+</tr>
+<tr>
+<td>5. allow-recursion</td>
+<td>named.conf.options, блок options</td>
+<td>Кто может пользоваться рекурсией</td>
+</tr>
+<tr>
+<td>6. allow-query-cache</td>
+<td>named.conf.options, блок options</td>
+<td>Кто может получать ответы из кеша</td>
+</tr>
+<tr>
+<td>7. forward / forwarders</td>
+<td>named.conf.options, блок options</td>
+<td>Куда пересылать запросы внешних имён и использовать ли только форвардер</td>
+</tr>
+<tr>
+<td>8. zone / type / file</td>
+<td>named.conf.local; type и file внутри zone</td>
+<td>Область имён, тип управления и путь к файлу зоны</td>
+</tr>
+<tr>
+<td>9. allow-transfer</td>
+<td>named.conf.local, блок zone</td>
+<td>Кто может получить полную зону</td>
+</tr>
+<tr>
+<td>10. allow-update</td>
+<td>named.conf.local, блок zone</td>
+<td>Кто может динамически обновлять записи по DNS</td>
+</tr>
+</tbody>
+</table>
+<p>Сравните два примера и затем прочитайте пояснения по номерам таблицы.</p>
+<h3>Пример A: /etc/bind/named.conf.options</h3>
+<p>Это общая конфигурация сервера. В примере <code>acl</code> с определением ACL и <code>options</code> с общими параметрами находятся на одном внешнем уровне.</p>
+<pre><code class="language-text">acl &quot;jdu_clients&quot; {
+    127.0.0.1;
+    10.20.1.10;
+    10.20.1.20;
+};
+
+options {
+    listen-on { 127.0.0.1; 10.20.2.10; };
+    listen-on-v6 { none; };
+    recursion yes;
+    allow-query { jdu_clients; };
+    allow-recursion { jdu_clients; };
+    allow-query-cache { jdu_clients; };
+    forward only;
+    forwarders { 10.20.0.2; };
+};
+</code></pre>
+<p><code>jdu_clients</code> — имя списка IP. Его можно выбрать, но имя в определении и в ссылке должно совпадать.</p>
+<h3>Пример B: /etc/bind/named.conf.local</h3>
+<p>Отдельный от A файл объявляет зону. Записи <code>lab.test</code> хранятся в <code>/etc/bind/zones/db.lab.test</code>.</p>
+<pre><code class="language-text">zone &quot;lab.test&quot; {
+    type primary;
+    file &quot;/etc/bind/zones/db.lab.test&quot;;
+    allow-transfer { none; };
+    allow-update { none; };
+};
+</code></pre>
+<p>Пример A не помещается в <code>zone { ... }</code>. <code>db.lab.test</code>, указанный параметром <code>file</code>, — отдельный файл с сопоставлением имён и IP. Записи разобраны в 7.3.</p>
+<h3>1. acl: список источников запросов</h3>
+<p><strong>ACL</strong> (Access Control List) — список контроля доступа по IP и другим признакам. <code>jdu_clients</code> в примере A содержит адрес самого DNS <code>127.0.0.1</code>, посредника <code>10.20.1.10</code> и веб-сервера <code>10.20.1.20</code>.</p>
+<p>Определение ACL само по себе не разрешает запросы. Параметры 4–6 ссылаются на <code>jdu_clients</code> и применяют список к своим операциям.</p>
+<h3>2. listen-on / listen-on-v6: адреса прослушивания</h3>
+<p><code>listen-on</code> выбирает IPv4-адреса самого DNS для приёма запросов. В примере <code>127.0.0.1</code> служит локальной проверке, <code>10.20.2.10</code> — внутренним запросам с других серверов.</p>
+<p><code>listen-on-v6</code> задаёт прослушивание IPv6, отключённое здесь значением <code>none</code>. Здесь пишут адреса самого DNS, а не посредника или веб-сервера.</p>
+<h3>3. recursion: включение рекурсивного разрешения</h3>
+<p><code>recursion yes;</code> позволяет BIND выяснять сведения от имени клиента, например запрашивать <code>google.com</code> у форвардера. Ответ из собственных записей <code>lab.test</code> выполняется отдельно.</p>
+<h3>4. allow-query: разрешение запросов</h3>
+<p><code>allow-query { jdu_clients; };</code> разрешает запросы от клиентов ACL, например A-запись <code>guide.lab.test</code> с посредника. <code>listen-on</code> выбирает адрес приёма, а этот параметр — адреса источников.</p>
+<h3>5. allow-recursion: разрешение рекурсии</h3>
+<p><code>allow-recursion { jdu_clients; };</code> задаёт, кому доступна функция из пункта 3. Поиск внешних имён в примере A ограничен тем же ACL. <code>recursion yes</code> включает функцию, <code>allow-recursion</code> ограничивает клиентов.</p>
+<h3>6. allow-query-cache: доступ к ответам из кеша</h3>
+<p><code>allow-query-cache { jdu_clients; };</code> определяет, кому можно отвечать из кеша BIND. Например, сохранённые данные внешнего имени доступны клиенту из этого ACL.</p>
+<p>Пункты 4–6 регулируют приём запросов, рекурсию и ответы из кеша. В примере используется один ACL для всех. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#access-control">Контроль доступа BIND</a></p>
+<h3>7. forward / forwarders: куда отправлять запросы внешних имён</h3>
+<p><code>forwarders { 10.20.0.2; };</code> задаёт узел для поиска внешних имён, здесь DNS AWS. <code>forward only;</code> использует только форвардер: при его недоступности BIND не начинает поиск от корня. Доступный кеш используется. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-forward">Форвардеры BIND</a></p>
+<h3>8. zone / type / file: зона и путь к файлу</h3>
+<p><code>zone &quot;lab.test&quot;</code> задаёт область имён блока. <code>type primary;</code> указывает, что исходными данными зоны управляет этот сервер. <code>file</code> задаёт путь к файлу зоны.</p>
+<p>Нужны и параметр <code>file &quot;/etc/bind/zones/db.lab.test&quot;;</code>, и корректные записи по этому пути. Имя файла <code>db.lab.test</code> само по себе не объявляет зону в BIND.</p>
+<h3>9. allow-transfer: кому разрешена передача зоны</h3>
+<p><strong>Передача зоны</strong> копирует набор её записей на другой DNS-сервер. Например, сведения <code>lab.test</code> передают второму серверу, чтобы оба отвечали одинаково. Полная передача называется <strong>AXFR</strong>. <a href="https://www.rfc-editor.org/rfc/rfc5936.html">Спецификация передачи зоны</a></p>
+<p><code>allow-transfer</code> задаёт получателей копии. Значение <code>allow-transfer { none; };</code> в B запрещает полную передачу записей <code>lab.test</code>, поскольку второго сервера не строим. В P2 то же правило в <code>options</code> примера A задаёт запрет по умолчанию для сервера.</p>
+<table>
+<thead>
+<tr>
+<th>Запрос</th>
+<th>Запрашиваемые данные</th>
+<th>Правило в лаборатории</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Обычный запрос A</td>
+<td>IPv4-адрес guide.lab.test</td>
+<td>Ответ разрешённому клиенту</td>
+</tr>
+<tr>
+<td>Передача зоны (AXFR)</td>
+<td>Все записи lab.test</td>
+<td>Запрещено параметром allow-transfer</td>
+</tr>
+</tbody>
+</table>
+<p>Запрет передачи зоны не мешает отвечать на запросы A. <code>forwarders</code> из пункта 7 служит разрешению имён, а не копированию зоны. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-allow-transfer">Разрешение передачи зоны в BIND</a></p>
+<h3>10. allow-update: кто может динамически менять записи</h3>
+<p><code>allow-update</code> задаёт, кто может добавлять и изменять записи по DNS. Значение <code>allow-update { none; };</code> в B отключает такие обновления. Правка файла администратором с последующей проверкой и перечитыванием выполняется отдельно.</p>
+<h2 id="section-4">7.3 Запись имён и IP-адресов в файл зоны</h2>
+<p>Посмотрим на <strong><code>/etc/bind/zones/db.lab.test</code></strong>, указанный параметром <code>file</code> в примере B раздела 7.2. Это отдельный от <code>named.conf.options</code> и <code>named.conf.local</code> файл с записями SOA, NS и A.</p>
+<p><strong>Пример C. /etc/bind/zones/db.lab.test на DNS-сервере.</strong></p>
+<pre><code class="language-text">$ORIGIN lab.test.
+$TTL 300
+@ IN SOA dns.lab.test. hostmaster.lab.test. (
+    2026112701 3600 600 604800 300 )
+@ IN NS dns.lab.test.
+dns   IN A 10.20.2.10
+guide IN A 10.20.1.20
+</code></pre>
+<p><code>$ORIGIN lab.test.</code> задаёт базовое имя. <code>guide IN A 10.20.1.20</code> сопоставляет <code>guide.lab.test</code> с внутренним IP веб-сервера. <code>@</code> означает базу <code>lab.test.</code>. SOA, NS и TTL читаются как в главе 6.</p>
+<p>При изменении зоны увеличивайте serial в SOA. Даже синтаксически корректный файл вернёт ошибочный IP, если он записан там. Проверяйте написание имени, базу и адрес.</p>
+<h2 id="section-5">7.4 Порядок проверки DNS и настройки клиентов</h2>
+<p>Мы разобрали три файла DNS-сервера. Теперь проверим ответы, затем настроим обычное использование сервера на стороне клиента.</p>
+<p>При открытии <code>http://guide.lab.test/example.txt</code> в браузере посредника сначала определяют IP для <code>guide.lab.test</code>, затем подключаются к веб-серверу. Нужны <strong>настройки отвечающего DNS-сервера</strong> и <strong>настройки обращающейся к нему ОС</strong>.</p>
+<p>Источник — компьютер, начинающий обмен по имени. И посредник с браузером, и веб-сервер, подключающийся к БД, являются клиентами DNS. Один сервер может предоставлять свою службу и пользоваться другой.</p>
+<table>
+<thead>
+<tr>
+<th>Где</th>
+<th>Настройка</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BIND на DNS-сервере</td>
+<td>Имя и IP, клиенты с доступом, форвардер</td>
+<td>Ответ 10.20.1.20 для guide.lab.test</td>
+</tr>
+<tr>
+<td>ОС каждого клиента: посредник и веб-сервер</td>
+<td>DNS по умолчанию</td>
+<td>Внутренний DNS 10.20.2.10</td>
+</tr>
+<tr>
+<td>Браузер посредника</td>
+<td>Использование разрешения ОС</td>
+<td>Предварительно настроен, изменений не требуется</td>
+</tr>
+</tbody>
+</table>
+<p><strong>В ОС клиента <code>10.20.2.10</code> — адрес DNS, которому задают вопрос. IP веб-сервера <code>10.20.1.20</code> имеет другое назначение.</strong> Сопоставление имени с IP ведётся на DNS. ОС клиента должна знать, кого запрашивать.</p>
+<p>Можно записать имя и IP прямо в <code>/etc/hosts</code>, но в лаборатории этот способ не используем. Если указать <code>guide.lab.test</code> и <code>10.20.1.20</code> в hosts посредника, имя может работать без DNS. Это не подтверждает работу внутреннего DNS. <a href="https://ubuntu.com/server/docs/explanation/networking/configuring-networks/">Разрешение имён в Ubuntu и hosts</a></p>
+<p>Сначала проверьте ответ DNS, затем измените обычный DNS клиента. Порядок разделов 7.5–7.8 приведён ниже.</p>
+<table>
+<thead>
+<tr>
+<th>Раздел</th>
+<th>Где работать</th>
+<th>Цель</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.5</td>
+<td>DNS-сервер</td>
+<td>Проверка, применение и локальный ответ</td>
+</tr>
+<tr>
+<td>7.6</td>
+<td>Посредник и веб-сервер</td>
+<td>Прямой запрос dig и проверка удалённого доступа</td>
+</tr>
+<tr>
+<td>7.7</td>
+<td>Посредник и веб-сервер</td>
+<td>Настроить DNS Ubuntu и проверить настройки и результат</td>
+</tr>
+<tr>
+<td>7.8</td>
+<td>Посредник</td>
+<td>Открыть страницу в браузере по имени</td>
+</tr>
+</tbody>
+</table>
+<p><strong>dig запрашивает DNS и показывает ответ. Он не меняет записи DNS или настройки ОС клиента.</strong> Различайте проверки в 7.5–7.6 и настройку ОС в 7.7.</p>
+<h2 id="section-6">7.5 Проверка и применение конфигурации на DNS-сервере</h2>
+<p>До смены DNS по умолчанию на посреднике и веб-сервере убедитесь, что DNS-сервер правильно читает данные. Иначе клиенты будут зависеть от ещё не настроенного DNS.</p>
+<p>Работайте на DNS-сервере. Проверьте настройки 7.2–7.3, перезапустите named для их загрузки и запросите ответ с самого сервера.</p>
+<p><img src="../../assets/figures/ch07-fig01-server-check.png" alt="На DNS-сервере проверяют файлы, перезапускают named и запрашивают 127.0.0.1 через dig."></p>
+<p><strong>Рис. 7-1. Применение настроек и запрос к себе.</strong> ① Проверьте файлы. ② Перезапустите named. ③ Отправьте запрос из терминала DNS-сервера. ④ Проверьте записанный IP веб-сервера в ответе. Синим показана загрузка, зелёным — запрос и ответ.</p>
+<p><strong>Где выполнять: административный терминал DNS. Пример проверки синтаксиса.</strong></p>
+<pre><code class="language-bash">sudo named-checkconf -z
+sudo named-checkzone lab.test /etc/bind/zones/db.lab.test
+</code></pre>
+<p><code>named-checkconf</code> проверяет конфигурацию BIND. <code>-z</code> дополнительно проверяет загрузку основных зон. <code>named-checkzone</code> сверяет указанную зону с её файлом. Исправьте указанные файлы или строки и повторите проверку. <a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html">Команды проверки BIND</a></p>
+<p>Если ошибок нет, перезапустите named через <code>sudo systemctl restart named</code>. systemd в Ubuntu остановит и вновь запустит процесс. Новый процесс загрузит файлы конфигурации и зоны. Так изменения вступают в силу. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#restart%20PATTERN%E2%80%A6">Перезапуск службы через systemctl</a></p>
+<p><strong>Где выполнять: административный терминал DNS после успешной проверки.</strong></p>
+<pre><code class="language-bash">sudo systemctl restart named
+systemctl is-active named
+sudo ss -lntup
+</code></pre>
+<p>Проверьте <code>active</code> в выводе <code>systemctl is-active named</code>. Через <code>ss</code> проверьте приём UDP и TCP на порту 53 внутреннего IP <code>10.20.2.10</code> и адреса <code>127.0.0.1</code>. TCP отображается как <code>LISTEN</code>, UDP — обычно как <code>UNCONN</code>.</p>
+<p>До этого момента работаем на DNS-сервере. Настройки DNS в ОС посредника и веб-сервера пока не меняются.</p>
+<p>Командой <strong>dig</strong> запросите A-запись имени. Ответ появится в терминале. Так отдельно от проверки файлов проверяется ответ работающего DNS. <a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html#dig-dns-lookup-utility">Как использовать dig</a></p>
+<p><strong>Где выполнять: административный терминал DNS. Запрос к локальному BIND.</strong></p>
+<pre><code class="language-bash">dig @127.0.0.1 guide.lab.test A
+</code></pre>
+<p>После <code>@</code> указывается IP DNS, <code>guide.lab.test</code> — имя для поиска, <code>A</code> — тип IPv4-записи. <code>127.0.0.1</code> указывает на сам сервер, выполняющий команду.</p>
+<p>Локальный ответ не подтверждает доступность с других серверов. В разделе 7.6 команда выполняется на посреднике и веб-сервере.</p>
+<h2 id="section-7">7.6 Проверка ответа через dig с клиентских серверов</h2>
+<p>После локальной проверки явно укажите внутренний DNS <code>10.20.2.10</code> в терминалах посредника и веб-сервера. DNS по умолчанию пока не меняется.</p>
+<p><img src="../../assets/figures/ch07-fig02-client-check.png" alt="Посредник и веб-сервер запрашивают 10.20.2.10 через dig и проверяют ответ 10.20.1.20."></p>
+<p><strong>Рис. 7-2. Прямой DNS-запрос с двух клиентов.</strong> В терминалах слева укажите DNS справа через <code>@10.20.2.10</code> в <code>dig</code>. Проверьте имя и IP по UDP и TCP. Настройки ОС по умолчанию при этом не меняются.</p>
+<p><strong>Где выполнять: терминал посредника. Запрос зарегистрированного демонстрационного имени.</strong></p>
+<pre><code class="language-bash">dig @10.20.2.10 guide.lab.test A
+dig @10.20.2.10 guide.lab.test A +tcp
+</code></pre>
+<p>Первая строка запрашивает IPv4 для <code>guide.lab.test</code> у DNS <code>10.20.2.10</code>. <code>10.20.1.20</code> в ответе — IP веб-сервера, а не DNS, которому задавали вопрос.</p>
+<p><code>@10.20.2.10</code> задаёт DNS только для этого запроса dig. Настройка ОС не меняется.</p>
+<p>Первая строка обычно использует UDP. <code>+tcp</code> во второй запрашивает порт 53 DNS по TCP. Ответ по UDP не подтверждает работу TCP.</p>
+<p><strong>Пример: основной фрагмент ответа.</strong></p>
+<pre><code class="language-text">status: NOERROR
+flags: qr aa rd ra
+guide.lab.test.  300  IN  A  10.20.1.20
+SERVER: 10.20.2.10#53
+</code></pre>
+<p><code>SERVER</code> показывает фактический DNS, <code>NOERROR</code> — результат, <code>aa</code> — ответ по зоне этого сервера. Справа в A-записи — IPv4, 300 — TTL. Проверяйте, что ответ пришёл от нужного DNS.</p>
+<p>Различайте NXDOMAIN для отсутствующего имени, REFUSED при запрете и тайм-аут без ответа. При проверке AXFR сопоставьте успешный обычный запрос с того же клиента и явный отказ в передаче. Тайм-аут не отличает запрет от недоступности.</p>
+<h2 id="section-8">7.7 Настройка DNS по умолчанию в Ubuntu на клиентах</h2>
+<h3>От разового запроса к настройкам ОС</h3>
+<p><code>dig @10.20.2.10 ...</code> указывает DNS только для команды. Успех не означает, что браузер или приложение используют тот же DNS в обычной работе.</p>
+<p>В браузере не указывают IP DNS при каждом вводе URL. Браузер использует разрешение ОС, а ОС запрашивает заранее настроенный DNS. Поэтому настройка делается в ОС клиента.</p>
+<p>В Ubuntu <strong>Netplan</strong> управляет сетевыми настройками, <strong>systemd-resolved</strong> обеспечивает разрешение имён. Укажите <code>10.20.2.10</code> как вышестоящий DNS на посреднике и веб-сервере. Настраиваются обе клиентские ОС.</p>
+<p><img src="../../assets/figures/ch07-fig03-resolver.png" alt="На посреднике и веб-сервере адрес 10.20.2.10 записывается в Netplan и применяется к ОС."></p>
+<p><strong>Рис. 7-3. Настройка DNS на двух ОС.</strong> ① Запишите IP DNS в Netplan. ② Примените на этом сервере. ③ Проверьте, что активный DNS — <code>10.20.2.10</code>. Выполните для обоих серверов.</p>
+<p><strong>Пример: фрагмент существующей конфигурации сетевого интерфейса.</strong></p>
+<pre><code class="language-yaml">dhcp4: true
+dhcp4-overrides:
+  use-dns: false
+nameservers:
+  addresses: [10.20.2.10]
+</code></pre>
+<p><code>dhcp4: true</code> сохраняет получение IP через DHCP. <code>use-dns: false</code> отключает использование DNS от DHCP. В <code>nameservers</code> укажите обычный DNS. Это адрес DNS, а не посредника. Соответствия имён и IP веб-сервера здесь не записывают. Сохраните имя интерфейса и остальные параметры. <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">Настройка DNS в Netplan</a></p>
+<p>После сохранения сгенерируйте и проверьте настройки через <code>sudo netplan generate</code> и примените через <code>sudo netplan apply</code>. Запись файла сама по себе не меняет действующий DNS. dig не используется для сохранения или применения.</p>
+<h3>Проверка настроенного DNS</h3>
+<p>После применения выполните две отдельные проверки.</p>
+<p><strong>Где выполнять: в каждом из терминалов посредника и веб-сервера.</strong></p>
+<pre><code class="language-bash">resolvectl dns
+getent ahostsv4 guide.lab.test
+</code></pre>
+<p><code>resolvectl dns</code> показывает активные параметры DNS. Проверьте вышестоящий DNS <code>10.20.2.10</code>. <code>getent ahostsv4</code> выводит IPv4 через обычное разрешение ОС. В <code>guide.lab.test</code> ожидается возвращаемый DNS адрес веб-сервера <code>10.20.1.20</code>.</p>
+<p>getent может читать hosts, поэтому его результат сам по себе не доказывает использование DNS. Сопоставьте Netplan, текущие данные resolvectl и полученный IP, не подменяя ответ записью hosts. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html">Как работает systemd-resolved</a></p>
+<h2 id="section-9">7.8 Подключение к существующему веб-серверу по имени</h2>
+<p>Откройте в браузере посредника один файл по IP и по имени, например <code>http://10.20.1.20/example.txt</code> и <code>http://guide.lab.test/example.txt</code>. URL с именем сначала разрешается, затем ведёт к тому же веб-серверу.</p>
+<p><img src="../../assets/figures/ch07-fig04-browser-fqdn.png" alt="Браузер посредника разрешает guide.lab.test через внутренний DNS и подключается по HTTP к 10.20.1.20."></p>
+<p><strong>Рис. 7-4. Доступ по FQDN с посредника.</strong> <code>guide.lab.test</code> в URL — полное имя. ① ОС запрашивает имя у DNS. ② Получает <code>10.20.1.20</code>. ③ Браузер отправляет HTTP на порт 80. ④ Получает ответ. Зелёные стрелки — разрешение, синие — HTTP.</p>
+<p>Firefox посредника настроен использовать разрешение ОС. Собственный внешний DNS заранее отключён, поэтому адрес DNS в браузере добавлять не нужно. Запрос идёт через ОС, настроенную в 7.7.</p>
+<p>ПК, показывающий окно RDP, и посредник с браузером — разные машины. Настройка ОС посредника не меняет DNS на ПК и в его браузере.</p>
+<p>Позднее веб-сервер будет сам разрешать имя БД для приложения. Проверяйте настройки и результат на каждом сервере, использующем имя.</p>
+<p>В практике и задании 2 регистрируют внутренние имена и дают посреднику и веб-серверу использовать их через обычное разрешение. Публикация этих имён для смартфонов в интернете не предусмотрена.</p>
+<h2 id="section-10">Вопросы к главе</h2>
+<h3>Вопрос 1</h3>
+<p>Что задают объявление зоны и файл зоны?</p>
+<h3>Вопрос 2</h3>
+<p>Если <code>dig @10.20.2.10 guide.lab.test A</code> успешно, можно ли утверждать, что браузер посредника использует тот же DNS?</p>
+<h3>Вопрос 3</h3>
+<p>Доказывает ли тайм-аут AXFR, что BIND явно запретил передачу зоны?</p>
+<h2 id="section-11">Ответы на вопросы</h2>
+<h3>Вопрос 1</h3>
+<p>Объявление задаёт область имён, способ управления и путь к файлу. Сам файл хранит сведения о зоне и отдельные записи.</p>
+<h3>Вопрос 2</h3>
+<p>Нет. dig выполняет запрос. @ указывает DNS только для этого запроса, не меняя ОС. Обычный DNS задают в Netplan и проверяют через resolvectl, учитывая также getent и HTTP по имени.</p>
+<h3>Вопрос 3</h3>
+<p>Нет, возможна недоступность. Сопоставьте успех обычного запроса и явный отказ на AXFR.</p>
+<h2 id="section-12">Источники</h2>
+<p>Проверено 2026-11-03. dig и разрешение ОС повторно проверены 2026-11-05, передача зоны 2026-11-13, расположение параметров 2026-11-27. Конфигурация и вывод приведены как примеры.</p>
+<ul>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html">Конфигурация и зоны BIND</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5936.html">RFC 5936 DNS Zone Transfer Protocol (AXFR)</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html">Справочник конфигурации BIND</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html">Команды BIND</a></li>
+<li><a href="https://ubuntu.com/server/docs/explanation/networking/configuring-networks/">Разрешение имён и hosts в Ubuntu</a></li>
+<li><a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">Настройки YAML в Netplan</a></li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html">systemd-resolved</a></li>
+<li><a href="web_textbook_ch06_ru.html">Глава 6</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/ru/p2.md">Практическая работа P2</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/ru/07-internal-dns-configuration.md">Markdown</a></footer></body></html>

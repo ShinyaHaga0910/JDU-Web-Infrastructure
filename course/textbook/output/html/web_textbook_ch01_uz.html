@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1-bob. Web system tarkibi</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch02_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch01_ru.html">Русский</a></nav><main><h1>1-bob. Web system tarkibi</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu kursda quriladigan tizim</a></li><li><a href="#section-2">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-3">1.1 Browser'da bosh sahifani ochganda nima bo‘ladi?</a></li><li><a href="#section-4">1.2 Server ishlaydigan asos</a></li><li><a href="#section-5">1.3 Tizimning yakuniy sxemasi</a></li><li><a href="#section-6">1.4 Beshta server nima qiladi?</a></li><li><a href="#section-7">1.5 Web server ichida ishlaydigan software</a></li><li><a href="#section-8">1.6 Server'larni bog‘lash va access doirasini belgilash</a></li><li><a href="#section-9">1.7 Aloqa yo‘llarini maqsadga qarab o‘qish</a></li><li><a href="#section-10">1.8 AWS Console orqali server terminal'ini ochish</a></li><li><a href="#section-11">1.9 Practice va Mission 1'da quriladigan service</a></li><li><a href="#section-12">1.10 Xulosa</a></li><li><a href="#section-13">Bob yakunidagi savollar</a></li><li><a href="#section-14">Bob savollariga javoblar</a></li><li><a href="#section-15">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu kursda quriladigan tizim</h2>
+<p>Kursda <strong>maktab jihozlarini boshqarish tizimi</strong>ni quramiz. U kompyuter, monitor va router kabi jihozlarning nomi, soni hamda joylashuvini saqlaydi. Foydalanuvchi ro‘yxatni web browser'da ko‘radi, mas’ul xodim esa boshqaruv sahifasidan jihozlarni qo‘shadi yoki o‘zgartiradi.</p>
+<p><strong>Application'ni dasturlamaymiz</strong>. Ro‘yxatni ko‘rsatadigan, yozuvlarni qo‘shadigan va o‘zgartiradigan application'ni o‘qituvchi beradi. Biz uni ishlatish uchun kompyuterlar, network, software, storage va ulanish sozlamalarini tayyorlaymiz. Bu asos <strong>infrastructure</strong> deb ataladi.</p>
+<p>1.3-bo‘limdagi 1-1-rasm yakuniy tuzilishni ko‘rsatadi. AWS server'larida Practice'larni ketma-ket bajarib, fayl uzatish, name resolution, application bilan database ulanishi, ochiq access doirasi va privilege'larni sozlaymiz. Shu qismlar birgalikda jihozlarni ko‘rish, qo‘shish va o‘zgartirish imkonini beradi.</p>
+<h2 id="section-2">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Avval Web sahifa ochilganda nima bo‘lishini ko‘ramiz, keyin quriladigan tizim sxemasi va har bir qismining vazifasini o‘rganamiz.</p>
+<ul>
+<li>Foydalanuvchi PC'si va server vazifalarni qanday taqsimlaydi?</li>
+<li>Beshta server'ning har biri nima uchun kerak?</li>
+<li>AWS, EC2, Ubuntu va Web server software bir-biridan nimasi bilan farq qiladi?</li>
+<li>Sahifa ochish yo‘li bilan administrator sozlash uchun foydalanadigan yo‘l qanday farqlanadi?</li>
+</ul>
+<h2 id="section-3">1.1 Browser'da bosh sahifani ochganda nima bo‘ladi?</h2>
+<p>Universitet saytidagi e’lon yoki yangilik maqolasini ochayotganingizni tasavvur qiling. Sahifa ekranda paydo bo‘lguncha qurilmangizdagi software uni taqdim etuvchi tomon bilan aloqa qiladi. <strong>Browser, Web server va network</strong> qatnashadigan bu jarayonni soddalashtirib ko‘ramiz.</p>
+<p><strong>Google Chrome, Safari, Microsoft Edge</strong> kabi dasturlar sahifalarni ko‘rsatish, link va tugmalarni ishlatish imkonini beradi. Ular <strong>web browser</strong> yoki <strong>browser</strong> deb ataladi. Chrome'da universitet saytini ochib, «E’lonlar»ni bosganingizda, amalingizni qabul qilib sahifani ko‘rsatadigan dastur browser'dir.</p>
+<p>E’lonning matni va rasmlarini <strong>Web server</strong> beradi. Browser dunyodagi barcha sahifalarni o‘zida saqlamaydi. Kerakli ma’lumotni server'dan so‘raydi va kelgan ma’lumot asosida sahifani chizadi.</p>
+<p><strong>Network</strong> browser va Web server orasida request hamda sahifa ma’lumotlarini olib o‘tadi. Maktab Wi-Fi'i yoki mobil aloqa yo‘lning bir qismi bo‘lishi mumkin. Misolda universitet Web server'iga internet orqali ulanamiz.</p>
+<p>Almashinuv quyidagi tartibda kechadi.</p>
+<ul>
+<li>Browser Web server'dan e’lon sahifasini so‘raydi.</li>
+<li>Request network orqali yetib boradi va Web server sahifa ma’lumotlarini qaytaradi.</li>
+<li>Browser qabul qilingan matn va rasmlardan sahifani ko‘rsatadi.</li>
+</ul>
+<p>So‘rov yuboruvchi tomon <strong>client</strong>, so‘rovga javoban xizmat yoki ma’lumot beruvchi tomon <strong>server</strong> deyiladi. Bu yerda browser client vazifasida. Atamalar aloqa tomonlarining vazifasini bildiradi. <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Browsing_the_web">MDN'da Web qanday ishlashi</a></p>
+<p>Jihozlar tizimida ham browser ro‘yxatni so‘raydi, Web server esa uni qaytaradi. Endi shu mexanizm asosida har bir server'ning vazifasini ko‘rib chiqamiz.</p>
+<h2 id="section-4">1.2 Server ishlaydigan asos</h2>
+<h3>AWS va EC2</h3>
+<p><strong>AWS</strong> — kompyuter, storage va boshqa resurslarni network orqali ishlatish imkonini beradigan cloud service. Kursda server'larni <strong>Amazon EC2</strong> orqali ishga tushiramiz.</p>
+<p>EC2'da yaratilgan bitta virtual server <strong>instance</strong> deyiladi. Unda fizik PC kabi CPU, xotira, storage va network imkoniyatlari bor. Stolga beshta PC qo‘yish o‘rniga AWS'dagi beshta virtual server'ni network orqali boshqaramiz.</p>
+<p>EC2 software ishlashi uchun muhit beradi. Server'ning javob berishi, sahifa yaratishi va boshqa vazifalari o‘rnatilgan software va uning sozlamalariga bog‘liq. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html">AWS'da EC2 tavsifi</a></p>
+<h3>Ubuntu va storage</h3>
+<p>Har bir EC2'da OS sifatida <strong>Ubuntu</strong> ishlaydi. OS dasturlar, fayllar, foydalanuvchi huquqlari va network'ni boshqaradi. OS va Linux'da o‘rgangan amallar Web server va DB sozlashda ham kerak bo‘ladi.</p>
+<p>PC'da OS, software va hujjatlar qattiq disk yoki SSD'da turadi. Ma’lumot turadigan joy <strong>storage</strong> deyiladi. Server'ga ham dasturlar, configuration file'lar va jihozlar ma’lumotini saqlash uchun storage kerak.</p>
+<p><strong>Amazon EBS</strong> (Elastic Block Store) EC2'ga ulanadigan storage taqdim etadi. EBS'dagi saqlash birligi <strong>volume</strong> deyiladi va EC2 OS'ida disk sifatida ishlatiladi. U PC diski yoki SSD'si vazifasini bajaradi: Ubuntu, software, sozlamalar va ma’lumotlar unda saqlanadi. Storage umumiy atama, EBS esa AWS service nomi. <a href="https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html">AWS'da EBS tavsifi</a></p>
+<p>Masalan, Web server'da Ubuntu EC2 muhitida ishlaydi, Web software request'larni qayta ishlaydi, kerakli fayllar esa EBS'da turadi.</p>
+<h2 id="section-5">1.3 Tizimning yakuniy sxemasi</h2>
+<p><img src="../../assets/figures/fig01-system-overview.png" alt="AWS ichida Internet Gateway, VPC va beshta server. PC'dan gateway'ga Web va boshqaruv uchun alohida ko‘k va yashil strelkalar bor."></p>
+<p><strong>1-1-rasm. Tizimdagi joylashuv va asosiy yo‘llar.</strong> Ko‘k tutash chiziq foydalanuvchi va DB request'larini, yashil uzuq chiziq boshqaruv ulanishini ko‘rsatadi. Strelkalar request tomonga, response teskari tomonga yuradi. AWS taqdim etadigan Internet Gateway VPC'ga ulanadi va AWS chegarasida ko‘rsatilgan. Name resolution va resurs tarqatish 1.7-jadvalda berilgan.</p>
+<p>Beshta EC2 — alohida kompyuterlar. Terminal oynalari o‘xshash bo‘lsa ham, fayllar va ishlayotgan dasturlar har birida alohida.</p>
+<p><strong>IP address</strong> network'dagi aloqa manzilini bildiradi. <code>10.20</code> bilan boshlanadigan manzillar bu network ichida ishlatiladigan private IPv4 address'lardir. PC'dan Web server yoki Bastion host'ga ulanishda ularning amaldagi public IPv4 address'i ishlatiladi.</p>
+<h2 id="section-6">1.4 Beshta server nima qiladi?</h2>
+<h3>Bastion host — ichki boshqaruv ishlari uchun terminal</h3>
+<p><strong>Bastion host</strong> orqali administrator boshqa server'larni sozlaydi va xizmat ko‘rsatadi. U boshqaruv kirishini bir joyga to‘playdi va internetdan har bir server'ning boshqaruv port'iga bevosita ulanishni cheklaydi.</p>
+<p>DNS, DB va package repository server'larining boshqaruv port'larini internetga ochsak, tashqaridan ulanishga uriniladigan nuqtalar ko‘payadi. Biz boshqaruv uchun SSH'ni faqat Bastion host'dan ruxsat etamiz. Administrator ruxsat etilgan manbadan avval Bastion host'ga, keyin kerakli server'ga ulanadi.</p>
+<p>Kirish bir joyda bo‘lsa, source cheklovlari, authentication va monitoring'ni boshqarish osonlashadi. Ulanish yozuvlari va account orqali boshqaruv ulanishi qachon va kim nomidan bo‘lganini aniqlash mumkin. Tekshiruvda Bastion host va manzil server log'lari birga ko‘riladi. Ulanish va amallar bo‘yicha kerakli yozuvlarni sozlash va saqlash zarur. Bastion host ham source cheklovi, authentication va software yangilanishi bilan himoyalanadi. <a href="https://aws.amazon.com/blogs/security/how-to-record-ssh-sessions-established-through-a-bastion-host/">AWS'da Bastion host va yozuvlar</a></p>
+<p>Bastion host'dan ish muhiti sifatida ham foydalanamiz. Foydalanuvchi PC'sidan Ubuntu desktop'iga remote desktop orqali ulanamiz.</p>
+<p><strong>Remote desktop</strong> boshqa kompyuter ekranini ko‘rsatadi va uni klaviatura hamda sichqoncha bilan boshqarish imkonini beradi. Sizning ekranda AWS'dagi Bastion host desktop'i ochiladi. Aloqa uchun <strong>RDP</strong> (Remote Desktop Protocol) ishlatiladi.</p>
+<p>SSH remote terminal'ga ulab, <strong>CLI</strong> orqali command kiritish imkonini beradi. RDP remote desktop ekrani va tugma yoki ikonkalarga asoslangan <strong>GUI</strong>'ni beradi. Har ikkala usulda ham amallar remote kompyuterda bajariladi.</p>
+<p><img src="../../assets/figures/fig04-ssh-rdp.png" alt="Chapda Bastion host'dan SSH orqali EC2 Web server CLI'si. O‘ngda foydalanuvchi PC'sidan RDP orqali EC2 Bastion host GUI'si."></p>
+<p><strong>1-2-rasm. SSH va RDP orqali ishlash.</strong> SSH orqali server terminal'larini, RDP orqali Bastion host desktop'ini ishlatamiz. RDP desktop ichida ham terminal ochib command kiritish mumkin.</p>
+<p>Bastion host'dan DNS, Web, DB va package repository server'lari terminal'lariga ulanib ularni sozlaymiz. Shuningdek, Web server'ni ichki DNS nomi orqali ochamiz va application'ning ichki boshqaruv sahifasidan foydalanamiz.</p>
+<p>Bastion host orqali boshqaruv ulanishlari o‘tadi. Oddiy foydalanuvchi jihozlar ro‘yxatini o‘z PC'sidan Web server'ning public kirish nuqtasiga ulanib ko‘radi. Sahifa ko‘rish va administrator sozlamalarini o‘zgartirish yo‘llari alohida.</p>
+<h3>Web server — foydalanuvchi request'lari uchun kirish nuqtasi</h3>
+<p><strong>Web server</strong> browser va boshqa client'lardan request olib, sahifa yoki fayl qaytaradi. Oddiy foydalanuvchi birinchi bo‘lib shu server'ga ulanadi.</p>
+<p>Bu vazifa uchun server software o‘rnatiladi. U browser request'ini qabul qilib, qaysi sahifa yoki faylni qaytarishni hal qiladi. Kursda <strong>Nginx</strong> («engine x») ishlatamiz.</p>
+<p>Avval Nginx server ichidagi text file'ni o‘z holicha qaytaradi. Request bilan fayl joylashuvi mosligi, o‘qish permission'i va port'da tinglash sozlanadi.</p>
+<p>Keyin shu server'ga o‘qituvchi bergan application joylanadi. Nginx request'ni qabul qilib, kerak bo‘lsa application'ga uzatadi. Application DB'dan jihoz ma’lumotini o‘qib, ro‘yxat tuzadi va qaytaradi.</p>
+<h3>DNS server — ulanish nomiga mos ma’lumotni qaytaradi</h3>
+<p><strong>DNS</strong> <code>web.lab.test</code> kabi nomlarni aloqa uchun kerakli IP address'lar bilan bog‘laydi. Nom bo‘yicha manzilni topish <strong>name resolution</strong> deyiladi.</p>
+<p>Web server'dagi application <code>db.lab.test</code> ga ulanishi kerak bo‘lsa, Web server DNS'dan nomni so‘raydi va olingan IP orqali DB'ga ulanadi. Inson va configuration file nomdan, network aloqasi esa address'dan foydalanadi.</p>
+<p>Ichki nomlarga javob berish uchun <strong>BIND 9</strong> ishlatiladi. DNS nomni hal qiladi, Web sahifa yoki DB ma’lumotlarini esa keyingi alohida ulanishda Web server yoki DB beradi.</p>
+<p>Internet'dagi DNS va ichki DNS doirasi turlicha. <code>www.mozilla.org</code> kabi umumiy nomlar IP address'ini public DNS orqali topish mumkin. Mobil aloqa yoki uy network'idan sayt ochganda ham shu mexanizm ishlaydi.</p>
+<p>Maktab yoki korxonaning ichki network'i <strong>intranet</strong> deyiladi. Ichki DNS shu doiradagi nomlarga javob beradi. AWS Lab network'ida <code>web.lab.test</code> va <code>db.lab.test</code> nomlari ishlatiladi. Ularning IP address bilan mosligi ichki DNS'da saqlanadi.</p>
+<p>Bastion host ichki DNS'dan <code>web.lab.test</code> ni so‘rasa, Web server'ning private IP address'i <code>10.20.1.20</code> qaytadi. Bastion host va Web server shu ichki DNS'dan foydalanishga sozlanadi.</p>
+<p>Mobil network'dagi smartfon browser'iga <code>web.lab.test</code> yozilsa, Lab Web server'ining IP address'i chiqmaydi. Mobil DNS ichki nomni bilmaydi va Lab DNS'iga so‘rov yo‘li yo‘q. Nom faqat kerakli doirada ishlaydi. <code>.test</code> bu kabi sinov nomlari uchun ajratilgan. <a href="https://bind9.readthedocs.io/en/v9.18.41/chapter3.html">BIND zonalari va sozlamalari</a>, <a href="https://www.rfc-editor.org/rfc/rfc6761.html#section-6.2">RFC 6761 da test domeni</a></p>
+<h3>DB server — ma’lumotni saqlaydi va o‘qish-yozishni boshqaradi</h3>
+<p><strong>DB</strong> — database qisqartmasi. Database ma’lumotni tartibli saqlaydi, qidirish, qo‘shish va o‘zgartirishga imkon beradi. Misolda jihoz nomi, soni, joylashuvi va e’lon qilinish holati saqlanadi.</p>
+<p>Ma’lumotni <strong>PostgreSQL</strong> boshqaradi. Application so‘raganda u request'ni qayta ishlab natija beradi. DB'da kim ulanishi, nimani o‘qishi yoki o‘zgartirishi mumkinligi ham belgilanadi.</p>
+<p>Foydalanuvchi browser'i DB'ga bevosita ulanmaydi. Web server'dagi application DB'ga ulanadi, kerakli ma’lumotni olib Web sahifa tuzadi. DB ichkarida turadi va ulana oladigan tomonlar cheklanadi, shuning uchun oddiy foydalanuvchiga DB amallari uchun bevosita kirish berilmaydi. <a href="https://www.postgresql.org/docs/16/tutorial-arch.html">PostgreSQL client va server</a></p>
+<h3>Package repository server — kerakli software'ni ichki server'larga yetkazadi</h3>
+<p><strong>Package repository server</strong> kursga kerakli package va application resurslarini boshqa server'larga beradi. <strong>Package</strong> software hamda uni o‘rnatish uchun ma’lumotni birlashtiradi. <strong>Repository</strong> (repo) ularni olish mumkin bo‘lgan saqlash joyidir.</p>
+<p>Ichki server'lar turli versiyalarni tashqaridan mustaqil yuklasa, muhitlar farqlanishi va dars tashqi ulanishga qaram bo‘lishi mumkin. Shu sabab tayyor resurslar ichki repository server'dan olinadi.</p>
+<p>Repository server software olish va o‘rnatish xavfsizligini ham boshqarishga yordam beradi. Internetdagi <strong>mirror server</strong> asl tarqatuvchi software'ining nusxasini beradi. Agar manba yoki mirror buzilsa va virusli fayl tekshiruvsiz o‘rnatilsa, zararli dastur tizimga kirishi mumkin.</p>
+<p>Ichki saqlashdan avval manba ishonchliligi va signature yoki hash kutilgan qiymatga mosligi tekshiriladi. Tashkilot security policy'siga muvofiq tekshiruv va tasdiqlashdan keyin ruxsat berilgan software ichki server'ga joylanadi. Signature va hash orqali manba yoki mazmunni tasdiqlash hamda malware va zaifliklarni tekshirish alohida vazifalar.</p>
+<p>O‘rnatish va yangilashda ichki repository server ishlatiladi. Yangilanishlarga ham shu tekshiruv va tasdiq qo‘llanadi; qaysi versiya qanday tekshiruvdan o‘tib tarqatilgani kuzatiladi. <a href="https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html">APT manbalari va signature tekshiruvi</a>, <a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST'da xavfsiz software ishlab chiqish va olish</a></p>
+<h2 id="section-7">1.5 Web server ichida ishlaydigan software</h2>
+<p>Endi beshta server vazifasini bilgan holda Web server ichini ko‘ramiz. Yakuniy sxemada Nginx va o‘qituvchi bergan application hamkorlik qiladi.</p>
+<p><img src="../../assets/figures/fig02-web-and-app.png" alt="Nginx so‘rovni shu Web server'dagi Gunicorn va Django'ga uzatadi. Application boshqa DB server'dan ma’lumot so‘rab, sahifa qaytaradi."></p>
+<p><strong>1-3-rasm. Web server ichki qismlari va DB.</strong> Nginx, Gunicorn va Django EC2 Web server'da, PostgreSQL EC2 DB server'da ishlaydi.</p>
+<p><strong>Nginx</strong> HTTP request'larini qabul qiladi. HTTP — Web request va response almashish qoidasi. Nginx saqlangan faylni qaytarishi yoki request'ni boshqa komponentga uzatib, natijani foydalanuvchiga yetkazishi mumkin. Ikkinchi vazifa <strong>reverse proxy</strong> deyiladi. <a href="https://nginx.org/en/docs/beginners_guide.html">Nginx'ning static file va proxy imkoniyatlari</a></p>
+<p><strong>Gunicorn</strong> — Python Web application'ni ishga tushirib, request'larni unga uzatuvchi server software. U faqat shu Web server ichida ulanish mumkin bo‘lgan port'da Nginx'dan kelgan request'larni kutadi.</p>
+<p><strong>Django</strong> — o‘qituvchi bergan application foydalanadigan Web framework. Jihozlar ro‘yxati va boshqaruv sahifasining kodi tayyor. Biz application joylashuvi, bajarilish muhiti, ulanish manzili, ishga tushirish va privilege'larni sozlaymiz.</p>
+<p>Saqlangan fayllarni qaytarish <strong>static file serving</strong> deyiladi. Request kelganda DB qiymatlaridan tuziladigan response — <strong>dynamic response</strong>. Dynamic sahifada ham dizayn uchun CSS kabi saqlangan static file'lar uzatilishi mumkin.</p>
+<h2 id="section-8">1.6 Server'larni bog‘lash va access doirasini belgilash</h2>
+<h3>VPC va subnet</h3>
+<p><strong>VPC</strong> (Virtual Private Cloud) — AWS ichidagi mantiqan ajratilgan network. <strong>Subnet</strong> — shu network IP diapazonining bir qismi. 1-1-rasmdagi beshta server bitta VPC ichidagi ikkita subnet'ga joylanadi.</p>
+<p><strong>Public subnet</strong> bevosita internet bilan aloqa uchun ishlatiladi. Unda Web server va Bastion host joylashadi, public IP va kerakli traffic ruxsatlari beriladi. Shunda PC'dan Web sahifaga va Bastion host boshqaruv desktop'iga ulanish mumkin.</p>
+<p><strong>Private subnet</strong> internetdan bevosita kirish berilmaydigan server'lar uchun. Bu yerda DNS, DB va package repository server'lari turadi, ularga public IP berilmaydi. Masalan, internetdagi PC DB'ga bevosita ulana olmaydi.</p>
+<p>VPC ichida kerakli traffic mavjud. Public subnet'dagi Web server private subnet'dagi DB'ga ulanadi, DNS esa shu private subnet'dagi repository'dan package olishi mumkin. Ichki server'lar ikkala subnet'dagi manbalardan faqat ruxsat berilgan traffic'ni qabul qiladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWS'da VPC va subnet</a></p>
+<h3>Internet Gateway</h3>
+<p><strong>Internet Gateway</strong> (IGW) VPC'ni internetga bog‘lovchi AWS network funksiyasi. 1-1-rasmda AWS chegarasida, VPC bilan bog‘langan. PC'dan public Web server'ga HTTP hamda Bastion host'ga RDP shu IGW'dan o‘tadi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html">AWS'da Internet Gateway</a></p>
+<h3>Security Group va port</h3>
+<p><strong>Security Group</strong> (SG) bog‘langan AWS resurslari uchun ruxsat etilgan traffic'ni belgilaydi. Har bir server vazifasiga mos alohida SG qo‘llanadi. Aloqa tomoni, protocol va port vazifaga qarab cheklanadi.</p>
+<p><strong>Port raqami</strong> host'da qaysi aloqa nuqtasiga ulanishni bildiradi. Ochiq Web uchun TCP 80, DB uchun TCP 5432 ishlatiladi. TCP va UDP aloqa protocol'lari; name resolution'da port 53 ikkalasida ham ishlatiladi.</p>
+<p>Route mavjudligi, SG ruxsati va kerakli software manzilda ulanishni tinglashi alohida shartlar. Faqat SG'ni ochish Web yoki DB'ni ishga tushirmaydi. Sozlamalar 2-bobdan boshlab tushuntiriladi.</p>
+<p>DB SG'si Web server'dan TCP 5432'ga, repository SG'si kerakli ichki server'lardan TCP 80'ga ruxsat beradi. VPC ichida ham shu qoidalar qaysi server va funksiyadan foydalanish mumkinligini belgilaydi.</p>
+<p><img src="../../assets/figures/fig05-network-boundaries.png" alt="IGW orqali public Web server, Web server'dan ichki DB'ga ruxsat, private server'lar orasida resurs olish hamda internetdan DB'ga bevosita kirish taqiqi."></p>
+<p><strong>1-4-rasm. VPC, public va private subnet, IGW va SG.</strong> Ko‘k strelkalar kerakli ulanish misollari. Qizil chiziq va × internetdan DB'ga bevosita kirib bo‘lmasligini bildiradi. Ichki aloqa server SG'sida ruxsat berilgan tomon va port orqali yuradi.</p>
+<h2 id="section-9">1.7 Aloqa yo‘llarini maqsadga qarab o‘qish</h2>
+<p>Jadvalda jihozlar tizimi aloqalari maqsad bo‘yicha jamlangan. Har bir qator bitta vazifa uchun. Masalan, ro‘yxatni ko‘rish uchun PC browser'i Web server'ning public IP address'idagi 80-port'ga HTTP orqali ulanadi.</p>
+<table>
+<thead>
+<tr>
+<th>Maqsad</th>
+<th>Ulanishni boshlovchi</th>
+<th>Manzil</th>
+<th>Protocol va port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jihozlar ro‘yxatini ko‘rish</td>
+<td>Foydalanuvchi PC browser'i</td>
+<td>Web server public IP address'i</td>
+<td>HTTP / TCP 80</td>
+</tr>
+<tr>
+<td>Boshqaruv desktop'ini ochish</td>
+<td>Foydalanuvchi PC RDP client'i</td>
+<td>Bastion host public IP address'i</td>
+<td>RDP / TCP 3389</td>
+</tr>
+<tr>
+<td>Server sozlamalarini o‘zgartirish</td>
+<td>Bastion host terminal'i</td>
+<td>Web, DNS, DB va repository server'lari private IP address'lari</td>
+<td>SSH / TCP 22</td>
+</tr>
+<tr>
+<td>Jihozlarni qo‘shish va o‘zgartirish</td>
+<td>Bastion host browser'i</td>
+<td>Web server private IP address'i</td>
+<td>HTTP / TCP 8080</td>
+</tr>
+<tr>
+<td>Request'ni application'ga uzatish</td>
+<td>Web server'dagi Nginx</td>
+<td>Shu server'dagi Gunicorn</td>
+<td>HTTP / TCP 8000</td>
+</tr>
+<tr>
+<td>Ichki nom bo‘yicha IP address topish</td>
+<td>Bastion host, Web server</td>
+<td>Ichki DNS server</td>
+<td>DNS / UDP 53, TCP 53</td>
+</tr>
+<tr>
+<td>Application jihoz ma’lumotini o‘qiydi va yozadi</td>
+<td>Web server application'i</td>
+<td>DB server</td>
+<td>PostgreSQL ulanishi / TCP 5432</td>
+</tr>
+<tr>
+<td>O‘rnatish uchun software olish</td>
+<td>Bastion host, Web, DNS, DB server'lari</td>
+<td>Package repository server</td>
+<td>HTTP / TCP 80</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Jihozlar ro‘yxatini ko‘rishda</strong> birinchi qatordagi aloqa boshlanadi. Web server request'ni shu server'dagi application'ga uzatadi. Application ro‘yxat uchun ma’lumotni DB server'dan oladi. DB manzili nom bilan berilgan bo‘lsa, avval ichki DNS orqali IP address aniqlanadi. Browser–Web, DNS va DB aloqalarining har birida jadvaldagi alohida source va destination mavjud.</p>
+<p><strong>Sozlash uchun</strong> administrator RDP orqali Bastion host desktop'ini ochadi, terminal ochib SSH bilan maqsad server'ga ulanadi. Jihozlarni qo‘shish yoki o‘zgartirish uchun Bastion host browser'ida Web server boshqaruv sahifasini ochadi. Har ikki vazifa Bastion host'da bajariladi, biri terminal'da, ikkinchisi browser'da.</p>
+<p><strong>Software o‘rnatishda</strong> tegishli server fayllarni package repository server'dan oladi. Masalan, Web server'ga Nginx o‘rnatishda shu aloqa ishlatiladi.</p>
+<h2 id="section-10">1.8 AWS Console orqali server terminal'ini ochish</h2>
+<p><strong>Session Manager</strong> — AWS Systems Manager (SSM) boshqaruv funksiyasi. AWS Console'ga kiring va kerakli EC2 instance'ni tanlang. Ulanish ruxsati bo‘lsa, terminal browser'da ochiladi. SSH terminal'idagi kabi Linux command'lari tanlangan server'da bajariladi. <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">AWS'da Session Manager</a></p>
+<p><img src="../../assets/figures/fig06-session-manager.png" alt="PC browser'idan AWS Console'ga kirish, beshta EC2'dan birini tanlash va browser terminal'ida ssm-user sifatida ishlash."></p>
+<p><strong>1-5-rasm. AWS Console'dan ochilgan terminal.</strong> Strelkalar foydalanuvchi amallari tartibini ko‘rsatadi. Beshta ulanish manzili — Bastion host, Web, DNS, DB va repository. EC2 oldindan tayyorlangan va foydalanuvchida AWS ulanish ruxsati bo‘lishi kerak.</p>
+<p>Ochilgan terminal'da tanlangan server OS foydalanuvchisi <strong>ssm-user</strong> sifatida ishlaysiz. Server'dagi <strong>SSM Agent</strong> ulanishni ta’minlaydi. <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-getting-started-ssm-user-permissions.html">AWS'da ssm-user</a></p>
+<h3>Bastion host ishlamasa va ulanish huquqlarini boshqarish</h3>
+<p>Masalan, SSH sozlamasini o‘zgartirgandan keyin Bastion host'dan Web server'ga ulana olmay qoldingiz. AWS Console'dan terminal ochsangiz, Web server'da sozlamani tekshirib tuzata olasiz.</p>
+<p>Terminal ochishga ruxsati bo‘lgan AWS account egallansa, begona kishi ham shu huquq bilan server'ni boshqaradi. OS huquqlariga qarab, u sozlamani o‘zgartirishi yoki service'ni to‘xtatishi mumkin. AWS login'ini MFA kabi vositalar bilan himoyalang; terminal ochish huquqini kerakli odam va server'lar bilan cheklang. CloudShell orqali ulanish 3-bobda.</p>
+<h2 id="section-11">1.9 Practice va Mission 1'da quriladigan service</h2>
+<p>Practice va Mission 1'da 1.3-sxemadan <strong>EC2 Web server'da saqlangan fayllarni HTTP orqali uzatish</strong> qismini quramiz. 1-6-rasm 1-1-rasmdagi Web server va foydalanuvchi PC'sidan unga ulanish yo‘lini ajratib ko‘rsatadi.</p>
+<p>Tayyor EC2 Web server'ga Nginx o‘rnatiladi. Uzatiladigan fayl va o‘qish permission'i tayyorlanadi. Nginx HTTP request'larini qabul qilib, so‘ralgan fayl mazmunini qaytarishi uchun sozlanadi va ishga tushiriladi.</p>
+<p><img src="../../assets/figures/fig03-first-mission.png" alt="EC2 Web server'dagi Nginx HTTP request'ni oladi, saqlangan text file'ni o‘qiydi va qaytaradi."></p>
+<p><strong>1-6-rasm. Practice va Mission 1 service'i.</strong> Nginx HTTP request'ni qabul qiladi va EC2 Web server'da saqlangan fayl mazmunini qaytaradi.</p>
+<p>Keyingi bo‘limlarda shu Web service asosiga DNS name resolution va application–DB aloqasini qo‘shamiz.</p>
+<h2 id="section-12">1.10 Xulosa</h2>
+<p>Browser'da Web sahifa qanday paydo bo‘lishini va kursdagi beshta server vazifasini o‘rgandik.</p>
+<p>2-bobda sxemadagi joylashuv va chiziqlarni network sozlamalari bilan bog‘laymiz. Bob va topshiriqlar mosligi <a href="index_uz.html">darslik mundarijasida</a> ko‘rsatilgan.</p>
+<h2 id="section-13">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p>EC2, Ubuntu va Nginx har biri nimaga javob beradi?</p>
+<h3>2-savol</h3>
+<p>Bastion host vazifasini tushuntiring.</p>
+<h3>3-savol</h3>
+<p>VPC ichidagi Bastion host'dan Web server'ga <code>web.lab.test</code> nomi bilan ulanilganda ichki DNS qanday ma’lumot qaytaradi?</p>
+<h3>4-savol</h3>
+<p>Package repository server qachon kerak bo‘lishiga misol keltiring.</p>
+<h2 id="section-14">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>EC2 — virtual server muhiti; Ubuntu — dastur, fayl va huquqlarni boshqaruvchi OS; Nginx — HTTP request'ni qabul qilib, faylni qaytaradigan yoki request'ni application'ga uzatadigan Web server software.</p>
+<h3>2-savol</h3>
+<p>U boshqa server'larni boshqarish uchun oraliq server. Boshqaruv kirishlarini bir joyga to‘playdi va internetga bevosita ochiladigan boshqaruv nuqtalarini kamaytiradi. Kursda RDP orqali ochiladigan ish muhiti ham shu server'da.</p>
+<h3>3-savol</h3>
+<p><code>web.lab.test</code> nomiga mos Web server private IPv4 address'i <code>10.20.1.20</code> qaytadi.</p>
+<h3>4-savol</h3>
+<p>Server'ga software o‘rnatish va yangilashda ishlatiladi. Tashqi manbadan zararli dastur tushish xavfini kamaytirish uchun manba, signature va hash tekshiriladi; tashkilot tekshiruvi va tasdig‘idan o‘tgan resurslar ichki server'da saqlanib tarqatiladi.</p>
+<h2 id="section-15">Manbalar</h2>
+<p>Tashqi manbalar 2026-10-30 kuni tekshirilgan. Joylashuv, IP address va topshiriq talablari repository joriy spetsifikatsiyasiga asoslangan.</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html">AWS What is Amazon EC2?</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Browsing_the_web">MDN Browsing the web</a></li>
+<li><a href="https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html">AWS What is Amazon EBS?</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html">AWS How Amazon VPC works</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html">AWS What is Amazon VPC?</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWS Subnets for your VPC</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security Groups</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/overview">Microsoft Remote Desktop Services overview</a></li>
+<li><a href="https://ubuntu.com/server/docs/how-to/security/openssh-server/">Ubuntu OpenSSH server</a></li>
+<li><a href="https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html">Debian apt-secure</a></li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST SP 800-218 SSDF</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html">AWS Internet Gateway</a></li>
+<li><a href="https://aws.amazon.com/blogs/security/how-to-record-ssh-sessions-established-through-a-bastion-host/">AWS How to Record SSH Sessions Established Through a Bastion Host</a></li>
+<li><a href="https://nginx.org/en/docs/beginners_guide.html">Nginx Beginner’s Guide</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.41/chapter3.html">BIND 9 Configurations and Zone Files</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6761.html#section-6.2">RFC 6761 Special-Use Domain Names</a></li>
+<li><a href="https://www.postgresql.org/docs/16/tutorial-arch.html">PostgreSQL 16 Architectural Fundamentals</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/README.md">Joriy P/M materiallari</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/development/01_roles/cyber_security/tools/web_lab_catalog/README.md">Application'ni joylash va sozlash</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/01-web-system.md">Markdown</a></footer></body></html>

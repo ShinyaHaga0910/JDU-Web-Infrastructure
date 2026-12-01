@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4-bob. HTTP orqali sahifani so‘rash</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch03_uz.html">← Oldingi bob</a><a href="web_textbook_ch05_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch04_ru.html">Русский</a></nav><main><h1>4-bob. HTTP orqali sahifani so‘rash</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">4.1 URL orqali manzil va resursni ko‘rsatish</a></li><li><a href="#section-3">4.2 Ulangandan keyin HTTP request yuborish</a></li><li><a href="#section-4">4.3 Request maqsadini GET va POST orqali bildirish</a></li><li><a href="#section-5">4.4 HTTP response natija va data'ni o‘z ichiga oladi</a></li><li><a href="#section-6">4.5 Status code va aloqa uzilishini ajratish</a></li><li><a href="#section-7">4.6 Browser va curl natijasini solishtirish</a></li><li><a href="#section-8">4.7 HTTP ulanishi va encryption</a></li><li><a href="#section-9">Bob yakunidagi savollar</a></li><li><a href="#section-10">Bob savollariga javoblar</a></li><li><a href="#section-11">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Jihozlar ro‘yxati ochilganda browser nom va sonni ko‘rsatadi. U sahifani Web server'dan so‘raydi va qaytgan ma’lumotni ekranga chiqaradi.</p>
+<p><strong>HTTP</strong> (Hypertext Transfer Protocol) browser va Web server o‘rtasidagi xabar formatini belgilaydi. Browser <strong>request</strong> yuboradi, Web server <strong>response</strong> qaytaradi.</p>
+<p>Web server'dagi <code>example.txt</code> dan qisqa matn olishni HTTP/1.1 misolida ko‘ramiz. Jihozlar application'i ham browser request'i va server response'idan foydalanadi.</p>
+<ul>
+<li>URL ulanish manzili va so‘ralgan resursni qanday ko‘rsatadi?</li>
+<li>TCP ulanishi va HTTP request nimasi bilan farq qiladi?</li>
+<li>Request va response ichida nima bor?</li>
+<li>404 response va response yo‘qligi qanday farqlanadi?</li>
+<li>Browser ekrani va curl chiqishi nimani ko‘rsatadi?</li>
+</ul>
+<h2 id="section-2">4.1 URL orqali manzil va resursni ko‘rsatish</h2>
+<p>Browser address qatoriga kiritilgan <code>http://...</code> — <strong>URL</strong> (Uniform Resource Locator). U protocol, manzil, port va so‘ralgan resurs kabi ma’lumotlarni belgilaydi.</p>
+<p>PC'dan Web server public IP'si orqali namuna faylni so‘raydigan URL'ni ko‘ramiz.</p>
+<p><strong>URL misoli: public IP hujjat uchun namuna.</strong></p>
+<pre><code class="language-text">http://203.0.113.20:80/example.txt
+</code></pre>
+<p><img src="../../assets/figures/ch04-fig01-url.png" alt="URL qismlari: http, Web server public IP'si, port 80 va example.txt path'i."></p>
+<p><strong>4-1-rasm. URL'ning to‘rt qismi.</strong> <code>http</code> — protocol, <code>203.0.113.20</code> — Web server, <code>80</code> — port, <code>/example.txt</code> — resurs path'i. Amalda muhitingizga berilgan public IP'dan foydalaning.</p>
+<h3>IP address va path</h3>
+<p>IP address Web server'ni, <strong>path</strong> undan so‘ralgan resursni belgilaydi. Bir server'da <code>/example.txt</code> orqali namuna matnni, <code>/</code> orqali bosh sahifani so‘rash mumkin.</p>
+<p>URL path'i storage'dagi absolute path bilan bir xil bo‘lishi shart emas. Web server sozlamasi <code>/example.txt</code> ni faylga moslaydi yoki ishlov berish uchun application'ga beradi. Browser resursni so‘raydi, server esa ishlov usulini belgilaydi.</p>
+<h3>Port ko‘rsatilmagan URL</h3>
+<p>HTTP URL'da port yozilmasa, odatda 80 ishlatiladi. Quyidagi ikkisi bir server, port va path'ni bildiradi.</p>
+<pre><code class="language-text">http://203.0.113.20:80/example.txt
+http://203.0.113.20/example.txt
+</code></pre>
+<p>Boshqaruv sahifasi uchun 8080-port ishlatilsa, URL'ga <code>:8080</code> qo‘shing. HTTP port'siz URL 80-port'ga yo‘naladi. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.1">HTTP URL va default port</a></p>
+<h2 id="section-3">4.2 Ulangandan keyin HTTP request yuborish</h2>
+<h3>TCP connection o‘rnatish</h3>
+<p>PC browser'ida HTTP URL birinchi marta ochilganda server'ning TCP 80-port'iga ulanish o‘rnatiladi. TCP ikki tomonda uch bosqichli <strong>three-way handshake</strong> bajaradi.</p>
+<p>① PC <strong>SYN</strong> yuborib ulanishni so‘raydi.</p>
+<p>② Web server <strong>SYN＋ACK</strong> bilan request kelganini tasdiqlab, o‘z tomonidagi aloqani boshlaydi.</p>
+<p>③ PC <strong>ACK</strong> bilan server javobini tasdiqlaydi.</p>
+<p>Ikki tomon tartibni boshqarish uchun boshlang‘ich sequence raqamlarini almashadi. Ulanish o‘rnatilgach, browser masalan <code>GET /example.txt HTTP/1.1</code> yuboradi. Keyingi request ham shu TCP ulanishidan foydalanishi mumkin. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5">RFC 9293 — TCP ulanishi</a></p>
+<p><img src="../../assets/figures/ch04-fig02-roundtrip.png" alt="PC va Web server SYN, SYN＋ACK, ACK almashadi, keyin HTTP request va response o'tadi."></p>
+<p><strong>4-2-rasm. Three-way handshake va HTTP.</strong> Yuqoridan pastga o‘qing: dastlabki uchta strelka TCP ulanishi, oxirgi ikkitasi HTTP xabarlari yo‘nalishi.</p>
+<h3>HTTP xabarini TCP orqali tashish</h3>
+<p>HTTP/1.1 request'ining boshlang‘ich qatori va header'lari TCP'ga bayt oqimi sifatida beriladi. TCP oqimni zarur bo‘lsa bo‘ladi. Uzatiladigan har bir qism <strong>TCP segment</strong> deyiladi.</p>
+<p><strong>TCP header</strong> source va destination port hamda sequence raqamlarini saqlaydi. Keyin <strong>TCP data</strong> keladi va unda HTTP method'lari <code>GET</code> yoki <code>POST</code>, response <code>200 OK</code>, HTTP header va body tashiladi.</p>
+<p><img src="../../assets/figures/ch04-fig03-tcp-data.png" alt="HTTP request'i ikki TCP segment'ga bo‘lingan. Har birida TCP header va HTTP ma’lumotining bir qismi bor."></p>
+<p><strong>4-3-rasm. TCP ichida HTTP.</strong> Misolda HTTP <code>Host:</code> qatori o‘rtadan bo‘lingan. TCP data'ni dasturga tartib bilan yetkazadi. Web server baytlarni boshlang‘ich qator, header va body sifatida o‘qiydi.</p>
+<p>Network'da TCP segment IP packet ichida boradi. Bo‘lishni TCP belgilaydi, shuning uchun bitta HTTP xabari bir nechta segmentga yoyilishi mumkin. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">RFC 9293 — TCP</a> · <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-2.1">RFC 9112 — HTTP/1.1 xabar formati</a></p>
+<h2 id="section-4">4.3 Request maqsadini GET va POST orqali bildirish</h2>
+<p>Manzil va path bilan birga, bajariladigan amal ham beriladi. Buni <strong>HTTP method</strong> belgilaydi. Bu bobda <strong>GET</strong> va <strong>POST</strong>ni o‘rganamiz.</p>
+<p>GET ma’lumotni oladi. POST ma’lumot yuborib, unga ishlov berishni so‘raydi. Ikki method'ni taqqoslaymiz.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Request maqsadi</th>
+<th>Jihozlar tizimidagi misol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>Sahifa yoki fayl mazmunini olish</td>
+<td>Jihozlar ro‘yxatini ochish</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>Data yuborish va ishlov so‘rash</td>
+<td>Nom va sonni kiritib saqlash</td>
+</tr>
+</tbody>
+</table>
+<h3>GET: sahifa yoki fayl olish</h3>
+<p>Jihozlar ro‘yxati yoki example.txt uchun GET ishlatiladi. Browser address qatoriga URL yozib ochish ham odatda GET yuboradi. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET">GET method'i</a></p>
+<p><strong>GET request namunasi: terminal command'i emas.</strong></p>
+<pre><code class="language-text">GET /example.txt HTTP/1.1
+Host: 203.0.113.20
+</code></pre>
+<p><code>GET</code> — olish amali, <code>/example.txt</code> — so‘ralgan resurs, <code>HTTP/1.1</code> — HTTP versiyasi. Web server birinchi qatordan amal va resursni aniqlaydi.</p>
+<p><code>Host: 203.0.113.20</code> — request <strong>header</strong>'laridan biri. Header formati <code>field-name: value</code> bo‘lib, manzil kabi qo‘shimcha ma’lumotni beradi. Misolda Host header'iga URL'dagi Web server IP address'i yoziladi.</p>
+<p>URL'da nom ishlatilsa, Host header'i shu nomni oladi. Web server bir mashinada bir nechta sayt bo‘lganda uni tanlash uchun ishlatadi. DNS nomdan IP topadi; Host esa qaysi sayt so‘ralganini bildiradi. <a href="https://nginx.org/en/docs/http/request_processing.html">Web server request'ga qanday ishlov beradi</a></p>
+<p>Host va boshqa header'lar GET va POST'da ishlatiladi. Method maqsad, header qo‘shimcha ma’lumot beradi. Header'lardan keyin bo‘sh qator, body mavjud bo‘lsa, keyin data keladi.</p>
+<h3>POST: data yuborish va ishlov so‘rash</h3>
+<p>Yangi jihoz qo‘shishda browser'da nom va sonni kiritib «Saqlash» bosiladi. Web server'ga data yuborib ro‘yxatdan o‘tkazish so‘raladi. Buning uchun POST ishlatiladi. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">POST method'i</a></p>
+<p>POST nom va son kabi data'ni request <strong>body</strong>'sida yuboradi. Application data'ga ishlov berib browser'ga response qaytaradi. POST saqlashdan tashqari ko‘plab amallar uchun ishlatiladi.</p>
+<p><img src="../../assets/figures/ch04-fig04-request.png" alt="POST request line'ida method, path, HTTP versiyasi, keyin header'lar, bo‘sh qator va jihoz nomi hamda soni bor body."></p>
+<p><strong>4-4-rasm. HTTP request tuzilishi.</strong> <strong>Request line</strong> method bilan boshlanadi. POST misolida bo‘sh qatordan keyin kiritilgan data keladi. Yuqoridagi GET misoli header'lardan keyingi bo‘sh qator bilan tugaydi. <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-3">RFC 9112 — request line</a></p>
+<p>Browser'da ro‘yxatni ko‘rish va data yuborib saqlash maqsadlari farq qiladi. Public ro‘yxat GET orqali olinadi, Bastion host browser'idagi boshqaruv sahifasi POST orqali yuboradi.</p>
+<h2 id="section-5">4.4 HTTP response natija va data'ni o‘z ichiga oladi</h2>
+<h3>Response'ni curl bilan ko‘rsatish</h3>
+<p><strong>curl</strong> URL orqali data oladigan command. <code>-i</code> response header'larini body bilan birga ko‘rsatadi.</p>
+<p>Web server'dagi <code>/example.txt</code> yo‘li <code>School inventory server</code> matn qatorini qaytaradigan qilib sozlangan deb olaylik. Bastion host terminal'idagi command Web server'ning 80-port'iga request yuboradi.</p>
+<p><strong>Bajarish joyi: Bastion host terminal'i.</strong> Manzil Web server private IP'si. Yo‘l 4-6-rasmda.</p>
+<pre><code class="language-bash">curl -i http://10.20.1.20/example.txt
+</code></pre>
+<p><strong>Command natijasi misoli. Sana va ba’zi boshqa header'lar olib tashlangan.</strong></p>
+<pre><code class="language-text">HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 24
+
+School inventory server
+</code></pre>
+<p>Terminal'da status, header'lar, bo‘sh qator va body ketma-ket chiqadi. Browser sahifa qilib chizgan matnni curl bevosita matn qilib beradi.</p>
+<h3>Response'ning uch qismi</h3>
+<p>Birinchi <code>HTTP/1.1 200 OK</code> — natijani bildiruvchi <strong>status line</strong>. <code>200</code> muvaffaqiyatni bildiruvchi <strong>status code</strong>; <code>OK</code> holat tavsifi.</p>
+<p><code>Content-Type</code> va <code>Content-Length</code> response header'lari. <code>Content-Type: text/plain</code> body oddiy matn ekanini, <code>Content-Length: 24</code> uzunlikni baytlarda bildiradi. Bu body oxirgi newline bilan 24 bayt.</p>
+<p>Header'lardan keyin bo‘sh qator va <strong>body</strong> keladi. Misolda <code>School inventory server</code> — olingan data. Header data turi kabi ma’lumotni, body esa data'ning o‘zini beradi.</p>
+<p><img src="../../assets/figures/ch04-fig05-response.png" alt="HTTP response status line, header va body qismlari izohlariga bog‘langan."></p>
+<p><strong>4-5-rasm. HTTP response tuzilishi.</strong> Chapda olingan data, o‘ngda izoh. Request boshlanishida method, response boshlanishida natija bor. Har ikkala xabarda header'lardan keyin bo‘sh qator va, mavjud bo‘lsa, body keladi.</p>
+<h3>Browser body turiga qarab ko‘rsatadi</h3>
+<p>Browser odatda body matnini ko‘rsatadi. <code>200 OK</code> va <code>Content-Type</code> kabi header'lar sahifada chiqmaydi; browser ulardan data'ga qanday ishlov berishni tanlash uchun foydalanadi.</p>
+<p>HTML sahifasi uchun masalan <code>Content-Type: text/html</code> ishlatiladi. Browser HTML'dan matn va link'larni joylaydi. Rasm yoki CSS ko‘rsatilsa, ularni olish uchun qo‘shimcha request yuborishi mumkin. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">HTTP request va response</a></p>
+<h2 id="section-6">4.5 Status code va aloqa uzilishini ajratish</h2>
+<h3>Response kelgandagi natijani o‘qish</h3>
+<p>HTTP status code Web server'ning request uchun bergan natijasini bildiradi. Quyida kursda uchraydigan misollar.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Ma’nosi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200 OK</code></td>
+<td>Request muvaffaqiyatli. GET natijasi odatda body'da</td>
+</tr>
+<tr>
+<td><code>302 Found</code></td>
+<td>Boshqa URL'ga o‘ting. Manzil Location header'ida</td>
+</tr>
+<tr>
+<td><code>403 Forbidden</code></td>
+<td>Request tushunildi, access rad etildi</td>
+</tr>
+<tr>
+<td><code>404 Not Found</code></td>
+<td>Resurs topilmadi yoki uning mavjudligi yashirildi</td>
+</tr>
+<tr>
+<td><code>500 Internal Server Error</code></td>
+<td>Server xatosi tufayli request yakunlanmadi</td>
+</tr>
+<tr>
+<td><code>502 Bad Gateway</code></td>
+<td>Proxy Web server upstream server yoki application'dan to‘g‘ri response olmadi</td>
+</tr>
+</tbody>
+</table>
+<p>Noto‘g‘ri path uchun 404 kelsa, qaysidir HTTP server request'ni qabul qilib javob bergan. U kutilgan server ekanini URL manzili bilan tekshiring.</p>
+<p>302 bo‘lsa, browser Location URL'ini avtomatik ochishi mumkin. Birinchi response 302 bo‘lsa ham ekranda yangi sahifa chiqadi. Kod va yakuniy sahifani alohida o‘qing. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">HTTP status code'lari</a></p>
+<h3>HTTP response kelmasa</h3>
+<p><strong>Connection refused</strong> — TCP ulanishi qabul qilinmagan. <strong>Timeout</strong> — ulanish yoki response belgilangan vaqtda kelmagan. Bular HTTP status code emas; response yo‘q bo‘lsa 200 yoki 404 ham bo‘lmaydi.</p>
+<p>SG traffic'ni o‘tkazmaganda va Web software request'ga 403 qaytarganda turli narsalar tekshiriladi. 403'ni SG hosil qilmaydi.</p>
+<p>Timeout route muammosi, server o‘chishi yoki kechikishni yakka o‘zi aniqlamaydi. Avval HTTP response kelganini, kelgan bo‘lsa status va body'ni aniqlang.</p>
+<h2 id="section-7">4.6 Browser va curl natijasini solishtirish</h2>
+<h3>Natijani ko‘rsatish usullari</h3>
+<p>4.4-bo‘limda Bastion host'da <code>curl -i</code> bajarilgan. Browser data'dan sahifa chizadi; <code>curl -i</code> status, header va body'ni matn qilib beradi. Chiqishda Web server qaytargan response ko‘rinadi. <a href="https://curl.se/docs/manpage.html#-i">curl'da response header'larini chiqarish</a></p>
+<p><code>curl -i</code> odatda 302'dan keyingi URL'ni avtomatik olmaydi va birinchi response'ni ko‘rsatadi.</p>
+<h3>Bir resursni turli joylardan tekshirish</h3>
+<table>
+<thead>
+<tr>
+<th>Manba</th>
+<th>URL va kirish nuqtasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC browser'i</td>
+<td><code>http://203.0.113.20/example.txt</code> kabi public IP va port 80</td>
+</tr>
+<tr>
+<td>Bastion host browser'i yoki curl</td>
+<td><code>http://10.20.1.20/example.txt</code> bilan Web private IP va port 80</td>
+</tr>
+<tr>
+<td>Web server'ning curl'i</td>
+<td><code>http://127.0.0.1/example.txt</code> shu server port 80'ga</td>
+</tr>
+</tbody>
+</table>
+<p>Jadvaldagi <code>203.0.113.20</code> tushuntirish uchun public IP. Ulanishda EC2'dagi «Public IPv4 address»ni tekshirib, uning qiymatini qo‘ying.</p>
+<p><img src="../../assets/figures/ch04-fig06-internal-http.png" alt="Bir AWS VPC'dagi Bastion host curl'i Web server 10.20.1.20 manzilining 80-port'iga request yuboradi va response oladi."></p>
+<p><strong>4-6-rasm. Bastion host va Web server ichki aloqasi.</strong> Chapdagi Bastion host'da <code>curl</code> bajariladi. Request VPC ichida <code>10.20.1.20</code> ning 80-port'iga yetadi; response shu TCP connection orqali qaytadi.</p>
+<p>PC tekshiruvi internetdan, Bastion host tekshiruvi VPC ichidan access'ni ko‘rsatadi. Web server'dagi mahalliy muvaffaqiyat PC'dan ham yetib borilishini isbotlamaydi.</p>
+<h2 id="section-8">4.7 HTTP ulanishi va encryption</h2>
+<p>Misollarda HTTP request va response'ni <code>http://</code> orqali o‘rganamiz. Muvaffaqiyat sahifa yoki data qaytishini bildiradi. <code>http://</code> aloqasi o‘zi encryption bermaydi.</p>
+<p>Internet Web service'larida <strong>HTTPS</strong> TLS bilan aloqani himoyalaydi. URL <code>https://</code> bilan boshlanadi, port berilmasa odatda 443. Server'da TLS va certificate sozlanadi. HTTP xabarlari va ularni himoyalash mexanizmini alohida tushuning. <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-4.2.2">HTTP va HTTPS</a></p>
+<p>5-bobda Nginx HTTP request'ga fayl qaytarishi va uning sozlamalari ko‘riladi.</p>
+<h2 id="section-9">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p><code>http://203.0.113.20:80/example.txt</code> dagi IP address, port raqami va <code>/example.txt</code> nimani belgilaydi?</p>
+<h3>2-savol</h3>
+<p>HTTP response status, header va body qanday ma’lumot beradi?</p>
+<h3>3-savol</h3>
+<p>404 olganda va timeout sabab response olmaganda qanday xulosalar chiqarish mumkin?</p>
+<h3>4-savol</h3>
+<p><code>curl -i</code> dagi <code>-i</code> nimani ko‘rsatadi?</p>
+<h2 id="section-10">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>IP Web server'ni, 80 uning port'ini, <code>/example.txt</code> so‘ralgan resurs path'ini belgilaydi.</p>
+<h3>2-savol</h3>
+<p>Status natijani, header body turi kabi tavsifni, body matn yoki HTML data'sini beradi. Header va body orasida bo‘sh qator bor.</p>
+<h3>3-savol</h3>
+<p>404'da HTTP request'ga 404 qaytargan tomon mavjud. Timeout qayerda kutish bo‘lganini yoki request HTTP ishloviga yetganini ko‘rsatmaydi.</p>
+<h3>4-savol</h3>
+<p>Body bilan birga response header'larini ko‘rsatadi. Status va Content-Type kabi ma’lumotlar ham o‘qiladi.</p>
+<h2 id="section-11">Manbalar</h2>
+<p>Tekshiruv: 2026-11-24. URL, request, response va body tushuntirish uchun misollar.</p>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293 Transmission Control Protocol</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 HTTP Semantics</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9112.html">RFC 9112 HTTP/1.1</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">MDN HTTP messages</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN HTTP response status codes</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET">MDN GET</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">MDN POST</a></li>
+<li><a href="https://nginx.org/en/docs/http/request_processing.html">Nginx How nginx processes a request</a></li>
+<li><a href="https://curl.se/docs/manpage.html">curl manual</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5737.html">RFC 5737 — hujjatlar uchun IPv4 address'lar</a></li>
+<li><a href="web_textbook_ch03_uz.html">3-bob</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/04-http-requests-and-responses.md">Markdown</a></footer></body></html>

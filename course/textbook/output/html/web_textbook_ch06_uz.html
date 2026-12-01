@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>6-bob. DNS orqali name resolution</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch05_uz.html">← Oldingi bob</a><a href="web_textbook_ch07_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch06_ru.html">Русский</a></nav><main><h1>6-bob. DNS orqali name resolution</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">6.1 Nomdan ulanish IP address'ini topish</a></li><li><a href="#section-3">6.2 DNS server boshqaradigan nomlar</a></li><li><a href="#section-4">6.3 Query yuboruvchi va ma’lumot egasi</a></li><li><a href="#section-5">6.4 Nom ma’lumotlarini record sifatida yozish</a></li><li><a href="#section-6">6.5 Cache va TTL query sonini kamaytiradi</a></li><li><a href="#section-7">6.6 Ichki va tashqi nomlar uchun javob manbalari</a></li><li><a href="#section-8">6.7 Name resolution va keyingi ulanishni tekshirish</a></li><li><a href="#section-9">Bob yakunidagi savollar</a></li><li><a href="#section-10">Bob savollariga javoblar</a></li><li><a href="#section-11">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Oldingi bobda fayl IP address orqali olindi. Bastion host browser'ida <code>http://10.20.1.20/example.txt</code> ni ochish Web server'ga ulaydi. Server ko‘payganda IP'larni eslab qolish va o‘zgarganda foydalanuvchiga aytish qiyin.</p>
+<p><strong>DNS</strong> (Domain Name System) <code>web.lab.test</code> kabi nomdan IP address topishga yordam beradi. Nom kiritishdan HTTP ulanishigacha bo‘lgan jarayonni ko‘ramiz. Kursda jihozlar tizimining ichki DNS'ini quramiz.</p>
+<h2 id="section-2">6.1 Nomdan ulanish IP address'ini topish</h2>
+<h3>Nom inson uchun qulay manzil</h3>
+<p><code>web.lab.test</code> nomini <code>10.20.1.20</code> IP address'iga bog‘laymiz. Odam server'ni nom bilan, kompyuter esa topilgan IP bilan tanlaydi. IP address va boshqa ma’lumotlarni nomdan topish <strong>name resolution</strong> deyiladi.</p>
+<p>DNS IP'lardan tashqari turli ma’lumotlarni saqlaydi. Avval nomga mos IPv4 address'ni topishni ko‘ramiz.</p>
+<h3>Browser'ga nom kiritilgandan keyin</h3>
+<p>Bastion host browser'ida <code>http://web.lab.test/example.txt</code> ni ochamiz. Ichki DNS allaqachon sozlangan deb olaylik. Agar natija hali saqlanmagan bo‘lsa, jarayon quyidagicha.</p>
+<ol>
+<li>
+<p>Browser URL'dan <code>web.lab.test</code> ulanish nomini oladi.</p>
+</li>
+<li>
+<p>Bastion host name resolution mexanizmi sozlangan DNS server'dan web.lab.test IPv4 address'ini so‘raydi.</p>
+</li>
+<li>
+<p>DNS server o‘z ma’lumotidan <code>10.20.1.20</code> ni qaytaradi.</p>
+</li>
+<li>
+<p>Bastion host shu IP orqali Web server 80-port'iga TCP ulanishini boshlaydi.</p>
+</li>
+<li>
+<p>Browser <code>/example.txt</code> uchun HTTP request yuborib HTTP response oladi.</p>
+</li>
+</ol>
+<p><img src="../../assets/figures/ch06-fig01-dns-then-http.png" alt="Bastion host ichki DNS'dan Web server IP'sini oladi, keyin Web server'ga HTTP orqali ulanadi."></p>
+<p><strong>6-1-rasm. Name resolution va sahifa olish.</strong> Yuqoridan o‘qing. Yashil strelkalar DNS query, ko‘klari Web server'ga HTTP request. Sahifani Web server qaytaradi; HTTP DNS server orqali o‘tmaydi.</p>
+<h2 id="section-3">6.2 DNS server boshqaradigan nomlar</h2>
+<p>Endi query'ni qabul qiluvchi DNS server va u boshqaradigan nomlar doirasini ko‘ramiz.</p>
+<h3>Domain name iyerarxiyasi</h3>
+<p><code>web.lab.test</code> kabi nom — <strong>domain name</strong>. Nuqta bilan ajratilgan qism <strong>label</strong>. Iyerarxiyani o‘ngdan o‘qing: <code>test</code> ichida <code>lab.test</code>, uning ichida <code>web.lab.test</code> bor.</p>
+<p>DNS iyerarxiyasi <strong>root</strong>'dan boshlanadi, u <code>.</code> bilan yoziladi. Root'gacha yozilgan to‘liq nom — <strong>FQDN</strong> (Fully Qualified Domain Name). Configuration file'da <code>web.lab.test.</code> kabi oxirgi nuqta nom to‘liq ekanini ko‘rsatadi. Browser URL'ida nuqta odatda yozilmaydi. <a href="https://www.rfc-editor.org/rfc/rfc9499.html">DNS nomlari va FQDN</a></p>
+<p><img src="../../assets/figures/ch06-fig02-names-and-zone.png" alt="Root, test, lab.test va web.lab.test iyerarxiyasi hamda lab.test zone chegarasi."></p>
+<p><strong>6-2-rasm. Nomlar iyerarxiyasi va zone.</strong> DNS server rangli <code>lab.test</code> hududiga javobgar. Ramkalar kompyuter joylashuvi emas, nomlar doirasini bildiradi.</p>
+<p>DNS boshqaradigan nomlar doirasi <strong>zone</strong> deyiladi. <code>lab.test</code> zone'da Web server va boshqa nomlarning IP'lari yoziladi. Iyerarxiyaning qismi boshqa DNS'ga topshirilishi mumkin; <code>lab.test</code> bu yerda bitta zone.</p>
+<h3>Ichki DNS va smartfon DNS server'i</h3>
+<p><strong>Kurs DNS'i faqat jihozlar tizimi ichida ishlatiladi.</strong> VPC ichidagi DNS server <code>lab.test</code> ma’lumotiga ega. Bastion host va Web server unga query yuborishga sozlanadi.</p>
+<p>Tashkilotning ichki network'i — <strong>intranet</strong>. Bizda bu VPC'dagi jihozlar tizimi. <strong>Internet</strong> esa dunyodagi network'larni bog‘laydi. Ichki va public nom ma’lumotlari alohida boshqariladi.</p>
+<p>Smartfon DNS server'ini odatda network'dan avtomatik oladi. Mobil aloqada operator, uy Wi-Fi'ida router yoki provider uni bildiradi. Uy router'i query'ni qabul qilib boshqa DNS'ga uzatishi mumkin. Masalan, SoftBank mobil aloqasi va uy optik tarmog‘ida DNS farq qiladi; optik ulanishda u provider va router sozlamasiga ham bog‘liq. <a href="https://support.apple.com/ja-jp/102766">Router va provider DNS'i</a></p>
+<p>DNS manzilini qurilma yoki browser sozlamasidan o‘zgartirish mumkin. Odatda query «eng yaqin» server'ga emas, sozlangan DNS'ga ketadi. U public nom ma’lumotini topadi. <a href="https://support.google.com/chrome/answer/10468685?hl=ja">Browser DNS sozlamasi</a></p>
+<p>Ichki DNS'ga nom qo‘shish uni public DNS'da avtomatik e’lon qilmaydi.</p>
+<p><img src="../../assets/figures/ch06-fig03-internet-intranet.png" alt="Internetdagi smartfon va public DNS, intranet'dagi Bastion host va ichki DNS chegaraga ajratilgan."></p>
+<p><strong>6-3-rasm. Internet va intranet DNS manbalari.</strong> Chapdagi ko‘k — internet, o‘ngdagi yashil — ichki tizim. Smartfon network belgilagan DNS'ga murojaat qiladi. Bastion host ichki DNS'dan <code>web.lab.test</code> private IP'sini oladi.</p>
+<p>Sozlangan Bastion host browser'i <code>http://web.lab.test/example.txt</code> ni ochadi. Odatiy internetdagi smartfon shu URL uchun Lab Web server IP'sini ololmaydi. Uning DNS'ida yozuv yo‘q, VPC DNS'iga bevosita yo‘l ham yo‘q.</p>
+<p><code>test</code> sinov uchun rezerv. <code>lab.test</code> ni internetda public domain sifatida e’lon qilmaymiz. <a href="https://www.rfc-editor.org/rfc/rfc2606.html">Sinov uchun .test</a></p>
+<table>
+<thead>
+<tr>
+<th>Mezon</th>
+<th>Lab ichki DNS'i</th>
+<th>Public DNS ma’lumoti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom qamrovi</td>
+<td>Jihozlar tizimi ichida</td>
+<td>Internet foydalanuvchilari</td>
+</tr>
+<tr>
+<td>Ma’lumot joyi</td>
+<td>VPC DNS server'idagi lab.test zone</td>
+<td>Domain'ga javobgar public DNS</td>
+</tr>
+<tr>
+<td>Smartfon</td>
+<td>Odatdagi tarmoq va DNS'da ichki nom hal bo‘lmaydi</td>
+<td>Sozlangan DNS orqali public ma’lumot olinadi</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-4">6.3 Query yuboruvchi va ma’lumot egasi</h2>
+<h3>Resolver query'ni bajaradi</h3>
+<p>Browser va application'dan name resolution talabini olib, kerakli query yuboradigan mexanizm — <strong>resolver</strong>. OS bunday talab yuborishi mumkin; boshqa DNS'lardan javob yig‘uvchi DNS server ham resolver vazifasini bajaradi.</p>
+<p>Bastion host browser'i Ubuntu name resolution mexanizmidan manzil so‘raydi. OS sozlangan DNS'ga murojaat qiladi. Nom ishlashi uchun DNS server'da record, Bastion host'da shu DNS sozlamasi kerak.</p>
+<h3>Internet nomlari bir nechta DNS'da taqsimlanadi</h3>
+<p>Barcha internet nomlari bir DNS server'da turmaydi. Iyerarxiya bo‘yicha turli DNS'lar javobgar. Resolver <code>www.example.com</code> ni cache'siz qidirsa, root DNS, <code>.com</code> DNS'i va domain'ga javobgar DNS yo‘llanmalaridan o‘tadi.</p>
+<p>Root DNS barcha Web IP'larni qaytarish o‘rniga keyingi DNS'ni ko‘rsatadi. <code>.com</code> DNS'i <code>example.com</code> server'ini ko‘rsatadi. Resolver shu yo‘l bilan javobni topib so‘rovchiga beradi.</p>
+<p><img src="../../assets/figures/ch06-fig04-public-resolution.png" alt="Resolver root DNS'dan domain'ga javobgar DNS'gacha yo‘llanmalarni kuzatadi."></p>
+<p><strong>6-4-rasm. Public DNS'da ma’lumot taqsimoti.</strong> Chapda resolver, o‘ngda iyerarxiya DNS'lari. Saqlangan yo‘llanma yoki javob bo‘lmagandagi tartib.</p>
+<p>Query'larni yig‘uvchi <strong>recursive resolver</strong> manzillarni o‘zi kuzatishi yoki boshqa resolver'dan yordam so‘rashi mumkin. Ikkinchi holatdagi DNS — <strong>DNS forwarder</strong>. <a href="https://www.rfc-editor.org/rfc/rfc1034.html#section-4.3.1">DNS query ishlovi</a></p>
+<h3>Ichki DNS'da BIND</h3>
+<p>Ubuntu'da <strong>BIND 9</strong> ishlaydi. BIND <code>lab.test</code> uchun o‘z zone ma’lumotidan javob beradi. Boshqa nomlar uchun ruxsat etilgan client query'larini DNS forwarder orqali hal qiladi.</p>
+<p>O‘z zone'i va forwarder ishlatilishi 6.6-bo‘limda batafsil beriladi. <a href="https://bind9.readthedocs.io/en/v9.18.39/chapter1.html">BIND DNS sozlamasi</a></p>
+<h2 id="section-5">6.4 Nom ma’lumotlarini record sifatida yozish</h2>
+<h3>Record turlari</h3>
+<p>DNS'dagi har bir ma’lumot birligi <strong>resource record</strong> yoki <strong>record</strong>. Turi uning mazmunini bildiradi.</p>
+<table>
+<thead>
+<tr>
+<th>Tur</th>
+<th>Ma’lumot</th>
+<th>Lab misoli</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Nomga mos IPv4 address</td>
+<td>web.lab.test uchun 10.20.1.20</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>Zone'ga javobgar DNS server nomi</td>
+<td>lab.test uchun dns.lab.test</td>
+</tr>
+<tr>
+<td>SOA</td>
+<td>Zone boshqaruv ma’lumoti</td>
+<td>Serial va yangilanish oralig‘i</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>Boshqa nomga alias</td>
+<td>Nomni boshqa nomga bog‘lash</td>
+</tr>
+</tbody>
+</table>
+<p>NS record mas’ul DNS server <strong>nomi</strong>ni beradi. IPv4 bilan ulanish uchun uning IP'si, masalan A record'dan, ma’lum bo‘lishi kerak. CNAME bevosita IP bermaydi; ko‘rsatilgan nom uchun keyingi query bajariladi. <a href="https://www.rfc-editor.org/rfc/rfc1035.html#section-3.3">DNS record turlari</a></p>
+<h3>A record qatorini o‘qish</h3>
+<p>Quyida <code>web.lab.test</code> uchun IPv4 ma’lumoti misoli.</p>
+<p><strong>Record misoli; command sifatida bajarilmaydi.</strong></p>
+<pre><code class="language-text">web.lab.test.  300  IN  A  10.20.1.20
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Qism</th>
+<th>Ma’nosi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>web.lab.test.</td>
+<td>Ma’lumot yoziladigan to‘liq nom, oxirgi nuqta bilan</td>
+</tr>
+<tr>
+<td>300</td>
+<td>TTL, odatiy cache'da ishlatish chegarasi, sekundda</td>
+</tr>
+<tr>
+<td>IN</td>
+<td>Internet va ichki DNS'da ishlatiladigan DNS class</td>
+</tr>
+<tr>
+<td>A</td>
+<td>IPv4 address uchun record turi</td>
+</tr>
+<tr>
+<td>10.20.1.20</td>
+<td>Nomning IPv4 address'i</td>
+</tr>
+</tbody>
+</table>
+<h3>Zone file'da bazaviy nom orqali qisqa yozish</h3>
+<p>BIND zone ma’lumotini <strong>zone file</strong>'ga yozadi. Quyida <code>lab.test</code> zone'ini o‘qish misoli.</p>
+<p><strong>Zone file misoli: record'larni o‘qish uchun parcha.</strong></p>
+<pre><code class="language-text">$ORIGIN lab.test.
+$TTL 300
+@ IN SOA dns.lab.test. hostmaster.lab.test. (
+    2026110301 3600 600 604800 300 )
+@   IN NS dns.lab.test.
+dns IN A 10.20.2.10
+web IN A 10.20.1.20
+</code></pre>
+<p><code>$ORIGIN lab.test.</code> fayldagi bazaviy nomni belgilaydi. <code>web</code> kabi nuqtasiz nomga baza qo‘shilib <code>web.lab.test.</code> hosil bo‘ladi. <code>@</code> baza nomi, ya’ni <code>lab.test.</code>. <code>$TTL 300</code> alohida TTL'siz record'lar uchun 300 sekundni belgilaydi. <a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html#example-com-base-zone-file">BIND zone file</a></p>
+<p>SOA'dagi <code>dns.lab.test.</code> asosiy DNS server nomi. <code>hostmaster.lab.test.</code> administrator email'i uchun yozuv; misolda <code>hostmaster@lab.test</code>.</p>
+<p>SOA qavslaridagi birinchi <code>2026110301</code> — zone versiyasini bildiruvchi <strong>serial</strong>, record o‘zgarganda oshiriladi. Keyingi qiymatlar: boshqalarning yangilanish tekshiruvi, xatodan keyin retry, yangilanmasa saqlash muddati va mavjud bo‘lmagan nom kabi salbiy response'larni cache qilish bilan bog‘liq vaqt. Bular zone boshqaruvi uchun sekundlar.</p>
+<p>Serial zone versiyasini, keyingi bo‘limdagi TTL esa data'ni cache'dan ishlatish vaqtini bildiradi. Serial o‘sishi bilan eski cache muddati tugashi alohida jarayonlar.</p>
+<h2 id="section-6">6.5 Cache va TTL query sonini kamaytiradi</h2>
+<h3>DNS server'larning hammasi har safar so‘ralmaydi</h3>
+<p><strong>Cache</strong> ma’lumotni vaqtincha saqlab qayta ishlatadi. OS va resolver oldingi DNS javoblarini saqlashi mumkin. Yaroqli cache query soni va kutish vaqtini kamaytiradi.</p>
+<p>Bastion host <code>web.lab.test</code> IP'sini saqlagan bo‘lsa, keyingi marta ishlatishi mumkin. Har bir sahifa ochilishida ichki DNS'ga yangi query ketishi shart emas.</p>
+<h3>TTL ma’lumotdan foydalanish muddatini belgilaydi</h3>
+<p><strong>TTL</strong> (Time to Live) — DNS ma’lumotini cache'dan ishlatishning maksimal muddati. 300 sekundli TTL odatda olish vaqtidan 300 sekundgacha amal qiladi. 120 sekunddan keyin 180 qoladi va qayta foydalanish TTL'ni 300'ga qaytarmaydi.</p>
+<p><img src="../../assets/figures/ch06-fig05-cache-ttl.png" alt="TTL 300 sekund. 120 sekunddan keyin 180 qoladi. Muddatdan keyingi name resolution yangi query yuboradi."></p>
+<p><strong>6-5-rasm. Cache muddati vaqt o‘tishi bilan kamayadi.</strong> 300 sekundli cache ko‘rsatilgan. Muddat o‘tgach odatda yangi query kerak. Ramkalar server'lar emas, saqlangan ma’lumotdir.</p>
+<p>DNS server'da IP yangilansa ham, eski record cache'da turib qolishi mumkin. Barcha qurilmalar yangilanishni bir vaqtda ko‘rmaydi. <a href="https://www.rfc-editor.org/rfc/rfc2181.html#section-8">DNS TTL va cache</a></p>
+<p>«Nom mavjud emas» response'i ham vaqtincha saqlanishi mumkin. Keyin qo‘shilgan nom eski salbiy cache tugamaguncha ko‘rinmasligi mumkin. <a href="https://www.rfc-editor.org/rfc/rfc2308.html">Salbiy response cache'i</a></p>
+<h2 id="section-7">6.6 Ichki va tashqi nomlar uchun javob manbalari</h2>
+<h3>lab.test ma’lumoti ichki DNS'da</h3>
+<p>DNS server private IP'si <code>10.20.2.10</code>. Bastion host <code>web.lab.test</code> ni so‘rasa, BIND <code>lab.test</code> zone'ini tekshirib, yozilgan IP'ni beradi.</p>
+<p>Zone'da nom va uning ostidagi nomlar bo‘lmasa, BIND <strong>NXDOMAIN</strong> qaytaradi, masalan <code>absent.lab.test</code> uchun. O‘z zone'ida topilmagan nomni tashqi DNS orqali qidirmaydi.</p>
+<h3>Tashqi nomlar DNS forwarder orqali qidiriladi</h3>
+<p><code>aws.amazon.com</code> kabi tashqi nom <code>lab.test</code> zone'ida yo‘q. Cache bo‘lmasa, BIND forwarder'ga query yuboradi. Bu yerda AWS DNS funksiyasi, manzili <code>10.20.0.2</code>.</p>
+<p>AWS DNS — EC2'da quriladigan ichki DNS'dan alohida AWS name resolution service'i. VPC <code>10.20.0.0/16</code> uchun network address'ga 2 qo‘shib <code>10.20.0.2</code> orqali ham ishlatish mumkin. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html">AWS taqdim etgan DNS</a></p>
+<p><img src="../../assets/figures/ch06-fig06-internal-and-forward.png" alt="VPC'da Bastion host, SG, ichki DNS va AWS DNS. Internetda public DNS va Google Web server. Name resolution'dan keyingi HTTPS SG'da bloklanadi."></p>
+<p><strong>6-6-rasm. Nom hal bo‘ladi, tashqi HTTPS SG'da bloklanadi.</strong> ① Bastion host Google nomini ichki DNS'dan so‘raydi. ② Ichki DNS AWS DNS orqali public ma’lumotni topadi. ③ IP Bastion host'ga qaytadi. ④ Browser HTTPS urinishi SG'da to‘xtaydi. Qizil × — blok, uzuq chiziq — yetib bo‘lmaydigan yo‘l, doira — AWS DNS funksiyasi.</p>
+<p><code>forward only</code> tashqi nomni forwarder'ga topshiradi. Forwarder ishlamasa BIND root DNS'dan mustaqil qidirishga o‘tmaydi. Bastion host va Web server <code>10.20.2.10</code> ni ishlatadi, ichki DNS kerak bo‘lsa <code>10.20.0.2</code> ga murojaat qiladi. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-forward">BIND forwarder'lari</a></p>
+<h3>Google nomini topish va sahifasini ochish</h3>
+<p>Yangi tashqi HTTP/HTTPS ulanishlariga ruxsat yo‘q. AWS DNS VPC uchun asosiy resolver service'i va odatiy SG outbound cheklovi uning query'sini bloklay olmaydi. Shuning uchun tashqi saytga chiqish cheklangan bo‘lsa ham tashqi IP topiladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">AWS DNS va SG</a></p>
+<p>Ichki DNS sozlangach, Bastion host RDP browser'iga <code>https://google.com/</code> kiritilgan holatni ko‘ramiz.</p>
+<table>
+<thead>
+<tr>
+<th>Amal</th>
+<th>Aloqa tomoni</th>
+<th>Natija</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>google.com name resolution</td>
+<td>Bastion host → ichki DNS → AWS DNS</td>
+<td>DNS ishlasa IP address olinadi</td>
+</tr>
+<tr>
+<td>Google sahifasini olish</td>
+<td>Bastion host → Google IP'si, port 443</td>
+<td>Tashqi saytga outbound ruxsat yo‘q, odatda timeout</td>
+</tr>
+</tbody>
+</table>
+<p>HTTPS sahifani DNS forwarder orqali olmaydi. Bastion host IP aniqlangach Google'ga TCP bilan bevosita ulanadi. Sahifa ochilmasa ham name resolution muvaffaqiyatli bo‘lishi mumkin.</p>
+<p>PC browser'i Google'ni ochsa boshqa source ishlatiladi. Natija PC network'iga bog‘liq; Lab VPC outbound cheklovi uni belgilamaydi.</p>
+<h2 id="section-8">6.7 Name resolution va keyingi ulanishni tekshirish</h2>
+<h3>DNS response'ni matnda ko‘rish</h3>
+<p><strong>dig</strong> DNS query yuboradi va natijani ko‘rsatadi. Misolda Bastion host'dan aniq DNS server'ga Web server IPv4 address'i so‘raladi.</p>
+<p><strong>Bajarish joyi: Bastion host terminal'i. Avval DNS server'da record yozilgan bo‘lishi kerak.</strong></p>
+<pre><code class="language-bash">dig @10.20.2.10 web.lab.test A
+</code></pre>
+<p><code>@10.20.2.10</code> — DNS server, <code>web.lab.test</code> — nom, <code>A</code> — IPv4 record turi. Command faqat DNS query yuboradi, Web sahifani olmaydi.</p>
+<p><strong>Misol: dig chiqishidagi natijaga tegishli qatorlar.</strong></p>
+<pre><code class="language-text">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 12001
+;; ANSWER SECTION:
+web.lab.test.  300  IN  A  10.20.1.20
+;; SERVER: 10.20.2.10#53(10.20.2.10) (UDP)
+</code></pre>
+<p><code>status: NOERROR</code> — DNS status'i, <code>ANSWER SECTION</code> — javob qismi. <code>web.lab.test.</code> uchun <code>10.20.1.20</code> qaytdi. <code>SERVER</code> qatorida haqiqiy query server'i <code>10.20.2.10</code>. <a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html#dig-dns-lookup-utility">dig orqali DNS query</a></p>
+<p>Odatda DNS query UDP 53'ga ketadi. DNS TCP 53'ni ham ishlatadi, ba’zida oddiy resolution uchun ham. UDP muvaffaqiyati TCP'ning ishlashini tasdiqlamaydi. <a href="https://www.rfc-editor.org/rfc/rfc7766.html">DNS'da TCP</a></p>
+<h3>Nom aniqlangach Web server'ga ulanish</h3>
+<p>DNS <code>10.20.1.20</code> ni qaytarsa, browser shu Web server 80-port'iga ulanadi. DNS to‘g‘ri bo‘lsa ham Web server o‘chiq bo‘lishi, Nginx tinglashi yoki SG ruxsati muammoli bo‘lishi mumkin.</p>
+<p>IP orqali ochilib, nom bilan ochilmasa, name resolution'ni tekshiring. Nom to‘g‘ri IP bersa, keyingi HTTP ulanishini tekshiring.</p>
+<p>Practice va Mission 2 ichki nomlarni DNS'ga yozadi va Bastion host hamda Web server'ni shu DNS'ga sozlaydi. 7-bob server va Ubuntu client sozlamalarini bog‘laydi.</p>
+<h2 id="section-9">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p>Bastion host browser'ida <code>http://web.lab.test/example.txt</code> ni oching. DNS uchun qaysi nom, HTTP uchun qaysi manzil ishlatiladi?</p>
+<h3>2-savol</h3>
+<p>Ichki DNS sozlangach oddiy internetdagi smartfon <code>web.lab.test</code> ni hal qila oladimi? Sababini ayting.</p>
+<h3>3-savol</h3>
+<p><code>web.lab.test. 300 IN A 10.20.1.20</code> record'idagi 300, A va 10.20.1.20 nimani anglatadi?</p>
+<h3>4-savol</h3>
+<p>TTL 300 sekund. 120 sekunddan keyin qayta ishlatsak nechta sekund qoladi? U yana 300 bo‘ladimi?</p>
+<h3>5-savol</h3>
+<p>Ichki DNS'dan mavjud bo‘lmagan <code>absent.lab.test</code> yoki <code>aws.amazon.com</code> so‘ralsa, qidiruv qanday farqlanadi? Birinchi nom ostida ham nom yo‘q deb oling.</p>
+<h3>6-savol</h3>
+<p>Nega Bastion host Google IP'sini olsa ham browser sahifani ocholmaydi?</p>
+<h2 id="section-10">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>DNS'dan <code>web.lab.test</code> so‘raladi. A record <code>10.20.1.20</code> ni qaytaradi. HTTP shu server port 80'ga TCP bilan ulanadi. <code>/example.txt</code> — HTTP request path'i.</p>
+<h3>2-savol</h3>
+<p>Yo‘q. Nom VPC ichki DNS'idagi lab.test zone'ida. Smartfonning DNS tizimi uchun public ro‘yxatdan o‘tkazilmagan.</p>
+<h3>3-savol</h3>
+<p>300 — TTL, ya’ni odatiy cache muddati sekundda. A — IPv4 record turi, 10.20.1.20 — mos IPv4 address.</p>
+<h3>4-savol</h3>
+<p>180 sekund qoladi. Qayta foydalanish TTL'ni 300'ga qaytarmaydi, u olingandan boshlab kamayadi.</p>
+<h3>5-savol</h3>
+<p>absent.lab.test uchun lab.test zone'ida qidiriladi va NXDOMAIN qaytadi; tashqariga uzatilmaydi. aws.amazon.com o‘z zone'idan tashqarida; cache bo‘lmasa DNS forwarder ishlatiladi.</p>
+<h3>6-savol</h3>
+<p>Name resolution va HTTPS alohida. Bastion host SG'sida Google uchun outbound ruxsat yo‘q. IP ma’lum bo‘lsa ham HTTPS bloklanadi va odatda timeout bo‘ladi.</p>
+<h2 id="section-11">Manbalar</h2>
+<p>Tekshiruv: 2026-11-03. AWS DNS, SG va client DNS sozlamalari 2026-11-26 kuni qayta tekshirilgan. Record'lar, zone file va dig natijalari namuna.</p>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1034.html">RFC 1034 Domain Names - Concepts and Facilities</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1035.html">RFC 1035 Domain Names - Implementation and Specification</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9499.html">RFC 9499 DNS Terminology</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2181.html#section-8">RFC 2181 — DNS TTL</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2308.html">RFC 2308 — salbiy response cache'i</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc2606.html">RFC 2606 — sinov domain name'lari</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc7766.html">RFC 7766 — DNS uchun TCP</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html">BIND 9 Configurations and Zone Files</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/chapter1.html">BIND 9 Introduction to DNS and BIND 9</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-forward">BIND 9 forward / forwarders</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html#dig-dns-lookup-utility">BIND 9 dig</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html">AWS Understanding Amazon DNS</a></li>
+<li><a href="https://support.apple.com/ja-jp/102766">Apple — router va DNS sozlamalari</a></li>
+<li><a href="https://support.google.com/chrome/answer/10468685?hl=ja">Chrome — DNS sozlamalari</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">AWS Security group rules</a></li>
+<li><a href="web_textbook_ch05_uz.html">5-bob</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/uz/p2.md">Practice P2</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/06-dns-name-resolution.md">Markdown</a></footer></body></html>
