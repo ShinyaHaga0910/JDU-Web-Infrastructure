@@ -348,7 +348,7 @@ foreach ($language in $languages.Keys) {
     } elseif ($registrationFigures.ContainsKey($i)) {
       "<li><p>$instruction</p>$($registrationFigures[$i])</li>"
     } else {
-      "<li>$instruction</li>"
+      "<li><p>$instruction</p></li>"
     }
   }
   $setupBody = @"
