@@ -314,6 +314,9 @@ foreach ($language in $languages.Keys) {
   $setupClass = if ($ForGitHubPages) { 'markdown markdown-body' } else { 'markdown' }
   $setupSteps = RenderSetupSteps $setupWalkthrough.steps $language
   $promptSteps = RenderSetupSteps $setupWalkthrough.prompt_steps $language
+  $registrationSteps = foreach ($step in $navWords.registration_steps) {
+    '<li>' + (Escape $step) + '</li>'
+  }
   $setupBody = @"
 <div class="reader"><article lang="$language" class="$setupClass">
 <h1>$setupName</h1>
@@ -330,6 +333,10 @@ $($promptSteps -join "`n")
 </ol>
 <p>$(Escape $navWords.setup_finish)</p>
 <p><a href="$(GithubUrl 'README.md' '#学生側のコマンド')">$(Escape $labels.github)</a></p>
+<h2 id="grading-registration">$(Escape $navWords.registration_title)</h2>
+<ol>
+$($registrationSteps -join "`n")
+</ol>
 <nav class="pager"><a rel="next" class="button primary" href="$firstHref">$(Escape $navWords.next)（C1）</a>
 <a class="button" href="$(IndexFile $language)">$(Escape $navWords.contents)</a></nav>
 </article></div>
