@@ -36,7 +36,7 @@
 <p><strong>Amazon EBS</strong> (Elastic Block Store) EC2'ga ulanadigan storage taqdim etadi. EBS'dagi saqlash birligi <strong>volume</strong> deyiladi va EC2 OS'ida disk sifatida ishlatiladi. U PC diski yoki SSD'si vazifasini bajaradi: Ubuntu, software, sozlamalar va ma’lumotlar unda saqlanadi. Storage umumiy atama, EBS esa AWS service nomi. <a href="https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html">AWS'da EBS tavsifi</a></p>
 <p>Masalan, Web server'da Ubuntu EC2 muhitida ishlaydi, Web software request'larni qayta ishlaydi, kerakli fayllar esa EBS'da turadi.</p>
 <h2 id="section-5">1.3 Tizimning yakuniy sxemasi</h2>
-<p><img src="../../assets/figures/fig01-system-overview.png" alt="AWS ichida Internet Gateway, VPC va beshta server. PC'dan gateway'ga Web va boshqaruv uchun alohida ko‘k va yashil strelkalar bor."></p>
+<p><img src="../../assets/figures/fig01-system-overview-uz.svg" alt="AWS ichida Internet Gateway, VPC va beshta server. PC'dan gateway'ga Web va boshqaruv uchun alohida ko‘k va yashil strelkalar bor."></p>
 <p><strong>1-1-rasm. Tizimdagi joylashuv va asosiy yo‘llar.</strong> Ko‘k tutash chiziq foydalanuvchi va DB request'larini, yashil uzuq chiziq boshqaruv ulanishini ko‘rsatadi. Strelkalar request tomonga, response teskari tomonga yuradi. AWS taqdim etadigan Internet Gateway VPC'ga ulanadi va AWS chegarasida ko‘rsatilgan. Name resolution va resurs tarqatish 1.7-jadvalda berilgan.</p>
 <p>Beshta EC2 — alohida kompyuterlar. Terminal oynalari o‘xshash bo‘lsa ham, fayllar va ishlayotgan dasturlar har birida alohida.</p>
 <p><strong>IP address</strong> network'dagi aloqa manzilini bildiradi. <code>10.20</code> bilan boshlanadigan manzillar bu network ichida ishlatiladigan private IPv4 address'lardir. PC'dan Web server yoki Bastion host'ga ulanishda ularning amaldagi public IPv4 address'i ishlatiladi.</p>
@@ -48,7 +48,7 @@
 <p>Bastion host'dan ish muhiti sifatida ham foydalanamiz. Foydalanuvchi PC'sidan Ubuntu desktop'iga remote desktop orqali ulanamiz.</p>
 <p><strong>Remote desktop</strong> boshqa kompyuter ekranini ko‘rsatadi va uni klaviatura hamda sichqoncha bilan boshqarish imkonini beradi. Sizning ekranda AWS'dagi Bastion host desktop'i ochiladi. Aloqa uchun <strong>RDP</strong> (Remote Desktop Protocol) ishlatiladi.</p>
 <p>SSH remote terminal'ga ulab, <strong>CLI</strong> orqali command kiritish imkonini beradi. RDP remote desktop ekrani va tugma yoki ikonkalarga asoslangan <strong>GUI</strong>'ni beradi. Har ikkala usulda ham amallar remote kompyuterda bajariladi.</p>
-<p><img src="../../assets/figures/fig04-ssh-rdp.png" alt="Chapda Bastion host'dan SSH orqali EC2 Web server CLI'si. O‘ngda foydalanuvchi PC'sidan RDP orqali EC2 Bastion host GUI'si."></p>
+<p><img src="../../assets/figures/fig04-ssh-rdp-uz.svg" alt="Chapda Bastion host'dan SSH orqali EC2 Web server CLI'si. O‘ngda foydalanuvchi PC'sidan RDP orqali EC2 Bastion host GUI'si."></p>
 <p><strong>1-2-rasm. SSH va RDP orqali ishlash.</strong> SSH orqali server terminal'larini, RDP orqali Bastion host desktop'ini ishlatamiz. RDP desktop ichida ham terminal ochib command kiritish mumkin.</p>
 <p>Bastion host'dan DNS, Web, DB va package repository server'lari terminal'lariga ulanib ularni sozlaymiz. Shuningdek, Web server'ni ichki DNS nomi orqali ochamiz va application'ning ichki boshqaruv sahifasidan foydalanamiz.</p>
 <p>Bastion host orqali boshqaruv ulanishlari o‘tadi. Oddiy foydalanuvchi jihozlar ro‘yxatini o‘z PC'sidan Web server'ning public kirish nuqtasiga ulanib ko‘radi. Sahifa ko‘rish va administrator sozlamalarini o‘zgartirish yo‘llari alohida.</p>
@@ -77,7 +77,7 @@
 <p>O‘rnatish va yangilashda ichki repository server ishlatiladi. Yangilanishlarga ham shu tekshiruv va tasdiq qo‘llanadi; qaysi versiya qanday tekshiruvdan o‘tib tarqatilgani kuzatiladi. <a href="https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html">APT manbalari va signature tekshiruvi</a>, <a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST'da xavfsiz software ishlab chiqish va olish</a></p>
 <h2 id="section-7">1.5 Web server ichida ishlaydigan software</h2>
 <p>Endi beshta server vazifasini bilgan holda Web server ichini ko‘ramiz. Yakuniy sxemada Nginx va o‘qituvchi bergan application hamkorlik qiladi.</p>
-<p><img src="../../assets/figures/fig02-web-and-app.png" alt="Nginx so‘rovni shu Web server'dagi Gunicorn va Django'ga uzatadi. Application boshqa DB server'dan ma’lumot so‘rab, sahifa qaytaradi."></p>
+<p><img src="../../assets/figures/fig02-web-and-app-uz.svg" alt="Nginx so‘rovni shu Web server'dagi Gunicorn va Django'ga uzatadi. Application boshqa DB server'dan ma’lumot so‘rab, sahifa qaytaradi."></p>
 <p><strong>1-3-rasm. Web server ichki qismlari va DB.</strong> Nginx, Gunicorn va Django EC2 Web server'da, PostgreSQL EC2 DB server'da ishlaydi.</p>
 <p><strong>Nginx</strong> HTTP request'larini qabul qiladi. HTTP — Web request va response almashish qoidasi. Nginx saqlangan faylni qaytarishi yoki request'ni boshqa komponentga uzatib, natijani foydalanuvchiga yetkazishi mumkin. Ikkinchi vazifa <strong>reverse proxy</strong> deyiladi. <a href="https://nginx.org/en/docs/beginners_guide.html">Nginx'ning static file va proxy imkoniyatlari</a></p>
 <p><strong>Gunicorn</strong> — Python Web application'ni ishga tushirib, request'larni unga uzatuvchi server software. U faqat shu Web server ichida ulanish mumkin bo‘lgan port'da Nginx'dan kelgan request'larni kutadi.</p>
@@ -96,7 +96,7 @@
 <p><strong>Port raqami</strong> host'da qaysi aloqa nuqtasiga ulanishni bildiradi. Ochiq Web uchun TCP 80, DB uchun TCP 5432 ishlatiladi. TCP va UDP aloqa protocol'lari; name resolution'da port 53 ikkalasida ham ishlatiladi.</p>
 <p>Route mavjudligi, SG ruxsati va kerakli software manzilda ulanishni tinglashi alohida shartlar. Faqat SG'ni ochish Web yoki DB'ni ishga tushirmaydi. Sozlamalar 2-bobdan boshlab tushuntiriladi.</p>
 <p>DB SG'si Web server'dan TCP 5432'ga, repository SG'si kerakli ichki server'lardan TCP 80'ga ruxsat beradi. VPC ichida ham shu qoidalar qaysi server va funksiyadan foydalanish mumkinligini belgilaydi.</p>
-<p><img src="../../assets/figures/fig05-network-boundaries.png" alt="IGW orqali public Web server, Web server'dan ichki DB'ga ruxsat, private server'lar orasida resurs olish hamda internetdan DB'ga bevosita kirish taqiqi."></p>
+<p><img src="../../assets/figures/fig05-network-boundaries-uz.svg" alt="IGW orqali public Web server, Web server'dan ichki DB'ga ruxsat, private server'lar orasida resurs olish hamda internetdan DB'ga bevosita kirish taqiqi."></p>
 <p><strong>1-4-rasm. VPC, public va private subnet, IGW va SG.</strong> Ko‘k strelkalar kerakli ulanish misollari. Qizil chiziq va × internetdan DB'ga bevosita kirib bo‘lmasligini bildiradi. Ichki aloqa server SG'sida ruxsat berilgan tomon va port orqali yuradi.</p>
 <h2 id="section-9">1.7 Aloqa yo‘llarini maqsadga qarab o‘qish</h2>
 <p>Jadvalda jihozlar tizimi aloqalari maqsad bo‘yicha jamlangan. Har bir qator bitta vazifa uchun. Masalan, ro‘yxatni ko‘rish uchun PC browser'i Web server'ning public IP address'idagi 80-port'ga HTTP orqali ulanadi.</p>
@@ -165,7 +165,7 @@
 <p><strong>Software o‘rnatishda</strong> tegishli server fayllarni package repository server'dan oladi. Masalan, Web server'ga Nginx o‘rnatishda shu aloqa ishlatiladi.</p>
 <h2 id="section-10">1.8 AWS Console orqali server terminal'ini ochish</h2>
 <p><strong>Session Manager</strong> — AWS Systems Manager (SSM) boshqaruv funksiyasi. AWS Console'ga kiring va kerakli EC2 instance'ni tanlang. Ulanish ruxsati bo‘lsa, terminal browser'da ochiladi. SSH terminal'idagi kabi Linux command'lari tanlangan server'da bajariladi. <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">AWS'da Session Manager</a></p>
-<p><img src="../../assets/figures/fig06-session-manager.png" alt="PC browser'idan AWS Console'ga kirish, beshta EC2'dan birini tanlash va browser terminal'ida ssm-user sifatida ishlash."></p>
+<p><img src="../../assets/figures/fig06-session-manager-uz.svg" alt="PC browser'idan AWS Console'ga kirish, beshta EC2'dan birini tanlash va browser terminal'ida ssm-user sifatida ishlash."></p>
 <p><strong>1-5-rasm. AWS Console'dan ochilgan terminal.</strong> Strelkalar foydalanuvchi amallari tartibini ko‘rsatadi. Beshta ulanish manzili — Bastion host, Web, DNS, DB va repository. EC2 oldindan tayyorlangan va foydalanuvchida AWS ulanish ruxsati bo‘lishi kerak.</p>
 <p>Ochilgan terminal'da tanlangan server OS foydalanuvchisi <strong>ssm-user</strong> sifatida ishlaysiz. Server'dagi <strong>SSM Agent</strong> ulanishni ta’minlaydi. <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-getting-started-ssm-user-permissions.html">AWS'da ssm-user</a></p>
 <h3>Bastion host ishlamasa va ulanish huquqlarini boshqarish</h3>
@@ -174,7 +174,7 @@
 <h2 id="section-11">1.9 Practice va Mission 1'da quriladigan service</h2>
 <p>Practice va Mission 1'da 1.3-sxemadan <strong>EC2 Web server'da saqlangan fayllarni HTTP orqali uzatish</strong> qismini quramiz. 1-6-rasm 1-1-rasmdagi Web server va foydalanuvchi PC'sidan unga ulanish yo‘lini ajratib ko‘rsatadi.</p>
 <p>Tayyor EC2 Web server'ga Nginx o‘rnatiladi. Uzatiladigan fayl va o‘qish permission'i tayyorlanadi. Nginx HTTP request'larini qabul qilib, so‘ralgan fayl mazmunini qaytarishi uchun sozlanadi va ishga tushiriladi.</p>
-<p><img src="../../assets/figures/fig03-first-mission.png" alt="EC2 Web server'dagi Nginx HTTP request'ni oladi, saqlangan text file'ni o‘qiydi va qaytaradi."></p>
+<p><img src="../../assets/figures/fig03-first-mission-uz.svg" alt="EC2 Web server'dagi Nginx HTTP request'ni oladi, saqlangan text file'ni o‘qiydi va qaytaradi."></p>
 <p><strong>1-6-rasm. Practice va Mission 1 service'i.</strong> Nginx HTTP request'ni qabul qiladi va EC2 Web server'da saqlangan fayl mazmunini qaytaradi.</p>
 <p>Keyingi bo‘limlarda shu Web service asosiga DNS name resolution va application–DB aloqasini qo‘shamiz.</p>
 <h2 id="section-12">1.10 Xulosa</h2>

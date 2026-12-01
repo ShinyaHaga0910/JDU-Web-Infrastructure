@@ -10,7 +10,7 @@
 </code></pre>
 <p>Browser fayl URL'ini ochganda Web server'ga GET yuboradi. Nginx mos faylni storage'dan o‘qib, data'ni HTTP response body'sida qaytaradi. Browser body'ni ko‘rsatadi.</p>
 <p>Static file serving tayyor fayllarni qaytaradi: matn, HTML, rasm yoki CSS. «Static» saqlangan mazmundan foydalanishni anglatadi. Administrator faylni o‘zgartirsa, keyingi request yangi mazmun oladi.</p>
-<p><img src="../../assets/figures/ch05-fig01-static-flow.png" alt="Bastion host browser'i Nginx'ga GET yuborib, saqlangan fayl mazmunini response'da oladi."></p>
+<p><img src="../../assets/figures/ch05-fig01-static-flow-uz.svg" alt="Bastion host browser'i Nginx'ga GET yuborib, saqlangan fayl mazmunini response'da oladi."></p>
 <p><strong>5-1-rasm. Static file browser'ga qanday yetadi.</strong> Chapda Bastion host browser'i, o‘ngda EC2 Web server. Ko‘k — VPC ichidagi HTTP, yashil — server ichida faylni o‘qish va mazmunni uzatish. Nginx va fayl o‘ngdagi server'da.</p>
 <p>Keyin DB'dan jihoz ma’lumotlarini o‘qib ro‘yxat tuzuvchi application ulanadi. Bu bobda tayyor matnni yetkazishga e’tibor beramiz.</p>
 <h2 id="section-3">5.2 Web server'da Nginx'ni ishlatish</h2>
@@ -50,7 +50,7 @@
 </code></pre>
 <p><strong>server</strong> sayt ulanishlari va ishlovini birlashtiradi. <strong>listen 80</strong> — 80-port'da tinglash. <strong>root</strong> — fayllar uchun asosiy directory. <strong>location</strong> — URL path'iga mos amal block'i.</p>
 <p><code>location /</code> <code>/</code> bilan boshlanadigan path'larni oladi. <code>try_files</code> ichida avval <code>$uri</code> path'iga mos fayl, keyin <code>$uri/</code> orqali directory qidiriladi. Ikkisi ham topilmasa, 404. Masalan <code>/example.txt</code> uchun <code>root</code> bilan birlashgan <code>/var/www/html/example.txt</code> birinchi tekshiriladi. <a href="https://nginx.org/en/docs/http/ngx_http_core_module.html#root">root va fayl joyi</a>, <a href="https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files">try_files</a></p>
-<p><img src="../../assets/figures/ch05-fig02-path-mapping.png" alt="root va request path Web server'dagi fayl joyiga birlashtiriladi."></p>
+<p><img src="../../assets/figures/ch05-fig02-path-mapping-uz.svg" alt="root va request path Web server'dagi fayl joyiga birlashtiriladi."></p>
 <p><strong>5-2-rasm. URL path'idan fayl joyini aniqlash.</strong> <code>root /var/www/html</code> configuration'i <code>/example.txt</code> request path'i bilan bog‘lanadi. Nginx Web server'dagi <code>/var/www/html/example.txt</code> ni o‘qiydi.</p>
 <p>Ishchi directory'da <code>example.txt</code> yaratilgach, uni Nginx qidiradigan <code>/var/www/html/example.txt</code> ga joylang. Shunda path va fayl mos keladi.</p>
 <p>Sozlamadagi <code>root</code> fayl qidirish asosini bildiradi. Linux administrator user'i <code>root</code> boshqa ma’noda ishlatiladi.</p>
@@ -59,7 +59,7 @@
 <p><code>root:root</code> owner <code>root</code> va group <code>root</code> ekanini ko‘rsatadi. <code>0644</code> oxirgi uch raqami — <strong>owner, group va boshqa foydalanuvchilar</strong> permission'i. <code>r</code> = 4, <code>w</code> = 2, <code>x</code> = 1; ruxsat etilgan qiymatlar qo‘shiladi. Owner <code>6</code> huquqi <code>4 + 2</code> bo‘lgani uchun o‘qiydi va yozadi.</p>
 <p><code>www-data</code> owner ham, <code>root</code> group a’zosi ham emas. Oxirgi raqam <code>4</code> qo‘llanadi. <code>4</code> read permission (<code>r</code>), shuning uchun worker mazmunni o‘qiy oladi.</p>
 <p><code>/var/www/html/example.txt</code> ni ochish uchun fayl read permission'idan tashqari <code>/</code>, <code>/var</code>, <code>/var/www</code> va <code>/var/www/html</code> directory'laridan o‘tish (<code>x</code>) kerak. <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux path va permission'lar</a></p>
-<p><img src="../../assets/figures/ch05-fig03-permissions.png" alt="www-data directory'lardan o‘tib uzatiladigan faylni o‘qiydi."></p>
+<p><img src="../../assets/figures/ch05-fig03-permissions-uz.svg" alt="www-data directory'lardan o‘tib uzatiladigan faylni o‘qiydi."></p>
 <p><strong>5-3-rasm. Nginx worker faylni o‘qishi uchun permission'lar.</strong> ① Directory'lardan o‘tish. ② Boshqa foydalanuvchilar uchun ruxsat bilan faylni o‘qish.</p>
 <p>Public faylga read permission bering. Password va private key'larni public directory'ga qo‘ymang. <code>root</code> qamrovida faqat foydalanuvchiga yetkaziladigan fayllar bo‘lsin.</p>
 <h2 id="section-6">5.5 Saqlangan sozlamani Nginx'ga qo‘llash</h2>
@@ -101,7 +101,7 @@ sudo systemctl reload nginx
 </table>
 <h2 id="section-7">5.6 Ulanish manbasi tekshiruv doirasini belgilaydi</h2>
 <p>PC, Bastion host va Web server'ning yo‘llari turlicha. Bir xil <code>/example.txt</code> olinsa ham, tekshiruv qamrovi request manbasiga bog‘liq.</p>
-<p><img src="../../assets/figures/ch05-fig04-observation-points.png" alt="PC'dan public IP, Bastion host'dan private IP, Web server'dan loopback ulanishi alohida ko‘rsatilgan."></p>
+<p><img src="../../assets/figures/ch05-fig04-observation-points-uz.svg" alt="PC'dan public IP, Bastion host'dan private IP, Web server'dan loopback ulanishi alohida ko‘rsatilgan."></p>
 <p><strong>5-4-rasm. Web server'ni uch joydan tekshirish.</strong> Yuqorida PC'dan internet va IGW orqali, o‘rtada VPC ichidagi Bastion host'dan, pastda server ichidagi loopback yo‘li. Har safar HTTP manzili Web server'ning 80-port'i.</p>
 <table>
 <thead>

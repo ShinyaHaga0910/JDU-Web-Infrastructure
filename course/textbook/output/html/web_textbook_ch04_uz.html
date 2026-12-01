@@ -17,7 +17,7 @@
 <p><strong>URL misoli: public IP hujjat uchun namuna.</strong></p>
 <pre><code class="language-text">http://203.0.113.20:80/example.txt
 </code></pre>
-<p><img src="../../assets/figures/ch04-fig01-url.png" alt="URL qismlari: http, Web server public IP'si, port 80 va example.txt path'i."></p>
+<p><img src="../../assets/figures/ch04-fig01-url-uz.svg" alt="URL qismlari: http, Web server public IP'si, port 80 va example.txt path'i."></p>
 <p><strong>4-1-rasm. URL'ning to‘rt qismi.</strong> <code>http</code> — protocol, <code>203.0.113.20</code> — Web server, <code>80</code> — port, <code>/example.txt</code> — resurs path'i. Amalda muhitingizga berilgan public IP'dan foydalaning.</p>
 <h3>IP address va path</h3>
 <p>IP address Web server'ni, <strong>path</strong> undan so‘ralgan resursni belgilaydi. Bir server'da <code>/example.txt</code> orqali namuna matnni, <code>/</code> orqali bosh sahifani so‘rash mumkin.</p>
@@ -35,12 +35,12 @@ http://203.0.113.20/example.txt
 <p>② Web server <strong>SYN＋ACK</strong> bilan request kelganini tasdiqlab, o‘z tomonidagi aloqani boshlaydi.</p>
 <p>③ PC <strong>ACK</strong> bilan server javobini tasdiqlaydi.</p>
 <p>Ikki tomon tartibni boshqarish uchun boshlang‘ich sequence raqamlarini almashadi. Ulanish o‘rnatilgach, browser masalan <code>GET /example.txt HTTP/1.1</code> yuboradi. Keyingi request ham shu TCP ulanishidan foydalanishi mumkin. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5">RFC 9293 — TCP ulanishi</a></p>
-<p><img src="../../assets/figures/ch04-fig02-roundtrip.png" alt="PC va Web server SYN, SYN＋ACK, ACK almashadi, keyin HTTP request va response o'tadi."></p>
+<p><img src="../../assets/figures/ch04-fig02-roundtrip-uz.svg" alt="PC va Web server SYN, SYN＋ACK, ACK almashadi, keyin HTTP request va response o'tadi."></p>
 <p><strong>4-2-rasm. Three-way handshake va HTTP.</strong> Yuqoridan pastga o‘qing: dastlabki uchta strelka TCP ulanishi, oxirgi ikkitasi HTTP xabarlari yo‘nalishi.</p>
 <h3>HTTP xabarini TCP orqali tashish</h3>
 <p>HTTP/1.1 request'ining boshlang‘ich qatori va header'lari TCP'ga bayt oqimi sifatida beriladi. TCP oqimni zarur bo‘lsa bo‘ladi. Uzatiladigan har bir qism <strong>TCP segment</strong> deyiladi.</p>
 <p><strong>TCP header</strong> source va destination port hamda sequence raqamlarini saqlaydi. Keyin <strong>TCP data</strong> keladi va unda HTTP method'lari <code>GET</code> yoki <code>POST</code>, response <code>200 OK</code>, HTTP header va body tashiladi.</p>
-<p><img src="../../assets/figures/ch04-fig03-tcp-data.png" alt="HTTP request'i ikki TCP segment'ga bo‘lingan. Har birida TCP header va HTTP ma’lumotining bir qismi bor."></p>
+<p><img src="../../assets/figures/ch04-fig03-tcp-data-uz.svg" alt="HTTP request'i ikki TCP segment'ga bo‘lingan. Har birida TCP header va HTTP ma’lumotining bir qismi bor."></p>
 <p><strong>4-3-rasm. TCP ichida HTTP.</strong> Misolda HTTP <code>Host:</code> qatori o‘rtadan bo‘lingan. TCP data'ni dasturga tartib bilan yetkazadi. Web server baytlarni boshlang‘ich qator, header va body sifatida o‘qiydi.</p>
 <p>Network'da TCP segment IP packet ichida boradi. Bo‘lishni TCP belgilaydi, shuning uchun bitta HTTP xabari bir nechta segmentga yoyilishi mumkin. <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2">RFC 9293 — TCP</a> · <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-2.1">RFC 9112 — HTTP/1.1 xabar formati</a></p>
 <h2 id="section-4">4.3 Request maqsadini GET va POST orqali bildirish</h2>
@@ -80,7 +80,7 @@ Host: 203.0.113.20
 <h3>POST: data yuborish va ishlov so‘rash</h3>
 <p>Yangi jihoz qo‘shishda browser'da nom va sonni kiritib «Saqlash» bosiladi. Web server'ga data yuborib ro‘yxatdan o‘tkazish so‘raladi. Buning uchun POST ishlatiladi. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">POST method'i</a></p>
 <p>POST nom va son kabi data'ni request <strong>body</strong>'sida yuboradi. Application data'ga ishlov berib browser'ga response qaytaradi. POST saqlashdan tashqari ko‘plab amallar uchun ishlatiladi.</p>
-<p><img src="../../assets/figures/ch04-fig04-request.png" alt="POST request line'ida method, path, HTTP versiyasi, keyin header'lar, bo‘sh qator va jihoz nomi hamda soni bor body."></p>
+<p><img src="../../assets/figures/ch04-fig04-request-uz.svg" alt="POST request line'ida method, path, HTTP versiyasi, keyin header'lar, bo‘sh qator va jihoz nomi hamda soni bor body."></p>
 <p><strong>4-4-rasm. HTTP request tuzilishi.</strong> <strong>Request line</strong> method bilan boshlanadi. POST misolida bo‘sh qatordan keyin kiritilgan data keladi. Yuqoridagi GET misoli header'lardan keyingi bo‘sh qator bilan tugaydi. <a href="https://www.rfc-editor.org/rfc/rfc9112.html#section-3">RFC 9112 — request line</a></p>
 <p>Browser'da ro‘yxatni ko‘rish va data yuborib saqlash maqsadlari farq qiladi. Public ro‘yxat GET orqali olinadi, Bastion host browser'idagi boshqaruv sahifasi POST orqali yuboradi.</p>
 <h2 id="section-5">4.4 HTTP response natija va data'ni o‘z ichiga oladi</h2>
@@ -102,7 +102,7 @@ School inventory server
 <p>Birinchi <code>HTTP/1.1 200 OK</code> — natijani bildiruvchi <strong>status line</strong>. <code>200</code> muvaffaqiyatni bildiruvchi <strong>status code</strong>; <code>OK</code> holat tavsifi.</p>
 <p><code>Content-Type</code> va <code>Content-Length</code> response header'lari. <code>Content-Type: text/plain</code> body oddiy matn ekanini, <code>Content-Length: 24</code> uzunlikni baytlarda bildiradi. Bu body oxirgi newline bilan 24 bayt.</p>
 <p>Header'lardan keyin bo‘sh qator va <strong>body</strong> keladi. Misolda <code>School inventory server</code> — olingan data. Header data turi kabi ma’lumotni, body esa data'ning o‘zini beradi.</p>
-<p><img src="../../assets/figures/ch04-fig05-response.png" alt="HTTP response status line, header va body qismlari izohlariga bog‘langan."></p>
+<p><img src="../../assets/figures/ch04-fig05-response-uz.svg" alt="HTTP response status line, header va body qismlari izohlariga bog‘langan."></p>
 <p><strong>4-5-rasm. HTTP response tuzilishi.</strong> Chapda olingan data, o‘ngda izoh. Request boshlanishida method, response boshlanishida natija bor. Har ikkala xabarda header'lardan keyin bo‘sh qator va, mavjud bo‘lsa, body keladi.</p>
 <h3>Browser body turiga qarab ko‘rsatadi</h3>
 <p>Browser odatda body matnini ko‘rsatadi. <code>200 OK</code> va <code>Content-Type</code> kabi header'lar sahifada chiqmaydi; browser ulardan data'ga qanday ishlov berishni tanlash uchun foydalanadi.</p>
@@ -178,7 +178,7 @@ School inventory server
 </tbody>
 </table>
 <p>Jadvaldagi <code>203.0.113.20</code> tushuntirish uchun public IP. Ulanishda EC2'dagi «Public IPv4 address»ni tekshirib, uning qiymatini qo‘ying.</p>
-<p><img src="../../assets/figures/ch04-fig06-internal-http.png" alt="Bir AWS VPC'dagi Bastion host curl'i Web server 10.20.1.20 manzilining 80-port'iga request yuboradi va response oladi."></p>
+<p><img src="../../assets/figures/ch04-fig06-internal-http-uz.svg" alt="Bir AWS VPC'dagi Bastion host curl'i Web server 10.20.1.20 manzilining 80-port'iga request yuboradi va response oladi."></p>
 <p><strong>4-6-rasm. Bastion host va Web server ichki aloqasi.</strong> Chapdagi Bastion host'da <code>curl</code> bajariladi. Request VPC ichida <code>10.20.1.20</code> ning 80-port'iga yetadi; response shu TCP connection orqali qaytadi.</p>
 <p>PC tekshiruvi internetdan, Bastion host tekshiruvi VPC ichidan access'ni ko‘rsatadi. Web server'dagi mahalliy muvaffaqiyat PC'dan ham yetib borilishini isbotlamaydi.</p>
 <h2 id="section-8">4.7 HTTP ulanishi va encryption</h2>

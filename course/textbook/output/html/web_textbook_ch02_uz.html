@@ -20,7 +20,7 @@
 <p><strong>VPC</strong> (Virtual Private Cloud) AWS ichida ajratilgan network. <strong>Subnet</strong> IP address diapazoniga ajratilgan qism. VPC <code>10.20.0.0/16</code>, public subnet <code>10.20.1.0/24</code>, private subnet <code>10.20.2.0/24</code>.</p>
 <p>Qiya chiziqli yozuv <strong>CIDR (Classless Inter-Domain Routing)</strong> deyiladi. <code>10.20.1.20</code> bitta address, <code>10.20.1.0/24</code> esa diapazon.</p>
 <p>IPv4'da <code>/24</code> dastlabki uchta sonni belgilaydi: public subnet <code>10.20.1.x</code>, private subnet <code>10.20.2.x</code>. <code>x</code> o‘zgaruvchi qism. <code>/16</code> dastlabki ikki sonni belgilaydi: VPC <code>10.20.x.x</code>. Ikkala subnet ham shu VPC diapazonida.</p>
-<p><img src="../../assets/figures/ch02-fig01-subnets.png" alt="VPC 10.20.0.0/16 ichidagi public subnet 10.20.1.0/24 va private subnet 10.20.2.0/24 hamda beshta private IP."></p>
+<p><img src="../../assets/figures/ch02-fig01-subnets-uz.svg" alt="VPC 10.20.0.0/16 ichidagi public subnet 10.20.1.0/24 va private subnet 10.20.2.0/24 hamda beshta private IP."></p>
 <p><strong>2-1-rasm. VPC, subnet'lar va private IP.</strong> VPC diapazoni ikki qismga bo‘linadi va server'lar vazifasiga ko‘ra joylanadi. Public subnet server'larida ham VPC uchun private IP bor.</p>
 <table>
 <thead>
@@ -72,7 +72,7 @@
 <h3>Public IP ishlatiladigan holatlar</h3>
 <p><strong>Public IP</strong> internet tomonidan ulanish uchun ishlatiladi. Public subnet'dagi Web server va Bastion host'ga public IP beramiz. Oddiy sahifa uchun Web server'ning, RDP desktop uchun Bastion host'ning public IP'sini ishlatamiz.</p>
 <p>Web server private IP <code>10.20.1.20</code> ga ham ega. PC public tomondan, Bastion host VPC ichidagi private IP orqali ulanadi. Ikki address ham shu EC2 Web server'ga olib boradi.</p>
-<p><img src="../../assets/figures/ch02-fig02-public-private.png" alt="PC Internet Gateway orqali Web server'ning public IP'siga ulanadi. Bastion host Web server private IP'siga, Web server DB private IP'siga ulanadi."></p>
+<p><img src="../../assets/figures/ch02-fig02-public-private-uz.svg" alt="PC Internet Gateway orqali Web server'ning public IP'siga ulanadi. Bastion host Web server private IP'siga, Web server DB private IP'siga ulanadi."></p>
 <p><strong>2-2-rasm. Bitta Web server'ning ikki IP address'i.</strong> Ko‘k yo‘l PC'dan public IP orqali, yashil yo‘llar esa VPC ichida private IP orqali, jumladan Web–DB ulanishidir. IGW destination'ni public IP'dan private IP'ga o‘giradi. <code>203.0.113.20</code> hujjat uchun namuna; Lab'da haqiqiy public IP ishlatiladi. <a href="https://www.rfc-editor.org/rfc/rfc5737.html">Hujjatlardagi namuna IP address'lar</a></p>
 <h3>Public access doirasi va Internet Gateway</h3>
 <p><strong>Gateway</strong> — turli network'larni bog‘lovchi kirish-chiqish nuqtasi. <strong>Internet Gateway</strong> (IGW) AWS'da VPC'ni internetga bog‘laydi. 2-2-rasmda PC–Web traffic'i AWS'dagi IGW'dan o‘tadi.</p>
@@ -138,10 +138,10 @@
 <h2 id="section-6">2.5 Security Group orqali aloqa tomonlarini cheklash</h2>
 <h3>Kiruvchi va chiquvchi traffic</h3>
 <p><strong>Security Group</strong> (SG) server'ga kiruvchi va undan chiquvchi traffic'ni boshqaradi. SG biriktirilgan EC2'ga qoidalari ta’sir qiladi. Aniqrog‘i SG EC2 network interface'iga biriktiriladi. Lab'da har server uchun uning vazifasiga mos SG bor. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html">EC2 Security Group</a></p>
-<p><img src="../../assets/figures/ch02-fig03-security-groups.png" alt="VPC ichida Web server SG-Web, DB server SG-DB bilan o‘ralgan. Strelka Web server'dan DB'ga ichki traffic'ni ko‘rsatadi."></p>
+<p><img src="../../assets/figures/ch02-fig03-security-groups-uz.svg" alt="VPC ichida Web server SG-Web, DB server SG-DB bilan o‘ralgan. Strelka Web server'dan DB'ga ichki traffic'ni ko‘rsatadi."></p>
 <p><strong>2-3-rasm. EC2 va SG mosligi.</strong> Tashqi to‘q sariq ramka ichidagi EC2'ga qo‘llanadigan SG'ni bildiradi. Web server'ga SG-Web, DB'ga SG-DB biriktiriladi.</p>
 <p>Server'ga kirish shartlari <strong>inbound rule</strong>; chiqish shartlari <strong>outbound rule</strong>. Web server DB'ga ulanishni boshlaganda Web'dan chiqish va DB'ga kirish ruxsatlari zarur.</p>
-<p><img src="../../assets/figures/ch02-fig04-sg-rule-checks.png" alt="Web server'dan DB'ga TCP ulanishi SG-Web outbound va SG-DB inbound qoidalaridan o‘tadi."></p>
+<p><img src="../../assets/figures/ch02-fig04-sg-rule-checks-uz.svg" alt="Web server'dan DB'ga TCP ulanishi SG-Web outbound va SG-DB inbound qoidalaridan o‘tadi."></p>
 <p><strong>2-4-rasm. DB ulanishida SG tekshiruvi.</strong> ① SG-Web DB'ga chiqishga va ② SG-DB Web server'dan kirishga ruxsat beradi. Ikkisida ham TCP destination port 5432 ruxsat etiladi. Keyin DB login'ini PostgreSQL tekshiradi.</p>
 <h3>Ruxsat shartlarini o‘qish</h3>
 <p>Inbound rule'da source, protocol va destination port'ni o‘qing. Quyida kurs service'lari uchun misollar.</p>
@@ -213,7 +213,7 @@
 <p>Nginx request'ni shu Web server ichidagi application'ga uzatadi. Buning uchun <code>127.0.0.1</code> ishlatiladi. Bu dastur turgan host'ning o‘zini ko‘rsatadigan <strong>loopback address</strong>.</p>
 <p>Nginx <code>127.0.0.1:8000</code> ga ulansa, shu Web server'ning 8000-port'iga yo‘naladi. Gunicorn shu port'ni tinglaydi, shuning uchun Nginx application'ga request uzata oladi.</p>
 <p>Bastion host browser'ida <code>127.0.0.1:8000</code> kiritilsa, Bastion host'ning o‘z 8000-port'iga yo‘naladi. Web server application'iga yetib bormaydi. Boshqaruv sahifasi uchun Web server private IP'si va 8080-port ishlatiladi.</p>
-<p><img src="../../assets/figures/ch02-fig05-loopback.png" alt="Web server'da 127.0.0.1:8000 shu server application'iga, Bastion host'da esa Bastion host'ning 8000-port'iga yo‘naltiradi."></p>
+<p><img src="../../assets/figures/ch02-fig05-loopback-uz.svg" alt="Web server'da 127.0.0.1:8000 shu server application'iga, Bastion host'da esa Bastion host'ning 8000-port'iga yo‘naltiradi."></p>
 <p><strong>2-5-rasm. Loopback manzili.</strong> <code>127.0.0.1</code> amal bajarilgan host'ning o‘zini bildiradi. Qizil × Bastion host'da bu address Web server'ga yo‘nalmasligini ko‘rsatadi.</p>
 <h2 id="section-9">2.8 Ulanish uchun zarur shartlarni bog‘lash</h2>
 <p>Web service uchun IP va port tanlanadi, yo‘lda traffic ruxsat etiladi va kerakli software shu address'da tinglaydi. Keyin software request'ni qayta ishlab sahifa yoki ma’lumot qaytaradi.</p>
