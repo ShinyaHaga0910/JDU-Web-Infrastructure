@@ -103,13 +103,19 @@ def chapter_with_pager(page, language, chapter, order, labels):
         raise ValueError(f"Missing chapter navigation: {page}")
     i = order.index(chapter)
     actions = [f"<strong>C{int(chapter[1:])}</strong>"]
+    if not i:
+        setup = page_link(page, f"{language}-setup.html")
+        actions.insert(0, f'<a rel="prev" href="{setup}">{labels["setup"]}</a>')
     for position, relation, word in ((i - 1, "prev", "previous"), (i + 1, "next", "next")):
         if 0 <= position < len(order):
             item = order[position]
             label = f"{labels[word]}（{item[0].upper()}{int(item[1:])}）"
             url = page_link(page, f"{language}-{item}.html")
             action = f'<a rel="{relation}" href="{url}">{label}</a>'
-            actions.insert(0, action) if relation == "prev" else actions.append(action)
+            if relation == "prev":
+                actions.insert(0, action)
+            else:
+                actions.append(action)
     pager = (
         f'<section class="course-navigation"><h2>{labels["neighbours"]}</h2>'
         f'<nav class="pager" aria-label="{labels["neighbours"]}">{"".join(actions)}</nav>'

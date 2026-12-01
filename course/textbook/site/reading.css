@@ -178,6 +178,8 @@ body > .bar a, .markdown-body a {
   border-bottom: 1px solid var(--soft-line);
 }
 .course-plan .unit h2 { font-size: 1.5em; }
+.course-setup { margin: 0 0 1rem; }
+.sidebar .sidebar-home + .sidebar-home { display: block; }
 
 .layout { max-width: 96rem; }
 .reader .markdown-body {
