@@ -3,7 +3,7 @@
   "grading_guide_url": "https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/README.md#採点ページのurlを確認する",
   "ja": {
     "setup": "初回環境構築",
-    "setup_intro": "AWS Academyで学生用Learner Labを開始し、米国東部（バージニア北部、us-east-1）のCloudShellを開きます。教師から受け取った共通登録コードを用意し、次のコマンドを実行します。",
+    "setup_intro": "AWSコンソールで米国東部（バージニア北部、us-east-1）を選択し、CloudShellを開きます。教師から受け取った共通登録コードを用意して、次のコマンドを実行します。",
     "setup_finish": "表示言語を選び、共通登録コードを入力して、踏み台への接続に使うパスワードを決めます。完了の表示が出たらC1から読み進めます。",
     "neighbours": "前後の教材",
     "previous": "前のページ",
@@ -14,7 +14,7 @@
   },
   "uz": {
     "setup": "Muhitni dastlabki sozlash",
-    "setup_intro": "AWS Academy’da talaba Learner Lab’ini ishga tushiring va us-east-1 mintaqasida CloudShell’ni oching. O‘qituvchi bergan ro‘yxatdan o‘tish kodini tayyorlab, quyidagi buyruqni bajaring.",
+    "setup_intro": "AWS konsolida US East (N. Virginia), us-east-1 mintaqasini tanlang va CloudShell’ni oching. O‘qituvchi bergan ro‘yxatdan o‘tish kodini tayyorlab, quyidagi buyruqni bajaring.",
     "setup_finish": "Tilni tanlang, ro‘yxatdan o‘tish kodini kiriting va bastion host’ga ulanish parolini belgilang. Sozlash tugagach, C1 dan boshlang.",
     "neighbours": "Oldingi va keyingi materiallar",
     "previous": "Oldingi sahifa",
@@ -25,7 +25,7 @@
   },
   "ru": {
     "setup": "Первоначальная настройка среды",
-    "setup_intro": "Запустите студенческий Learner Lab в AWS Academy и откройте CloudShell в регионе us-east-1. Подготовьте код регистрации, который выдал преподаватель, и выполните следующую команду.",
+    "setup_intro": "В консоли AWS выберите регион US East (N. Virginia), us-east-1, и откройте CloudShell. Подготовьте выданный преподавателем код регистрации и выполните следующую команду.",
     "setup_finish": "Выберите язык, введите код регистрации и задайте пароль для подключения к серверу-посреднику. После завершения настройки начните с C1.",
     "neighbours": "Предыдущий и следующий материалы",
     "previous": "Предыдущая страница",
