@@ -164,7 +164,6 @@ body > .bar a, .markdown-body a {
   margin: 0 0 16px;
 }
 .course-navigation .button { text-decoration: none; }
-.course-navigation .button.primary { color: white; }
 .course-navigation a[rel="next"] { margin-inline-start: auto; }
 .course-plan {
   width: min(var(--reading-width), calc(100% - 2rem));

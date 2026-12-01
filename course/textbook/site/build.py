@@ -102,7 +102,7 @@ def chapter_with_pager(page, language, chapter, order, labels):
     if replaced != 1:
         raise ValueError(f"Missing chapter navigation: {page}")
     i = order.index(chapter)
-    actions = [f"<strong>C{int(chapter[1:])}</strong>"]
+    actions = []
     if not i:
         setup = page_link(page, f"{language}-setup.html")
         actions.insert(0, f'<a rel="prev" href="{setup}">{labels["setup"]}</a>')
