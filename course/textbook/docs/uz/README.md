@@ -1,6 +1,6 @@
 # Web infrastructure darsligi
 
-Ushbu nashr 1–9-boblarni o‘z ichiga oladi. IT atamalarining inglizcha shakllari saqlangan. Rasm izohlari tarjima qilingan. Rasmlarning o‘zi yaponcha nashrdan olingan.
+Ushbu nashr 1–9-boblarni o‘z ichiga oladi. IT atamalarining inglizcha shakllari saqlangan. Chizmalar va rasm izohlari o‘zbek tilida berilgan.
 
 - [IT atamalari lug‘ati](../../localization/terminology.md)
 - [Practice](../../../labs/docs/uz/practice.md) · [Mission](../../../labs/docs/uz/missions.md)
