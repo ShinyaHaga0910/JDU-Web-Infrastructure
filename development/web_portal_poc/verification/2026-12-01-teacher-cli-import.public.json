@@ -14,6 +14,22 @@
     "mock_new_teacher_registration_and_idempotent_repeat": true
   },
   "related_tests_passed": 20,
+  "teacher_fresh_process_also_passed_on_linux": true,
+  "student_audit": {
+    "fresh_linux_process_checks": 4,
+    "existing_classroom_regressions": 27,
+    "total_passed": 31,
+    "skipped": 0,
+    "paths_checked": [
+      "Actual CLI downloads and imports of four helpers, including resume dependencies",
+      "Actual generated checker ZIP entry point and deferred observer dependencies",
+      "Seven EC2 helper files emitted by the SSM placement code",
+      "Student portal linking-code helper downloads"
+    ],
+    "same_import_error_reproduced": false,
+    "production_student_logic_changed": false,
+    "live_AWS_build_performed": false
+  },
   "ci_regression_added": true,
   "aws_mutations": false,
   "student_and_teacher_credentials_changed": false,

@@ -25,12 +25,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+      - name: Install Python test dependencies
+        run: python -m pip install -r development/web_portal_poc/pairing-test-requirements.txt
       - name: Test scoring and compatibility
         working-directory: development/01_roles/cyber_security/tools/web_lab_assessment
         run: python -B -m unittest -q test_assessment test_http_roots
       - name: Test classroom setup
         working-directory: development/01_roles/cyber_security/tools/web_lab_bootstrap
-        run: python -B -m unittest -q test_classroom test_classroom_checker
+        run: python -B -m unittest -q test_classroom test_classroom_checker test_classroom_imports
       - name: Test classroom database password policy
         working-directory: development/01_roles/cyber_security/tools/web_lab_assessment
         run: sudo python3 -B -m unittest -q test_db_password_policy
@@ -39,7 +41,6 @@ jobs:
         env:
           AWS_DEFAULT_REGION: us-east-1
         run: |
-          python -m pip install -r pairing-test-requirements.txt
           python -B -m unittest -q test_grade_reader test_teacher_progress test_portal_submission test_browser_checks test_assessment_observation test_curriculum_retirement test_google_test_access test_deploy_classroom_portal
       - name: Install portal dependencies and test
         working-directory: development/web_portal_poc/web
