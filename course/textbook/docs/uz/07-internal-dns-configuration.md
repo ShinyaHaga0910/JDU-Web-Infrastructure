@@ -1,5 +1,9 @@
 # 7-bob. Ichki DNS sozlamasi va tekshiruvi
 
+<!-- jdu:top:start -->
+[日本語](../ja/07-internal-dns-configuration.md) · **O‘zbekcha** · [Русский](../ru/07-internal-dns-configuration.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Name resolution uchun javob beruvchi DNS va undan foydalanuvchi tomon sozlanadi. Jihozlar tizimida nomlar DNS server'da ro‘yxatga olinadi va Bastion host hamda Web server'dan ishlatiladi.
@@ -354,6 +358,16 @@ Yo‘q. dig query yuboradi. @ faqat shu query uchun, OS sozlamasi o‘zgarmaydi.
 ### 3-savol
 
 Yo‘q, aloqa yo‘q bo‘lishi ham mumkin. Odatiy query ishlashi va AXFR aniq rad etilishini birga tekshiring.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（C6）](06-dns-name-resolution.md) · **C7** · [Keyingi sahifa（P2）](../../../labs/docs/uz/p2.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

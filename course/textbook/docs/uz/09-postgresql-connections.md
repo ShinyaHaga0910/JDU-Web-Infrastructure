@@ -1,5 +1,9 @@
 # 9-bob. DB security sozlamalari
 
+<!-- jdu:top:start -->
+[日本語](../ja/09-postgresql-connections.md) · **O‘zbekcha** · [Русский](../ru/09-postgresql-connections.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Jihozlar application'i Web server'dan DB'ga ulanadi va o‘qish, qo‘shish yoki o‘zgartirish SQL'ini yuboradi. Kim ulanishi va qaysi data uchun qaysi amalni bajarishi mumkinligini belgilash kerak.
@@ -296,6 +300,16 @@ Owner bo‘lish shart emas. DB CONNECT, schema USAGE va table SELECT kabi privil
 ### 6-savol
 
 Keyingi qatorlar sinalmaydi. Authentication o'tgach amallar role privilege'lariga bog‘liq. UPDATE ruxsatisiz table yangilanmaydi.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（C8）](08-databases-and-sql.md) · **C9** · [Keyingi sahifa（P3）](../../../labs/docs/uz/p3.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

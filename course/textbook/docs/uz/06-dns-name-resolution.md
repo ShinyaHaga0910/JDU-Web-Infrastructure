@@ -1,5 +1,9 @@
 # 6-bob. DNS orqali name resolution
 
+<!-- jdu:top:start -->
+[日本語](../ja/06-dns-name-resolution.md) · **O‘zbekcha** · [Русский](../ru/06-dns-name-resolution.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Oldingi bobda fayl IP address orqali olindi. Bastion host browser'ida `http://10.20.1.20/example.txt` ni ochish Web server'ga ulaydi. Server ko‘payganda IP'larni eslab qolish va o‘zgarganda foydalanuvchiga aytish qiyin.
@@ -298,6 +302,16 @@ absent.lab.test uchun lab.test zone'ida qidiriladi va NXDOMAIN qaytadi; tashqari
 ### 6-savol
 
 Name resolution va HTTPS alohida. Bastion host SG'sida Google uchun outbound ruxsat yo‘q. IP ma’lum bo‘lsa ham HTTPS bloklanadi va odatda timeout bo‘ladi.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（M1）](../../../labs/docs/uz/m1.md) · **C6** · [Keyingi sahifa（C7）](07-internal-dns-configuration.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

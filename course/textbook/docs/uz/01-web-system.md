@@ -1,5 +1,9 @@
 # 1-bob. Web system tarkibi
 
+<!-- jdu:top:start -->
+[日本語](../ja/01-web-system.md) · **O‘zbekcha** · [Русский](../ru/01-web-system.md)
+<!-- jdu:top:end -->
+
 ## Bu kursda quriladigan tizim
 
 Kursda **maktab jihozlarini boshqarish tizimi**ni quramiz. U kompyuter, monitor va router kabi jihozlarning nomi, soni hamda joylashuvini saqlaydi. Foydalanuvchi ro‘yxatni web browser'da ko‘radi, mas’ul xodim esa boshqaruv sahifasidan jihozlarni qo‘shadi yoki o‘zgartiradi.
@@ -273,6 +277,16 @@ U boshqa server'larni boshqarish uchun oraliq server. Boshqaruv kirishlarini bir
 ### 4-savol
 
 Server'ga software o‘rnatish va yangilashda ishlatiladi. Tashqi manbadan zararli dastur tushish xavfini kamaytirish uchun manba, signature va hash tekshiriladi; tashkilot tekshiruvi va tasdig‘idan o‘tgan resurslar ichki server'da saqlanib tarqatiladi.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+**C1** · [Keyingi sahifa（C2）](02-network-paths.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

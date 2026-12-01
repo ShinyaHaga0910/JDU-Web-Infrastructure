@@ -1,5 +1,9 @@
 # 2-bob. AWS network'i va ulanish yo‘llari
 
+<!-- jdu:top:start -->
+[日本語](../ja/02-network-paths.md) · **O‘zbekcha** · [Русский](../ru/02-network-paths.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 1-bobdagi beshta server bir-biri bilan qanday ulanadi? Foydalanuvchi PC'si public Web server'ga, undagi application ichki DB'ga ulanadi. Hatto bitta Web server'da ham foydalanuvchi sahifasi va boshqaruv sahifasi uchun kirish nuqtalari boshqa-boshqa.
@@ -227,6 +231,16 @@ Bu qoida Bastion host'ga ruxsat bermaydi; u faqat Web server'ga tegishli. Bir VP
 ### 4-savol
 
 Bastion host'ning o‘z 8000-port'iga. Web server boshqaruvi uchun uning private IP'si va 8080-port kerak.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（C1）](01-web-system.md) · **C2** · [Keyingi sahifa（C3）](03-connecting-and-working.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

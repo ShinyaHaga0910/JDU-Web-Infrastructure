@@ -1,5 +1,9 @@
 # 3-bob. Server'ga ulanish va ish joyini aniqlash
 
+<!-- jdu:top:start -->
+[日本語](../ja/03-connecting-and-working.md) · **O‘zbekcha** · [Русский](../ru/03-connecting-and-working.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Maktab jihozlari tizimida Web sahifa sozlamalari Web server'da, ma’lumot saqlash sozlamalari DB server'da bajariladi. Ikkalasi AWS'da, siz ularga o‘z PC'ingizdan ulanasiz.
@@ -186,6 +190,16 @@ O‘z DB server'ingiz instance ID'si. CloudShell'da SSM boshlanadi, keyin comman
 ### 4-savol
 
 Jihoz soni uchun Bastion host browser'idan Web 8080 boshqaruv sahifasiga kirib application'ga login qiling. Software sozlamalari uchun SSM yoki Bastion host'dan SSH orqali Web server OS'iga ulaning.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（C2）](02-network-paths.md) · **C3** · [Keyingi sahifa（P0）](../../../labs/docs/uz/p0.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 
