@@ -125,7 +125,7 @@ function RenderMarkdown($entry, [string]$language) {
     $path = [uri]::UnescapeDataString($target.AbsolutePath.TrimStart('/'))
     $suffix = $target.Query + $target.Fragment
     if ($link.IsImage) {
-      if ($path -notmatch '^course/(textbook|labs)/assets/.+\.(png|jpe?g|gif|webp)$' -or
+      if ($path -notmatch '^course/(textbook|labs)/assets/.+\.(png|jpe?g|gif|webp|svg)$' -or
           !$sourceFiles.ContainsKey($path)) { throw "Unsupported image $path in $($entry.source)." }
       $assetId = 'assets/' + ($path -replace '^course/(textbook|labs)/assets/', '$1/')
       $assets[$assetId] = $path
