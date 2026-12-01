@@ -36,7 +36,11 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     assert.ok(setupIndex >= 0 && setupIndex < index.indexOf('<section class="unit">'));
     assert.deepEqual([...setup.matchAll(/<img src="assets\/labs\/setup\/([^"]+)"/g)].map((match) => match[1]), setupScreens);
     assert.equal((setup.match(/<rect .*?vector-effect="non-scaling-stroke"/g) ?? []).length, setupScreens.length);
-    assert.equal((setup.match(/class="sidebar-marker" aria-hidden="true">▶/g) ?? []).length, 2);
+    const sidebar = setup.match(/<nav class="sidebar"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    assert.match(sidebar, /<a class="sidebar-home" href="[^"]+">1． /);
+    assert.match(sidebar, /<a class="sidebar-home" href="[^"]+" aria-current="page">2． /);
+    assert.deepEqual([...sidebar.matchAll(/<summary>(\d+)． /g)].map((match) => Number(match[1])),
+      units.map((_, index) => index + 3));
     assert.ok(setup.indexOf('09-open-cloudshell.png') < setup.indexOf('setup-classroom.sh'));
     assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
     assert.ok(setup.includes('href="' + lang + '-c01.html"'));
