@@ -281,7 +281,7 @@ Server'ga software o‘rnatish va yangilashda ishlatiladi. Tashqi manbadan zarar
 <!-- jdu:bottom:start -->
 ## Oldingi va keyingi materiallar
 
-**C1** · [Keyingi sahifa（C2）](02-network-paths.md) →
+← [Muhitni dastlabki sozlash](../../../../README.md#学生側のコマンド) · **C1** · [Keyingi sahifa（C2）](02-network-paths.md) →
 
 ## Mundarijaga qaytish
 

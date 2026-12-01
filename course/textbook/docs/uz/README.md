@@ -7,6 +7,8 @@ Ushbu nashr 1–9-boblarni o‘z ichiga oladi. IT atamalarining inglizcha shakll
 
 ## O‘quv rejasi
 
+[Muhitni dastlabki sozlash](../../../../README.md#学生側のコマンド)
+
 1. **Tizim va ulanish**  
    [C1](01-web-system.md) → [C2](02-network-paths.md) → [C3](03-connecting-and-working.md) → [P0](../../../labs/docs/uz/p0.md) → [M0](../../../labs/docs/uz/m0.md)
 2. **HTTP va statik fayllar**  
