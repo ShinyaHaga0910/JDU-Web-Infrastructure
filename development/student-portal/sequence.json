@@ -1,0 +1,8 @@
+[
+  {"titles":{"ja":"全体像と接続","uz":"Tizim va ulanish","ru":"Система и подключение"},"items":["c01","c02","c03","p0","m0"]},
+  {"titles":{"ja":"HTTPと静的ファイル","uz":"HTTP va statik fayllar","ru":"HTTP и статические файлы"},"items":["c04","c05","p1","m1"]},
+  {"titles":{"ja":"DNSと名前解決","uz":"DNS va nomlarni aniqlash","ru":"DNS и разрешение имён"},"items":["c06","c07","p2","m2"]},
+  {"titles":{"ja":"PostgreSQLの接続と認証","uz":"PostgreSQL: ulanish va autentifikatsiya","ru":"PostgreSQL: подключение и аутентификация"},"items":["c08","c09","p3","m3"]},
+  {"titles":{"ja":"アプリの配置と最小権限","uz":"Ilovani joylashtirish va minimal huquqlar","ru":"Развёртывание приложения и минимальные права"},"items":["c10","c11","p4","c12","p5","m4","m5"]},
+  {"titles":{"ja":"運用と障害対応","uz":"Tizimni yuritish va nosozliklarni bartaraf etish","ru":"Эксплуатация и восстановление"},"items":["c13"]}
+]
