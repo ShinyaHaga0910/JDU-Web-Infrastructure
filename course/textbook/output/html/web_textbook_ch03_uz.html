@@ -54,7 +54,7 @@
 <p>Windows'da «Remote Desktop Connection»ni ochib, Bastion host'ning joriy public IP'sini kiriting. RDP foydalanuvchisi <code>labuser</code>. Dastlabki sozlashda berilgan shaxsiy password'ni ishlating. Bu Windows login account'idan alohida.</p>
 <p>RDP oynasida web browser ikonkasini bosib jihozlar ro‘yxatini ochsangiz, browser Bastion host Ubuntu'sida ishga tushadi. Bastion host Web server'dan sahifani so‘raydi va browser'da ko‘rsatadi. PC'ingizda esa shu desktop va browser tasvirini ko‘rasiz.</p>
 <p>«Terminal» ikonkasi dastlab Bastion host command oynasini ochadi. Unda Bastion host sozlamalari ko‘rinadi. Web server sozlamalarini tekshirish uchun terminal'dan Web server'ga SSH ulanishini oching. Bu keyingi qadam 3.3-bo‘limda tushuntiriladi.</p>
-<p><img src="../../assets/figures/ch03-fig02-rdp-desktop-example-uz.svg" alt="Microsoft misolida Windows RDP oynasi ichida Linux Xfce desktop'i va ikonkalari."></p>
+<p><img src="../../assets/figures/ch03-fig02-rdp-desktop-example.png" alt="Microsoft misolida Windows RDP oynasi ichida Linux Xfce desktop'i va ikonkalari."></p>
 <p><strong>3-2-rasm. Windows'dan Linux'ga RDP ulanishi misoli.</strong> Tashqi title bar Windows RDP oynasiniki, ichida Linux desktop'i. Lab'da ham Xfce ishlatiladi, lekin fon, ikonka va ulanish address'i farq qiladi. Manba: Microsoft Learn «<a href="https://learn.microsoft.com/en-us/azure/virtual-machines/linux/use-remote-desktop">Use xrdp with Linux</a>», © Microsoft, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Rasm o‘zgartirilmagan.</p>
 <h2 id="section-4">3.3 Bastion host'dan SSH orqali server'ni boshqarish</h2>
 <p>Web service yoki DB sozlamalari uchun tegishli server'ga ulaning. Bastion host yo‘lida RDP desktop ichida terminal oching va undan maqsad server'ga SSH boshlang.</p>
@@ -71,7 +71,7 @@
 <p>AWS har EC2'ga <code>i-</code> bilan boshlanadigan <strong>instance ID</strong> beradi. SSM orqali boshqariladigan server shu ID bilan tanlanadi.</p>
 <p>AWS Management Console'da Lab yaratilgan Region'ni tanlang (kursda <code>us-east-1</code>, Shimoliy Virjiniya). <strong>EC2 → Instances</strong> bo‘limini oching. «Instance state» ustunida «Running» bo‘lgan server'lar ishlayapti.</p>
 <p>«Name» ustunidan server'ni toping, o‘sha qatordagi «Instance ID» ustunidan ID'ni <code>i-</code> bilan birga to‘liq nusxalang. Web server nomi <code>-web</code> bilan tugaydi. ID link'i ochilsa, tafsilotlarda ham shu qiymat ko‘rsatiladi.</p>
-<p><img src="../../assets/figures/ch03-fig04-ec2-instance-id-highlighted-uz.svg" alt="EC2 ro‘yxatida «Instances» va «Instance ID» ustuni to‘q sariq ramkada, beshta server Running holatida."></p>
+<p><img src="../../assets/figures/ch03-fig04-ec2-instance-id-example.png" alt="EC2 ro‘yxatida «Instances» va «Instance ID» ustuni to‘q sariq ramkada, beshta server Running holatida."></p>
 <p><strong>3-4-rasm. EC2 instance ro‘yxati.</strong> Lab ekrani misoli. Chap ramkada ochiladigan «Instances», jadvaldagi ramkada ID ustuni. O‘z Lab muhitingizdagi ID'ni ishlating. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html">AWS tekshirish yo‘riqnomasi</a></p>
 <h3>Nusxalangan instance ID bilan ulanish</h3>
 <p>CloudShell'ni Lab Region'ida oching. EC2 panelidan olingan ID'ni quyidagi command'da <code>--target</code> dan keyin qo‘ying.</p>
