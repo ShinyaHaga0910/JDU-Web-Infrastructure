@@ -12,7 +12,8 @@ const languages = ['ja', 'uz', 'ru'];
 const setupScreens = [
   '01-course-invitation.png', '02-student-login.png', '03-canvas-login.png', '04-course-200077.png',
   '05-modules.png', '06-launch-learner-lab.png', '07-start-lab.png', '08-open-aws-console.png',
-  '09-open-cloudshell.png',
+  '09-open-cloudshell.png', '10-select-setup-language.png', '11-paste-enrollment-code.png',
+  '12-choose-bastion-password.png',
 ];
 const read = (name) => fs.readFileSync(new URL(name, site), 'utf8');
 
@@ -41,7 +42,9 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     assert.match(sidebar, /<a class="sidebar-home" href="[^"]+" aria-current="page">2． /);
     assert.deepEqual([...sidebar.matchAll(/<summary>(\d+)． /g)].map((match) => Number(match[1])),
       units.map((_, index) => index + 3));
-    assert.ok(setup.indexOf('09-open-cloudshell.png') < setup.indexOf('setup-classroom.sh'));
+    const commandIndex = setup.indexOf('setup-classroom.sh');
+    assert.ok(setup.indexOf('09-open-cloudshell.png') < commandIndex);
+    assert.ok(commandIndex < setup.indexOf('10-select-setup-language.png'));
     assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
     assert.ok(setup.includes('href="' + lang + '-c01.html"'));
     assert.equal((index.match(/<section class="unit">/g) ?? []).length, 8);
