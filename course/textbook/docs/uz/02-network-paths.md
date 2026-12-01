@@ -32,7 +32,7 @@ Qiya chiziqli yozuv **CIDR (Classless Inter-Domain Routing)** deyiladi. `10.20.1
 
 IPv4'da `/24` dastlabki uchta sonni belgilaydi: public subnet `10.20.1.x`, private subnet `10.20.2.x`. `x` o‘zgaruvchi qism. `/16` dastlabki ikki sonni belgilaydi: VPC `10.20.x.x`. Ikkala subnet ham shu VPC diapazonida.
 
-![VPC 10.20.0.0/16 ichidagi public subnet 10.20.1.0/24 va private subnet 10.20.2.0/24 hamda beshta private IP.](../../assets/figures/ch02-fig01-subnets.png)
+![VPC 10.20.0.0/16 ichidagi public subnet 10.20.1.0/24 va private subnet 10.20.2.0/24 hamda beshta private IP.](../../assets/figures/ch02-fig01-subnets-uz.svg)
 
 **2-1-rasm. VPC, subnet'lar va private IP.** VPC diapazoni ikki qismga bo‘linadi va server'lar vazifasiga ko‘ra joylanadi. Public subnet server'larida ham VPC uchun private IP bor.
 
@@ -60,7 +60,7 @@ Private IP internetdagi qurilmadan bevosita ishlaydigan manzil emas. Mobil netwo
 
 Web server private IP `10.20.1.20` ga ham ega. PC public tomondan, Bastion host VPC ichidagi private IP orqali ulanadi. Ikki address ham shu EC2 Web server'ga olib boradi.
 
-![PC Internet Gateway orqali Web server'ning public IP'siga ulanadi. Bastion host Web server private IP'siga, Web server DB private IP'siga ulanadi.](../../assets/figures/ch02-fig02-public-private.png)
+![PC Internet Gateway orqali Web server'ning public IP'siga ulanadi. Bastion host Web server private IP'siga, Web server DB private IP'siga ulanadi.](../../assets/figures/ch02-fig02-public-private-uz.svg)
 
 **2-2-rasm. Bitta Web server'ning ikki IP address'i.** Ko‘k yo‘l PC'dan public IP orqali, yashil yo‘llar esa VPC ichida private IP orqali, jumladan Web–DB ulanishidir. IGW destination'ni public IP'dan private IP'ga o‘giradi. `203.0.113.20` hujjat uchun namuna; Lab'da haqiqiy public IP ishlatiladi. [Hujjatlardagi namuna IP address'lar](https://www.rfc-editor.org/rfc/rfc5737.html)
 
@@ -110,13 +110,13 @@ Port bilan birga IP address ham muhim. Faqat shu host ichida ishlatiladigan `127
 
 **Security Group** (SG) server'ga kiruvchi va undan chiquvchi traffic'ni boshqaradi. SG biriktirilgan EC2'ga qoidalari ta’sir qiladi. Aniqrog‘i SG EC2 network interface'iga biriktiriladi. Lab'da har server uchun uning vazifasiga mos SG bor. [EC2 Security Group](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html)
 
-![VPC ichida Web server SG-Web, DB server SG-DB bilan o‘ralgan. Strelka Web server'dan DB'ga ichki traffic'ni ko‘rsatadi.](../../assets/figures/ch02-fig03-security-groups.png)
+![VPC ichida Web server SG-Web, DB server SG-DB bilan o‘ralgan. Strelka Web server'dan DB'ga ichki traffic'ni ko‘rsatadi.](../../assets/figures/ch02-fig03-security-groups-uz.svg)
 
 **2-3-rasm. EC2 va SG mosligi.** Tashqi to‘q sariq ramka ichidagi EC2'ga qo‘llanadigan SG'ni bildiradi. Web server'ga SG-Web, DB'ga SG-DB biriktiriladi.
 
 Server'ga kirish shartlari **inbound rule**; chiqish shartlari **outbound rule**. Web server DB'ga ulanishni boshlaganda Web'dan chiqish va DB'ga kirish ruxsatlari zarur.
 
-![Web server'dan DB'ga TCP ulanishi SG-Web outbound va SG-DB inbound qoidalaridan o‘tadi.](../../assets/figures/ch02-fig04-sg-rule-checks.png)
+![Web server'dan DB'ga TCP ulanishi SG-Web outbound va SG-DB inbound qoidalaridan o‘tadi.](../../assets/figures/ch02-fig04-sg-rule-checks-uz.svg)
 
 **2-4-rasm. DB ulanishida SG tekshiruvi.** ① SG-Web DB'ga chiqishga va ② SG-DB Web server'dan kirishga ruxsat beradi. Ikkisida ham TCP destination port 5432 ruxsat etiladi. Keyin DB login'ini PostgreSQL tekshiradi.
 
@@ -178,7 +178,7 @@ Nginx `127.0.0.1:8000` ga ulansa, shu Web server'ning 8000-port'iga yo‘naladi.
 
 Bastion host browser'ida `127.0.0.1:8000` kiritilsa, Bastion host'ning o‘z 8000-port'iga yo‘naladi. Web server application'iga yetib bormaydi. Boshqaruv sahifasi uchun Web server private IP'si va 8080-port ishlatiladi.
 
-![Web server'da 127.0.0.1:8000 shu server application'iga, Bastion host'da esa Bastion host'ning 8000-port'iga yo‘naltiradi.](../../assets/figures/ch02-fig05-loopback.png)
+![Web server'da 127.0.0.1:8000 shu server application'iga, Bastion host'da esa Bastion host'ning 8000-port'iga yo‘naltiradi.](../../assets/figures/ch02-fig05-loopback-uz.svg)
 
 **2-5-rasm. Loopback manzili.** `127.0.0.1` amal bajarilgan host'ning o‘zini bildiradi. Qizil × Bastion host'da bu address Web server'ga yo‘nalmasligini ko‘rsatadi.
 

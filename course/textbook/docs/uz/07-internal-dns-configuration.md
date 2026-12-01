@@ -195,7 +195,7 @@ Bastion host va Web server default DNS'ini o‘zgartirishdan oldin server o‘z 
 
 Bu bo‘limda DNS server'da ishlaymiz. 7.2–7.3 sozlamalarini tekshiring, named'ni restart qiling va server o‘zidan javobni tekshiring.
 
-![DNS server'da fayllar tekshiriladi, named restart qilinadi va terminal'dan dig 127.0.0.1 ga query yuboradi.](../../assets/figures/ch07-fig01-server-check.png)
+![DNS server'da fayllar tekshiriladi, named restart qilinadi va terminal'dan dig 127.0.0.1 ga query yuboradi.](../../assets/figures/ch07-fig01-server-check-uz.svg)
 
 **7-1-rasm. Sozlamani qo‘llab o‘ziga query yuborish.** ① Fayllarni tekshiring. ② named'ni restart qiling. ③ Shu server terminal'idan query yuboring. ④ Yozilgan Web server IP'si qaytishini tekshiring. Ko‘k — yuklash, yashil — DNS query va response.
 
@@ -238,7 +238,7 @@ Mahalliy response boshqa server'larga access borligini ko‘rsatmaydi. 7.6 da co
 
 Mahalliy javobdan keyin Bastion host va Web server terminal'larida ichki DNS `10.20.2.10` ni aniq ko‘rsating. OS default DNS'i bu bosqichda o‘zgarmaydi.
 
-![Bastion host va Web server dig orqali 10.20.2.10 ga so‘rov yuboradi va 10.20.1.20 ni tekshiradi.](../../assets/figures/ch07-fig02-client-check.png)
+![Bastion host va Web server dig orqali 10.20.2.10 ga so‘rov yuboradi va 10.20.1.20 ni tekshiradi.](../../assets/figures/ch07-fig02-client-check-uz.svg)
 
 **7-2-rasm. Ikki source server'dan bevosita DNS query.** Chapdagi ikkala terminal'da `dig` ning `@10.20.2.10` parametri orqali o‘ngdagi DNS'ga murojaat qiling. Nom va IP javobini UDP hamda TCP'da tekshiring. Odatiy OS DNS o‘zgarmaydi.
 
@@ -278,7 +278,7 @@ Browser'da URL bilan DNS IP'si har gal kiritilmaydi. Browser OS resolution'idan 
 
 Ubuntu'da **Netplan** network konfiguratsiyasini boshqaradi, **systemd-resolved** name resolution service'ini ishlatadi. Bastion host va Web server'da upstream DNS sifatida `10.20.2.10` ni belgilang. Ikki client OS'i sozlanadi, BIND fayllari emas.
 
-![Bastion host va Web server Netplan fayliga DNS 10.20.2.10 yozadi va OS'ga qo‘llaydi.](../../assets/figures/ch07-fig03-resolver.png)
+![Bastion host va Web server Netplan fayliga DNS 10.20.2.10 yozadi va OS'ga qo‘llaydi.](../../assets/figures/ch07-fig03-resolver-uz.svg)
 
 **7-3-rasm. Har bir OS uchun DNS sozlash.** ① Netplan fayliga DNS IP'sini yozing. ② Shu OS'ga qo‘llang. ③ Amaldagi DNS `10.20.2.10` ekanini tekshiring. Ikkala server'da bajaring.
 
@@ -315,7 +315,7 @@ getent hosts ma’lumotini ham o‘qiydi, shuning uchun natija ichki DNS ishlati
 
 Bastion host browser'ida IP va nom orqali bir faylni oching, masalan `http://10.20.1.20/example.txt` va `http://guide.lab.test/example.txt`. Nomli URL avval resolution bajaradi, keyin shu Web server'ga ulanadi.
 
-![Bastion host browser'i guide.lab.test nomini ichki DNS orqali hal qilib, 10.20.1.20 ga HTTP bilan ulanadi.](../../assets/figures/ch07-fig04-browser-fqdn.png)
+![Bastion host browser'i guide.lab.test nomini ichki DNS orqali hal qilib, 10.20.1.20 ga HTTP bilan ulanadi.](../../assets/figures/ch07-fig04-browser-fqdn-uz.svg)
 
 **7-4-rasm. Bastion host browser'idan FQDN orqali ulanish.** URL'dagi `guide.lab.test` — FQDN. ① OS nomni ichki DNS'dan so‘raydi. ② `10.20.1.20` IP keladi. ③ Browser port 80'ga HTTP request yuboradi. ④ Response oladi. Yashil — resolution, ko‘k — Web aloqasi.
 

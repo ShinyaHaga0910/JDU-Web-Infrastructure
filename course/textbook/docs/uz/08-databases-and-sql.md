@@ -34,7 +34,7 @@ Web application odatda PostgreSQL'ga **DB connection library** (driver) orqali S
 
 Jihozlar application'i ham driver ishlatadi va har sahifa uchun psql ishga tushirmaydi. Lab'da psql o‘zingiz SQL kiritib ulanish va natijani tekshirishingiz uchun. Amalda ham boshqaruv va SQL file bajarishda ishlatiladi.
 
-![Web server'dagi psql va application driver'i DB server PostgreSQL'iga SQL yuboradi va natija oladi.](../../assets/figures/ch08-fig01-clients.png)
+![Web server'dagi psql va application driver'i DB server PostgreSQL'iga SQL yuboradi va natija oladi.](../../assets/figures/ch08-fig01-clients-uz.svg)
 
 **8-1-rasm. psql va application orqali DB yo‘llari.** psql hamda application Web server'da, SQL bo‘yicha o‘qish va o‘zgartirishni PostgreSQL DB server'da bajaradi. Pastda keyin joylanadigan application yo‘li.
 
@@ -62,13 +62,13 @@ Column'ga **data type** beriladi: nomga string, songa integer, ko‘rinishga Boo
 
 Integer -1'ni ham qabul qiladi. `NOT NULL` sonni majburiy, `CHECK (quantity >= 0)` 0 yoki undan katta qiladi. DBMS kiritilmagan yoki manfiy qiymatni rad etadi. Type qiymat turini, constraint ruxsat etilgan qiymatni belgilaydi.
 
-![id 1 mavjud. Takror id, manfiy son va kiritilmagan sonni primary key, CHECK va NOT NULL rad etadi.](../../assets/figures/ch08-fig02-constraints.png)
+![id 1 mavjud. Takror id, manfiy son va kiritilmagan sonni primary key, CHECK va NOT NULL rad etadi.](../../assets/figures/ch08-fig02-constraints-uz.svg)
 
 **8-2-rasm. DBMS qiymatni constraint bilan tekshiradi.** Uchta mustaqil o‘zgarish misoli. Bildirishnomalar × belgisidagi rad sababini ko‘rsatadi. Saqlangan row noto‘g‘ri holatga o‘tmaydi.
 
 **Foreign key** boshqa table key'iga murojaat qiladi. Saqlash joylari alohida table'da bo‘lsa, jihoz row'i joy id'sini ko‘rsatadi va mavjud bo‘lmagan joyga bog‘lanmaydi.
 
-![Joylar id 1 va 2. location_id 1 bog‘lanadi, mavjud bo‘lmagan 9 foreign key tufayli rad etiladi.](../../assets/figures/ch08-fig03-foreign-key.png)
+![Joylar id 1 va 2. location_id 1 bog‘lanadi, mavjud bo‘lmagan 9 foreign key tufayli rad etiladi.](../../assets/figures/ch08-fig03-foreign-key-uz.svg)
 
 **8-3-rasm. Boshqa table'dagi joyga bog‘lash.** Jihoz table'iga `location_id` qo‘shilgan. Joy nomini har row'da yozish o‘rniga id saqlanadi. Joy 9 ro‘yxatda bo‘lmasa, DBMS bog‘lashni rad etadi.
 
@@ -154,7 +154,7 @@ COMMIT;
 
 Xato yoki bekor qilishda `COMMIT` o‘rniga `ROLLBACK` bajaring. Transaction table o‘zgarishlari bekor bo‘ladi. A kamaygan bo‘lsa ham A 1000 va B 500 tiklanadi. Commit'dan oldin connection uzilsa, uning uncommitted o‘zgarishlari rollback qilinadi. [Transaction boshlash, commit va rollback](https://www.postgresql.org/docs/16/tutorial-transactions.html)
 
-![Ikki update bir transaction'da. Muvaffaqiyatda COMMIT, ikkinchi SQL xatosida ROLLBACK.](../../assets/figures/ch08-fig04-transaction.png)
+![Ikki update bir transaction'da. Muvaffaqiyatda COMMIT, ikkinchi SQL xatosida ROLLBACK.](../../assets/figures/ch08-fig04-transaction-uz.svg)
 
 **8-4-rasm. Transfer update'larini birga commit yoki rollback qilish.** O‘ngda ikkinchi SQL xatosi; ROLLBACK oldingi A kamayishini ham bekor qiladi. Ramkadagi SQL bir connection'da bajariladi.
 
@@ -233,7 +233,7 @@ COMMIT;
 
 A commit qilgach lock ochiladi va B o‘qiydi. Default isolation level'da u yangi 300 ni oladi. B 700 yechmaydi va update'siz `ROLLBACK` bilan tugaydi.
 
-![Ikki connection bitta hisob row'ini update uchun o‘qiydi. Ikkinchisi commit'ni kutib, balans 300 ni oladi.](../../assets/figures/ch08-fig05-row-lock.png)
+![Ikki connection bitta hisob row'ini update uchun o‘qiydi. Ikkinchisi commit'ni kutib, balans 300 ni oladi.](../../assets/figures/ch08-fig05-row-lock-uz.svg)
 
 **8-5-rasm. Lock qarorda ishlatiladigan balansni ham muvofiqlashtiradi.** Chap va o‘ngda bir Web server'dagi ikki DB connection. A avval lock olgan. Vaqt yuqoridan pastga, B A commit'idan keyin davom etadi.
 

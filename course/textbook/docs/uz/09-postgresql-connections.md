@@ -16,7 +16,7 @@ PostgreSQL bir yoki bir nechta **database**'ni boshqaradi. Practice uchun `jdu_c
 
 **Schema** DB ichida table nomlarini tartiblovchi bo‘lim. Masalan, `public` schema'sida jihozlar `catalog_item` table'i bo‘lishi mumkin. Har table'da C8 dagi row va column'larda data yoziladi. [DB, schema va table](https://www.postgresql.org/docs/16/ddl-schemas.html)
 
-![Ubuntu'dagi PostgreSQL Practice va Mission DB'larini boshqaradi. Har bir public schema'da jihoz table'i va boshqaruv amallari yozuvi bor.](../../assets/figures/ch09-fig01-objects.png)
+![Ubuntu'dagi PostgreSQL Practice va Mission DB'larini boshqaradi. Har bir public schema'da jihoz table'i va boshqaruv amallari yozuvi bor.](../../assets/figures/ch09-fig01-objects-uz.svg)
 
 **9-1-rasm. DB server, PostgreSQL, DB, schema va table.** Table'lar tayyorlangach, asosiy ikki table ko‘rsatilgan. `public.catalog_item` — public schema'dagi catalog_item table'i. public bo‘lim nomi. Network access 9.4 dan boshlab.
 
@@ -52,7 +52,7 @@ OS foydalanuvchisi fayl va process'lar uchun amal huquqlarini belgilaydi. DB ser
 | `catalog_practice_app` | Practice DB'siga ulanadigan application role'i |
 | `catalog_app` | Mission DB'siga ulanadigan application role'i |
 
-![OS foydalanuvchilari va DB role'lar alohida. PostgreSQL process'i OS postgres huquqlari bilan ishlaydi.](../../assets/figures/ch09-fig02-identities.png)
+![OS foydalanuvchilari va DB role'lar alohida. PostgreSQL process'i OS postgres huquqlari bilan ishlaydi.](../../assets/figures/ch09-fig02-identities-uz.svg)
 
 **9-2-rasm. OS foydalanuvchilari va DB role'lar qayerda boshqariladi.** OS postgres va DB postgres bir nomli alohida identifikatorlar. Birinchisi OS fayl va process, ikkinchisi PostgreSQL privilege'i uchun.
 
@@ -93,7 +93,7 @@ Application uchun server manzili, DB nomi, role va password sozlanadi. PostgreSQ
 
 Application process'ining OS foydalanuvchisi boshqa. Web server'da u `catalog` sifatida ishlaydi, DB'ga application role'i bilan ulanadi. DB server ulanishda client OS foydalanuvchisiga o‘tmaydi.
 
-![catalog OS foydalanuvchisi application'ni ishlatadi. U catalog_practice_app role'ida ulanadi. PostgreSQL privilege'ni tekshiradi. catalog_practice_setup table owner'i.](../../assets/figures/ch09-fig03-owner-privileges.png)
+![catalog OS foydalanuvchisi application'ni ishlatadi. U catalog_practice_app role'ida ulanadi. PostgreSQL privilege'ni tekshiradi. catalog_practice_setup table owner'i.](../../assets/figures/ch09-fig03-owner-privileges-uz.svg)
 
 **9-3-rasm. Application process'i, DB role va table owner.** SQL privilege'i DB ulanish role'i bo‘yicha tekshiriladi. Table owner bo‘lish va uni o‘qishga ruxsat olish alohida.
 
@@ -125,7 +125,7 @@ Nom orqali Web server ichki DNS'dan DB IP'si `10.20.2.20` ni oladi. Practice nom
 
 Aloqa bir necha joyda nazorat qilinadi. 9-4-rasmdagi ①–④ ga qarang.
 
-![Web–DB sxemasida AWS SG, PostgreSQL tinglashi, HBA authentication va DB/schema/table privilege tekshiruvlari strelka bilan ko‘rsatilgan.](../../assets/figures/ch09-fig04-security.png)
+![Web–DB sxemasida AWS SG, PostgreSQL tinglashi, HBA authentication va DB/schema/table privilege tekshiruvlari strelka bilan ko‘rsatilgan.](../../assets/figures/ch09-fig04-security-uz.svg)
 
 **9-4-rasm. Security tekshiruvlari joyi.** Strelkalar nazorat qilinadigan chegara yoki obyektni ko‘rsatadi. ① AWS'da, ②–④ DB server PostgreSQL'ida.
 

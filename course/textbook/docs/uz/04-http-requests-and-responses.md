@@ -26,7 +26,7 @@ PC'dan Web server public IP'si orqali namuna faylni so‘raydigan URL'ni ko‘ra
 http://203.0.113.20:80/example.txt
 ```
 
-![URL qismlari: http, Web server public IP'si, port 80 va example.txt path'i.](../../assets/figures/ch04-fig01-url.png)
+![URL qismlari: http, Web server public IP'si, port 80 va example.txt path'i.](../../assets/figures/ch04-fig01-url-uz.svg)
 
 **4-1-rasm. URL'ning to‘rt qismi.** `http` — protocol, `203.0.113.20` — Web server, `80` — port, `/example.txt` — resurs path'i. Amalda muhitingizga berilgan public IP'dan foydalaning.
 
@@ -61,7 +61,7 @@ PC browser'ida HTTP URL birinchi marta ochilganda server'ning TCP 80-port'iga ul
 
 Ikki tomon tartibni boshqarish uchun boshlang‘ich sequence raqamlarini almashadi. Ulanish o‘rnatilgach, browser masalan `GET /example.txt HTTP/1.1` yuboradi. Keyingi request ham shu TCP ulanishidan foydalanishi mumkin. [RFC 9293 — TCP ulanishi](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5)
 
-![PC va Web server SYN, SYN＋ACK, ACK almashadi, keyin HTTP request va response o'tadi.](../../assets/figures/ch04-fig02-roundtrip.png)
+![PC va Web server SYN, SYN＋ACK, ACK almashadi, keyin HTTP request va response o'tadi.](../../assets/figures/ch04-fig02-roundtrip-uz.svg)
 
 **4-2-rasm. Three-way handshake va HTTP.** Yuqoridan pastga o‘qing: dastlabki uchta strelka TCP ulanishi, oxirgi ikkitasi HTTP xabarlari yo‘nalishi.
 
@@ -71,7 +71,7 @@ HTTP/1.1 request'ining boshlang‘ich qatori va header'lari TCP'ga bayt oqimi si
 
 **TCP header** source va destination port hamda sequence raqamlarini saqlaydi. Keyin **TCP data** keladi va unda HTTP method'lari `GET` yoki `POST`, response `200 OK`, HTTP header va body tashiladi.
 
-![HTTP request'i ikki TCP segment'ga bo‘lingan. Har birida TCP header va HTTP ma’lumotining bir qismi bor.](../../assets/figures/ch04-fig03-tcp-data.png)
+![HTTP request'i ikki TCP segment'ga bo‘lingan. Har birida TCP header va HTTP ma’lumotining bir qismi bor.](../../assets/figures/ch04-fig03-tcp-data-uz.svg)
 
 **4-3-rasm. TCP ichida HTTP.** Misolda HTTP `Host:` qatori o‘rtadan bo‘lingan. TCP data'ni dasturga tartib bilan yetkazadi. Web server baytlarni boshlang‘ich qator, header va body sifatida o‘qiydi.
 
@@ -113,7 +113,7 @@ Yangi jihoz qo‘shishda browser'da nom va sonni kiritib «Saqlash» bosiladi. W
 
 POST nom va son kabi data'ni request **body**'sida yuboradi. Application data'ga ishlov berib browser'ga response qaytaradi. POST saqlashdan tashqari ko‘plab amallar uchun ishlatiladi.
 
-![POST request line'ida method, path, HTTP versiyasi, keyin header'lar, bo‘sh qator va jihoz nomi hamda soni bor body.](../../assets/figures/ch04-fig04-request.png)
+![POST request line'ida method, path, HTTP versiyasi, keyin header'lar, bo‘sh qator va jihoz nomi hamda soni bor body.](../../assets/figures/ch04-fig04-request-uz.svg)
 
 **4-4-rasm. HTTP request tuzilishi.** **Request line** method bilan boshlanadi. POST misolida bo‘sh qatordan keyin kiritilgan data keladi. Yuqoridagi GET misoli header'lardan keyingi bo‘sh qator bilan tugaydi. [RFC 9112 — request line](https://www.rfc-editor.org/rfc/rfc9112.html#section-3)
 
@@ -153,7 +153,7 @@ Birinchi `HTTP/1.1 200 OK` — natijani bildiruvchi **status line**. `200` muvaf
 
 Header'lardan keyin bo‘sh qator va **body** keladi. Misolda `School inventory server` — olingan data. Header data turi kabi ma’lumotni, body esa data'ning o‘zini beradi.
 
-![HTTP response status line, header va body qismlari izohlariga bog‘langan.](../../assets/figures/ch04-fig05-response.png)
+![HTTP response status line, header va body qismlari izohlariga bog‘langan.](../../assets/figures/ch04-fig05-response-uz.svg)
 
 **4-5-rasm. HTTP response tuzilishi.** Chapda olingan data, o‘ngda izoh. Request boshlanishida method, response boshlanishida natija bor. Har ikkala xabarda header'lardan keyin bo‘sh qator va, mavjud bo‘lsa, body keladi.
 
@@ -208,7 +208,7 @@ Timeout route muammosi, server o‘chishi yoki kechikishni yakka o‘zi aniqlama
 
 Jadvaldagi `203.0.113.20` tushuntirish uchun public IP. Ulanishda EC2'dagi «Public IPv4 address»ni tekshirib, uning qiymatini qo‘ying.
 
-![Bir AWS VPC'dagi Bastion host curl'i Web server 10.20.1.20 manzilining 80-port'iga request yuboradi va response oladi.](../../assets/figures/ch04-fig06-internal-http.png)
+![Bir AWS VPC'dagi Bastion host curl'i Web server 10.20.1.20 manzilining 80-port'iga request yuboradi va response oladi.](../../assets/figures/ch04-fig06-internal-http-uz.svg)
 
 **4-6-rasm. Bastion host va Web server ichki aloqasi.** Chapdagi Bastion host'da `curl` bajariladi. Request VPC ichida `10.20.1.20` ning 80-port'iga yetadi; response shu TCP connection orqali qaytadi.
 
