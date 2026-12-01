@@ -27,7 +27,7 @@ ATTRIBUTIONS = (
     f"{TEXTBOOK}/assets/third-party/MicrosoftDocs-CC-BY-4.0.txt",
 )
 PUBLIC_RESOURCES = re.compile(
-    rf"{TEXTBOOK}/(?:assets/figures/[a-zA-Z0-9_-]+\.png|"
+    rf"{TEXTBOOK}/(?:assets/figures/[a-zA-Z0-9_-]+\.(?:png|svg)|"
     r"docs/(?:uz|ru)/[a-zA-Z0-9_-]+\.md)"
 )
 
