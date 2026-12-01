@@ -342,7 +342,10 @@ foreach ($language in $languages.Keys) {
   }
   $registrationSteps = for ($i = 0; $i -lt $navWords.registration_steps.Count; $i++) {
     $instruction = Escape $navWords.registration_steps[$i]
-    if ($registrationFigures.ContainsKey($i)) {
+    if ($i -eq 0 -and $navigation.grading_url) {
+      $gradingHome = Escape ([uri]::new([uri]$navigation.grading_url, '/').AbsoluteUri)
+      "<li><p>$instruction</p><p><a class=""button primary"" href=""$gradingHome"">$(Escape $navWords.registration_open)</a></p></li>"
+    } elseif ($registrationFigures.ContainsKey($i)) {
       "<li><p>$instruction</p>$($registrationFigures[$i])</li>"
     } else {
       "<li>$instruction</li>"

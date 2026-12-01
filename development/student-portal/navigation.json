@@ -1,5 +1,5 @@
 {
-  "grading_url": null,
+  "grading_url": "https://1zk66b8vjsj0tv34.928.lambda-web.us-east-1.on.aws/checks",
   "grading_guide_url": "https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/README.md#採点ページのurlを確認する",
   "ja": {
     "setup": "初回環境構築",
@@ -17,7 +17,8 @@
       "「初回登録」画面に表示された「CloudShellで実行するコマンド」をコピーし、初回セットアップを行った自分の学生用Learner LabのCloudShellで実行します。複数の演習環境が表示された場合は、今回使うものを選びます。",
       "CloudShellで「この連携コードを採点ページに貼り付けてください」と表示されたら、そのすぐ下の jdu-link1. で始まる行を、先頭から最後までコピーします。元の初回登録ページに戻り、「連携コード」欄に貼り付けて「連携する」を押します。発行から10分を過ぎた場合は、その画面のコマンドを再実行して新しいコードを取得します。",
       "「連携する」を押したあと、下のように「課題の確認」画面に合計点と課題一覧が表示されれば、初回登録は完了です。ログイン後にこの画面が直接表示された場合は登録済みです。C1に進みます。"
-    ]
+    ],
+    "registration_open": "採点サイトを開く"
   },
   "uz": {
     "setup": "Muhitni dastlabki sozlash",
@@ -35,7 +36,8 @@
       "«Birinchi ro‘yxatdan o‘tish» sahifasida ko‘rsatilgan CloudShell buyrug‘ini nusxalang. Uni dastlabki sozlashni bajargan o‘z Learner Lab’ingizdagi CloudShell’da ishga tushiring. Bir nechta amaliyot muhiti ko‘rsatilsa, hozir foydalanayotgan muhitni tanlang.",
       "CloudShell bog‘lash kodini baholash sahifasiga joylashtirishni so‘raganda, xabarning tagidagi jdu-link1. bilan boshlanuvchi qatorni boshidan oxirigacha nusxalang. Birinchi ro‘yxatdan o‘tish sahifasiga qayting, kodni «Bog‘lash kodi» maydoniga joylashtiring va «Bog‘lash» tugmasini bosing. Kod olinganidan 10 daqiqa o‘tgan bo‘lsa, o‘sha sahifadagi buyruqni qayta bajarib, yangi kod oling.",
       "«Bog‘lash» tugmasini bosgach, quyidagi kabi topshiriqlarni tekshirish sahifasida jami ball va topshiriqlar ro‘yxati ko‘rinsa, ro‘yxatdan o‘tish tugagan. Agar bu sahifa kirgandan keyin darhol ochilsa, muhitingiz allaqachon ro‘yxatdan o‘tgan. C1 ga o‘ting."
-    ]
+    ],
+    "registration_open": "Baholash saytini ochish"
   },
   "ru": {
     "setup": "Первоначальная настройка среды",
@@ -53,6 +55,7 @@
       "На странице «Первичная регистрация» скопируйте команду CloudShell. Выполните её в CloudShell своего студенческого Learner Lab, где вы делали первоначальную настройку. Если появится несколько учебных сред, выберите ту, с которой сейчас работаете.",
       "Когда CloudShell предложит вставить код привязки на странице проверки заданий, скопируйте целиком строку под сообщением, начиная с jdu-link1. Вернитесь на ту же страницу первичной регистрации, вставьте код в поле «Код привязки» и нажмите «Привязать». Если с момента получения прошло 10 минут, повторно выполните команду с этой страницы, чтобы получить новый код.",
       "После нажатия кнопки «Привязать» появится экран проверки заданий, как на снимке ниже. Если на нём видны общий балл и список заданий, регистрация завершена. Если этот экран открылся сразу после входа, среда уже зарегистрирована. Переходите к C1."
-    ]
+    ],
+    "registration_open": "Открыть сайт проверки заданий"
   }
 }
