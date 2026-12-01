@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12-bob. Ochiq kirish doirasi va eng kam huquq</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head>
+<body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch11_uz.html">← Oldingi bob</a><a href="web_textbook_ch13_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch12_ru.html">Русский</a><a lang="ja" href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/textbook/docs/ja/12-access-and-least-privilege.md">日本語</a></nav>
+<main>
+<h1 id="bob.ochiq-kirish-doirasi-va-eng-kam-huquq">12-bob. Ochiq kirish doirasi va eng kam huquq</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">12.1 Kirishni boshqarish joylari</a></li><li><a href="#section-3">12.2 Huquqlarni rejalash</a></li><li><a href="#section-4">12.3 Web server va ilova xavfsizligi</a></li><li><a href="#section-5">12.4 PostgreSQL xavfsizligi</a></li><li><a href="#section-6">12.5 Ishga tushgach sozlash huquqlarini yopish</a></li><li><a href="#section-7">Bob yakunidagi savollar</a></li><li><a href="#section-8">Bob savollariga javoblar</a></li><li><a href="#section-9">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Jihozlar ilovasida oddiy foydalanuvchi ro‘yxatni ko‘radi. Administrator alohida kirishdan jihozlarni qo‘shib, o‘zgartiradi. Buning uchun tarmoq ruxsatlari, ilovani ishga tushiradigan OS foydalanuvchisi, DB amallari va boshqaruv sahifasi huquqlari o‘z joylarida sozlanadi.</p>
+<p>Huquq yetishmasa, kerakli funksiya ishlamaydi. Ortiqcha huquqlar esa nosozlik yoki zararli amal oqibatini kengaytiradi. Bu bobda nimaga qayerda ruxsat berish ko‘rsatiladi.</p>
+<h2 id="section-2">12.1 Kirishni boshqarish joylari</h2>
+<p>Foydalanuvchi PC sidan DB yozuvigacha turli server va dasturlar qatnashadi. Har biri o‘zi nazorat qiladigan obyektga mos cheklovni qo‘llaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Joy</th>
+<th>Nimani belgilaydi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AWS tarmog‘i</td>
+<td>Qaysi manba qaysi EC2 portiga ulana olishi</td>
+</tr>
+<tr>
+<td>Nginx</td>
+<td>Qaysi kirish va URL ni qabul qilish, qaysi so‘rovni ilovaga uzatish</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>Qaysi OS foydalanuvchisi jarayonni ishga tushirishi va fayllarni o‘qib yozishi</td>
+</tr>
+<tr>
+<td>DBMS (PostgreSQL)</td>
+<td>Ulanishni autentifikatsiya qilish, DB rollari bo‘yicha jadval amallariga ruxsat berish</td>
+</tr>
+<tr>
+<td>Jihozlar ilovasi</td>
+<td>Kim kirishi, jihozlarni ko‘rishi, qo‘shishi va o‘zgartirishi</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../../assets/figures/ch12-fig01-boundaries-uz.svg" alt="PC, AWS gateway va VPC, bastion, Web va DB serverlari hamda kirish nazorati chegaralari." /></p>
+<p><strong>12-1-rasm. Trafik yo‘llari va nazorat joylari.</strong> Binafsha ramkalar EC2 ga biriktirilgan SG lar. Binafsha punktir strelkalar izohdan SG, Nginx, OS, ilova yoki DBMS dagi tegishli chegaraga yo‘naladi. Ko‘k, yashil va jigarrang uzluksiz strelkalar haqiqiy trafikni bildiradi.</p>
+<p>SG EC2 ga keladigan va undan chiqadigan trafikni boshqaradi. Masalan, Web serverning 8080-portiga faqat bastiondan, DB serverning 5432-portiga faqat Web serverdan ruxsat beriladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security Group</a></p>
+<p>Trafik yetib kelgach Nginx kirish va URL ni, ilova foydalanuvchi va amal huquqini, PostgreSQL esa SQL shu DB roliga ruxsat etilganini tekshiradi. Ilova administratori avtomatik ravishda OS yoki DBMS administratori bo‘lmaydi.</p>
+<h2 id="section-3">12.2 Huquqlarni rejalash</h2>
+<p>Avval kim, nima uchun va qaysi amalni bajarishini belgilang. Oddiy foydalanuvchi ochiq ro‘yxatni ko‘radi. Administrator jihozlarni ko‘radi, qo‘shadi va o‘zgartiradi. Jihoz o‘chirish yoki boshqa foydalanuvchi ruxsatlarini o‘zgartirish berilmaydi.</p>
+<p>Ro‘yxat uchun SELECT, qo‘shish uchun INSERT, miqdor yoki joyni o‘zgartirish uchun UPDATE kerak. Faqat o‘qish huquqi ro‘yxatni chiqaradi, lekin qo‘shish va o‘zgartirish ishlamaydi.</p>
+<p>Miqdorni yangilaydigan jarayonga butun jadvalni o‘chirish huquqi kerak emas. Ortiqcha huquqlar nosozlik yoki hujum vaqtida zarar doirasini oshiradi.</p>
+<p>Kerakli funksiyalar ishlashi uchun yetarli eng kam huquq berish <strong>eng kam huquq tamoyili</strong> deyiladi. Amal va undan ko‘zlangan maqsadni birga ko‘rib chiqing.</p>
+<h2 id="section-4">12.3 Web server va ilova xavfsizligi</h2>
+<p>Oddiy foydalanuvchi ro‘yxatni Web serverning 80-portida ko‘radi. Administrator bastion brauzeridan ichki IP ning 8080-portidagi boshqaruv sahifasini ochadi.</p>
+<p>Ommaviy 80-portga kelgan <code>/admin/</code> so‘roviga Nginx 404 qaytaradi. 8080-port faqat bastionning ichki IP manzilidan ulanishni qabul qiladi.</p>
+<p>Nginx ilovaga yuboradigan HTTP so‘roviga kirishni bildiruvchi <strong>header</strong> qo‘shadi. Bu tizimda <code>X-JDU-Entry</code> ishlatiladi.</p>
+<table>
+<thead>
+<tr>
+<th>Nginx kirishi</th>
+<th>Uzatishda qo‘yiladigan qiymat</th>
+<th>Ma’nosi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80-port</td>
+<td>X-JDU-Entry: public</td>
+<td>Ommaviy kirish</td>
+</tr>
+<tr>
+<td>8080-port</td>
+<td>X-JDU-Entry: admin</td>
+<td>Boshqaruv kirishi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qiymatni Web serverdagi Nginx qayta belgilaydi.</strong> Klient yuborgan qiymat o‘rniga haqiqiy kirish belgisi yoziladi. Bu jihoz nomi yoki miqdor kabi forma qiymatlarini o‘zgartirmaydi. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginx proxy_set_header</a></p>
+<p><strong>Ilova kirish belgisini tekshiradi.</strong> Boshqaruv so‘rovi shu Web serverdagi Nginx orqali va boshqaruv belgisi bilan kelishi kerak. Keyin ilova administratorning login holati va amal huquqini tekshiradi.</p>
+<p>11-bobdagi kabi ilova catalog nomidan ishlaydi, kod va venv ni root boshqaradi. Catalog kodni o‘zgartirmaydi. Root ga tegishli maxfiy fayl 0600 bilan himoyalanadi va HTTP uzatish katalogiga qo‘yilmaydi.</p>
+<p>Ilova administratoriga ko‘rish, qo‘shish va o‘zgartirish beriladi. O‘chirish va foydalanuvchi yoki guruh boshqaruvi berilmaydi. Odamga berilgan ilova huquqlari bilan DB roliga berilgan SQL huquqlari alohida sozlanadi.</p>
+<h2 id="section-5">12.4 PostgreSQL xavfsizligi</h2>
+<p>PostgreSQL manba, DB va rolni HBA qoidalari bilan solishtirib, belgilangan usulda autentifikatsiya qiladi. Ulanishdan keyin SQL faqat rolga ruxsat etilgan doirada bajariladi. Ulanish sozlamalari 9-bobda ko‘rilgan.</p>
+<p>DB da jihozlardan tashqari autentifikatsiya ma’lumotlari va boshqaruv amallari yozuvi ham bor. Har jadval uchun saqlangan ma’lumot maqsadiga mos amallar tanlanadi.</p>
+<table>
+<thead>
+<tr>
+<th>Obyekt</th>
+<th>Odatiy rol ruxsati</th>
+<th>Nima uchun</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jihozlar (catalog_item)</td>
+<td>SELECT, INSERT, UPDATE</td>
+<td>Ro‘yxat, qo‘shish va o‘zgartirish</td>
+</tr>
+<tr>
+<td>Ilova foydalanuvchilari (auth_user)</td>
+<td>SELECT va faqat last_login, password ustunlariga UPDATE</td>
+<td>Autentifikatsiya, oxirgi kirish va ruxsatli yordamchi amallar</td>
+</tr>
+<tr>
+<td>Huquqlar bog‘lanish jadvallari</td>
+<td>SELECT</td>
+<td>Ruxsat etilgan amallarni o‘qish</td>
+</tr>
+<tr>
+<td>Vaqtinchalik seans (django_session)</td>
+<td>SELECT, INSERT, UPDATE, DELETE</td>
+<td>Seans ma’lumotlarini yuritish va tozalash</td>
+</tr>
+<tr>
+<td>Boshqaruv logi (django_admin_log)</td>
+<td>SELECT, INSERT</td>
+<td>Yozish va o‘qish</td>
+</tr>
+<tr>
+<td>Migratsiya tarixi (django_migrations)</td>
+<td>Ruxsat yo‘q</td>
+<td>Tuzilma tayyorgarligi tarixini saqlash</td>
+</tr>
+<tr>
+<td>Sequence</td>
+<td>Kerakli obyektlarga USAGE</td>
+<td>Yangi jihoz va loglarga ID berish</td>
+</tr>
+</tbody>
+</table>
+<p>Muddati tugagan seans yozuvlari o‘chiriladi. Jihozlarni o‘chirish bu ilovaning vazifasi emas. DELETE kerakligi obyektga bog‘liq.</p>
+<p>Foydalanuvchi jadvalida faqat zarur ustunlar, masalan oxirgi kirish vaqti, yangilanadi. Butun jadvalga UPDATE berilsa administrator xususiyatlari va huquqlariga ta’sir qilishi mumkin. Migratsiya tarixi sozlash uchun ishlatiladi va odatiy jihoz amallarida yangilanmaydi.</p>
+<p><strong>Sequence</strong> yangi qatorlarga ketma-ket raqam beradi, masalan yangi jihoz ID sini. Odatiy rol kerakli raqamni olish uchun USAGE oladi. Raqam holatini erkin o‘zgartirish huquqi kerak emas. Tekshirishda raqamni o‘zgartirish o‘rniga ruxsat ma’lumotini o‘qing. <a href="https://www.postgresql.org/docs/16/sql-grant.html">PostgreSQL GRANT</a></p>
+<h3 id="db-dagi-amaldagi-huquqlar">DB dagi amaldagi huquqlar</h3>
+<p>Rolga bevosita berilgan ruxsatlar doim yetarli dalil bo‘lavermaydi. Jadval egasi uni o‘zgartirish va o‘chirish huquqiga ega. A’zo bo‘lgan rol orqali ham huquq olinishi mumkin.</p>
+<p>PostgreSQL dagi <strong>PUBLIC</strong> barcha DB rollarini bildiradi. Bu Internetga ochiqlik emas. Bevosita ruxsat bo‘lmasa ham PUBLIC orqali amal mumkin bo‘lishi mumkin.</p>
+<p>Ulanishda haqiqatan mavjud ruxsatlar <strong>amaldagi huquqlar</strong> deyiladi. Berilgan SQL odatiy rol egasi yoki superuser emasligini tekshiradi, PUBLIC va oldingi ustun darajasidagi ortiqcha huquqlarni tartibga soladi va keraklisini beradi.</p>
+<p><strong>Bajarish joyi: DB serverdagi maqsad bazaga ulangan boshqaruv psql oynasi.</strong></p>
+<pre><code class="language-text">\du
+\dp public.*
+</code></pre>
+<p><code>\du</code> rol atributlarini, <code>\dp</code> obyekt huquqlarini ko‘rsatadi. <code>r</code> — SELECT, <code>a</code> — INSERT, <code>w</code> — UPDATE, <code>d</code> — DELETE. Jadval va ustun ruxsatlarini ajrating, egalik hamda boshqa ruxsat manbalarini ham hisobga oling. <a href="https://www.postgresql.org/docs/16/ddl-priv.html">Egalik va huquqlar</a>, <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
+<h2 id="section-6">12.5 Ishga tushgach sozlash huquqlarini yopish</h2>
+<p><strong>Sozlash roli ulanishi ochiq qolsa, parol sizib chiqishida uning keng huquqlari ishlatilishi mumkin.</strong> Rol jadvallar egasi va ularni yaratishi, o‘zgartirishi yoki o‘chirishi mumkin.</p>
+<p>Faqat tayyorlashda kerak bo‘lgan hisob va rollardan foydalanish tugatiladi. Keraksizlari olib tashlanadi. Egalik uchun qoldiriladigan rollarning kirishi yopiladi. Ilova zarur amallarga ega <strong>odatiy rol</strong> bilan ishlaydi.</p>
+<p>Bu DB da setup roli DB va jadvallar egasi. Rol egalik uchun qoladi. Ulanish va paroldan foydalanishni tugatish uchun quyidagi choralar birga qo‘llanadi.</p>
+<table>
+<thead>
+<tr>
+<th>Nima tugatiladi</th>
+<th>Chora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sozlash rolining yangi kirishi</td>
+<td>NOLOGIN yangi bevosita kirishni yopadi</td>
+</tr>
+<tr>
+<td>Sozlash paroli</td>
+<td>PASSWORD NULL saqlangan parol ma’lumotini o‘chiradi</td>
+</tr>
+<tr>
+<td>Mavjud sozlash ulanishlari</td>
+<td>Kuchli amallarni davom ettirmasligi uchun uziladi</td>
+</tr>
+<tr>
+<td>Web serverdagi vaqtinchalik sozlama</td>
+<td>Sozlash paroli bor vaqtinchalik fayl o‘chiriladi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NOLOGIN</strong> mavjud seansni avtomatik tugatmaydi. Uni alohida yoping. Odatiy rol sozlash huquqlarini meros olmasligi uchun rol a’zoligini ham tekshiring. <a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></p>
+<p><img src="../../assets/figures/ch12-fig02-retirement-uz.svg" alt="Sozlash huquqlari bilan bog‘liq xavf, ularni yopish va odatiy rolga o‘tish." /></p>
+<p><strong>12-2-rasm. Odatiy ishga o‘tishda xavfni kamaytirish.</strong> Chapda sozlash, o‘ngda ish rejimi, o‘rtadagi strelkada o‘tish choralari. Vaqtinchalik fayl olib tashlanadi, rol esa egasi sifatida qoladi. Uning kirishi yopiladi va paroli o‘chiriladi.</p>
+<p>Odatiy ulanish sozlamasi, DB, jadvallar, jihozlar va kod saqlanadi. Vaqtinchalik faylni tozalashda odatiy sozlamaga tegmang. Egalik odatiy rolga o‘tkazilmaydi, chunki unga ortiqcha keng huquqlar berilgan bo‘lardi.</p>
+<p>Oltinchi mashq va topshiriq mavzusida odatiy funksiyalar saqlangan holda sozlash ulanishi va vaqtinchalik sozlamalar tugatiladi.</p>
+<h2 id="section-7">Bob yakunidagi savollar</h2>
+<h3 id="savol-1">Savol 1</h3>
+<p>Odatiy DB roli faqat o‘qisa, barcha kerakli funksiyalar ishlaydimi?</p>
+<h3 id="savol-2">Savol 2</h3>
+<p>Rolga bevosita GRANT da DELETE bo‘lmasa, o‘chirish mutlaqo mumkin emasmi?</p>
+<h3 id="savol-3">Savol 3</h3>
+<p>Sozlash rolining kirishi qolsa qanday xavf bor? NOLOGIN oldingi ulanishni uzadimi?</p>
+<h3 id="savol-4">Savol 4</h3>
+<p>Kirish header’ini qaysi dastur qayta yozadi? Ilova nimani tekshiradi?</p>
+<h2 id="section-8">Bob savollariga javoblar</h2>
+<h3 id="savol-1-1">Savol 1</h3>
+<p>Yo‘q. Qo‘shish, o‘zgartirish va yordamchi amallar ham bor. Huquqlar jadval va vazifaga mos bo‘ladi.</p>
+<h3 id="savol-2-1">Savol 2</h3>
+<p>Yo‘q. Egalik, PUBLIC va boshqa rollardan kelgan amaldagi huquqlarni ham tekshiring.</p>
+<h3 id="savol-3-1">Savol 3</h3>
+<p>Parol sizib chiqsa, kuchli huquqlar bilan jadvallarni o‘zgartirish yoki o‘chirish mumkin. NOLOGIN faqat yangi bevosita kirishni yopadi, mavjud seanslarni alohida tugatish kerak.</p>
+<h3 id="savol-4-1">Savol 4</h3>
+<p>Nginx haqiqiy kirishga qarab qayta yozadi. Ilova boshqaruv kirishi orqali Nginx dan kelganini, administrator kirganini va amalga huquqi borligini tekshiradi.</p>
+<h2 id="section-9">Manbalar</h2>
+<p>Asl matn tekshirilgan sana: 2026-11-17. Sozlamalar Nginx, kirish tekshiruvi, DB huquqlari SQL i va sozlash ulanishini tugatish amali bilan solishtirilgan.</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security Group</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginx proxy_set_header</a></li>
+<li><a href="https://www.postgresql.org/docs/16/ddl-priv.html">PostgreSQL huquqlari</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></li>
+<li><a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/uz/p5.md">P5 mashqi</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/uz/m5.md">M5 topshirig‘i</a></li>
+</ul>
+</main>
+<footer class="bar"><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch11_uz.html">← Oldingi bob</a><a href="web_textbook_ch13_uz.html">Keyingi bob →</a><a href="../../docs/uz/12-access-and-least-privilege.md">Markdown</a></footer></body></html>

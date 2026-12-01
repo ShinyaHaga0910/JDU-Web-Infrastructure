@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10-bob. Web server, ilova va DB hamkorligi</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head>
+<body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch09_uz.html">← Oldingi bob</a><a href="web_textbook_ch11_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch10_ru.html">Русский</a><a lang="ja" href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/textbook/docs/ja/10-web-app-and-database.md">日本語</a></nav>
+<main>
+<h1 id="bob.web-server-ilova-va-db-hamkorligi">10-bob. Web server, ilova va DB hamkorligi</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">10.1 Saqlangan fayl va so‘rov vaqtida yaratiladigan sahifa</a></li><li><a href="#section-3">10.2 Nginx, Gunicorn va Django vazifalari</a></li><li><a href="#section-4">10.3 Reverse proxy orqali so‘rovni ilovaga uzatish</a></li><li><a href="#section-5">10.4 Ilovadan ommaviy va administrator sifatida foydalanish</a></li><li><a href="#section-6">10.5 DB qiymatlaridan ro‘yxat hosil qilish</a></li><li><a href="#section-7">10.6 Administrator jihoz qo‘shadi va o‘zgartiradi</a></li><li><a href="#section-8">10.7 Ko‘ringan va saqlangan qiymatlarni solishtirish</a></li><li><a href="#section-9">Bob yakunidagi savollar</a></li><li><a href="#section-10">Bob savollariga javoblar</a></li><li><a href="#section-11">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Avval faylni qaytaradigan Web server, nomga javob beradigan ichki DNS va ma’lumotlarni boshqaradigan DB bilan tanishdik. Endi ularni maktab jihozlarini hisobga olish ilovasi bilan bog‘laymiz. Dastur tayyor berilgan. Biz uning serverda ishlashi uchun infratuzilma quramiz.</p>
+<p>Ro‘yxat ochilganda va boshqaruv sahifasida jihoz qo‘shilganda har bir dastur nima qilishini kuzatamiz. Brauzer, Web server ichidagi jarayonlar va DB serverni bitta oqimda ko‘ramiz.</p>
+<h2 id="section-2">10.1 Saqlangan fayl va so‘rov vaqtida yaratiladigan sahifa</h2>
+<p>5-bobdagi statik uzatishda Nginx saqlangan faylni o‘qib, HTTP javobi sifatida qaytargan. Jihozlar ro‘yxati esa DB dagi joriy qiymatlardan tuziladi. Mas’ul xodim miqdorni o‘zgartirsa, navbatdagi ro‘yxatda yangi qiymat chiqadi.</p>
+<p>So‘rov bajarilayotgan paytda ma’lumotlarni olib, sahifa tanasini yaratish <strong>dinamik sahifa yaratish</strong> deyiladi. Har ko‘rishda Python kodi o‘zgarmaydi. Tayyor ilova DB dagi qiymatlarni o‘qib HTML tanasiga joylaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Resurs</th>
+<th>Mazmun qanday tayyorlanadi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Izohli matn fayli</td>
+<td>Saqlangan fayl mazmuni uzatiladi</td>
+</tr>
+<tr>
+<td>Jihozlar ro‘yxatining HTML sahifasi</td>
+<td>Ilova DB dan ochiq jihozlarni o‘qib, sahifani tuzadi</td>
+</tr>
+<tr>
+<td>CSS va rasmlar</td>
+<td>Dinamik sahifa bilan birga statik fayl sifatida uzatilishi mumkin</td>
+</tr>
+</tbody>
+</table>
+<p>Bitta tizim dinamik ro‘yxat va statik CSS ni birga ishlatishi mumkin. Sahifa mazmunini yaratish va uning ko‘rinishini belgilovchi faylni uzatish ikki vazifadir.</p>
+<h2 id="section-3">10.2 Nginx, Gunicorn va Django vazifalari</h2>
+<p>Jihozlar ilovasi Python dasturlash tilida, <strong>Django</strong> framework’i bilan yozilgan. Django URL ga mos amalni bajarish, DB ni o‘qish va yozish, HTML yaratish hamda boshqaruv sahifasi kabi imkoniyatlarni beradi. Tayyor ilova shu imkoniyatlar yordamida ro‘yxatni ko‘rsatadi va jihozlarni qo‘shadi yoki o‘zgartiradi.</p>
+<p><strong>Gunicorn</strong> Python ilovasini ishga tushiradi. Boshlanishida ilova kodini yuklab, worker jarayonlarida bajaradi. Nginx dan HTTP so‘rovi kelganda ilovani chaqiradi va natijani HTTP javobi sifatida qaytaradi.</p>
+<p>Python web ilovasi bilan uni boshqaruvchi server o‘rtasidagi interfeys <strong>WSGI</strong> (Web Server Gateway Interface) deb ataladi. Django shu interfeysni taqdim etadi. Gunicorn uni chaqiradi, shuning uchun ilovani maxsus formatga qayta build qilish shart emas. <a href="https://docs.djangoproject.com/en/5.2/howto/deployment/wsgi/gunicorn/">Django va Gunicorn</a></p>
+<table>
+<thead>
+<tr>
+<th>Dastur</th>
+<th>Ushbu tizimdagi vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nginx</td>
+<td>Brauzerdan HTTP ulanishini qabul qiladi, statik fayllarni qaytaradi va ilovaga tegishli so‘rovlarni Gunicorn ga uzatadi</td>
+</tr>
+<tr>
+<td>Gunicorn</td>
+<td>HTTP so‘rovini Python ilovasiga uzatadi va natijani HTTP javobi sifatida qaytaradi</td>
+</tr>
+<tr>
+<td>Django</td>
+<td>Tayyor ilovaning framework’i. DB, HTML va boshqaruv sahifasi hamda administrator autentifikatsiyasini ta’minlaydi</td>
+</tr>
+</tbody>
+</table>
+<p>Nginx va Gunicorn bitta EC2 Web serverda ishlaydi. Django ilovasi Gunicorn worker jarayonida bajariladi. PostgreSQL boshqa EC2 DB serverda ishlaydi va ilova yuborgan SQL ni bajaradi.</p>
+<p><img src="../../assets/figures/ch10-fig01-components-uz.svg" alt="Web serverdagi Nginx, Gunicorn worker’i, Django ilovasi va alohida DB server o‘rtasidagi aloqa." /></p>
+<p><strong>10-1-rasm. HTTP qabul qilish va ilovani bajarish.</strong> Nginx shu Web server ichida Gunicorn ga HTTP uzatadi. Gunicorn ilovani WSGI orqali chaqiradi. Ilova alohida DB serverga ulanadi.</p>
+<h2 id="section-4">10.3 Reverse proxy orqali so‘rovni ilovaga uzatish</h2>
+<p>Nginx brauzerdan HTTP so‘rovini qabul qilib, ilovani bajaradigan Gunicorn ga uzatadi va undan kelgan javobni brauzerga qaytaradi. Ilova oldida ulanishlarni qabul qilib, boshqa manzilga o‘zi ulanadigan vosita <strong>reverse proxy</strong> deyiladi. Brauzer Nginx manzilini ishlatadi. Gunicorn manzilini bilishi shart emas.</p>
+<p>Gunicorn Web serverning o‘zidagi <code>127.0.0.1:8000</code> da tinglaydi. Nginx shu server ichidan TCP 8000-portga ulanib HTTP so‘rovini uzatadi. Foydalanuvchi PC yoki bastiondan 127.0.0.1 ga ulanish Web serverdagi Gunicorn ga yetib bormaydi. Bu manzil doimo ulanishni boshlagan kompyuterning o‘zini bildiradi.</p>
+<p><strong>Sozlama misoli: Nginx so‘rovni qayerga uzatadi.</strong></p>
+<pre><code class="language-nginx">proxy_pass http://127.0.0.1:8000;
+</code></pre>
+<p>Reverse proxy bir nechta ilova nusxasiga yukni taqsimlashi mumkin, ammo bitta manzil uchun ham ishlaydi. Nginx bu yerda quyidagi vazifalarni bajaradi.</p>
+<ul>
+<li><strong>Ommaviy va boshqaruv kirishlarini ajratadi.</strong> Ommaviy HTTP 80-portda, boshqaruv HTTP ichki IP ning 8080-portida qabul qilinadi. Boshqaruvga faqat bastiondan ulaniladi.</li>
+<li><strong>Kirishga qarab so‘rovni o‘tkazadi.</strong> Ommaviy kirishda <code>/admin/</code> uzatilmaydi, 404 qaytadi. Nginx so‘rovni qaysi kirishdan olganini ilovaga bildiradi. Ilova boshqaruv yo‘lini tekshiradi.</li>
+<li><strong>Statik fayllarni uzatadi.</strong> Nginx saqlangan CSS kabi fayllarni o‘qib, Gunicorn ga yubormasdan qaytaradi.</li>
+</ul>
+<p>Gunicorn ning tinglash manzili va tarmoq ruxsatlari o‘zgartirilsa, unga bevosita HTTP orqali ulanish mumkin. Bunday dizaynda kirish cheklovlari va statik kontentni uzatish alohida hal qilinadi. Bizda bu vazifalar Nginx ga tegishli, Gunicorn esa faqat Web server ichidan ishlatiladi.</p>
+<p>Django ilovasi administrator nomi va parolini tekshiradi, jihoz qo‘shish va o‘zgartirishga ruxsat beradi. Nginx kirish va ulanish manbasiga qarab trafikni boshqaradi. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass">Nginx reverse proxy sozlamasi</a></p>
+<h2 id="section-5">10.4 Ilovadan ommaviy va administrator sifatida foydalanish</h2>
+<p><strong>Oddiy foydalanuvchi ochiq jihozlar ro‘yxatini ko‘radi.</strong> <strong>Ilova administratori jihozlarni kiritadi yoki o‘zgartiradi.</strong> Bir xil ilova maqsadga qarab alohida kirish va imkoniyatlarni beradi.</p>
+<table>
+<thead>
+<tr>
+<th>Foydalanuvchi</th>
+<th>Ilovadagi amal</th>
+<th>Ulanish</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oddiy foydalanuvchi</td>
+<td>Ochiq jihozlarning nomi, miqdori va saqlash joyini ko‘radi</td>
+<td>O‘z PC brauzeridan Internet orqali Web serverning ochiq IP manzilidagi 80-portga ulanadi</td>
+</tr>
+<tr>
+<td>Ilova administratori</td>
+<td>Kiradi va jihozlarni ko‘radi, qo‘shadi yoki o‘zgartiradi</td>
+<td>RDP orqali bastionga kirib, undagi brauzerdan Web serverning ichki IP manzilidagi 8080-portga ulanadi</td>
+</tr>
+</tbody>
+</table>
+<p>Ommaviy ro‘yxatda qo‘shish va o‘zgartirish amallari yo‘q. Administrator bastion ish stolida brauzerni ochadi va <code>http://admin.lab.test:8080/admin/</code> sahifasiga kiradi. Ichki DNS <code>admin.lab.test</code> uchun Web serverning ichki IP manzili <code>10.20.1.20</code> ni qaytaradi. Brauzer o‘sha manzilning 8080-portiga HTTP orqali ulanadi.</p>
+<p><img src="../../assets/figures/ch10-fig02-entries-uz.svg" alt="Internet orqali ommaviy kirish va RDP orqali bastiondan ichki boshqaruv sahifasiga kirish." /></p>
+<p><strong>10-2-rasm. Ilovaning ikki kirish nuqtasi.</strong> Ko‘k yo‘l ommaviy, yashil yo‘l administrator uchun. Administrator PC sidan bastiongacha RDP, bastion brauzeridan Web servergacha HTTP ishlatiladi. Ikkala kirish bir Web serverdagi Gunicorn va ilovaga boradi.</p>
+<p>RDP bastion ish stolini ochadi. Boshqaruv sahifasi ochilgach, <strong>jihozlar ilovasi administratori sifatida alohida kiriladi</strong>. RDP ulanishi va ilovaga kirish ikki alohida amaldir.</p>
+<p>Bu yerda boshqaruv deganda jihozlar haqidagi ma’lumotni qo‘shish va o‘zgartirish tushuniladi. Ubuntu sozlamalari yoki xizmatlarini o‘zgartirish OS boshqaruvidir. Buning uchun, masalan, bastion terminalidan kerakli serverga SSH orqali ulaniladi.</p>
+<h2 id="section-6">10.5 DB qiymatlaridan ro‘yxat hosil qilish</h2>
+<p>Oddiy foydalanuvchi ro‘yxatni ochganda ilova DB dan ochiq jihozlarni o‘qib, sahifaga qo‘shadi. So‘rov va javobni 10-3-rasm bo‘yicha kuzatamiz. Ulanish uchun nom ishlatilsa, avval DNS orqali manzil topiladi.</p>
+<p><img src="../../assets/figures/ch10-fig03-list-uz.svg" alt="Brauzer, Nginx, ilova va DB server o‘rtasida ro‘yxat tuzishning olti qadami." /></p>
+<p><strong>10-3-rasm. Ro‘yxatni chiqarish tartibi.</strong> 1–6 raqamlari quyidagi qadamlarga mos. Django ilovasi Gunicorn worker jarayonida ishlaydi.</p>
+<ol>
+<li><p><strong>Ro‘yxat so‘raladi.</strong> PC brauzeri Web serverning 80-portiga HTTP GET yuboradi.</p>
+</li>
+<li><p><strong>So‘rov ilovaga o‘tadi.</strong> Nginx uni shu Web serverdagi Gunicorn ning 8000-portiga uzatadi. Gunicorn ro‘yxatni tuzadigan amalni chaqiradi.</p>
+</li>
+<li><p><strong>Ochiq jihozlar o‘qiladi.</strong> Ilova DB serverning 5432-portiga ulanib, ochiq jihozlar uchun SELECT yuboradi.</p>
+</li>
+<li><p><strong>Jihoz qiymatlari qaytariladi.</strong> PostgreSQL SQL ni bajarib, mos qatorlarni Web serverdagi ilovaga qaytaradi.</p>
+</li>
+<li><p><strong>Sahifa tanasi tuziladi.</strong> Ilova jihoz nomi va miqdori kabi qiymatlarni HTML ga joylaydi.</p>
+</li>
+<li><p><strong>Ro‘yxat ko‘rsatiladi.</strong> HTML Gunicorn va Nginx orqali brauzerga HTTP javobi bo‘lib qaytadi va ekranda chiqadi.</p>
+</li>
+</ol>
+<p>Ommaviy ro‘yxatda <code>is_public</code> qiymati true bo‘lgan jihozlar chiqadi. False bo‘lgan jihozlar ham DB da saqlanadi, ammo ommaviy ro‘yxatga olinmaydi. Bu ilovadagi ma’lumotning ko‘rinishi. Ochiq va yopiq subnetlar hamda SG (AWS Security Group) ruxsatlari boshqa darajada ishlaydi.</p>
+<p>Brauzer DB serverning 5432-portiga bevosita ulanmaydi. DB ga Web serverdagi ilova ulanadi va DB parolini o‘sha serverdagi sozlamadan oladi.</p>
+<h2 id="section-7">10.6 Administrator jihoz qo‘shadi va o‘zgartiradi</h2>
+<p>Mas’ul xodim <strong>ilovaning boshqaruv imkoniyatlari</strong> bilan, masalan, yangi proyektorni qo‘shadi, mavjud jihoz miqdori yoki saqlash joyini o‘zgartiradi. Bu amallar brauzerdagi boshqaruv sahifasida bajariladi.</p>
+<p>Kirgach, jihoz nomi, miqdori, saqlash joyi va ommaga ko‘rinishini kiritib saqlaydi. 10-4-rasmda shu jarayon ko‘rsatilgan.</p>
+<p><img src="../../assets/figures/ch10-fig04-save-uz.svg" alt="Bastion brauzeridan yuborilgan saqlash so‘rovi, ilovada ruxsat va qiymatlarni tekshirish, DB da saqlash." /></p>
+<p><strong>10-4-rasm. Ilovaning boshqaruv sahifasidan jihozni saqlash.</strong> 1–6 quyidagi qadamlarga mos. Brauzerdan DB ga bevosita SQL yuborish kerak emas.</p>
+<ol>
+<li><p><strong>Kiritilgan qiymatlar yuboriladi.</strong> Bastion brauzeri Web serverning 8080-portiga ularni o‘z ichiga olgan HTTP POST yuboradi.</p>
+</li>
+<li><p><strong>So‘rov ilovaga o‘tadi.</strong> Nginx shu Web serverdagi Gunicorn ga HTTP uzatadi. Gunicorn boshqaruv sahifasining tegishli amalini chaqiradi.</p>
+</li>
+<li><p><strong>Saqlashga ruxsat tekshiriladi.</strong> Ilova administratorning huquqi va kiritilgan qiymatlarni, masalan, jihoz qo‘shishga ruxsat va majburiy maydonlarni tekshiradi.</p>
+</li>
+<li><p><strong>DB ga yoziladi.</strong> Shartlar bajarilsa, ilova SQL yuboradi. Yangi jihoz uchun INSERT qator qo‘shadi, mavjud jihoz uchun UPDATE qatorni yangilaydi.</p>
+</li>
+<li><p><strong>Saqlash natijasi qaytadi.</strong> PostgreSQL SQL ni bajarib, natijani ilovaga qaytaradi.</p>
+</li>
+<li><p><strong>Keyingi sahifa ochiladi.</strong> Yangi manzil ko‘rsatilgan HTTP javobi Gunicorn va Nginx orqali brauzerga qaytadi. Brauzer yangi GET yuboradi va DB dan o‘qilgan yangi qiymatni ko‘rsatadi.</p>
+</li>
+</ol>
+<p>Ochiq qilib saqlangan jihoz keyingi ommaviy ro‘yxatda ko‘rinadi. Yopiq qilib saqlangan jihoz boshqaruv sahifasida bor, ammo ommaviy ro‘yxatda yo‘q.</p>
+<p>Administrator ko‘rish, qo‘shish va o‘zgartirish huquqiga ega. Jihozlarni o‘chirish yoki foydalanuvchi va guruhlarni boshqarish berilmaydi. Bu amallar uchun OS root yoki DB administratori huquqlari kerak emas.</p>
+<h2 id="section-8">10.7 Ko‘ringan va saqlangan qiymatlarni solishtirish</h2>
+<p>Ilovani tekshirganda qaysi jihozning qaysi qiymatini saqlaganingizni va u qayerda ko‘rinishini belgilab oling. Masalan, ochiq jihoz miqdori o‘zgarsa, boshqaruv sahifasi, DB dagi mos qator va ommaviy ro‘yxatni solishtiring.</p>
+<p>Yopiq jihoz boshqaruv sahifasi va DB da mavjud, ommaviy ro‘yxatda esa yo‘q. Ommaviy ro‘yxat bo‘sh bo‘lsa, faqat sahifaga qarab DB bo‘shmi yoki ochiq jihozlar yo‘qmi, aytib bo‘lmaydi.</p>
+<p>SQL bilan solishtirishda jihoz kodi kabi shart bilan SELECT ishlating. Tekshirish uchun bir jihozni qayta-qayta qo‘shmay yoki o‘chirib yubormay, saqlangan qatorni aniqlab solishtiring.</p>
+<p>Beshinchi mashq va topshiriq mavzusida tayyor ilovani joylashtirib, ommaviy ro‘yxat va bastiondagi boshqaruv amallarini DB ga ulaysiz. 11-bobda kod, bog‘liqliklar, sozlamalar va DB tayyorgarligi ko‘riladi.</p>
+<h2 id="section-9">Bob yakunidagi savollar</h2>
+<h3 id="savol-1">Savol 1</h3>
+<p>Jihozlar ro‘yxati dinamik bo‘lsa ham, CSS nega statik fayl sifatida uzatilishi mumkin?</p>
+<h3 id="savol-2">Savol 2</h3>
+<p>Oddiy foydalanuvchining brauzeri DB ning 5432-portiga bevosita ulanadimi?</p>
+<h3 id="savol-3">Savol 3</h3>
+<p>Web serverning 80, 8080 va 127.0.0.1 dagi 8000-portlari nima uchun?</p>
+<h3 id="savol-4">Savol 4</h3>
+<p>Yopiq jihoz ommaviy ro‘yxatda chiqmasa, saqlash amalga oshmagan deb xulosa qilish mumkinmi?</p>
+<h2 id="section-10">Bob savollariga javoblar</h2>
+<h3 id="savol-1-1">Savol 1</h3>
+<p>DB qiymatlaridan HTML tanasini tuzish va ko‘rinishni belgilaydigan tayyor CSS ni uzatish ikki vazifa. Ular bir tizimda birga ishlaydi.</p>
+<h3 id="savol-2-1">Savol 2</h3>
+<p>Yo‘q. Brauzer Web serverga HTTP orqali ulanadi. DB ga Web serverdagi ilova ulanadi.</p>
+<h3 id="savol-3-1">Savol 3</h3>
+<p>80-port ommaviy HTTP uchun, 8080-port bastiondan boshqaruv HTTP uchun, 127.0.0.1 dagi 8000-port shu serverda Nginx dan uzatiladigan so‘rovlarni qabul qilish uchun.</p>
+<h3 id="savol-4-1">Savol 4</h3>
+<p>Yo‘q. Yopiq jihoz ommaviy ro‘yxatda chiqmasligi kerak. Boshqaruv sahifasi va DB dagi tegishli qatorni solishtiring.</p>
+<h2 id="section-11">Manbalar</h2>
+<p>Asl matn tekshirilgan sana: 2026-11-13. Xatti-harakat ilovaning ro‘yxati, boshqaruv sahifasi, kirish tekshiruvi va Nginx sozlamasi bilan solishtirilgan.</p>
+<ul>
+<li><a href="https://docs.djangoproject.com/en/5.2/howto/deployment/wsgi/gunicorn/">Django va Gunicorn</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass">Nginx proxy_pass</a></li>
+<li><a href="https://docs.djangoproject.com/en/5.2/ref/contrib/admin/">Django boshqaruv sahifasi</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/01_roles/cyber_security/tools/web_lab_catalog/README.md">Tayyor ilova</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/labs/docs/uz/p4.md">P4 mashqi</a></li>
+</ul>
+</main>
+<footer class="bar"><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch09_uz.html">← Oldingi bob</a><a href="web_textbook_ch11_uz.html">Keyingi bob →</a><a href="../../docs/uz/10-web-app-and-database.md">Markdown</a></footer></body></html>
