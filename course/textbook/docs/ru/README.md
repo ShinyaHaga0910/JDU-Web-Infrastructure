@@ -5,14 +5,21 @@
 - [Глоссарий ИТ-терминов](../../localization/terminology.md)
 - [Практические работы](../../../labs/docs/ru/practice.md) · [Самостоятельные задания](../../../labs/docs/ru/missions.md)
 
-| Глава | Текст | Просмотр |
-| --- | --- | --- |
-| 1 | [Из чего состоит веб-система](01-web-system.md) | [HTML](../../output/html/web_textbook_ch01_ru.html) |
-| 2 | [Сеть AWS и пути подключения](02-network-paths.md) | [HTML](../../output/html/web_textbook_ch02_ru.html) |
-| 3 | [Подключение к серверам и место выполнения команд](03-connecting-and-working.md) | [HTML](../../output/html/web_textbook_ch03_ru.html) |
-| 4 | [Как запросить страницу по HTTP](04-http-requests-and-responses.md) | [HTML](../../output/html/web_textbook_ch04_ru.html) |
-| 5 | [Выдача статических файлов через Nginx](05-nginx-static-files.md) | [HTML](../../output/html/web_textbook_ch05_ru.html) |
-| 6 | [Как DNS разрешает имена](06-dns-name-resolution.md) | [HTML](../../output/html/web_textbook_ch06_ru.html) |
-| 7 | [Настройка и проверка внутреннего DNS](07-internal-dns-configuration.md) | [HTML](../../output/html/web_textbook_ch07_ru.html) |
-| 8 | [Реляционные базы данных и основы SQL](08-databases-and-sql.md) | [HTML](../../output/html/web_textbook_ch08_ru.html) |
-| 9 | [Настройки безопасности базы данных](09-postgresql-connections.md) | [HTML](../../output/html/web_textbook_ch09_ru.html) |
+## План курса
+
+1. **Система и подключение**  
+   [C1](01-web-system.md) → [C2](02-network-paths.md) → [C3](03-connecting-and-working.md) → [P0](../../../labs/docs/ru/p0.md) → [M0](../../../labs/docs/ru/m0.md)
+2. **HTTP и статические файлы**  
+   [C4](04-http-requests-and-responses.md) → [C5](05-nginx-static-files.md) → [P1](../../../labs/docs/ru/p1.md) → [M1](../../../labs/docs/ru/m1.md)
+3. **DNS и разрешение имён**  
+   [C6](06-dns-name-resolution.md) → [C7](07-internal-dns-configuration.md) → [P2](../../../labs/docs/ru/p2.md) → [M2](../../../labs/docs/ru/m2.md)
+4. **PostgreSQL: подключение и аутентификация**  
+   [C8](08-databases-and-sql.md) → [C9](09-postgresql-connections.md) → [P3](../../../labs/docs/ru/p3.md) → [M3](../../../labs/docs/ru/m3.md)
+5. **Развёртывание приложения и подключение к БД**  
+   [C10 (日本語)](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c10.html) → [C11 (日本語)](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c11.html) → [P4](../../../labs/docs/ru/p4.md)
+6. **Границы публичного доступа и минимальные права**  
+   [C12 (日本語)](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c12.html) → [P5](../../../labs/docs/ru/p5.md)
+7. **Итоговая настройка подключения и прав приложения**  
+   [M4](../../../labs/docs/ru/m4.md) → [M5](../../../labs/docs/ru/m5.md)
+8. **Эксплуатация и восстановление**  
+   [C13 (日本語)](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c13.html) · Практика к этой главе пока не определена.
