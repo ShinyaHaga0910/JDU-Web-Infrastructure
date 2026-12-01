@@ -7,6 +7,8 @@
 
 ## План курса
 
+[Первоначальная настройка среды](../../../../README.md#学生側のコマンド)
+
 1. **Система и подключение**  
    [C1](01-web-system.md) → [C2](02-network-paths.md) → [C3](03-connecting-and-working.md) → [P0](../../../labs/docs/ru/p0.md) → [M0](../../../labs/docs/ru/m0.md)
 2. **HTTP и статические файлы**  
