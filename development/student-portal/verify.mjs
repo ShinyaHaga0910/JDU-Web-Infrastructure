@@ -26,6 +26,11 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
   for (const lang of languages) {
     const home = lang === 'uz' ? 'index.html' : lang + '.html';
     const index = read(home);
+    const setup = read(lang + '-setup.html');
+    const setupIndex = index.indexOf('class="course-setup"');
+    assert.ok(setupIndex >= 0 && setupIndex < index.indexOf('<section class="unit">'));
+    assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
+    assert.ok(setup.includes('href="' + lang + '-c01.html"'));
     assert.equal((index.match(/<section class="unit">/g) ?? []).length, 8);
     assert.match(index, /<p class="course-note">[^<]+<\/p>/);
     for (const [i, id] of order.entries()) {
@@ -36,6 +41,7 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
       assert.match(page, /github\.com\/ShinyaHaga0910\/JDU-Web-Infrastructure\/blob\/main\/course\/(?:textbook|labs)\/docs\//);
       assert.ok(!page.includes('JDU-Networking-Basics-portal'), file);
       if (i > 0) assert.ok(page.includes('rel="prev" href="' + lang + '-' + order[i - 1] + '.html"'), file);
+      else assert.ok(page.includes('rel="prev" href="' + lang + '-setup.html"'), file);
       if (i < order.length - 1) {
         assert.ok(page.includes('rel="next" href="' + lang + '-' + order[i + 1] + '.html"'), file);
       } else {
@@ -63,7 +69,7 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
 
 test('GFM is readable and all local links and figures resolve in a portable static site', () => {
   const files = fs.readdirSync(site).filter((file) => file.endsWith('.html'));
-  assert.equal(files.length, 78);
+  assert.equal(files.length, 81);
   let table = false;
   let code = false;
   let figures = 0;

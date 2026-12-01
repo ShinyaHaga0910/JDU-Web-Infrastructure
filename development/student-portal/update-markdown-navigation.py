@@ -16,6 +16,7 @@ INDEXES = {
     "uz": "course/textbook/docs/uz/README.md",
     "ru": "course/textbook/docs/ru/README.md",
 }
+SETUP = "README.md#学生側のコマンド"
 SOURCES = re.compile(
     r"(?mi)^#{2,3}[ \t]+(?:出典|参考文献|参考資料|参考リンク|Источники|"
     r"Список источников|Manbalar|Foydalanilgan manbalar).*?$"
@@ -107,6 +108,8 @@ def add_navigation(groups, navigation, curriculum):
             previous = order[i - 1]
             text = f"{labels['previous']}（{display(previous)}）"
             around.insert(0, "← " + link(text, destination(paths, current, language, previous)))
+        else:
+            around.insert(0, "← " + link(labels["setup"], relative(current, SETUP)))
         if i + 1 < len(order):
             after = order[i + 1]
             text = f"{labels['next']}（{display(after)}）"
@@ -147,7 +150,9 @@ def add_navigation(groups, navigation, curriculum):
                 items.append(link(display(item) + suffix, destination(paths, INDEXES[language], language, item)))
             note = " · " + group["note"][language] if "note" in group else ""
             notes.append(f"{number}. **{group['titles'][language]}**  \n   " + " → ".join(items) + note)
-        path.write_text(before.rstrip() + f"\n\n## {title}\n\n" + "\n".join(notes) + "\n", encoding="utf-8", newline="\n")
+        setup = link(navigation[language]["setup"], relative(INDEXES[language], SETUP))
+        content = before.rstrip() + f"\n\n## {title}\n\n{setup}\n\n" + "\n".join(notes) + "\n"
+        path.write_text(content, encoding="utf-8", newline="\n")
     print(f"Updated navigation for {len(paths)} Markdown materials.")
 
 
