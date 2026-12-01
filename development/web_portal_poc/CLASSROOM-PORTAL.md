@@ -1,8 +1,8 @@
 # 教師向け　ブラウザ採点の準備
 
-ここで使うのは教師用 Learner Lab の CloudShell（`us-east-1`）です。教師の初回セットアップで、採点ポータル用の CloudFormation スタックも配備します。学生は初回設定済みの演習環境を使えます。
+教師用Learner LabのCloudShell（`us-east-1`）で、初回セットアップを一度実行します。教師基盤、採点ポータル、Googleログイン、採点サービスとの接続、教師の閲覧設定まで同じ実行内で進めます。
 
-## 1. 教師セットアップでURLと利用期限を設定する
+## 1. 教師用の初回セットアップを実行する
 
 ```bash
 setup=$(mktemp)
@@ -10,34 +10,28 @@ curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastruc
   bash "$setup" teacher
 ```
 
-言語を選び、タシケント時間での学期最終日と、教師用ポータルで使う学校のGoogleメールアドレス（`@jdu.uz`）を入力します。既存の教師環境にポータルと教師の閲覧許可を追加する場合も、同じ教師用セットアップを実行します。
+言語、タシケント時間での学期最終日、教師用に使う学校Googleメールアドレス（`@jdu.uz`）を入力します。全5工程で進み、4番目の工程でGoogleログインとポータルを設定します。設定済みの環境では保存済みの認証情報を再利用します。
 
-画面に `PortalUrl` と `Google OAuth redirect URI` が表示されます。この時点のURLはGoogle設定用です。終わった後も同じCloudShellで `"$setup"` を使います。変数が残っていなければ、最初の2行でスクリプトを再取得できます。
+## 2. 初回だけGoogle Cloudの設定を入力する
 
-## 2. Google Cloudにログインの戻り先を追加する
+新しい教師AWSにGoogle設定がない場合、スクリプトはURLを表示してクライアントIDの入力を待ちます。このCloudShellを開いたまま、次の設定を行います。
 
-1. 学校のGoogleアカウントで [Google CloudのClients](https://console.cloud.google.com/auth/clients) を開き、授業用のGoogle Cloudプロジェクトを選びます。Googleから2段階認証を求められた場合は、アカウントの本人が設定します。
+1. 学校のGoogleアカウントで [Google CloudのClients](https://console.cloud.google.com/auth/clients) を開き、授業用プロジェクトを選びます。本人確認を求められた場合は、アカウント本人が行います。
 2. Google Auth Platformの **Clients** で授業用の **Web application** クライアントを選びます。初回は **Create Client** から作成します。
-3. **Authorized redirect URIs → Add URI** に、手順1で表示された `https://…/auth/callback` を入力して **Save** を押します。既存のURIは保持します。 [Googleの設定手順](https://developers.google.com/identity/protocols/oauth2/web-server#creatingcred)
-4. 既存クライアントを再利用する場合は、教師AWSのSecrets Managerに保管しているOAuthのシークレット名を次の手順で指定します。新規クライアントの場合は、次のコマンドで鍵を教師AWSに登録します。続く入力欄にクライアントシークレットを入れます。入力した文字は表示されません。
+3. **Authorized redirect URIs → Add URI** に、スクリプトが表示した `https://…/auth/callback` を追加し、**Save** を押します。既存のURIは残します。
+4. CloudShellへ戻り、クライアントIDとクライアントシークレットを入力します。シークレットの入力は画面に表示されません。値をコマンドや教材に書き込む必要はありません。
 
-```bash
-bash "$setup" portal-secret --google-client-id GOOGLE-CLIENT-ID
-```
+教師AWSに鍵は保存済みでもポータルが未有効の場合は、戻り先URLをGoogle Cloudに保存したあと、CloudShellでEnterを押します。AWSの設定は別アカウントへ自動で引き継がれないため、新しい教師用アカウントではこの初回入力が必要です。
 
-## 3. Googleログインと採点を接続する
+## 3. 完了表示とURLを確認する
 
-既存の鍵を再利用する場合は、`GOOGLE-SECRET-NAME` をSecrets Managerのシークレット名に置き換えます。直前に `portal-secret` で鍵を登録した場合は、`--google-secret GOOGLE-SECRET-NAME` を省略します。
+同じスクリプトが、Googleログイン、採点サービス、教師の閲覧権限を接続します。別途 `portal-prepare`、`portal-secret`、`portal-enable` を実行する必要はありません。
 
-```bash
-bash "$setup" portal-enable --google-secret GOOGLE-SECRET-NAME
-```
+有効化を確認したあとに `Complete`、`PortalUrl`、共通登録コードが表示されます。途中で中断した場合は、同じCloudShellで手順1を再実行します。既存スタックを削除する必要はありません。
 
-手順1で指定した最終日が使われます。タシケント時間でその日いっぱい利用でき、翌日の午前0時からポータルは利用できなくなります。有効化するときに日付を変更する場合は `--expires-on YYYY-MM-DD` を追加します。
+学期最終日は、その日のタシケント時間いっぱいまで利用できる設定になります。翌日の午前0時から学生・教師のログインとブラウザ採点が停止します。
 
-スクリプトは、登録済みの採点テーブルに成績表示・提出サービスを接続します。ログイン用のシークレットは現在のポータル用に作り、Google側で使っているクライアントを再利用します。
-
-稼働中の採点ポータルへ最新版を反映する場合は、教師用CloudShellで最新のセットアップスクリプトを取得し、`bash "$setup" portal-refresh` を実行します。現在のログイン設定とポータルURLを使って更新します。
+運用中のサイトのプログラムだけを更新する場合には、最新版のスクリプトを取得して `bash "$setup" portal-refresh` を実行できます。これは初回セットアップの必須工程ではありません。
 
 ## 4. 学生が自分の演習環境を登録する
 

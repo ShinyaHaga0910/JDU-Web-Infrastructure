@@ -37,10 +37,10 @@ import uuid
 REGION = 'us-east-1'
 PORTAL_STACK = 'jdu-web-infrastructure-portal'
 PORTAL_NOT_READY = {
-    'en': 'Assignment portal is not ready. Run portal-prepare from teacher CloudShell to start its setup.',
-    'ja': '採点ポータルは準備中です。教師側CloudShellで portal-prepare を実行して準備を始めます。',
-    'ru': 'Портал пока не готов. Запустите portal-prepare в CloudShell преподавателя.',
-    'uz': 'Baholash portali hali tayyor emas. O‘qituvchi CloudShell muhitida portal-prepare buyrug‘ini bajaring.',
+    'en': 'The grading portal is not ready. Run teacher setup again in teacher CloudShell and complete Google sign-in setup.',
+    'ja': '採点ポータルはまだ利用できません。教師用CloudShellで初回セットアップ（teacher）を再実行し、Googleログインの設定まで完了してください。',
+    'ru': 'Портал оценок ещё не готов. Повторите teacher в CloudShell преподавателя и завершите настройку входа Google.',
+    'uz': 'Baholash portali hali tayyor emas. O‘qituvchi CloudShell da teacher ni qayta bajarib, Google kirishini sozlashni tugating.',
 }
 TEACHER_STACK = 'jdu-web-infrastructure-teacher'
 STUDENT_STACK_PREFIX = 'jdu-web-infrastructure-student-'
@@ -64,7 +64,7 @@ ASSET_DOWNLOAD_WORKERS = 8
 ARCHIVE_TRANSFER_WORKERS = 5
 AWS_PROGRESS_INTERVAL = 30
 STAGES = {
-    'teacher': ('aws', 'stack', 'invites', 'done'),
+    'teacher': ('aws', 'stack', 'invites', 'portal', 'done'),
     'student': ('aws', 'session_tool', 'stack', 'waiting', 'assets', 'repo', 'nodes',
                 'ssh', 'lessons', 'grading', 'done'),
     'reset-rdp': ('aws', 'reset_target', 'reset_password', 'reset_done'),
@@ -255,6 +255,9 @@ class Screen:
         self.text['session_tool'] = SESSION_TOOL[language]
         self.text['student_success'] = STUDENT_SUCCESS[language]
         self.text['rdp_instruction'], self.text['rdp_details'] = STUDENT_RDP[language]
+        self.text['portal'] = {'en':'Set up the grading portal and Google sign-in', 'ja':'採点ポータルとGoogleログインを設定',
+            'ru':'Настройка портала оценок и входа Google', 'uz':'Baholash portali va Google kirishini sozlash'}[language]
+        self.text['portal_incomplete'] = PORTAL_NOT_READY[language]
         self.stages = STAGES[role]
         self.total = len(self.stages)
         total_label, wait_hint, self.wait_update = PROGRESS_TEXT[language]
@@ -472,16 +475,18 @@ TEACHER_EMAIL_PROMPT = {
 }
 
 
-def prepare_assignment_portal(args, directory, enabled=False):
+def prepare_assignment_portal(args, directory):
     launcher = remote_source(args.ref, 'development/setup-classroom.sh')
     marker = b"\nref=''\n"
     if launcher.count(marker) != 1:
         raise ValueError('PORTAL_LAUNCHER_REVISION')
     path = Path(directory, 'setup-assignment-portal.sh')
     path.write_bytes(launcher.replace(marker, f"\nref='{args.ref}'\n".encode()))
-    options = ['portal-classroom-teacher'] if enabled else ['portal-init', '--expires-on', args.expires_on]
-    subprocess.run(['bash', str(path), *options, '--lang', args.lang,
-                    '--teacher-email', args.teacher_email, '--classroom-scope', args.classroom_scope], check=True)
+    try:
+        subprocess.run(['bash', str(path), 'portal-setup', '--expires-on', args.expires_on, '--lang', args.lang,
+                        '--teacher-email', args.teacher_email, '--classroom-scope', args.classroom_scope], check=True)
+    except subprocess.CalledProcessError:
+        raise ValueError('PORTAL_SETUP_INCOMPLETE') from None
 
 
 def assignment_portal_url(cfn):
@@ -1457,9 +1462,12 @@ def run_cli():
                 reset_rdp(args, screen, session, account, work)
                 return 0
         if args.role == 'teacher':
-            url = assignment_portal_url(session.client('cloudformation'))
+            screen.step('portal')
             with tempfile.TemporaryDirectory() as portal_directory:
-                prepare_assignment_portal(args, portal_directory, enabled=bool(url))
+                prepare_assignment_portal(args, portal_directory)
+            url = assignment_portal_url(session.client('cloudformation'))
+            if not url:
+                raise ValueError('PORTAL_SETUP_INCOMPLETE')
             screen.step('done')
             screen.record(screen.text['notice'])
             if url:
@@ -1477,6 +1485,8 @@ def run_cli():
         if type(exc) is ValueError and re.fullmatch('[A-Za-z0-9_.+%~: -]{1,220}', str(exc)):
             code = str(exc)
         guidance = 'reset_error' if args.role == 'reset-rdp' else 'input_error'
+        if code == 'PORTAL_SETUP_INCOMPLETE':
+            guidance = 'portal_incomplete'
         if code in ('INVITATION_FORMAT', 'INVITATION_ACCOUNT_OR_SCOPE', 'INVITATION_REJECTED'):
             guidance = 'invitation_error'
         print(f'\nError: [{code}]\n{screen.text[guidance]}', file=sys.stderr)

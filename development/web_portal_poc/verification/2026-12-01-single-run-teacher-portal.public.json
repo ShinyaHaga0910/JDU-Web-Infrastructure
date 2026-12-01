@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-01",
+  "scope": "Complete teacher portal configuration during one installer run",
+  "live_read_only_diagnosis": {
+    "teacher_account": "339713117216",
+    "portal_mode": "closed",
+    "checker_enabled": "false",
+    "google_oauth_secret_present": false,
+    "credential_values_read": false,
+    "aws_settings_changed": false
+  },
+  "correction": {
+    "teacher_stages": 5,
+    "operator_phase": "portal-setup",
+    "google_input_guidance_languages": ["en", "ja", "ru", "uz"],
+    "google_secret_input_hidden": true,
+    "saved_credentials_reused": true,
+    "google_redirect_registration_remains_an_explicit_user_step_inside_the_same_run": true,
+    "activation_and_teacher_registration_are_included": true,
+    "parent_rechecks_enabled_portal_url_before_completion": true,
+    "no_completion_or_share_code_output_for_incomplete_portal": true,
+    "standalone_portal_enable_command_required_for_initial_setup": false,
+    "existing_invitation_and_grading_foundation_reused": true
+  },
+  "checks": {
+    "portal_and_teacher_tests": 24,
+    "linux_classroom_and_student_tests": 33,
+    "bash_syntax": "passed",
+    "new_aws_installation_executed": false,
+    "google_login_completed_on_new_account": false
+  },
+  "documents": ["README.md", "README.ru.md", "README.uz.md", "development/web_portal_poc/CLASSROOM-PORTAL.md"]
+}

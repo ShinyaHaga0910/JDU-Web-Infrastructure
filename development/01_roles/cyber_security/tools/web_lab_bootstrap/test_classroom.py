@@ -57,7 +57,7 @@ class ClassroomTests(unittest.TestCase):
             with self.subTest(language=language), contextlib.redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(len(messages), len(classroom.LABELS))
                 self.assertEqual(len(classroom.SERVER_NAMES[language]), len(classroom.ROLES))
-                for role, total in (('teacher', 4), ('student', 11)):
+                for role, total in (('teacher', 5), ('student', 11)):
                     screen = classroom.Screen(language, role)
                     self.assertEqual(len(classroom.PACKAGE_TEXT[language]), len(classroom.PACKAGE_LABELS))
                     self.assertEqual(screen.total, total)
@@ -207,7 +207,7 @@ class ClassroomTests(unittest.TestCase):
                     patch.object(classroom.Path, 'home', return_value=Path(temp)), patch.object(classroom.os, 'umask'), \
                     patch.object(classroom, 'remote_source', return_value=b'# offline fixture'), \
                     patch.object(classroom, 'teacher_run', return_value='jdu2.offline-fixture'), \
-                    patch.object(classroom, 'assignment_portal_url', return_value=None), \
+                    patch.object(classroom, 'assignment_portal_url', return_value='https://abcdefghijklmnop.gpb.lambda-web.us-east-1.on.aws'), \
                     patch.object(classroom, 'prepare_assignment_portal') as portal:
                 self.assertEqual(classroom.main(), 0)
                 self.assertEqual(prompt.call_count, 3)
@@ -216,6 +216,34 @@ class ClassroomTests(unittest.TestCase):
                 self.assertEqual(portal.call_args.args[0].teacher_email, 'teacher@jdu.uz')
                 self.assertIn('[2] Japanese', output.getvalue())
                 self.assertEqual(output.getvalue().rstrip().splitlines()[-2:], [instruction, 'jdu2.offline-fixture'])
+
+    def test_teacher_does_not_print_completion_or_share_code_until_portal_is_enabled(self):
+        boto3=Mock()
+        boto3.Session.return_value.client.return_value.get_caller_identity.return_value={'Account':'123456789012'}
+        out,err=io.StringIO(),io.StringIO()
+        semester_end=(datetime.now(ZoneInfo('Asia/Tashkent')).date()+timedelta(days=30)).isoformat()
+        with tempfile.TemporaryDirectory() as temp,contextlib.redirect_stdout(out),contextlib.redirect_stderr(err), \
+                patch.dict(sys.modules,boto3=boto3),patch.object(sys,'path',list(sys.path)), \
+                patch.object(sys,'argv',['classroom.py','teacher','--lang','ja','--ref','a'*40,'--expires-on',semester_end]), \
+                patch.object(sys.stdin,'isatty',return_value=True),patch('builtins.input',return_value='teacher@jdu.uz'), \
+                patch.object(classroom.Path,'home',return_value=Path(temp)),patch.object(classroom.os,'umask'), \
+                patch.object(classroom,'remote_source',return_value=b'# offline fixture'), \
+                patch.object(classroom,'teacher_run',return_value='synthetic-private-registration-code'), \
+                patch.object(classroom,'prepare_assignment_portal'),patch.object(classroom,'assignment_portal_url',return_value=None):
+            self.assertEqual(classroom.main(),1)
+        self.assertNotIn('05/05',out.getvalue())
+        self.assertNotIn('synthetic-private-registration-code',out.getvalue())
+        self.assertIn('PORTAL_SETUP_INCOMPLETE',err.getvalue())
+
+    def test_teacher_launcher_includes_activation_in_the_same_run(self):
+        args=Mock(ref='a'*40,expires_on='2027-03-01',lang='ja',teacher_email='teacher@jdu.uz',classroom_scope='b'*64)
+        with tempfile.TemporaryDirectory() as temp,patch.object(classroom,'remote_source',return_value=(ROOT/'development/setup-classroom.sh').read_bytes()), \
+                patch.object(classroom.subprocess,'run') as run:
+            classroom.prepare_assignment_portal(args,temp)
+        command=run.call_args.args[0]
+        self.assertIn('portal-setup',command)
+        self.assertIn('--expires-on',command)
+        self.assertIn(args.teacher_email,command)
 
     def test_student_console_prints_localized_rdp_information_in_final_stage(self):
         boto3 = Mock()

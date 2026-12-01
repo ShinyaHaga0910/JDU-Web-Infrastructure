@@ -41,7 +41,7 @@ jobs:
         env:
           AWS_DEFAULT_REGION: us-east-1
         run: |
-          python -B -m unittest -q test_grade_reader test_teacher_progress test_portal_submission test_browser_checks test_assessment_observation test_curriculum_retirement test_google_test_access test_deploy_classroom_portal
+          python -B -m unittest -q test_grade_reader test_teacher_progress test_portal_submission test_browser_checks test_assessment_observation test_curriculum_retirement test_google_test_access test_deploy_classroom_portal test_classroom_portal_setup
       - name: Install portal dependencies and test
         working-directory: development/web_portal_poc/web
         run: |

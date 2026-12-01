@@ -26,7 +26,7 @@ curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastruc
 
 Yangi muhit uchun GitHub’dagi joriy versiya ishlatiladi. Talaba sozlashni davom ettirganda, kerakli fayllar sozlash boshlangan versiyadan olinadi.
 
-**O‘qituvchi** buyruqlarni o‘zining Learner Lab muhitida `teacher` argumenti bilan bajaradi. Tilni tanlang, Toshkent vaqti bo‘yicha semestrning oxirgi kunini va maktab Google hisobingiz manzilini (`@jdu.uz`) kiriting. Shu hisob orqali portalga kirganda ushbu kursning umumiy kodi bilan ro‘yxatdan o‘tgan talabalarning baholari ko‘rinadi. Kodni faqat kurs qatnashchilariga yuboring. Ko‘rsatilgan URI manzilini Google Cloud hisobiga qo‘shib, portalni yoqing.
+**O‘qituvchi** buyruqlarni o‘z Learner Lab muhitida `teacher` bilan bajaradi. Besh bosqich infratuzilma, baholash portali, Google kirishi va o‘qituvchi ruxsatini sozlaydi. Til, Toshkent vaqti bo‘yicha semestrning oxirgi kuni va maktab Google manzilini (`@jdu.uz`) kiriting. Google sozlamalari hali saqlanmagan bo‘lsa, ayni ishga tushirishdagi ko‘rsatmalarga amal qilib Google Cloud ga redirect URI ni qo‘shing, client ID va client secret ni kiriting. Secret kiritish yashirin; sozlamalar o‘qituvchi AWS ida saqlanib, keyin qayta ishlatiladi. Alohida `portal-prepare` yoki `portal-enable` bajarish shart emas. Portal yoqilgach URL va umumiy kod ko‘rsatiladi. Jarayon uzilsa, ayni CloudShell da shu buyruqni qayta bajaring. Kodni faqat kurs qatnashchilariga yuboring.
 
 #### Talaba uchun buyruq
 
@@ -48,7 +48,7 @@ Ichki paket repozitoriysi tayyor bo‘lgach, skript beshta serverni bir vaqtda s
 
 O‘qituvchining yangi steki `jdu-web-infrastructure-teacher`, talabaniki esa `jdu-web-infrastructure-student-<Lab ID>` deb nomlanadi.
 
-Yangi tartib Learner Lab’da boshidan oxirigacha hali tekshirilmagan. Ta’lim muassasasining Google hisobi bilan kirish va Web Portal orqali topshiriqlarni baholash alohida sozlanadi.
+Yangi tartib Learner Lab’da boshidan oxirigacha hali tekshirilmagan. Google orqali kirish va baholash ayni `teacher` ishga tushirishida sozlanadi.
 
 #### RDP parolini unutganingizda
 

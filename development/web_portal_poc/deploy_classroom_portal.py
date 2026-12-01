@@ -269,7 +269,9 @@ def activate(session, account, revision, origin, google_source, students, expire
         raise ValueError('Unexpected portal endpoint after update')
 
 
-def configure_google_secret(session, account, origin, client_id):
+def configure_google_secret(session, account, origin, client_id, *,
+                            secret_prompt='Google OAuth client secret (hidden): ',
+                            saved_message='Google OAuth credentials saved in AWS Secrets Manager.'):
     import getpass
     import sys
     from uuid import uuid4
@@ -280,9 +282,9 @@ def configure_google_secret(session, account, origin, client_id):
         raise ValueError('Interactive input is required')
     sm = session.client('secretsmanager')
     preflight(session.client('sts'), sm, account, client_id, origin, GOOGLE_SECRET_NAME)
-    secret = getpass.getpass('Google OAuth client secret (hidden): ')
+    secret = getpass.getpass(secret_prompt)
     store(sm, account, client_id, origin, GOOGLE_SECRET_NAME, secret, uuid4().hex)
-    print('Google OAuth credentials saved in AWS Secrets Manager.')
+    print(saved_message)
 
 def approve_student(session, student, lab):
     import getpass
@@ -392,12 +394,14 @@ def publish_web(session, account, revision, values):
     apply_stack(cfn, STACK, definition, {**current, **artifacts, 'ReleaseId': revision}, update=True)
 
 
-def refresh_enabled_portal(session, account, revision):
+def refresh_enabled_portal(session, account, revision, *, expires=None):
     """Publish matching teacher views while retaining live OAuth and portal parameters."""
     cfn = session.client('cloudformation')
     values = stack_parameters(read_stack(cfn, STACK))
     if values.get('PortalMode') != 'enabled':
         raise ValueError('Portal is not enabled')
+    if expires is not None:
+        values['PortalExpiresAt'] = expires
     services = read_stack(cfn, STACK + '-services')
     backend(session, account, stack_parameters(services).get('GoogleTestAccess', ''))
     publish_web(session, account, revision, values)
@@ -407,7 +411,7 @@ def main():
     import boto3
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('portal-prepare', 'portal-init', 'portal-connect', 'portal-enable', 'portal-refresh',
+    parser.add_argument('phase', choices=('portal-setup', 'portal-prepare', 'portal-init', 'portal-connect', 'portal-enable', 'portal-refresh',
                                           'portal-approve', 'portal-teacher', 'portal-classroom-teacher', 'portal-secret'))
     parser.add_argument('--google-secret', default=GOOGLE_SECRET_NAME)
     parser.add_argument('--google-test-secret', default='disabled',
@@ -426,15 +430,21 @@ def main():
         raise ValueError('Expected a Git commit')
     if bool(args.teacher_email) != bool(args.classroom_scope):
         parser.error('Specify teacher email and classroom scope together')
-    if args.phase == 'portal-classroom-teacher' and not args.teacher_email:
+    if args.phase in ('portal-classroom-teacher', 'portal-setup') and not args.teacher_email:
         parser.error('Teacher email is required')
-    if args.teacher_email and args.phase not in ('portal-init', 'portal-classroom-teacher'):
+    if args.phase == 'portal-setup' and not args.expires_on:
+        parser.error('The semester end date is required for teacher setup')
+    if args.teacher_email and args.phase not in ('portal-init', 'portal-classroom-teacher', 'portal-setup'):
         parser.error('Teacher email is only used during classroom setup')
     session = boto3.Session(region_name=REGION)
     account = session.client('sts').get_caller_identity()['Account']
     if not re.fullmatch(r'[0-9]{12}', account):
         raise ValueError('Unexpected AWS account')
-    if args.phase in ('portal-prepare', 'portal-init'):
+    if args.phase == 'portal-setup':
+        from classroom_portal_setup import setup
+        setup(sys.modules[__name__], session, account, args.ref, expiry_timestamp(args.expires_on),
+              args.teacher_email, args.classroom_scope, args.lang)
+    elif args.phase in ('portal-prepare', 'portal-init'):
         expires = expiry_timestamp(args.expires_on) if args.phase == 'portal-init' else None
         origin = prepare(session, account, args.ref, expires)
         if expires:
