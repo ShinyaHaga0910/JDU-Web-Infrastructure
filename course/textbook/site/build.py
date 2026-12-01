@@ -1,7 +1,9 @@
 """Assemble the public textbook site from the checked-in language editions."""
 
 import argparse
+from html import escape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import posixpath
 import re
@@ -12,20 +14,21 @@ from urllib.parse import unquote, urlsplit
 REPOSITORY = Path(__file__).resolve().parents[3]
 TEXTBOOK = "course/textbook"
 HTML_DIRECTORY = f"{TEXTBOOK}/output/html"
+PORTAL = REPOSITORY / "development/student-portal"
 LANGUAGES = ("uz", "ru")
-EDITION_PAGES = (
-    f"{HTML_DIRECTORY}/terminology.html",
-    *(f"{HTML_DIRECTORY}/index_{lang}.html" for lang in LANGUAGES),
-    *(
-        f"{HTML_DIRECTORY}/web_textbook_ch{chapter:02d}_{lang}.html"
-        for lang in LANGUAGES
-        for chapter in range(1, 10)
-    ),
+CHAPTER_PAGES = tuple(
+    (f"{HTML_DIRECTORY}/web_textbook_ch{chapter:02d}_{lang}.html", lang, f"c{chapter:02d}")
+    for lang in LANGUAGES
+    for chapter in range(1, 10)
 )
+CONTENTS = {"uz": "O‘quv rejasi", "ru": "План курса"}
+PREVIOUS = {"uz": "Oldingi material", "ru": "Предыдущий материал"}
+NEXT = {"uz": "Keyingi material", "ru": "Следующий материал"}
 ATTRIBUTIONS = (
     f"{TEXTBOOK}/assets/third-party/rdp-desktop-example.md",
     f"{TEXTBOOK}/assets/third-party/MicrosoftDocs-CC-BY-4.0.txt",
 )
+SITE_ASSETS = ("reading.css", "MonaSans.woff2", "MonaSans-OFL.txt")
 PUBLIC_RESOURCES = re.compile(
     rf"{TEXTBOOK}/(?:assets/figures/[a-zA-Z0-9_-]+\.(?:png|svg)|"
     r"docs/(?:uz|ru)/[a-zA-Z0-9_-]+\.md)"
@@ -41,9 +44,9 @@ class PageLinks(HTMLParser):
         self.urls.extend(value for key, value in attrs if key in {"href", "src"} and value)
 
 
-def linked_files(page, source):
+def linked_files(page, markup):
     links = PageLinks()
-    links.feed(source.read_text(encoding="utf-8"))
+    links.feed(markup)
     for link in links.urls:
         url = urlsplit(link)
         if url.scheme or url.netloc or not url.path:
@@ -53,17 +56,92 @@ def linked_files(page, source):
         yield posixpath.normpath(posixpath.join(posixpath.dirname(page), unquote(url.path)))
 
 
+def render_edition(page):
+    markup = (REPOSITORY / page).read_text(encoding="utf-8")
+    stylesheet = posixpath.relpath("assets/reading.css", posixpath.dirname(page))
+    markup, replaced = re.subn(
+        r"<style>.*?</style>",
+        f'<link rel="stylesheet" href="{stylesheet}">',
+        markup,
+        count=1,
+        flags=re.DOTALL,
+    )
+    if replaced != 1 or "<main>" not in markup:
+        raise ValueError(f"Unrecognized textbook page layout: {page}")
+    return markup.replace("<main>", '<main class="markdown-body">', 1)
+
+
+def index_route(language):
+    return f"learn/{'index' if language == 'uz' else language}.html"
+
+
+def page_link(page, destination):
+    return posixpath.relpath(destination, posixpath.dirname(page))
+
+
+def old_index(page, language):
+    label = escape(CONTENTS[language])
+    url = page_link(page, index_route(language))
+    return (
+        f'<!doctype html><html lang="{language}"><head><meta charset="utf-8">'
+        f'<title>{label}</title><meta http-equiv="refresh" content="0;url={url}"></head>'
+        f'<body><p><a href="{url}">{label}</a></p></body></html>'
+    )
+
+
+def chapter_with_pager(page, language, chapter, order):
+    markup = render_edition(page)
+    other = "ru" if language == "uz" else "uz"
+    other_label = "Русский" if other == "ru" else "O‘zbekcha"
+    index = page_link(page, index_route(language))
+    menu = (
+        f'<nav class="bar" aria-label="{CONTENTS[language]}"><strong>JDU</strong>'
+        f'<a href="{index}">{CONTENTS[language]}</a>'
+        f'<a lang="{other}" href="web_textbook_ch{chapter[1:]}_{other}.html">{other_label}</a></nav>'
+    )
+    markup, replaced = re.subn(r'<nav class="bar"[^>]*>.*?</nav>', menu, markup, count=1, flags=re.DOTALL)
+    if replaced != 1:
+        raise ValueError(f"Missing chapter navigation: {page}")
+    i = order.index(chapter)
+    actions = []
+    for position, relation, labels in ((i - 1, "prev", PREVIOUS), (i + 1, "next", NEXT)):
+        if 0 <= position < len(order):
+            item = order[position]
+            label = f"{labels[language]} · {item[0].upper()}{int(item[1:])}"
+            url = page_link(page, f"learn/{language}-{item}.html")
+            actions.append(f'<a rel="{relation}" href="{url}">{label}</a>')
+    pager = f'<nav class="bar chapter-pager" aria-label="{CONTENTS[language]}">{"".join(actions)}</nav>'
+    return markup.replace("</main>", f"</main>{pager}", 1)
+
+
 def build(destination):
     if destination.exists() and any(destination.iterdir()):
         raise ValueError(f"Use an empty output directory: {destination}")
 
-    pages = {"index.html": Path(__file__).with_name("index.html")}
-    pages.update({page: REPOSITORY / page for page in EDITION_PAGES})
-    files = dict(pages)
+    site_dir = Path(__file__).parent
+    portal_dist = PORTAL / "dist"
+    order = [item for group in json.loads((PORTAL / "sequence.json").read_text(encoding="utf-8")) for item in group["items"]]
+    pages = {"index.html": (site_dir / "index.html").read_text(encoding="utf-8")}
+    glossary = f"{HTML_DIRECTORY}/terminology.html"
+    pages[glossary] = render_edition(glossary)
+    for language in LANGUAGES:
+        page = f"{HTML_DIRECTORY}/index_{language}.html"
+        pages[page] = old_index(page, language)
+    for page, language, chapter in CHAPTER_PAGES:
+        pages[page] = chapter_with_pager(page, language, chapter, order)
+    files = {f"assets/{name}": site_dir / name for name in SITE_ASSETS}
     files.update({path: REPOSITORY / path for path in ATTRIBUTIONS})
-    for page, source in pages.items():
-        for target in linked_files(page, source):
-            if target in files:
+    for source in portal_dist.rglob("*"):
+        if not source.is_file():
+            continue
+        path = f"learn/{source.relative_to(portal_dist).as_posix()}"
+        if source.suffix == ".html":
+            pages[path] = source.read_text(encoding="utf-8")
+        else:
+            files[path] = source
+    for page, markup in pages.items():
+        for target in linked_files(page, markup):
+            if target in pages or target in files:
                 continue
             if not PUBLIC_RESOURCES.fullmatch(target):
                 raise ValueError(f"{page} links to an unexpected file: {target}")
@@ -76,7 +154,11 @@ def build(destination):
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
-    print(f"Built {len(pages)} HTML pages and {len(files) - len(pages)} supporting files.")
+    for name, markup in pages.items():
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(markup, encoding="utf-8", newline="\n")
+    print(f"Built {len(pages)} HTML pages and {len(files)} supporting files.")
 
 
 if __name__ == "__main__":

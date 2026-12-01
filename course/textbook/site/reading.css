@@ -1,0 +1,192 @@
+/* Mona Sans VF is distributed with MonaSans-OFL.txt.
+   Source https://github.com/github/mona-sans/tree/4bc6ba8b354c36b4fb66d32cd67b4c1f2beb0a06 */
+@font-face {
+  font-family: "Mona Sans VF";
+  src: url("MonaSans.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --text: #1f2328;
+  --muted: #59636e;
+  --link: #0969da;
+  --line: #d1d9e0;
+  --soft-line: #d1d9e0b3;
+  --surface: #fff;
+  --subtle: #f6f8fa;
+  --inline-code: #818b981f;
+  --reading-width: 1012px;
+  --reading-font: "Mona Sans VF", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans Backtick Fix", "Noto Sans", Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color: var(--text);
+  background-color: var(--surface);
+  font: 16px/1.5 var(--reading-font);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+h1 { font-size: 2em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.25em; }
+h4 { font-size: 1em; }
+h5 { font-size: .875em; }
+h6 { font-size: .85em; color: var(--muted); }
+
+body > .bar, body > .markdown-body {
+  width: min(var(--reading-width), calc(100% - 2rem));
+  margin-inline: auto;
+}
+body > .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  padding-block: 1rem;
+  color: var(--muted);
+}
+body > .bar a, .markdown-body a {
+  color: var(--link);
+  text-decoration: underline;
+}
+.markdown-body {
+  color: var(--text);
+  font: 16px/1.5 var(--reading-font);
+  padding-block: 1.5rem;
+  overflow-wrap: break-word;
+}
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 24px 0 16px;
+}
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body :is(h1, h2) {
+  padding-bottom: .3em;
+  border-bottom: 1px solid var(--soft-line);
+}
+.markdown-body :is(p, ul, ol, dl, table, pre, blockquote, details) {
+  margin: 0 0 16px;
+}
+.markdown-body :is(ul, ol) { padding-inline-start: 2em; }
+.markdown-body li + li { margin-top: .25em; }
+.markdown-body li > p { margin-top: 16px; }
+.markdown-body li > :is(ul, ol) { margin-bottom: 0; }
+:is(.markdown-body, .bar) strong { font-weight: 600; }
+
+.markdown-body img {
+  display: inline;
+  max-width: 100%;
+  height: auto;
+  box-sizing: content-box;
+  margin: 0;
+}
+.markdown-body figure { margin: 0 0 16px; }
+.markdown-body blockquote {
+  padding-inline: 1em;
+  color: var(--muted);
+  border-inline-start: .25em solid var(--line);
+}
+.markdown-body blockquote > :last-child { margin-bottom: 0; }
+.markdown-body hr {
+  height: .25em;
+  margin: 24px 0;
+  border: 0;
+  background: var(--line);
+}
+.markdown-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.markdown-body :is(td, th) {
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  vertical-align: middle;
+}
+.markdown-body th { font-weight: 600; }
+.markdown-body tr { background: var(--surface); }
+.markdown-body tr:nth-child(2n) { background: var(--subtle); }
+.markdown-body .table-scroll { margin: 0 0 16px; }
+.markdown-body .table-scroll table { margin: 0; }
+
+.markdown-body :is(code, pre) { font-family: var(--mono); }
+.markdown-body code {
+  padding: .2em .4em;
+  border-radius: 6px;
+  background: var(--inline-code);
+  font-size: 85%;
+  line-height: 1.5;
+  white-space: break-spaces;
+}
+.markdown-body pre {
+  overflow: auto;
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--subtle);
+  font-size: 85%;
+  line-height: 1.45;
+}
+.markdown-body pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: inherit;
+}
+.section-list {
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--subtle);
+}
+.section-list summary { font-weight: 600; cursor: pointer; }
+.markdown-body .section-list ol { margin-block: .5rem 0; }
+.chapter-pager { justify-content: space-between; }
+.chapter-pager a[rel="next"] { margin-inline-start: auto; }
+
+.layout { max-width: 96rem; }
+.layout .hero h1 { font: 600 2rem/1.25 var(--reading-font); }
+.layout .unit h2 { font: 600 1.5rem/1.25 var(--reading-font); }
+.reader .markdown-body {
+  box-sizing: content-box;
+  max-width: var(--reading-width);
+  margin-inline: auto;
+}
+.layout .markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 24px 0 16px;
+  line-height: 1.25;
+}
+.layout .markdown-body > :first-child { margin-top: 0; }
+.layout .markdown-body h1 { font-size: 2em; }
+.layout .markdown-body h2 { font-size: 1.5em; }
+.layout .markdown-body h3 { font-size: 1.25em; }
+.layout .markdown-body :is(h1, h2) { padding-bottom: .3em; border-color: var(--soft-line); }
+.layout .markdown-body :is(ol, ul) { padding-inline-start: 2em; }
+.layout .markdown-body :is(td, th) { text-align: revert; }
+.course-note { margin: .75rem 1rem; color: var(--muted); }
+
+@media print {
+  @page { size: A4; margin: 16mm 16mm 19mm; }
+  .bar, .section-list { display: none; }
+  body > .markdown-body, .reader .markdown-body { width: auto; max-width: none; padding: 0; }
+  .markdown-body :is(img, pre, tr) { break-inside: avoid; }
+  .markdown-body img { max-height: 135mm; }
+  .markdown-body :is(h1, h2, h3, h4, h5, h6, thead) { break-after: avoid; }
+  .markdown-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .markdown-body table { display: table; }
+  .markdown-body a { color: inherit; }
+}
