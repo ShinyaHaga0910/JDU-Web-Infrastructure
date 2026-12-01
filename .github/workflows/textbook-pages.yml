@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/textbook-pages.yml'
+      - 'README.md'
       - 'course/textbook/site/**'
       - 'course/textbook/output/html/**'
       - 'course/textbook/assets/**'
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/textbook-pages.yml'
+      - 'README.md'
       - 'course/textbook/site/**'
       - 'course/textbook/output/html/**'
       - 'course/textbook/assets/**'
