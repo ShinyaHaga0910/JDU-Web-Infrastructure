@@ -1,0 +1,77 @@
+name: Student portal
+on:
+  pull_request:
+    paths:
+      - 'course/**'
+      - 'development/student-portal/**'
+      - '.github/workflows/student-portal.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'course/**'
+      - 'development/student-portal/**'
+      - '.github/workflows/student-portal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: ./development/student-portal/build.ps1
+        shell: pwsh
+      - run: node --test development/student-portal/verify.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: student-portal
+          path: development/student-portal/dist
+          if-no-files-found: error
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.JDU_PORTAL_DEPLOY_ROLE != ''
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: jdu-student-portal-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PORTAL_BUCKET: ${{ vars.JDU_PORTAL_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.JDU_PORTAL_DISTRIBUTION }}
+      PORTAL_URL: ${{ vars.JDU_PORTAL_URL }}
+      DEPLOY_ROLE_ARN: ${{ vars.JDU_PORTAL_DEPLOY_ROLE }}
+      AWS_REGION: us-east-1
+      AWS_PAGER: ''
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: ./development/student-portal/build.ps1
+        shell: pwsh
+      - name: Authenticate to AWS
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PORTAL_BUCKET" =~ ^[a-z0-9.-]+$ && "$DISTRIBUTION_ID" =~ ^[A-Z0-9]+$ ]]
+          [[ "$PORTAL_URL" =~ ^https://[a-z0-9]+\.cloudfront\.net/?$ ]]
+          token=$(curl --fail --silent --show-error -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -er '.value')
+          printf '::add-mask::%s\n' "$token"
+          IFS=$'\t' read -r access secret session < <(aws sts assume-role-with-web-identity \
+            --role-arn "$DEPLOY_ROLE_ARN" --role-session-name "jdu-portal-$GITHUB_RUN_ID" \
+            --web-identity-token "$token" --duration-seconds 1200 \
+            --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)
+          for value in "$access" "$secret" "$session"; do printf '::add-mask::%s\n' "$value"; done
+          printf 'AWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\nAWS_SESSION_TOKEN=%s\n' "$access" "$secret" "$session" >> "$GITHUB_ENV"
+      - name: Publish and verify
+        shell: bash
+        run: bash development/student-portal/deploy.sh development/student-portal/dist
+
