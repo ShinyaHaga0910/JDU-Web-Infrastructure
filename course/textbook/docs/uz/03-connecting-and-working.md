@@ -50,7 +50,7 @@ RDP oynasida web browser ikonkasini bosib jihozlar ro‘yxatini ochsangiz, brows
 
 «Terminal» ikonkasi dastlab Bastion host command oynasini ochadi. Unda Bastion host sozlamalari ko‘rinadi. Web server sozlamalarini tekshirish uchun terminal'dan Web server'ga SSH ulanishini oching. Bu keyingi qadam 3.3-bo‘limda tushuntiriladi.
 
-![Microsoft misolida Windows RDP oynasi ichida Linux Xfce desktop'i va ikonkalari.](../../assets/figures/ch03-fig02-rdp-desktop-example-uz.svg)
+![Microsoft misolida Windows RDP oynasi ichida Linux Xfce desktop'i va ikonkalari.](../../assets/figures/ch03-fig02-rdp-desktop-example.png)
 
 **3-2-rasm. Windows'dan Linux'ga RDP ulanishi misoli.** Tashqi title bar Windows RDP oynasiniki, ichida Linux desktop'i. Lab'da ham Xfce ishlatiladi, lekin fon, ikonka va ulanish address'i farq qiladi. Manba: Microsoft Learn «[Use xrdp with Linux](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/use-remote-desktop)», © Microsoft, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rasm o‘zgartirilmagan.
 
@@ -84,7 +84,7 @@ AWS Management Console'da Lab yaratilgan Region'ni tanlang (kursda `us-east-1`, 
 
 «Name» ustunidan server'ni toping, o‘sha qatordagi «Instance ID» ustunidan ID'ni `i-` bilan birga to‘liq nusxalang. Web server nomi `-web` bilan tugaydi. ID link'i ochilsa, tafsilotlarda ham shu qiymat ko‘rsatiladi.
 
-![EC2 ro‘yxatida «Instances» va «Instance ID» ustuni to‘q sariq ramkada, beshta server Running holatida.](../../assets/figures/ch03-fig04-ec2-instance-id-highlighted-uz.svg)
+![EC2 ro‘yxatida «Instances» va «Instance ID» ustuni to‘q sariq ramkada, beshta server Running holatida.](../../assets/figures/ch03-fig04-ec2-instance-id-example.png)
 
 **3-4-rasm. EC2 instance ro‘yxati.** Lab ekrani misoli. Chap ramkada ochiladigan «Instances», jadvaldagi ramkada ID ustuni. O‘z Lab muhitingizdagi ID'ni ishlating. [AWS tekshirish yo‘riqnomasi](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html)
 
