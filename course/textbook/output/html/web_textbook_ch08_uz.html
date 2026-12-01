@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>8-bob. Relational database va SQL asoslari</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch07_uz.html">← Oldingi bob</a><a href="web_textbook_ch09_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch08_ru.html">Русский</a></nav><main><h1>8-bob. Relational database va SQL asoslari</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">8.1 Jihozlar ma’lumotini birgalikda boshqarish</a></li><li><a href="#section-3">8.2 DB boshqaruvchisi va client</a></li><li><a href="#section-4">8.3 Table, row, column va data type</a></li><li><a href="#section-5">8.4 Primary key va constraint'lar bilan integrity</a></li><li><a href="#section-6">8.5 SQL bilan kerakli column va row'larni olish</a></li><li><a href="#section-7">8.6 SQL bilan data'ni o‘zgartirish</a></li><li><a href="#section-8">8.7 O‘zgarishlarni transaction'ga birlashtirish</a></li><li><a href="#section-9">8.8 Bitta data'ga bir vaqtda murojaat qilish</a></li><li><a href="#section-10">8.9 Ziddiyatli update'larni lock orqali muvofiqlashtirish</a></li><li><a href="#section-11">8.10 Data ko‘rinishi va DB kafolatlari</a></li><li><a href="#section-12">8.11 SQL kiritish joyi va DB ulanishi natijasi</a></li><li><a href="#section-13">Bob yakunidagi savollar</a></li><li><a href="#section-14">Bob savollariga javoblar</a></li><li><a href="#section-15">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Jihozlar tizimi nom, son, joylashuv va public ko‘rinishini saqlaydi. Web server ro‘yxat tuzganda kerakli jihozlarni saqlangan data'dan olishi kerak.</p>
+<p>Avval database'dan foydalanish sababini, DBMS va client, table va constraint, SQL bilan o‘qish va yozishni o‘rganamiz. Pul o‘tkazish va jihoz qoldig‘i orqali qisman muvaffaqiyatsiz yoki bir vaqtda bajarilgan amallarni ko‘ramiz. Transaction, lock va data ko‘rinishi integrity'ni saqlashga yordam beradi.</p>
+<h2 id="section-2">8.1 Jihozlar ma’lumotini birgalikda boshqarish</h2>
+<p>Oz sonli jihozlar uchun text file yoki spreadsheet yetadi. Bir nechta odam bir vaqtda yozganda, kod takrorlanmasligi va kerakli row tez topilishi uchun yozuvlar bilan birga amallar tartibi va data integrity'ni boshqarish kerak.</p>
+<p><strong>Database</strong> (DB) bog‘liq data'ni tartibli boshqaradi. <strong>Relational database</strong> data'ni table'larda saqlaydi va kerak bo‘lganda ularni bog‘laydi.</p>
+<p>Son numeric bo‘lsa, roppa-rosa 6 dona bor jihozni topish yoki sonni o‘zgartirish mumkin. Kod takroriga constraint qo‘yilsa, xuddi shu kodli ikkinchi jihoz rad etiladi.</p>
+<p><strong>Integrity</strong> — data belgilangan shartlarga mosligi: kod takrorlanmaydi, beriladigan son 0 dan kam emas, transfer'dan oldin va keyin ikki balans yig‘indisi o‘zgarmaydi. Yozish muvaffaqiyati bu shartlarni o‘zi kafolatlamaydi.</p>
+<p>Qoidalarni loyihalovchi belgilaydi. DBMS constraint, transaction va concurrency control orqali ularni ta’minlash vositalarini beradi. Qaysi SQL amallarini birlashtirish va ziddiyatli update'larni boshqarish loyihaning qismi.</p>
+<h2 id="section-3">8.2 DB boshqaruvchisi va client</h2>
+<p><strong>DBMS</strong> (Database Management System) — DB'ni boshqaruvchi software. DB server'da <strong>PostgreSQL</strong> ishlaydi. U client ulanishini qabul qiladi va data'ni o‘qiydi yoki yozadi.</p>
+<p>Bitta PostgreSQL Practice va Mission kabi bir nechta database'ni boshqaradi. Ulanishda database'ni tanlang. DB server — kompyuter, PostgreSQL — boshqaruvchi software, database — uning ichida alohida baza.</p>
+<p><strong>psql</strong> terminal'dan PostgreSQL'ga ulanadi, SQL kiritadi va natija ko‘rsatadi. U chaqirilgan kompyuterda process sifatida ishlaydi. <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
+<p>Lab'da psql Web server terminal'ida ishga tushiriladi va boshqa DB server'dagi PostgreSQL'ga ulanadi. SQL DB server'ga ketib o‘sha yerda o‘qish yoki o‘zgartirish bajariladi. Natija psql orqali Web server terminal'ida chiqadi.</p>
+<p>Service'ga ulanuvchi software — <strong>client</strong>. psql DB'dan foydalanadi, PostgreSQL uni boshqaradi va SQL bajaradi. Web application ham SQL yuborganda DB client'i bo‘ladi.</p>
+<p>Web application odatda PostgreSQL'ga <strong>DB connection library</strong> (driver) orqali SQL yuboradi. Dastur shu library orqali ulanish va data almashishni bajaradi. psql esa odam terminal'da SQL kiritishi uchun. <a href="https://www.psycopg.org/psycopg3/docs/basic/usage.html">Dasturdan PostgreSQL ishlatish</a></p>
+<p>Jihozlar application'i ham driver ishlatadi va har sahifa uchun psql ishga tushirmaydi. Lab'da psql o‘zingiz SQL kiritib ulanish va natijani tekshirishingiz uchun. Amalda ham boshqaruv va SQL file bajarishda ishlatiladi.</p>
+<p><img src="../../assets/figures/ch08-fig01-clients.png" alt="Web server'dagi psql va application driver'i DB server PostgreSQL'iga SQL yuboradi va natija oladi."></p>
+<p><strong>8-1-rasm. psql va application orqali DB yo‘llari.</strong> psql hamda application Web server'da, SQL bo‘yicha o‘qish va o‘zgartirishni PostgreSQL DB server'da bajaradi. Pastda keyin joylanadigan application yo‘li.</p>
+<p>Bir application'ga ko‘p foydalanuvchi bir vaqtda kiradi. Bir DB'ga bir nechta ulanish ochilishi mumkin. DBMS har connection SQL'ini qabul qiladi, shu sabab o‘qish va yozish bir table'da ustma-ust tushadi. Keyin integrity qanday saqlanishini ko‘ramiz.</p>
+<h2 id="section-4">8.3 Table, row, column va data type</h2>
+<p>Quyida <code>lesson_item</code> namuna <strong>table</strong>'i. Gorizontal yozuv — <strong>row</strong>, vertikal maydon — <strong>column</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>name</th>
+<th>quantity</th>
+<th>is_public</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Desk</td>
+<td>6</td>
+<td>true</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Monitor</td>
+<td>1</td>
+<td>false</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Keyboard</td>
+<td>4</td>
+<td>true</td>
+</tr>
+</tbody>
+</table>
+<p>Bir row — bitta jihoz. <code>name</code> nomi, <code>quantity</code> soni, <code>is_public</code> public ko‘rinishi. <code>true</code> va <code>false</code> rost va yolg‘on qiymatlar.</p>
+<p>Column'ga <strong>data type</strong> beriladi: nomga string, songa integer, ko‘rinishga Boolean. 6 va '6' ko‘rinishda o‘xshaydi, lekin operation va comparison ma’nosi type'ga bog‘liq. <a href="https://www.postgresql.org/docs/16/tutorial-table.html">Table va data type</a></p>
+<h2 id="section-5">8.4 Primary key va constraint'lar bilan integrity</h2>
+<p><strong>Primary key</strong> row'ni yakka aniqlovchi column yoki column'lar guruhi. Bu yerda id. Bir nomli jihozlar boshqa id bo‘lsa, alohida. Primary key takror va NULL qabul qilmaydi.</p>
+<p><strong>Constraint</strong> qiymat sharti: takror yo‘q, kiritish majburiy, son ruxsat doirasida. NULL qiymat yo‘qligini bildiradi, 0 yoki bo‘sh string'dan farq qiladi. <a href="https://www.postgresql.org/docs/16/ddl-constraints.html">Constraint'lar</a></p>
+<p>Integer -1'ni ham qabul qiladi. <code>NOT NULL</code> sonni majburiy, <code>CHECK (quantity &gt;= 0)</code> 0 yoki undan katta qiladi. DBMS kiritilmagan yoki manfiy qiymatni rad etadi. Type qiymat turini, constraint ruxsat etilgan qiymatni belgilaydi.</p>
+<p><img src="../../assets/figures/ch08-fig02-constraints.png" alt="id 1 mavjud. Takror id, manfiy son va kiritilmagan sonni primary key, CHECK va NOT NULL rad etadi."></p>
+<p><strong>8-2-rasm. DBMS qiymatni constraint bilan tekshiradi.</strong> Uchta mustaqil o‘zgarish misoli. Bildirishnomalar × belgisidagi rad sababini ko‘rsatadi. Saqlangan row noto‘g‘ri holatga o‘tmaydi.</p>
+<p><strong>Foreign key</strong> boshqa table key'iga murojaat qiladi. Saqlash joylari alohida table'da bo‘lsa, jihoz row'i joy id'sini ko‘rsatadi va mavjud bo‘lmagan joyga bog‘lanmaydi.</p>
+<p><img src="../../assets/figures/ch08-fig03-foreign-key.png" alt="Joylar id 1 va 2. location_id 1 bog‘lanadi, mavjud bo‘lmagan 9 foreign key tufayli rad etiladi."></p>
+<p><strong>8-3-rasm. Boshqa table'dagi joyga bog‘lash.</strong> Jihoz table'iga <code>location_id</code> qo‘shilgan. Joy nomini har row'da yozish o‘rniga id saqlanadi. Joy 9 ro‘yxatda bo‘lmasa, DBMS bog‘lashni rad etadi.</p>
+<p><strong>Sequence</strong> avtomatik raqam beradi. Table'ga row qo‘shish va sequence'dan raqam olish privilege'lari alohida. Raqamlar orasida bo‘shliqlar bo‘lishi mumkin; raqam row soni emas. <a href="https://www.postgresql.org/docs/16/functions-sequence.html">Sequence'lar</a></p>
+<p>Sonning 0 dan kam bo‘lmasligi ijara amallarini to‘liq himoyalamaydi. Ikki operation bir qoldiqni o‘qib, ikkalasi ham berishga qaror qilishi mumkin. Bu 8.7 va keyingi bo‘limlarda.</p>
+<h2 id="section-6">8.5 SQL bilan kerakli column va row'larni olish</h2>
+<p><strong>SQL</strong> (Structured Query Language) DB'ga o‘qish va o‘zgartirish buyruqlarini beradi. O‘qish uchun asosiy statement — <strong>SELECT</strong>.</p>
+<p><strong>SQL namunasi: public jihoz nomi va sonini olish. psql ichiga kiriting.</strong></p>
+<pre><code class="language-sql">SELECT name, quantity
+FROM lesson_item
+WHERE is_public = true
+ORDER BY name;
+</code></pre>
+<p><code>SELECT</code> dan keyin column'lar, <code>FROM</code> bilan table, <code>WHERE</code> bilan row sharti beriladi. <code>ORDER BY</code> tartibni belgilaydi, bu yerda nom bo‘yicha o‘sish. SQL statement nuqtali vergul bilan tugaydi.</p>
+<p><strong>Misol: namuna table'dan qaytgan natija.</strong></p>
+<pre><code class="language-text">   name   | quantity
+----------+----------
+ Desk     |        6
+ Keyboard |        4
+(2 rows)
+</code></pre>
+<p>Monitor'da public qiymati false va natijaga kirmaydi. Ikki column, ikki row. SQL tanlagan column'lar va WHERE tanlagan row'larni ajrating. <a href="https://www.postgresql.org/docs/16/tutorial-select.html">SELECT orqali olish</a></p>
+<p>Natija tartibi ORDER BY bilan beriladi. Saqlash yoki oldingi ko‘rsatish tartibi keyingi natijada kafolatlanmaydi.</p>
+<h2 id="section-7">8.6 SQL bilan data'ni o‘zgartirish</h2>
+<p><strong>INSERT</strong> row qo‘shadi, <strong>UPDATE</strong> o‘zgartiradi, <strong>DELETE</strong> o‘chiradi. UPDATE va DELETE uchun WHERE sharti kerakli row'larni tanlaydi. Shartsiz barcha row'lar o‘zgarishi yoki o‘chishi mumkin.</p>
+<p><strong>SQL namunasi: jihoz qo‘shish, sonini o‘zgartirish va o‘chirish. Joyi psql.</strong></p>
+<pre><code class="language-sql">INSERT INTO lesson_item (id, name, quantity, is_public)
+VALUES (4, 'Mouse', 3, true);
+
+UPDATE lesson_item SET quantity = 2 WHERE id = 4;
+
+DELETE FROM lesson_item WHERE id = 4;
+</code></pre>
+<p><code>INSERT</code> column va qiymatlarini beradi. <code>UPDATE</code> dagi <code>SET</code> yangi qiymatni, bu yerda Mouse sonini 3 dan 2 ga belgilaydi. <code>DELETE</code> shartga mos row'ni o‘chiradi. DBMS constraint va foydalanuvchi privilege'larini tekshiradi.</p>
+<p>Application boshqaruv sahifasidagi qo‘shish va o‘zgartirishlarni SQL'ga aylantiradi. Ro‘yxat ko‘rish va ma’lumotni o‘zgartirish uchun har xil DB privilege kerak.</p>
+<h2 id="section-8">8.7 O‘zgarishlarni transaction'ga birlashtirish</h2>
+<h3>Bitta vazifada bir nechta SQL operation</h3>
+<p>Misolda application'ga aloqasi bo‘lmagan xayoliy <code>lesson_account</code> hisoblar table'i bor. <code>account_id</code> primary key, <code>balance</code> balans. Balans 0 yoki undan yuqori bo‘lishi shart.</p>
+<table>
+<thead>
+<tr>
+<th>account_id</th>
+<th>Hisob</th>
+<th>balance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A</td>
+<td>1000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B</td>
+<td>500</td>
+</tr>
+</tbody>
+</table>
+<p>A'dan B'ga 100 yuborish uchun A'dan 100 ayirib, B'ga 100 qo‘shing. A 900 bo‘lgandan keyin, B oshmasdan jarayon buzilsa, jami 1500 dan 1400 ga tushadi. Alohida commit bir tomonni saqlab qolishi mumkin.</p>
+<p><strong>Transaction</strong> bitta ishga tegishli DB operation'larini birlashtiradi va ularning hammasini commit yoki rollback qiladi. Transfer'da ikki balans update'i bir transaction ichida.</p>
+<h3>BEGIN, COMMIT va ROLLBACK vazifalari</h3>
+<p><strong>SQL namunasi: bir connection'da ikkita update'ni bitta transfer sifatida commit qilish.</strong></p>
+<pre><code class="language-sql">BEGIN;
+UPDATE lesson_account SET balance = balance - 100 WHERE account_id = 1;
+UPDATE lesson_account SET balance = balance + 100 WHERE account_id = 2;
+COMMIT;
+</code></pre>
+<p><code>BEGIN</code> transaction'ni boshlaydi. Ikki <code>UPDATE</code> hali commit qilinmagan. Shu connection yangi qiymatni ko‘radi, boshqalari uncommitted balansni ko‘rmaydi. <code>COMMIT</code> muvaffaqiyatli bo‘lsa, A 900 va B 600 birga saqlanadi.</p>
+<p>Xato yoki bekor qilishda <code>COMMIT</code> o‘rniga <code>ROLLBACK</code> bajaring. Transaction table o‘zgarishlari bekor bo‘ladi. A kamaygan bo‘lsa ham A 1000 va B 500 tiklanadi. Commit'dan oldin connection uzilsa, uning uncommitted o‘zgarishlari rollback qilinadi. <a href="https://www.postgresql.org/docs/16/tutorial-transactions.html">Transaction boshlash, commit va rollback</a></p>
+<p><img src="../../assets/figures/ch08-fig04-transaction.png" alt="Ikki update bir transaction'da. Muvaffaqiyatda COMMIT, ikkinchi SQL xatosida ROLLBACK."></p>
+<p><strong>8-4-rasm. Transfer update'larini birga commit yoki rollback qilish.</strong> O‘ngda ikkinchi SQL xatosi; ROLLBACK oldingi A kamayishini ham bekor qiladi. Ramkadagi SQL bir connection'da bajariladi.</p>
+<p>Muvaffaqiyatli <code>COMMIT</code> dan keyin <code>ROLLBACK</code> commit qilingan transfer'ni qaytarmaydi. Biznes qoidalariga mos yangi reverse transfer kerak bo‘lishi mumkin. DB rollback berilgan naqd pul yoki yuborilgan email'ni bekor qilmaydi.</p>
+<p>PostgreSQL bitta SQL'ni ham transaction'da bajaradi. psql default autocommit holatida <code>BEGIN</code> siz har muvaffaqiyatli statement o‘zi commit bo‘ladi. Bir nechtasini birlashtirganda boshlanish va tugashni belgilang.</p>
+<p>Qoldiqni kamaytirish va berish yozuvini qo‘shish bitta transaction bo‘lsa, yozuv xatosi qoldiqni ham bekor qiladi. Bu loyihalash misoli. Kursda berilgan application bu misolda nazarda tutilmagan.</p>
+<h2 id="section-9">8.8 Bitta data'ga bir vaqtda murojaat qilish</h2>
+<p>Bir necha SQL'ni transaction'ga qo‘shish barcha concurrency ziddiyatlarini o‘zi hal qilmaydi. Transfer'dan alohida misol: balans 1000, ikki connection har biri 700 yechmoqchi.</p>
+<p>Application balansni o‘qib, o‘zi ayirib, natijani DB'ga yozsa, quyidagi tartib mumkin.</p>
+<table>
+<thead>
+<tr>
+<th>Qadam</th>
+<th>A connection</th>
+<th>B connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1000 balansni o‘qiydi</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td>Shu 1000 balansni o‘qiydi</td>
+</tr>
+<tr>
+<td>3</td>
+<td>700 ni ayirib 300 oladi</td>
+<td>700 ni ayirib 300 oladi</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Balansni 300 qilib commit qiladi</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td></td>
+<td>Eski 1000 dan hisoblangan 300 ni yozib commit qiladi</td>
+</tr>
+</tbody>
+</table>
+<p>Balans 300 va 0 dan kam emas. Ikkala yechim muvaffaqiyatli deb olinsa, 1400 yechilib faqat 700 kamaygan bo‘ladi. Keyingi yozuv avvalgi ta’sirni yo‘qotsa, bu <strong>lost update</strong>.</p>
+<p>B yozuvi A'dan keyin bo‘lishi yetmaydi. B'dagi 300 A commit'idan oldingi 1000 dan hisoblangan. O‘qish va qarorni ham muvofiqlashtiring yoki joriy balansni DB'da shartli yangilang.</p>
+<p>Xuddi shunday, ikki amal qoldiqda bitta Monitor o‘qib, ikkalasi berishga qaror qilib 0 yozishi mumkin. Son manfiy emas, lekin bitta jihoz ikki marta berilgan hisoblanadi.</p>
+<h2 id="section-10">8.9 Ziddiyatli update'larni lock orqali muvofiqlashtirish</h2>
+<p>8.8 dagi ziddiyatlarni boshqarishda DBMS lock ishlatadi. Faqat yozishdagi lock eski balansdan hisoblangan natijani to‘xtatmaydi. Avval kutish, keyin shartli UPDATE va lock'dan keyin o‘qish, qaror, update'ni ko‘ramiz.</p>
+<h3>Row'ni kim o‘zgartirayotganini nazorat qilish</h3>
+<p><strong>Lock</strong> bitta data'ga ziddiyatli amallarni muvofiqlashtiradi. A row'ni update qilib transaction'ni tugatmaganida B o‘sha row'ni update qilsa, odatda A commit yoki rollback qilguncha kutadi. PostgreSQL <code>UPDATE</code> kerakli row lock'larni avtomatik oladi.</p>
+<p>Faqat ziddiyatli ish kutadi; butun DB bitta navbatga tushmaydi. Boshqa row update'i parallel bajarilishi mumkin. Row update bilan row lock aloqasini ajrating. <a href="https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS">PostgreSQL row lock</a></p>
+<h3>1-usul. Balans sharti va ayirishni bitta UPDATE qilish</h3>
+<p>Eski misoldagi 300 ni yozish o‘rniga DB'ga quyidagi SQL yuborish mumkin.</p>
+<pre><code class="language-sql">UPDATE lesson_account
+SET balance = balance - 700
+WHERE account_id = 1 AND balance &gt;= 700
+RETURNING balance;
+</code></pre>
+<p><code>balance &gt;= 700</code> balans kamida 700 bo‘lishi sharti. <code>balance - 700</code> DB'dagi balansdan 700 ayiradi. <code>RETURNING balance</code> haqiqatan yangilangan row'ning yangi balansini beradi. <a href="https://www.postgresql.org/docs/16/sql-update.html">UPDATE va RETURNING</a></p>
+<p>PostgreSQL default isolation level'da shu hisob uchun ikki SQL kelsa, birinchisi row'ni yangilayotganda ikkinchisi kutadi. Birinchi 300 ni commit qilgach, keyingi yangilangan row shartini qayta baholaydi. 300 &lt; 700, row yangilanmaydi. <a href="https://www.postgresql.org/docs/16/transaction-iso.html#XACT-READ-COMMITTED">Raqobatli UPDATE'da shartni qayta tekshirish</a></p>
+<p>Birinchi 300 beradi, ikkinchisi row qaytarmaydi va psql <code>UPDATE 0</code> ko‘rsatadi. <strong>Application yangilangan row sonini tekshirib, 0 bo‘lsa muvaffaqiyat deb hisoblamaydi.</strong> Shartga mos row yo‘qligi SQL xatosi emas.</p>
+<p>Jihoz qoldig‘i uchun <code>quantity = quantity - 1</code> o‘zgarishi va <code>quantity &gt;= 1</code> shartini bitta <code>UPDATE</code> ga qo‘shing. Berish yozuvi kerak bo‘lsa, update va insert'ni 8.7 dagi bitta transaction'ga birlashtiring.</p>
+<h3>2-usul. Row'ni lock qilib o‘qish, keyin qaror va update</h3>
+<p>Bir nechta qiymatni o‘qib application'da qaror qilish kerak bo‘lsa, yangilanadigan row'ni lock qilib o‘qing. Bu 1-usuldan alohida misol va balans yana 1000.</p>
+<p><strong>SQL namunasi: balans tekshirilganda shu row'dagi raqobatli update'lar kutadi.</strong></p>
+<pre><code class="language-sql">BEGIN;
+SELECT balance FROM lesson_account WHERE account_id = 1 FOR UPDATE;
+</code></pre>
+<p><code>FOR UPDATE</code> tanlangan row'ni update uchun lock qiladi. A 1000 ni o‘qib lock'ni ushlaganda, B shu row'ni <code>FOR UPDATE</code> bilan o‘qishda kutadi. A 700 yechish mumkin deb, shu connection'da update va commit qiladi.</p>
+<pre><code class="language-sql">UPDATE lesson_account SET balance = balance - 700 WHERE account_id = 1;
+COMMIT;
+</code></pre>
+<p>A commit qilgach lock ochiladi va B o‘qiydi. Default isolation level'da u yangi 300 ni oladi. B 700 yechmaydi va update'siz <code>ROLLBACK</code> bilan tugaydi.</p>
+<p><img src="../../assets/figures/ch08-fig05-row-lock.png" alt="Ikki connection bitta hisob row'ini update uchun o‘qiydi. Ikkinchisi commit'ni kutib, balans 300 ni oladi."></p>
+<p><strong>8-5-rasm. Lock qarorda ishlatiladigan balansni ham muvofiqlashtiradi.</strong> Chap va o‘ngda bir Web server'dagi ikki DB connection. A avval lock olgan. Vaqt yuqoridan pastga, B A commit'idan keyin davom etadi.</p>
+<p>Read, qaror va update ayni connection va transaction ichida bo‘lsin. O‘qishdan keyingi darhol commit keyingi qaror va update'ni himoyasiz qoldiradi. Faqat <code>BEGIN</code> bilan odatiy <code>SELECT</code> ishlatish <code>SELECT ... FOR UPDATE</code> dagi row lock'ni olmaydi.</p>
+<h3>Kutish va deadlock</h3>
+<p>Lock uzoq ushlansa, shu row'ni yangilaydigan boshqa ish ham kutadi. Lock'dan keyin odamning ekrandagi input'ini kutish DB kutishini uzaytiradi. Update uchun amallarni qisqa tutib tez commit yoki rollback qiling.</p>
+<p>Ikki amal bir-birining lock'ini kutsa, <strong>deadlock</strong> yuz beradi. A hisob 1'ni va B hisob 2'ni lock qilib, biri ikkinchisini kutishi mumkin. PostgreSQL buni aniqlab, bir transaction'ni xatoga chiqaradi va kutishni tugatadi.</p>
+<p>Bir nechta row'ni bir xil tartibda, masalan ID o‘sishi bo‘yicha lock qilish xavfni kamaytiradi. Retry kerak bo‘lsa, bekor bo‘lgan butun transaction'ni qayta bajaring. <a href="https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-DEADLOCKS">Deadlock va lock tartibi</a></p>
+<h2 id="section-11">8.10 Data ko‘rinishi va DB kafolatlari</h2>
+<h3>Lock paytida oddiy read</h3>
+<p>PostgreSQL bir data'ning bir nechta versiyasini <strong>MVCC</strong> (Multiversion Concurrency Control) orqali boshqaradi. Odatiy <code>SELECT</code> ko‘rishga ruxsat etilgan committed versiyani o‘qiydi. Boshqa connection row update'i tugashini har gal kutmaydi. <a href="https://www.postgresql.org/docs/16/mvcc-intro.html">MVCC yordamida concurrency control</a></p>
+<p>A 1000 ni 300 ga almashtirib hali commit qilmagan bo‘lsa, B ning odatiy <code>SELECT</code> so‘rovi 300 ni ko‘rmaydi. Default isolation'da o‘qish boshlanishidan oldin committed 1000 ko‘rinadi. 8.9 dagi <code>SELECT ... FOR UPDATE</code> esa kutadi.</p>
+<h3>Isolation level va concurrency</h3>
+<p><strong>Isolation level</strong> boshqa transaction o‘zgarishlari qachon ko‘rinishi va qanday ziddiyatlar mumkinligini belgilaydi. PostgreSQL default — <strong>Read Committed</strong>. Odatiy <code>SELECT</code> statement boshlanishida committed data'ni o‘qiydi. Ikki o‘qish orasida boshqa connection commit qilsa, bir transaction ichida ham natija o‘zgaradi.</p>
+<p>Qattiqroq <strong>Serializable</strong> muvaffaqiyatli transaction'lar natijasini qandaydir ketma-ket bajarishga teng qiladi. Barcha amallar kelish tartibida ishlashi shart emas; ziddiyatda xato va butun transaction retry kerak bo‘lishi mumkin. Kafolatni retry loyihasi bilan birga tanlang. <a href="https://www.postgresql.org/docs/16/transaction-iso.html">Transaction isolation level'lari</a></p>
+<h3>Transaction'ning to‘rt xususiyati</h3>
+<p>Transaction'ning to‘rt xususiyati birga <strong>ACID</strong> deyiladi. <a href="https://www.postgresql.org/docs/16/glossary.html#GLOSSARY-ACID">PostgreSQL ACID lug‘ati</a></p>
+<table>
+<thead>
+<tr>
+<th>Xususiyat</th>
+<th>Ma’nosi</th>
+<th>Hisob misoli</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomicity</td>
+<td>O‘zgarishlarning hammasi commit yoki rollback</td>
+<td>Faqat yuboruvchi kamayishi saqlanmaydi</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>Qoidalarga mos bir holatdan boshqasiga o‘tish</td>
+<td>Balans shartlari va o‘tkazishdan oldin-keyin teng jami</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Ko‘rinish va ziddiyatlar tanlangan isolation level bilan boshqariladi</td>
+<td>Uncommitted balansni boshqa connection ko‘rmaydi, raqobatli update boshqariladi</td>
+</tr>
+<tr>
+<td>Durability</td>
+<td>To‘g‘ri persistence sozlamalarida committed o‘zgarishlar nosozlikdan keyin saqlanadi</td>
+<td>DBMS restart'i committed transfer'ni yo‘qotmaydi</td>
+</tr>
+</tbody>
+</table>
+<p>Constraint ruxsatli qiymatni, transaction birga commit qilinadigan doirani belgilaydi. Lock va versiyalar concurrency'ni muvofiqlashtiradi. Application row sonini tekshiradi, mablag‘ yetishmasligi va xato retry'ini boshqaradi. DBMS va application birga integrity'ni saqlaydi.</p>
+<h2 id="section-12">8.11 SQL kiritish joyi va DB ulanishi natijasi</h2>
+<p>Shell'dagi <code>psql</code> SQL client'ni ishga tushiradi. psql process shu kompyuterda ishlaydi, SELECT kabi SQL uning ichiga kiritiladi. Connection nomli psql prompt'ini OS shell prompt'idan ajrating.</p>
+<p>psql'da <code>\conninfo</code> va <code>\q</code> kabi <strong>metacommand</strong> bor. <code>\conninfo</code> ulanish ma’lumotini, <code>\q</code> chiqishni beradi. SQL'dan farqli o‘laroq oxirgi nuqtali vergul kerak emas.</p>
+<p>Application table'i hali bo‘lmasa ham, DB va joriy DB foydalanuvchisini tekshirish mumkin.</p>
+<p><strong>Bajarish joyi: DB'ga ulangan psql ichida.</strong></p>
+<pre><code class="language-sql">SELECT current_database(), current_user;
+SELECT 1;
+</code></pre>
+<p>Birinchi SQL joriy DB nomi va DB user'ini beradi. Ikkinchisi konstantani qaytaradi, table'siz ham SQL ishlashini tekshiradi. Ulanish bilan jihoz table'ini o‘qish privilege'i alohida.</p>
+<p>Practice va Mission 3'da Web server'dan DB server'ga authentication bilan ulanish va SQL bajarish quriladi. 9-bobda ulanish va DB privilege'lari batafsil.</p>
+<h2 id="section-13">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p>PostgreSQL, alohida database va psql vazifalari qanday?</p>
+<h3>2-savol</h3>
+<p>Soni 6 bo‘lgan jihozlarning faqat nomi uchun SELECT, FROM va WHERE'da nima yoziladi?</p>
+<h3>3-savol</h3>
+<p>Nega primary key ekran qator raqami emas, yozuvni aniqlovchi qiymat?</p>
+<h3>4-savol</h3>
+<p>DB'ga ulanib SELECT 1 ishlasa, jihoz table'iga UPDATE ruxsati bormi?</p>
+<h3>5-savol</h3>
+<p>A kamayganidan keyin, B oshmasdan transfer buzildi. Nega ikkala update bir transaction'da bo‘lishi kerak?</p>
+<h3>6-savol</h3>
+<p>Ikkala connection 1000 ni o‘qib 700 ni ayirgach 300 yozadi. Nega yozish tartibi yetarli emas?</p>
+<h3>7-savol</h3>
+<p>Connection 1 hisob A row'ini FOR UPDATE bilan lock qildi. Default isolation'da ikkinchi connection'ning FOR UPDATE va oddiy SELECT o‘qishi qanday farqlanadi?</p>
+<h3>8-savol</h3>
+<p>Kamida 1 qoldiq bo‘lsa 1 ayiradigan UPDATE 0 row o‘zgartirdi. Application berishni muvaffaqiyat deb hisoblashi mumkinmi?</p>
+<h2 id="section-14">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>PostgreSQL DBMS, database boshqariladigan data majmuasi, psql ulanuvchi va SQL jo‘natuvchi client.</p>
+<h3>2-savol</h3>
+<p>SELECT'da name, FROM'da lesson_item va WHERE'da quantity = 6.</p>
+<h3>3-savol</h3>
+<p>Ko‘rinadigan joy filter va tartibga qarab o‘zgaradi. Primary key row'ni joyidan qat’i nazar yakka aniqlaydi.</p>
+<h3>4-savol</h3>
+<p>Yo‘q. Ulanish va konstantali SQL tekshirildi. Table mavjudligi va update privilege'i alohida talab qilinadi.</p>
+<h3>5-savol</h3>
+<p>Bitta tomon commit bo‘lsa jami o‘zgaradi. Bir transaction xatoda ROLLBACK orqali barcha o‘zgarishlarni bekor qiladi.</p>
+<h3>6-savol</h3>
+<p>Ikkinchi connection birinchi commit'dan oldingi 1000 dan hisoblagan 300 ni yozadi. 1400 yechilsa ham faqat 700 kamayadi. DB'da shartli update yoki row lock bilan birga read, qaror va update kerak.</p>
+<h3>7-savol</h3>
+<p>FOR UPDATE lock ochilguncha kutadi, keyin row'ni o‘qib lock qiladi. Oddiy SELECT row update lock sabab kutmaydi va ko‘rinadigan committed versiyani o‘qiydi, uncommitted data'ni emas.</p>
+<h3>8-savol</h3>
+<p>Yo‘q. Shartga mos row yangilanmadi, qoldiq ajratilmadi. 0 row SQL xatosi bo‘lishi shart emas. Natijani application row soni orqali ajratadi.</p>
+<h2 id="section-15">Manbalar</h2>
+<p>Tekshiruv: 2026-11-30. Transaction, row lock, isolation, MVCC va shartli UPDATE PostgreSQL 16 rasmiy hujjatidan tekshirilgan. lesson_item va lesson_account topshiriq data'sidan alohida namuna table'lar. SQL va natijalar tushuntirish uchun.</p>
+<ul>
+<li><a href="https://www.postgresql.org/docs/16/tutorial-table.html">PostgreSQL table va type'lari</a></li>
+<li><a href="https://www.postgresql.org/docs/16/tutorial-select.html">SELECT</a></li>
+<li><a href="https://www.postgresql.org/docs/16/ddl-constraints.html">Constraint'lar</a></li>
+<li><a href="https://www.postgresql.org/docs/16/tutorial-transactions.html">Transaction'lar</a></li>
+<li><a href="https://www.postgresql.org/docs/16/functions-sequence.html">Sequence'lar</a></li>
+<li><a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></li>
+<li><a href="https://www.psycopg.org/psycopg3/docs/basic/usage.html">Dastur orqali PostgreSQL (Psycopg)</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-update.html">UPDATE va RETURNING</a></li>
+<li><a href="https://www.postgresql.org/docs/16/explicit-locking.html">Row lock va deadlock</a></li>
+<li><a href="https://www.postgresql.org/docs/16/transaction-iso.html">Transaction isolation level'lari</a></li>
+<li><a href="https://www.postgresql.org/docs/16/mvcc-intro.html">MVCC</a></li>
+<li><a href="https://www.postgresql.org/docs/16/glossary.html#GLOSSARY-ACID">ACID va transaction xususiyatlari</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/08-databases-and-sql.md">Markdown</a></footer></body></html>

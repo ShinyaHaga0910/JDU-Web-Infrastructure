@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 5. Выдача статических файлов через Nginx</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch04_ru.html">← Предыдущая глава</a><a href="web_textbook_ch06_ru.html">Следующая глава →</a><a lang="uz" href="web_textbook_ch05_uz.html">O‘zbekcha</a></nav><main><h1>Глава 5. Выдача статических файлов через Nginx</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что вы узнаете из этой главы</a></li><li><a href="#section-2">5.1 Выдача сохранённого файла по HTTP</a></li><li><a href="#section-3">5.2 Запуск Nginx на веб-сервере</a></li><li><a href="#section-4">5.3 Сопоставление пути URL с файлом</a></li><li><a href="#section-5">5.4 Права ОС на чтение файлов для Nginx</a></li><li><a href="#section-6">5.5 Применение сохранённой конфигурации Nginx</a></li><li><a href="#section-7">5.6 Что проверяют подключения из разных точек</a></li><li><a href="#section-8">5.7 Сопоставление запросов с журналами</a></li><li><a href="#section-9">Вопросы к главе</a></li><li><a href="#section-10">Ответы на вопросы</a></li><li><a href="#section-11">Источники</a></li></ol></details>
+<h2 id="section-1">Что вы узнаете из этой главы</h2>
+<p>Системе учёта нужен вход для запросов браузера, чтобы возвращать страницы и изображения. Эту роль выполняет <strong>Nginx</strong> («энджин-экс») на веб-сервере.</p>
+<p>Проследим, как Nginx возвращает браузеру готовый текст. Это <strong>выдача статических файлов</strong>. Свяжем расположение файла, настройки и права чтения и проверим работу по состоянию службы и журналам.</p>
+<h2 id="section-2">5.1 Выдача сохранённого файла по HTTP</h2>
+<p>Пусть описание системы учёта сохранено в <code>example.txt</code>. Файл содержит одну строку.</p>
+<p><strong>Пример: содержимое файла, хранящегося на веб-сервере.</strong></p>
+<pre><code class="language-text">School inventory server
+</code></pre>
+<p>Браузер открывает URL файла и отправляет GET. Nginx читает соответствующий файл с диска и помещает его содержимое в тело HTTP-ответа. Браузер выводит тело на экран.</p>
+<p>При статической выдаче возвращаются готовые текстовые файлы, HTML, изображения или CSS. «Статический» означает, что используется сохранённое содержимое. Если администратор изменит файл, последующие запросы получат новую версию.</p>
+<p><img src="../../assets/figures/ch05-fig01-static-flow.png" alt="Браузер посредника отправляет GET в Nginx и получает содержимое сохранённого файла в ответе."></p>
+<p><strong>Рис. 5-1. Как статический файл попадает в браузер.</strong> Слева — браузер посредника, справа — веб-сервер EC2. Синим показан HTTP внутри VPC, зелёным — чтение и передача данных внутри веб-сервера. Nginx и файл находятся на сервере справа.</p>
+<p>Позже подключим приложение, которое читает данные из БД и формирует список. Пока проследим выдачу готового текста.</p>
+<h2 id="section-3">5.2 Запуск Nginx на веб-сервере</h2>
+<h3>Роли EC2 и Nginx</h3>
+<p><strong>Веб-сервер EC2</strong> — виртуальный компьютер с ОС Ubuntu. <strong>Nginx</strong> — устанавливаемое в Ubuntu ПО. Даже при работающем EC2 Nginx не принимает HTTP-запросы до установки и запуска.</p>
+<h3>1. Установка</h3>
+<p>При начальной настройке пакет Nginx помещают на <strong>сервер репозитория</strong>. <strong>Веб-сервер</strong> настраивают использовать его (<code>10.20.2.30</code>) в APT. Nginx устанавливается в P1.</p>
+<p>Если список пакетов готов, используйте следующую команду в терминале веб-сервера.</p>
+<pre><code class="language-bash">sudo apt install nginx
+</code></pre>
+<p>APT скачает Nginx и нужные пакеты из репозитория и разместит программы и начальную конфигурацию. В P1 вы выполните всё от обновления списка пакетов до установки. <a href="https://ubuntu.com/server/docs/how-to/software/package-management/#install-a-package">Управление пакетами Ubuntu</a></p>
+<h3>2. Запуск</h3>
+<p>В Ubuntu команда на веб-сервере поручает <strong>systemd</strong> запустить службу <code>nginx</code>. Она могла запуститься при установке. Проверка <code>systemctl is-active nginx</code> выводит <code>active</code> для работающей службы. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">Управление службами через systemctl</a></p>
+<pre><code class="language-bash">sudo systemctl start nginx
+</code></pre>
+<p>Главный процесс Nginx читает конфигурацию и управляет рабочими процессами. Они принимают запросы на заданном порту, читают файлы и отвечают. <a href="https://nginx.org/en/docs/beginners_guide.html">Процессы Nginx</a></p>
+<h3>3. Настройка автозапуска</h3>
+<p>Следующая команда включает автозапуск. При каждом запуске Ubuntu systemd стартует Nginx без ручного <code>start</code>. Проверьте через <code>systemctl is-enabled nginx</code>: включение обозначается <code>enabled</code>. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">enable и is-enabled в systemctl</a></p>
+<pre><code class="language-bash">sudo systemctl enable nginx
+</code></pre>
+<p>Команда <code>enable</code> сама по себе только задаёт автозапуск. В P1 команда <code>sudo systemctl enable --now nginx</code> <strong>запускает службу сразу и включает автозапуск</strong>. Параметр <code>--now</code> велит systemd запустить её сейчас.</p>
+<h2 id="section-4">5.3 Сопоставление пути URL с файлом</h2>
+<h3>Файл конфигурации задаёт правила выдачи</h3>
+<p>При открытии <code>http://10.20.1.20/example.txt</code> браузер посылает путь <code>/example.txt</code>. <strong>Процесс Nginx на веб-сервере</strong> сопоставляет его с файлом на диске по конфигурации.</p>
+<p>Основной файл Ubuntu — <code>/etc/nginx/nginx.conf</code>, он включает и другие файлы. Исходная настройка сайта лежит в <code>/etc/nginx/sites-available/default</code> и включается через <code>/etc/nginx/sites-enabled/default</code>. <code>sites-enabled</code> — символическая ссылка без отдельной копии конфигурации. <a href="https://ubuntu.com/server/docs/how-to/web-services/configure-nginx/">Настройка Nginx в Ubuntu</a></p>
+<h3>Четыре параметра на коротком примере</h3>
+<p>Ниже пример блока <code>server</code> для выдачи файлов. Это часть конфигурации, которая подключается внутри блока <code>http</code> в <code>nginx.conf</code>.</p>
+<p><strong>Пример: принимать на порту 80 и искать файлы относительно /var/www/html.</strong></p>
+<pre><code class="language-nginx">server {
+    listen 80;
+    root /var/www/html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+</code></pre>
+<p><strong>server</strong> объединяет настройки подключений и обработки сайта. <strong>listen 80</strong> задаёт порт. <strong>root</strong> указывает базовый каталог файлов. <strong>location</strong> определяет обработку соответствующего пути запроса.</p>
+<p><code>location /</code> обрабатывает пути, начинающиеся с <code>/</code>. В <code>try_files</code> сначала ищется файл по пути запроса <code>$uri</code>, затем каталог через <code>$uri/</code>. При отсутствии обоих возвращается 404. Для <code>/example.txt</code> первым ищется <code>/var/www/html/example.txt</code>, построенный со значением <code>root</code>. <a href="https://nginx.org/en/docs/http/ngx_http_core_module.html#root">root и путь к файлу</a>, <a href="https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files">try_files</a></p>
+<p><img src="../../assets/figures/ch05-fig02-path-mapping.png" alt="Значение root объединяется с путём запроса для поиска файла на веб-сервере."></p>
+<p><strong>Рис. 5-2. Путь к файлу по URL.</strong> Настройка <code>root /var/www/html</code> объединяется с путём запроса <code>/example.txt</code>. Nginx читает <code>/var/www/html/example.txt</code> на веб-сервере.</p>
+<p>Создав <code>example.txt</code> в рабочем каталоге, разместите его по <code>/var/www/html/example.txt</code>, где его ищет Nginx. Тогда путь URL будет соответствовать файлу.</p>
+<p>Директива <code>root</code> задаёт базу для поиска файлов. У административного пользователя Linux <code>root</code> другое назначение.</p>
+<h2 id="section-5">5.4 Права ОС на чтение файлов для Nginx</h2>
+<p>Ubuntu проверяет права пользователя процесса, открывающего файл. Чтение администратором не гарантирует чтения рабочим процессом Nginx. Тот работает как <strong>www-data</strong>. Файл, доступный <code>root</code>, не будет выдан, если у <code>www-data</code> нет права чтения.</p>
+<p><code>root:root</code> показывает владельца <code>root</code> и группу <code>root</code>. Последние три цифры <code>0644</code> — права <strong>владельца, его группы и остальных</strong>. <code>r</code> = 4, <code>w</code> = 2, <code>x</code> = 1; значения складывают. Например, для владельца <code>6</code> соответствует <code>4 + 2</code>, то есть чтению и записи.</p>
+<p><code>www-data</code> не является владельцем и не входит в <code>root</code>, поэтому применяется последняя цифра <code>4</code>. <code>4</code> означает чтение (<code>r</code>), и рабочий процесс может читать файл.</p>
+<p>Для открытия <code>/var/www/html/example.txt</code> нужны чтение файла и проход (<code>x</code>) через каталоги <code>/</code>, <code>/var</code>, <code>/var/www</code> и <code>/var/www/html</code>. <a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Разрешение путей и права Linux</a></p>
+<p><img src="../../assets/figures/ch05-fig03-permissions.png" alt="Пользователь www-data может пройти по каталогам и прочитать выдаваемый файл."></p>
+<p><strong>Рис. 5-3. Права рабочего процесса для чтения файла.</strong> ① Проход по каталогам. ② Чтение содержимого с правами «остальных пользователей».</p>
+<p>Разрешите чтение выдаваемых файлов. Пароли и закрытые ключи храните вне публичного каталога. В области <code>root</code> оставляйте только файлы для пользователей.</p>
+<h2 id="section-6">5.5 Применение сохранённой конфигурации Nginx</h2>
+<h3>Проверка синтаксиса перед перечитыванием</h3>
+<p>Сохранение файла не переключает работающий Nginx сразу. Сначала проверьте настройки, затем примените через <strong>reload</strong>. Проверка конфигурации и её применение — разные операции.</p>
+<p><strong>Где выполнять: административный терминал веб-сервера. Пример проверки и перечитывания.</strong></p>
+<pre><code class="language-bash">sudo nginx -t
+sudo systemctl reload nginx
+</code></pre>
+<p>Выполняйте вторую строку после успеха первой. Параметр <code>-t</code> у <code>nginx -t</code> проверяет синтаксис и подключённые файлы. При пропущенной точке с запятой появятся файл и номер строки. <code>syntax is ok</code> и <code>test is successful</code> означают успех. <a href="https://nginx.org/en/docs/switches.html">Параметр проверки Nginx</a></p>
+<p><code>systemctl reload nginx</code> велит работающему Nginx перечитать конфигурацию. Nginx проверяет возможность применения и при успехе использует её. Reload нужен для изменений, start — для остановленной службы. <a href="https://nginx.org/en/docs/control.html">Перечитывание конфигурации Nginx</a></p>
+<h3>Команды для разных проверок</h3>
+<p>В таблице команды из административного терминала и объекты их проверки.</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Что она проверяет</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sudo nginx -T</code></td>
+<td>Проверяет и показывает все читаемые файлы конфигурации</td>
+</tr>
+<tr>
+<td><code>systemctl is-active nginx</code></td>
+<td>Показывает, работает ли служба Nginx</td>
+</tr>
+<tr>
+<td><code>sudo ss -lntp</code></td>
+<td>Показывает адрес, порт и процесс прослушивания TCP</td>
+</tr>
+<tr>
+<td><code>curl -i http://127.0.0.1/example.txt</code></td>
+<td>Подключается к порту 80 самого сервера и показывает HTTP-ответ</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-7">5.6 Что проверяют подключения из разных точек</h2>
+<p>Пути от ПК, посредника и самого веб-сервера разные. Даже при запросе одного <code>/example.txt</code> результат проверяет доступ из соответствующей точки.</p>
+<p><img src="../../assets/figures/ch05-fig04-observation-points.png" alt="Различаются публичный IP с ПК, внутренний IP с посредника и loopback с самого веб-сервера."></p>
+<p><strong>Рис. 5-4. Проверка веб-сервера из трёх точек.</strong> Вверху — ПК через интернет и IGW, посередине — посредник в VPC, внизу — локальный путь самого сервера. Во всех случаях HTTP идёт на порт 80 веб-сервера.</p>
+<table>
+<thead>
+<tr>
+<th>Источник</th>
+<th>Назначение и область проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① Браузер ПК</td>
+<td>URL с актуальным публичным IP; доступ и выдача из интернета</td>
+</tr>
+<tr>
+<td>② Браузер или curl на посреднике</td>
+<td><code>http://10.20.1.20/example.txt</code>; подключение и выдача из VPC</td>
+</tr>
+<tr>
+<td>③ curl на веб-сервере</td>
+<td><code>http://127.0.0.1/example.txt</code>; выдача Nginx на самом сервере</td>
+</tr>
+</tbody>
+</table>
+<p>Если страница не появилась, проверьте достижимость из трёх точек. По успешным и неудачным проверкам сузьте круг настроек для проверки.</p>
+<p>Если локально файл выдаётся, а с посредника подключения нет, выдача Nginx работает. Проверьте адрес прослушивания, внутренний IP назначения и разрешения SG между серверами.</p>
+<p>Если с посредника файл доступен, а с ПК нет, проверьте публичный IP и разрешение трафика из интернета. Так сравнение сужает область поиска.</p>
+<h2 id="section-8">5.7 Сопоставление запросов с журналами</h2>
+<h3>Обработанные запросы в журнале доступа</h3>
+<p>Помимо браузера или curl, можно посмотреть, что произошло на сервере. <strong>Журнал доступа</strong> Nginx хранит источник, время, путь и код ответа. Для статической выдачи читаем <code>/var/log/nginx/access.log</code>.</p>
+<p><strong>Где выполнять: терминал веб-сервера. Пример вывода последних 20 строк журнала доступа.</strong></p>
+<pre><code class="language-bash">sudo tail -n 20 /var/log/nginx/access.log
+</code></pre>
+<p><strong>Пример: строка журнала для запроса с посредника.</strong></p>
+<pre><code class="language-text">10.20.1.10 - - [03/Nov/2026:10:00:00 +0500]
+&quot;GET /example.txt HTTP/1.1&quot; 200 24 &quot;-&quot; &quot;curl/8.x&quot;
+</code></pre>
+<p>Для чтения пример разбит на две строки, в журнале это одна строка. <code>10.20.1.10</code> — адрес посредника, в квадратных скобках время, <code>GET /example.txt HTTP/1.1</code> — запрос, <code>200</code> — статус, <code>24</code> — размер отправленного тела. В конце пишется, например, тип клиента. <a href="https://nginx.org/en/docs/http/ngx_http_log_module.html">Формат журнала доступа Nginx</a></p>
+<p>Ищите запись по времени и пути запроса браузера или curl. Старые обращения к тому же пути отличаются временем или источником. Запросы изображений из браузера могут записываться отдельно.</p>
+<h3>Диагностика по журналу ошибок</h3>
+<p><strong>Журнал ошибок</strong> хранит проблемы конфигурации и доступа к файлам. В курсе он находится в <code>/var/log/nginx/error.log</code>. При <code>Permission denied</code> проверьте права чтения или прохода, при <code>No such file or directory</code> — путь из записи и наличие файла. <a href="https://nginx.org/en/docs/ngx_core_module.html#error_log">Журнал ошибок Nginx</a></p>
+<p>Журнал доступа показывает запрос и результат, журнал ошибок — проблему обработки. Если путь изменён, читайте файл, указанный в настройках.</p>
+<h3>Журналы в расследованиях безопасности</h3>
+<p>Журналы Nginx помогают искать сбои выдачи, подозрительные обращения и возможные вторжения. Ищите отклонения по времени, IP источника, пути и коду ответа.</p>
+<p>Если за короткое время пришло много запросов к нетипичным URL и ответов 404, их последовательность может указывать на поиск доступных входов. После установки приложения введённые значения в URL могут указывать на попытку <strong>SQL-инъекции</strong>, то есть обработки ввода как команд SQL.</p>
+<p>Сопоставьте время подозрительных запросов с журналами входа ОС, приложения и БД. Какие операции или изменения были выполнены, проверяйте по журналу, который их записывает. <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#which-events-to-log">Руководство OWASP по журналированию</a></p>
+<p>В практике и задании 1 настройте Nginx на выдачу указанного файла по HTTP. После развёртывания приложения сохраните доступ к существующим URL статических файлов.</p>
+<p>В главе 6 посмотрим, как DNS определяет адрес по имени, чтобы не указывать IP напрямую.</p>
+<h2 id="section-9">Вопросы к главе</h2>
+<h3>Вопрос 1</h3>
+<p>При настройке <code>root /var/www/html</code> и запросе <code>/example.txt</code> где Nginx ищет файл?</p>
+<h3>Вопрос 2</h3>
+<p>Администратор читает файл, но Nginx его не выдаёт. Чьи права и какие именно нужно проверить у файла и промежуточных каталогов?</p>
+<h3>Вопрос 3</h3>
+<p>Файл Nginx сохранён. Что проверить и что сделать затем, чтобы применить конфигурацию к работающей службе?</p>
+<h3>Вопрос 4</h3>
+<p>Файл получается с самого веб-сервера, но с посредника подключиться нельзя. Что подтверждает первый результат и что проверять дальше?</p>
+<h3>Вопрос 5</h3>
+<p>Какие сведения сопоставить, чтобы найти в журнале только что сделанный запрос к <code>/example.txt</code>?</p>
+<h2 id="section-10">Ответы на вопросы</h2>
+<h3>Вопрос 1</h3>
+<p><code>/var/www/html/example.txt</code> на веб-сервере. Базовый каталог root объединяется с путём запроса.</p>
+<h3>Вопрос 2</h3>
+<p>Проверьте права www-data, от которого работает рабочий процесс Nginx. Нужны чтение файла и проход по каждому каталогу на пути.</p>
+<h3>Вопрос 3</h3>
+<p>Проверьте синтаксис и подключённые файлы через <code>sudo nginx -t</code>. После успеха перечитайте настройки через <code>sudo systemctl reload nginx</code>.</p>
+<h3>Вопрос 4</h3>
+<p>Локально Nginx доступен и выдаёт файл. Проверьте адрес и порт прослушивания, внутренний адрес, указанный с посредника, и разрешение обмена между серверами.</p>
+<h3>Вопрос 5</h3>
+<p>Сопоставьте время, источник, путь <code>GET /example.txt</code> и код ответа. Отличите последнюю запись от старых обращений к тому же пути.</p>
+<h2 id="section-11">Источники</h2>
+<p>Проверено 2026-11-24. Конфигурация, содержимое файла, ответы и журналы приведены для иллюстрации.</p>
+<ul>
+<li><a href="https://nginx.org/en/docs/beginners_guide.html">Nginx Beginner’s Guide</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_core_module.html#root">Nginx root</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files">Nginx try_files</a></li>
+<li><a href="https://nginx.org/en/docs/switches.html">Nginx command-line parameters</a></li>
+<li><a href="https://nginx.org/en/docs/control.html">Nginx Controlling nginx</a></li>
+<li><a href="https://nginx.org/en/docs/http/ngx_http_log_module.html">Nginx access_log и формат журнала</a></li>
+<li><a href="https://nginx.org/en/docs/ngx_core_module.html#error_log">Nginx error_log</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP Logging Cheat Sheet</a></li>
+<li><a href="https://ubuntu.com/server/docs/how-to/web-services/configure-nginx/">Ubuntu Server Nginx configuration</a></li>
+<li><a href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux man-pages path_resolution(7)</a></li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemd systemctl</a></li>
+<li><a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss(8)</a></li>
+<li><a href="web_textbook_ch04_ru.html">Глава 4</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/ru/p1.md">Практическая работа P1</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/ru/05-nginx-static-files.md">Markdown</a></footer></body></html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 3. Подключение к серверам и место выполнения команд</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch02_ru.html">← Предыдущая глава</a><a href="web_textbook_ch04_ru.html">Следующая глава →</a><a lang="uz" href="web_textbook_ch03_uz.html">O‘zbekcha</a></nav><main><h1>Глава 3. Подключение к серверам и место выполнения команд</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что вы узнаете из этой главы</a></li><li><a href="#section-2">3.1 Как отличить локальный ПК от управляемого сервера</a></li><li><a href="#section-3">3.2 Как открыть рабочий стол посредника по RDP</a></li><li><a href="#section-4">3.3 Управление сервером по SSH с посредника</a></li><li><a href="#section-5">3.4 Управление сервером через SSM из CloudShell</a></li><li><a href="#section-6">3.5 Источник трафика зависит от того, где запущен браузер</a></li><li><a href="#section-7">3.6 Где настраивать и откуда проверять</a></li><li><a href="#section-8">Вопросы к главе</a></li><li><a href="#section-9">Ответы на вопросы</a></li><li><a href="#section-10">Источники</a></li></ol></details>
+<h2 id="section-1">Что вы узнаете из этой главы</h2>
+<p>В системе учёта настройки показа страниц выполняют на веб-сервере, а настройки хранения — на сервере БД. Оба размещены в AWS, и ими управляют со своего ПК.</p>
+<p>Можно открыть удалённый рабочий стол или отправлять команды серверу. Даже в одном окне рабочего стола способ подключения определяет, какой компьютер исполняет действие. Разберём источник подключения, целевой сервер и выполняемую задачу.</p>
+<ul>
+<li>Чем отличаются ПК пользователя, CloudShell, сервер-посредник и целевые серверы?</li>
+<li>Для чего используют RDP, SSH и SSM?</li>
+<li>Чем отличаются источники трафика у браузеров на ПК и на посреднике?</li>
+<li>Чем отличается настройка сервера от работы с интерфейсом управления приложением?</li>
+</ul>
+<h2 id="section-2">3.1 Как отличить локальный ПК от управляемого сервера</h2>
+<p>Представьте ПК на столе с экраном, клавиатурой и мышью. Компьютер, которым вы непосредственно управляете, — <strong>ПК пользователя</strong>, здесь с Windows. Посредник, веб-сервер, DNS и БД — отдельные компьютеры в AWS.</p>
+<p>Если открыть на ПК «Подключение к удалённому рабочему столу» и подключиться к посреднику по RDP, внутри окна Windows появится его рабочий стол Ubuntu. Через это окно вы управляете удалённым посредником со своего ПК.</p>
+<p>Дважды щёлкните значок браузера в окне. Мышь подключена к ПК, а щелчок передаётся посреднику по RDP. Посредник запускает браузер и возвращает изображение на ПК. Экран обновляется по мере ваших действий. <a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/understanding-security-warnings">Основы удалённого рабочего стола</a></p>
+<p>Откройте терминал на рабочем столе посредника и подключитесь к веб-серверу по SSH. Команда отправляется с посредника и обрабатывается веб-сервером. Результат появляется в терминале посредника, а изображение рабочего стола с терминалом передаётся на ПК по RDP.</p>
+<p><img src="../../assets/figures/ch03-fig01-nested-screen.png" alt="В окне RDP на ПК видны браузер и SSH-терминал. Справа показаны посредник и веб-сервер в AWS, которые выполняют операции."></p>
+<p><strong>Рис. 3-1. ПК, окно RDP и SSH-терминал.</strong> Внешняя рамка — экран ПК, зелёная — рабочий стол посредника, терминал внутри — SSH-сеанс веб-сервера. Вложены окна, а сами серверы — отдельные машины в AWS.</p>
+<p>Сравним учебные среды.</p>
+<table>
+<thead>
+<tr>
+<th>Среда</th>
+<th>Что это</th>
+<th>Основное назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ПК пользователя</td>
+<td>Локальный компьютер</td>
+<td>Просмотр сайтов, консоль AWS, начало RDP</td>
+</tr>
+<tr>
+<td>CloudShell</td>
+<td>Среда AWS в браузере</td>
+<td>Команды AWS, начало сеанса SSM для нужного EC2</td>
+</tr>
+<tr>
+<td>Сервер-посредник</td>
+<td>EC2 с административным рабочим столом</td>
+<td>Внутренний веб, управление приложением, запуск SSH</td>
+</tr>
+<tr>
+<td>Веб-сервер, DNS, БД и репозиторий пакетов</td>
+<td>EC2 со службами по назначению</td>
+<td>Установка, настройка и запуск соответствующего ПО</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Консоль AWS</strong> — веб-интерфейс управления ресурсами. Выбор EC2 в списке выполняют из браузера ПК в AWS. Ввод команды в CloudShell или серверном терминале запускает программу в соответствующей среде.</p>
+<h2 id="section-3">3.2 Как открыть рабочий стол посредника по RDP</h2>
+<p><strong>RDP</strong> (Remote Desktop Protocol) служит для управления удалённым рабочим столом. ПК передаёт данные управления на публичный IP посредника по TCP 3389. Трафик из интернета проходит через Internet Gateway (IGW) AWS.</p>
+<p>В Windows откройте «Подключение к удалённому рабочему столу» и укажите текущий публичный IP посредника. Пользователь RDP — <code>labuser</code>. Введите свой пароль из начальной настройки. Это отдельная учётная запись от входа в Windows.</p>
+<p>Если открыть список оборудования через значок браузера в окне RDP, браузер запустится в Ubuntu посредника. Он запросит страницу у веб-сервера и отобразит её. На ПК вы видите изображение рабочего стола посредника с этим браузером.</p>
+<p>Значок терминала открывает окно команд самого посредника. Просмотр настроек в нём покажет настройки посредника. Чтобы проверить веб-сервер, подключитесь из терминала к веб-серверу по SSH. Этот шаг описан в разделе 3.3.</p>
+<p><img src="../../assets/figures/ch03-fig02-rdp-desktop-example.png" alt="Пример Microsoft: внутри окна удалённого подключения Windows показан рабочий стол Linux Xfce со значками."></p>
+<p><strong>Рис. 3-2. Пример подключения по RDP из Windows к Linux.</strong> Внешний заголовок принадлежит окну RDP Windows, внутри — рабочий стол Linux. В лаборатории также используется Xfce, но фон, значки и адрес отличаются. Источник: Microsoft Learn «<a href="https://learn.microsoft.com/en-us/azure/virtual-machines/linux/use-remote-desktop">Use xrdp with Linux</a>», © Microsoft, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Изображение приведено без изменений.</p>
+<h2 id="section-4">3.3 Управление сервером по SSH с посредника</h2>
+<p>Для настройки веб-службы или базы подключитесь к соответствующему серверу. При работе через посредника откройте терминал внутри его рабочего стола RDP и начните SSH-сеанс с нужным сервером.</p>
+<p><strong>SSH</strong> (Secure Shell) позволяет безопасно подключиться к другому компьютеру и управлять им командами. С посредника подключаемся к внутреннему IP сервера по TCP 22. Для веб-сервера это адрес <code>10.20.1.20</code> и порт 22.</p>
+<p><img src="../../assets/figures/ch03-fig03-rdp-ssh.png" alt="ПК через IGW подключается к посреднику по RDP. Из его терминала устанавливается SSH-сеанс по внутреннему IP веб-сервера."></p>
+<p><strong>Рис. 3-3. Управление веб-сервером с ПК через посредника.</strong> RDP открывает рабочий стол посредника. После SSH-подключения из терминала его команды выполняются на веб-сервере. Зелёным показаны административные подключения.</p>
+<p>SSH меняет цель только для терминала, из которого он запущен. Рабочий стол остаётся на посреднике. Можно проверять настройки веб-сервера в терминале и одновременно открывать страницы в браузере посредника в другом окне.</p>
+<p>Команда работает на веб-сервере, браузер — на посреднике. У окон на одном рабочем столе разные исполняющие компьютеры. <a href="https://man.openbsd.org/ssh">Удалённое подключение OpenSSH</a></p>
+<h2 id="section-5">3.4 Управление сервером через SSM из CloudShell</h2>
+<h3>CloudShell — рабочая среда на стороне AWS</h3>
+<p><strong>AWS CloudShell</strong> открывается из консоли AWS и позволяет выполнять команды в браузере. Эта среда отдельна от ПК с Windows и от настраиваемых серверов Ubuntu.</p>
+<p>К EC2 мы в основном подключаемся из CloudShell через <strong>Session Manager в AWS Systems Manager</strong>. В книге такое подключение названо <strong>сеансом SSM</strong>. После его открытия команды выполняются в ОС выбранного сервера. <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell</a></p>
+<h3>Как найти идентификатор инстанса в консоли EC2</h3>
+<p>AWS назначает каждому инстансу EC2 <strong>идентификатор</strong>, начинающийся с <code>i-</code>. Этот ID выбирает сервер для сеанса SSM.</p>
+<p>В консоли AWS выберите регион лаборатории (в курсе <code>us-east-1</code>, Северная Вирджиния). Откройте <strong>EC2 → Instances</strong>. Состояние «Running» в столбце «Instance state» означает, что сервер запущен.</p>
+<p>Найдите сервер в столбце «Name» и скопируйте полный «Instance ID» с префиксом <code>i-</code> из той же строки. Имя учебного веб-сервера оканчивается на <code>-web</code>. По ссылке ID тот же идентификатор виден на странице сведений.</p>
+<p><img src="../../assets/figures/ch03-fig04-ec2-instance-id-highlighted.png" alt="В списке EC2 выделены «Instances» и столбец «Instance ID». Пять серверов в состоянии Running."></p>
+<p><strong>Рис. 3-4. Список инстансов EC2.</strong> Пример из лаборатории. Слева выделен пункт «Instances», в таблице — столбец ID. Для подключения используйте ID из своей среды. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html">Инструкция AWS</a></p>
+<h3>Подключение по скопированному ID</h3>
+<p>Откройте CloudShell в регионе лаборатории. Вставьте ID из консоли EC2 после <code>--target</code> в следующей команде.</p>
+<p><strong>Где выполнять: в своём CloudShell. Укажите идентификатор своего веб-сервера.</strong></p>
+<pre><code class="language-bash">aws ssm start-session --target i-YOUR-WEB-INSTANCE-ID
+</code></pre>
+<p><code>aws</code> — программа управления AWS из командной строки, <code>ssm start-session</code> начинает сеанс, <code>--target</code> задаёт цель. До подключения команды выполняет CloudShell, после — ОС выбранного веб-сервера.</p>
+<p><img src="../../assets/figures/ch03-fig05-ssm.png" alt="В браузере ПК открывается CloudShell, через Session Manager устанавливается сеанс с ОС веб-сервера."></p>
+<p><strong>Рис. 3-5. Место выполнения при сеансе SSM из CloudShell.</strong> В CloudShell указывают ID веб-сервера, затем команды выполняет этот сервер. Круг обозначает среду CloudShell, прямоугольник — настраиваемый EC2. Session Manager у стрелки — функция подключения.</p>
+<p>SSM использует службу управления AWS и SSM Agent на EC2. Для такого терминального сеанса CloudShell не подключается напрямую к SSH-порту 22 инстанса. К посреднику, DNS, БД и репозиторию также подключаются по их ID. <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">AWS Session Manager</a>, <a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html">Запуск сеанса</a></p>
+<h3>Для настройки в основном используется SSM</h3>
+<p>После подключения SSM пользователь ОС — <code>ssm-user</code>, ему доступна команда sudo. У RDP-пользователя посредника <code>labuser</code> нет прав sudo. При внутреннем SSH используется пользователь целевой ОС <code>ubuntu</code>.</p>
+<p>В практических работах ПО и систему настраивают преимущественно через SSM от имени <code>ssm-user</code>. Рабочий стол посредника используют для внутренних страниц и управления приложением.</p>
+<h2 id="section-6">3.5 Источник трафика зависит от того, где запущен браузер</h2>
+<h3>Просмотр общедоступной страницы с ПК</h3>
+<p>Браузер ПК подключается по HTTP к публичному IP. Запрос идёт из интернета через IGW к порту 80 веб-сервера. Это путь просмотра списка для обычного пользователя.</p>
+<h3>Доступ к внутренней точке входа с посредника</h3>
+<p>При обращении из браузера рабочего стола RDP источником является посредник. Из VPC он подключается к внутреннему IP веб-сервера <code>10.20.1.20</code>. После настройки внутреннего DNS можно использовать соответствующее имя.</p>
+<p>Для управления приложением, которое построим позже, откройте <code>http://admin.lab.test:8080/admin/</code> в браузере посредника. Внутренний DNS вернёт внутренний IP, браузер подключится к порту 8080.</p>
+<p><img src="../../assets/figures/ch03-fig06-browsers.png" alt="Браузер ПК через IGW обращается к публичному IP на порт 80, браузер посредника — к внутреннему IP на порт 8080."></p>
+<p><strong>Рис. 3-6. Расположение браузера и точки входа.</strong> Синий путь — просмотр с ПК, зелёный — управление приложением с посредника. Даже при управлении по RDP источник HTTP-запроса браузера — посредник.</p>
+<p>Браузер ПК и браузер в окне RDP запущены на разных компьютерах. У одного и того же пользователя разные сетевые источники. Порт 8080 веб-сервера доступен только с посредника.</p>
+<h3>Управление приложением и сервером</h3>
+<p>Для добавления оборудования, изменения количества или места откройте интерфейс приложения в браузере посредника и войдите в него. Для настроек ПО подключитесь к ОС веб-сервера по SSH или SSM.</p>
+<p>RDP открывает рабочий стол посредника. Для работы с оборудованием нужно отдельно войти в приложение через браузер. Редактирование данных приложения и настроек ОС — разные операции.</p>
+<h2 id="section-7">3.6 Где настраивать и откуда проверять</h2>
+<p>Настраивайте службу на сервере, где она работает. ПО выдачи страниц ставят на веб-сервер, внутренних имён — на DNS, хранения данных — на сервер БД. CloudShell служит для запуска подключения.</p>
+<p>Место проверки зависит от трафика. Публичный просмотр проверяют из браузера ПК, внутренний интерфейс — из браузера посредника.</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>Место работы</th>
+<th>Подключение и действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Настроить выдачу на веб-сервере</td>
+<td>ОС веб-сервера</td>
+<td>SSM из CloudShell или внутренний SSH с посредника</td>
+</tr>
+<tr>
+<td>Настроить внутренний DNS</td>
+<td>ОС DNS-сервера</td>
+<td>Административное подключение к DNS</td>
+</tr>
+<tr>
+<td>Настроить БД</td>
+<td>ОС сервера БД</td>
+<td>Административное подключение к серверу БД</td>
+</tr>
+<tr>
+<td>Проверить публичный сайт</td>
+<td>Браузер ПК</td>
+<td>HTTP к порту 80 публичного IP</td>
+</tr>
+<tr>
+<td>Открыть сайт по внутреннему имени</td>
+<td>Браузер посредника</td>
+<td>После настройки DNS — порт 80 внутреннего IP, соответствующего имени</td>
+</tr>
+<tr>
+<td>Добавить или изменить запись об оборудовании</td>
+<td>Браузер посредника</td>
+<td>Интерфейс управления по HTTP на внутреннем порту 8080</td>
+</tr>
+</tbody>
+</table>
+<p>Различайте место настройки и источник проверки. Читайте команды вместе с указанием среды выполнения. Команды Linux, пользователи, права файлов и выход из терминала разобраны <a href="https://github.com/ShinyaHaga0910/OS-Linux-Control">в материалах по ОС и Linux</a>.</p>
+<p>В главе 4 разберём, что браузер посылает и получает при запросе страницы.</p>
+<h2 id="section-8">Вопросы к главе</h2>
+<h3>Вопрос 1</h3>
+<p>С ПК по RDP открыт рабочий стол посредника, а из его браузера — веб-сервер. Кто отправляет HTTP-запрос?</p>
+<h3>Вопрос 2</h3>
+<p>Терминал посредника подключён к веб-серверу по SSH. Где выполняются введённые там команды настройки?</p>
+<h3>Вопрос 3</h3>
+<p>Что указывают при сеансе SSM с CloudShell к БД: публичный IP, внутренний IP или ID инстанса?</p>
+<h3>Вопрос 4</h3>
+<p>Какие подключения и интерфейсы нужны для изменения количества оборудования и настроек ПО веб-сервера?</p>
+<h2 id="section-9">Ответы на вопросы</h2>
+<h3>Вопрос 1</h3>
+<p>Посредник. Браузер на нём посылает запрос веб-серверу. ПК через RDP показывает изображение и передаёт ввод.</p>
+<h3>Вопрос 2</h3>
+<p>На веб-сервере. SSH-терминал отправляет команду на удалённый веб-сервер. Браузер посредника и другие окна остаются на своей машине.</p>
+<h3>Вопрос 3</h3>
+<p>ID собственного сервера БД. Сеанс SSM запускают из CloudShell, дальнейшие команды выполняются в ОС сервера БД.</p>
+<h3>Вопрос 4</h3>
+<p>Для количества войдите в приложение через интерфейс на порту 8080 из браузера посредника. Для настройки ПО подключитесь к ОС веб-сервера через SSM или внутренний SSH с посредника.</p>
+<h2 id="section-10">Источники</h2>
+<p>Проверено 2026-10-30. Работа RDP, порт и пример экрана дополнительно проверены 2026-11-03. Узлы назначения и пользователи ОС соответствуют учебной среде.</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html">AWS Session Manager</a></li>
+<li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html">AWS — запуск сеанса</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/understanding-security-warnings">Microsoft — основы удалённого рабочего стола</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-machines/linux/use-remote-desktop">Microsoft — пример экрана RDP и Xfce</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/textbook/assets/third-party/rdp-desktop-example.md">Источник и лицензия снимка RDP</a></li>
+<li><a href="https://man.openbsd.org/ssh">OpenSSH ssh(1)</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/ru/practice.md">Практика и начальная подготовка</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/OS-Linux-Control">Материалы по ОС и Linux</a></li>
+<li><a href="web_textbook_ch02_ru.html">Глава 2</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/ru/03-connecting-and-working.md">Markdown</a></footer></body></html>

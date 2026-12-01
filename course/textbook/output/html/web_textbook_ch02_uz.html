@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2-bob. AWS network'i va ulanish yo‘llari</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch01_uz.html">← Oldingi bob</a><a href="web_textbook_ch03_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch02_ru.html">Русский</a></nav><main><h1>2-bob. AWS network'i va ulanish yo‘llari</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">2.1 IP address orqali aloqa tomonini belgilash</a></li><li><a href="#section-3">2.2 VPC va subnet address'larini o‘qish</a></li><li><a href="#section-4">2.3 Internetdan va VPC ichidan ulanish</a></li><li><a href="#section-5">2.4 Protocol va port orqali kerakli funksiyani tanlash</a></li><li><a href="#section-6">2.5 Security Group orqali aloqa tomonlarini cheklash</a></li><li><a href="#section-7">2.6 Foydalanish va boshqaruv yo‘llari</a></li><li><a href="#section-8">2.7 Loopback address</a></li><li><a href="#section-9">2.8 Ulanish uchun zarur shartlarni bog‘lash</a></li><li><a href="#section-10">Bob yakunidagi savollar</a></li><li><a href="#section-11">Bob savollariga javoblar</a></li><li><a href="#section-12">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>1-bobdagi beshta server bir-biri bilan qanday ulanadi? Foydalanuvchi PC'si public Web server'ga, undagi application ichki DB'ga ulanadi. Hatto bitta Web server'da ham foydalanuvchi sahifasi va boshqaruv sahifasi uchun kirish nuqtalari boshqa-boshqa.</p>
+<p>Qaysi server'ga, qanday vazifa uchun va qayerdan ulanishni ajrating. IP address manzilni, port funksiya kirishini, Security Group esa ruxsat etilgan tomonlarni belgilashini o‘rganamiz.</p>
+<ul>
+<li>Private IP va public IP qachon ishlatiladi?</li>
+<li>VPC va subnet address yozuvlari qanday o‘qiladi?</li>
+<li>IP address bir xil bo‘lsa ham, port o‘zgarganda nima o‘zgaradi?</li>
+<li>Security Group traffic'ni qanday shartlarda o‘tkazadi?</li>
+<li><code>127.0.0.1</code> qaysi kompyuterni bildiradi?</li>
+</ul>
+<h2 id="section-2">2.1 IP address orqali aloqa tomonini belgilash</h2>
+<p>Jihozlar ro‘yxati ochilganda PC browser'i Web server'dan sahifa so‘raydi. Shu server'dagi application DB server'dan ma’lumot o‘qiydi. Boshqaruv ekranida yozuv qo‘shish yoki o‘zgartirishda esa application DB'ga yozish request'ini yuboradi. Browser va application vazifaga muvofiq turli tomonlar bilan aloqa qiladi.</p>
+<p><strong>IP address</strong> network manzilini bildiradi. Aniqrog‘i u host network interface'iga biriktiriladi, lekin bu bobda server manzili sifatida o‘qiymiz. Web server private IP address'i <code>10.20.1.20</code>, DB'niki <code>10.20.2.20</code>.</p>
+<p>Nuqta bilan ajratilgan to‘rtta son <strong>IPv4</strong> formatidir. Har bir son 0–255 oralig‘ida. Biz ulanish manzillarini IPv4'da yozamiz.</p>
+<p>Ulanishni boshlagan tomon <strong>source</strong>, traffic yo‘nalgan tomon <strong>destination</strong>. Web server DB'ga ulanganda source — Web server, destination — DB. Natija qaytganda yo‘nalish teskari bo‘ladi.</p>
+<p>Address bilan birga qaysi dastur qayerda ishlashi va kimga ulanishini o‘qing. Browser–Web va Web application–DB ulanishlari alohida.</p>
+<h2 id="section-3">2.2 VPC va subnet address'larini o‘qish</h2>
+<p><strong>VPC</strong> (Virtual Private Cloud) AWS ichida ajratilgan network. <strong>Subnet</strong> IP address diapazoniga ajratilgan qism. VPC <code>10.20.0.0/16</code>, public subnet <code>10.20.1.0/24</code>, private subnet <code>10.20.2.0/24</code>.</p>
+<p>Qiya chiziqli yozuv <strong>CIDR (Classless Inter-Domain Routing)</strong> deyiladi. <code>10.20.1.20</code> bitta address, <code>10.20.1.0/24</code> esa diapazon.</p>
+<p>IPv4'da <code>/24</code> dastlabki uchta sonni belgilaydi: public subnet <code>10.20.1.x</code>, private subnet <code>10.20.2.x</code>. <code>x</code> o‘zgaruvchi qism. <code>/16</code> dastlabki ikki sonni belgilaydi: VPC <code>10.20.x.x</code>. Ikkala subnet ham shu VPC diapazonida.</p>
+<p><img src="../../assets/figures/ch02-fig01-subnets.png" alt="VPC 10.20.0.0/16 ichidagi public subnet 10.20.1.0/24 va private subnet 10.20.2.0/24 hamda beshta private IP."></p>
+<p><strong>2-1-rasm. VPC, subnet'lar va private IP.</strong> VPC diapazoni ikki qismga bo‘linadi va server'lar vazifasiga ko‘ra joylanadi. Public subnet server'larida ham VPC uchun private IP bor.</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Private IPv4 address</th>
+<th>Subnet</th>
+<th>Address diapazoni</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bastion host</td>
+<td><code>10.20.1.10</code></td>
+<td>Public <code>10.20.1.0/24</code></td>
+<td>10.20.1.0–10.20.1.255</td>
+</tr>
+<tr>
+<td>Web server</td>
+<td><code>10.20.1.20</code></td>
+<td>Public <code>10.20.1.0/24</code></td>
+<td>10.20.1.0–10.20.1.255</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td><code>10.20.2.10</code></td>
+<td>Private <code>10.20.2.0/24</code></td>
+<td>10.20.2.0–10.20.2.255</td>
+</tr>
+<tr>
+<td>DB</td>
+<td><code>10.20.2.20</code></td>
+<td>Private <code>10.20.2.0/24</code></td>
+<td>10.20.2.0–10.20.2.255</td>
+</tr>
+<tr>
+<td>Package repository</td>
+<td><code>10.20.2.30</code></td>
+<td>Private <code>10.20.2.0/24</code></td>
+<td>10.20.2.0–10.20.2.255</td>
+</tr>
+</tbody>
+</table>
+<p>Oxirgi ustun CIDR'dagi diapazonni ko‘rsatadi. <code>.0</code> bilan tugagan address diapazonga kiradi va subnet'ning network address'idir. AWS dastlabki to‘rtta va oxirgi bitta address'ni rezerv qiladi. EC2'ga oxiri <code>.4</code> dan <code>.254</code> gacha bo‘lgan address beriladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html#subnet-sizing-ipv4">AWS subnet diapazoni va rezerv qilingan address'lar</a></p>
+<h2 id="section-4">2.3 Internetdan va VPC ichidan ulanish</h2>
+<h3>Private IP ishlatiladigan holatlar</h3>
+<p><strong>Private IP</strong> VPC ichidagi server'lar orasida ishlatiladi: Bastion host'dan Web server'ga SSH yoki Web server'dan DB'ga ulanish shular jumlasidan.</p>
+<p>Private IP internetdagi qurilmadan bevosita ishlaydigan manzil emas. Mobil network'dagi PC'dan <code>10.20.2.20</code> ni ko‘rsatib DB'ga ulana olmaysiz.</p>
+<h3>Public IP ishlatiladigan holatlar</h3>
+<p><strong>Public IP</strong> internet tomonidan ulanish uchun ishlatiladi. Public subnet'dagi Web server va Bastion host'ga public IP beramiz. Oddiy sahifa uchun Web server'ning, RDP desktop uchun Bastion host'ning public IP'sini ishlatamiz.</p>
+<p>Web server private IP <code>10.20.1.20</code> ga ham ega. PC public tomondan, Bastion host VPC ichidagi private IP orqali ulanadi. Ikki address ham shu EC2 Web server'ga olib boradi.</p>
+<p><img src="../../assets/figures/ch02-fig02-public-private.png" alt="PC Internet Gateway orqali Web server'ning public IP'siga ulanadi. Bastion host Web server private IP'siga, Web server DB private IP'siga ulanadi."></p>
+<p><strong>2-2-rasm. Bitta Web server'ning ikki IP address'i.</strong> Ko‘k yo‘l PC'dan public IP orqali, yashil yo‘llar esa VPC ichida private IP orqali, jumladan Web–DB ulanishidir. IGW destination'ni public IP'dan private IP'ga o‘giradi. <code>203.0.113.20</code> hujjat uchun namuna; Lab'da haqiqiy public IP ishlatiladi. <a href="https://www.rfc-editor.org/rfc/rfc5737.html">Hujjatlardagi namuna IP address'lar</a></p>
+<h3>Public access doirasi va Internet Gateway</h3>
+<p><strong>Gateway</strong> — turli network'larni bog‘lovchi kirish-chiqish nuqtasi. <strong>Internet Gateway</strong> (IGW) AWS'da VPC'ni internetga bog‘laydi. 2-2-rasmda PC–Web traffic'i AWS'dagi IGW'dan o‘tadi.</p>
+<p>IPv4 aloqasida IGW Web server'ning public va private IP mosligini boshqaradi. PC public IP'ga yuborsa, IGW destination'ni private IP'ga o‘giradi va VPC'ga uzatadi. Response internetga qaytganda source public IP'ga o‘giriladi. Shunday qilib ikki address bitta server'ga olib boradi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html">AWS IGW address translation</a></p>
+<p>Private subnet'dagi DNS, DB va repository server'larida public IP yo‘q. Ularga internetdan bevosita kirish berilmaydi. VPC ichidagi Web server DB'ga, DNS server resurs olish uchun repository'ga ulanadi.</p>
+<p>Public va private farqi internetga ulanishga taalluqli. VPC ichidagi ruxsatlar SG bilan belgilanadi. Public Web server'da ham faqat oddiy ko‘rish kabi zarur kirishlar ochiladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWS public va private subnet'lari</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html">Internet Gateway</a></p>
+<h2 id="section-5">2.4 Protocol va port orqali kerakli funksiyani tanlash</h2>
+<h3>Bitta server'da bir nechta kirish nuqtasi</h3>
+<p>IP address Web server'ni tanlaydi. Ro‘yxat, boshqaruv sahifasi yoki terminal sozlamasi uchun uning alohida kirish nuqtalari bor. Ularni <strong>port raqami</strong> ajratadi.</p>
+<p>Aloqa qoidasi <strong>protocol</strong> deyiladi. HTTP, SSH, RDP va DB ulanishlarida ma’lumotni tartib bilan yetkazuvchi TCP ishlatiladi. DNS query uchun UDP ham, TCP ham ishlatiladi. Bir xil raqamli TCP va UDP port'lari alohida.</p>
+<p>Web server <code>10.20.1.20</code> ga TCP 80 orqali ulansangiz, oddiy Web kirishi ishlatiladi. Bastion host'dan shu IP'ga TCP 22 orqali SSH terminal'iga ulaniladi. Server bir xil, funksiya boshqa.</p>
+<table>
+<thead>
+<tr>
+<th>Maqsad</th>
+<th>Protocol</th>
+<th>Destination port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public Web server HTTP'i</td>
+<td>TCP</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Bastion host RDP'si</td>
+<td>TCP</td>
+<td>3389</td>
+</tr>
+<tr>
+<td>Server boshqaruvi uchun SSH</td>
+<td>TCP</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Ichki DNS query</td>
+<td>UDP va TCP</td>
+<td>53</td>
+</tr>
+<tr>
+<td>PostgreSQL ulanishi</td>
+<td>TCP</td>
+<td>5432</td>
+</tr>
+<tr>
+<td>Web server ichki boshqaruv sahifasi</td>
+<td>TCP</td>
+<td>8080</td>
+</tr>
+<tr>
+<td>Web server ichidagi application'ga request uzatish</td>
+<td>TCP</td>
+<td>8000</td>
+</tr>
+</tbody>
+</table>
+<p>Port'larning maqsadi standart yoki odat bilan bog‘liq bo‘lishi mumkin, masalan HTTP 80 va SSH 22. Amaldagi port software sozlamasida belgilanadi. Public Web sahifa uchun 80, ichki boshqaruv sahifasi uchun 8080 tanlangan. 8080 avtomatik berilmaydi. <a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml">IANA service nomlari va port raqamlari</a></p>
+<h3>Software'ning port'da tinglashi</h3>
+<p>Server'ning belgilangan address va port'da ulanishni kutishi <strong>tinglash</strong> deyiladi. Nginx Web server'da 80-port'ni tinglasa, shu nuqtaga HTTP request yuborish mumkin.</p>
+<p>Port bilan birga IP address ham muhim. Faqat shu host ichida ishlatiladigan <code>127.0.0.1:8000</code> va VPC ichida ishlatiladigan <code>10.20.1.20:8080</code> turli tomonlarga ochiq. <code>127.0.0.1</code> haqida 2.7-bo‘limda.</p>
+<p><code>0.0.0.0:80</code> host'ning barcha mahalliy IPv4 address'larida 80-port qabul qilinishini bildiradi. VPC yoki internetdan ulanish uchun route va SG ruxsati ham talab qilinadi. <a href="https://man7.org/linux/man-pages/man7/ip.7.html">Linux IP address va socket'lari</a></p>
+<h2 id="section-6">2.5 Security Group orqali aloqa tomonlarini cheklash</h2>
+<h3>Kiruvchi va chiquvchi traffic</h3>
+<p><strong>Security Group</strong> (SG) server'ga kiruvchi va undan chiquvchi traffic'ni boshqaradi. SG biriktirilgan EC2'ga qoidalari ta’sir qiladi. Aniqrog‘i SG EC2 network interface'iga biriktiriladi. Lab'da har server uchun uning vazifasiga mos SG bor. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html">EC2 Security Group</a></p>
+<p><img src="../../assets/figures/ch02-fig03-security-groups.png" alt="VPC ichida Web server SG-Web, DB server SG-DB bilan o‘ralgan. Strelka Web server'dan DB'ga ichki traffic'ni ko‘rsatadi."></p>
+<p><strong>2-3-rasm. EC2 va SG mosligi.</strong> Tashqi to‘q sariq ramka ichidagi EC2'ga qo‘llanadigan SG'ni bildiradi. Web server'ga SG-Web, DB'ga SG-DB biriktiriladi.</p>
+<p>Server'ga kirish shartlari <strong>inbound rule</strong>; chiqish shartlari <strong>outbound rule</strong>. Web server DB'ga ulanishni boshlaganda Web'dan chiqish va DB'ga kirish ruxsatlari zarur.</p>
+<p><img src="../../assets/figures/ch02-fig04-sg-rule-checks.png" alt="Web server'dan DB'ga TCP ulanishi SG-Web outbound va SG-DB inbound qoidalaridan o‘tadi."></p>
+<p><strong>2-4-rasm. DB ulanishida SG tekshiruvi.</strong> ① SG-Web DB'ga chiqishga va ② SG-DB Web server'dan kirishga ruxsat beradi. Ikkisida ham TCP destination port 5432 ruxsat etiladi. Keyin DB login'ini PostgreSQL tekshiradi.</p>
+<h3>Ruxsat shartlarini o‘qish</h3>
+<p>Inbound rule'da source, protocol va destination port'ni o‘qing. Quyida kurs service'lari uchun misollar.</p>
+<table>
+<thead>
+<tr>
+<th>SG</th>
+<th>Source</th>
+<th>Ruxsat berilgan traffic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web server SG'si</td>
+<td>Internet tomondagi IPv4</td>
+<td>TCP 80 — public Web</td>
+</tr>
+<tr>
+<td>Bastion host SG'si</td>
+<td>Ruxsat berilgan source IP diapazoni</td>
+<td>TCP 3389 — RDP</td>
+</tr>
+<tr>
+<td>Har bir ichki boshqariladigan server SG'si</td>
+<td>Bastion host SG'si</td>
+<td>TCP 22 — SSH</td>
+</tr>
+<tr>
+<td>DNS SG'si</td>
+<td>Bastion host va Web server SG'lari</td>
+<td>UDP 53 va TCP 53 — name resolution</td>
+</tr>
+<tr>
+<td>DB SG'si</td>
+<td>Web server SG'si</td>
+<td>TCP 5432 — DB ulanishi</td>
+</tr>
+<tr>
+<td>Web server SG'si</td>
+<td>Bastion host SG'si</td>
+<td>TCP 8080 — boshqaruv sahifasi</td>
+</tr>
+<tr>
+<td>Repository server SG'si</td>
+<td>Kerakli ichki server'lar SG'lari</td>
+<td>TCP 80 — resurs olish</td>
+</tr>
+</tbody>
+</table>
+<p>Source sifatida SG berilsa, shu SG biriktirilgan server'lardan traffic o'tadi. DB inbound rule'da Web server SG'si ko‘rsatilsa, shu SG'dagi Web server'dan ulanishga ruxsat beriladi. Web server SG qoidalari DB'ga ko‘chirilmaydi.</p>
+<p>Qoidada IP diapazoni ham berilishi mumkin. <code>/32</code> bitta IPv4 address, <code>0.0.0.0/0</code> barcha IPv4 address'lar. Public Web uchun TCP 80 ikkinchi diapazondan foydalanadi; boshqaruv uchun RDP ruxsat etilgan manbalar bilan cheklanadi.</p>
+<h3>Ruxsatsiz traffic va response</h3>
+<p>SG'ga kerakli traffic uchun ruxsat kiritiladi. Web server'dan TCP 5432'ga ruxsat Bastion host'dan TCP 5432'ni yoki Web server'dan boshqa port'ni ochmaydi. VPC ichida bo‘lish hamma funksiyaga access bermaydi.</p>
+<p>SG ruxsat etilgan ulanishning response'ini taniydi. Web server boshlagan DB ulanishiga javob uchun teskari qoida kerak emas. Bu <strong>stateful</strong> xususiyat. DB'dan Web server'ga yangi ulanish alohida ruxsat talab qiladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">AWS SG qoidalari</a>, <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">Javob traffic'i qoidalari</a></p>
+<h2 id="section-7">2.6 Foydalanish va boshqaruv yo‘llari</h2>
+<h3>1. Oddiy Web sahifani ko‘rish</h3>
+<p>Jihozlar ro‘yxatini ko‘rishda PC browser'i Web server public IP'siga HTTP bilan ulanadi. Request IGW orqali public Web kirishiga yetadi. Application DB qiymatlarini so‘rasa, Web server ichki DNS'da DB nomini hal qilib, private IP'ga TCP 5432 orqali ulanadi.</p>
+<p>Browser–Web aloqasi, Web–DNS query va Web–DB ulanishi alohida. Har biri uchun source, destination, protocol va destination port'ni o‘qing.</p>
+<h3>2. Administrator ishi</h3>
+<p>Avval PC'dan Bastion host'ga RDP orqali ulanib desktop ochiladi. OS sozlamalari uchun terminal, jihozlar application'i boshqaruvi uchun browser ishlatiladi.</p>
+<h4>OS yoki service sozlamalarini o‘zgartirish</h4>
+<p>Nginx'ni sozlash, service restart va log tekshiruvi server OS'ida bajariladi. Bastion host desktop'ida terminal ochib, Web, DB yoki boshqa server'ga SSH orqali ulaning va command'larni bajaring. Ularning SSH kirishi internetga bevosita ochilmagan.</p>
+<p>Lab'da CloudShell'dan SSM orqali EC2'ga ulanib OS'ni boshqarish ham mumkin. Barcha ulanish amallari 3-bobda.</p>
+<h4>Web application boshqaruv sahifasidan foydalanish</h4>
+<p>Web application oddiy ko‘rish va boshqaruv uchun alohida kirish bera oladi. Jihozlar application'ida foydalanuvchi e’lon qilingan ro‘yxatni ko‘radi. Tizimga kirgan administrator jihoz qo‘shadi, soni yoki saqlash joyini yangilaydi.</p>
+<p>Bastion host desktop'ida browser ochib <code>http://admin.lab.test:8080/admin/</code> ga kiring. Ichki DNS nomni Web server private IP address'i <code>10.20.1.20</code> ga hal qiladi. Browser Web server'ga HTTP 8080 orqali ulanadi. RDP Bastion host'ni boshqaradi; application administrator logini Web sahifasida bajariladi.</p>
+<p>Public 80-port'dan boshqaruv sahifasi ochilmaydi. 8080'ga faqat Bastion host'dan ruxsat bor. OS sozlamalari uchun SSH, jihoz yozuvlari uchun browser ishlatiladi; client va destination vazifaga qarab o‘zgaradi.</p>
+<h2 id="section-8">2.7 Loopback address</h2>
+<p>Nginx request'ni shu Web server ichidagi application'ga uzatadi. Buning uchun <code>127.0.0.1</code> ishlatiladi. Bu dastur turgan host'ning o‘zini ko‘rsatadigan <strong>loopback address</strong>.</p>
+<p>Nginx <code>127.0.0.1:8000</code> ga ulansa, shu Web server'ning 8000-port'iga yo‘naladi. Gunicorn shu port'ni tinglaydi, shuning uchun Nginx application'ga request uzata oladi.</p>
+<p>Bastion host browser'ida <code>127.0.0.1:8000</code> kiritilsa, Bastion host'ning o‘z 8000-port'iga yo‘naladi. Web server application'iga yetib bormaydi. Boshqaruv sahifasi uchun Web server private IP'si va 8080-port ishlatiladi.</p>
+<p><img src="../../assets/figures/ch02-fig05-loopback.png" alt="Web server'da 127.0.0.1:8000 shu server application'iga, Bastion host'da esa Bastion host'ning 8000-port'iga yo‘naltiradi."></p>
+<p><strong>2-5-rasm. Loopback manzili.</strong> <code>127.0.0.1</code> amal bajarilgan host'ning o‘zini bildiradi. Qizil × Bastion host'da bu address Web server'ga yo‘nalmasligini ko‘rsatadi.</p>
+<h2 id="section-9">2.8 Ulanish uchun zarur shartlarni bog‘lash</h2>
+<p>Web service uchun IP va port tanlanadi, yo‘lda traffic ruxsat etiladi va kerakli software shu address'da tinglaydi. Keyin software request'ni qayta ishlab sahifa yoki ma’lumot qaytaradi.</p>
+<p>SG TCP 80'ga ruxsat bersa ham, Nginx o‘chiq bo‘lsa, Web service ishlamaydi. Nginx faqat o‘z host'i uchun tinglasa, u tashqi kirish bo‘la olmaydi. Traffic ruxsati va service javobi turli joylarda sozlanadi.</p>
+<p>DB'da ham SG TCP 5432'ga ruxsat beradi, PostgreSQL esa role va password'ni tekshiradi. Avval network orqali yetib borish, keyin software'dan foydalanish shartlarini bajaring.</p>
+<p>Address, port va SG Web, DNS, DB va application sozlamalarining asosidir. 3-bobda server'ga ulanish amallari hamda joriy host va foydalanuvchini aniqlash yoritiladi.</p>
+<h2 id="section-10">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p>IP address va port raqami nimalarni belgilaydi?</p>
+<h3>2-savol</h3>
+<p>Public IP'li EC2 Web server'da private IP ham bormi? PC'dan oddiy ko‘rish va Bastion host'dan ulanish uchun qaysi IP'lar ishlatiladi?</p>
+<h3>3-savol</h3>
+<p>DB SG'si faqat Web server'dan TCP 5432'ga ruxsat beradi. Shu qoida bilan bir VPC'dagi Bastion host TCP 5432 orqali DB'ga ulana oladimi?</p>
+<h3>4-savol</h3>
+<p>Bastion host browser'ida <code>127.0.0.1:8000</code> berilsa, qaysi kompyuterning 8000-port'iga ulaniladi?</p>
+<h2 id="section-11">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>IP address host'ni, port raqami undagi kirish nuqtasini belgilaydi. <code>10.20.1.20</code> Web server'ni, TCP 80 oddiy Web, TCP 22 SSH kirishini tanlaydi.</p>
+<h3>2-savol</h3>
+<p>Ha. PC Web server public IP'siga, Bastion host shu Web server private IP'si <code>10.20.1.20</code> ga ulanadi.</p>
+<h3>3-savol</h3>
+<p>Bu qoida Bastion host'ga ruxsat bermaydi; u faqat Web server'ga tegishli. Bir VPC'da bo‘lish yetarli emas. Kursda DB access manbasi Web server bilan cheklangan.</p>
+<h3>4-savol</h3>
+<p>Bastion host'ning o‘z 8000-port'iga. Web server boshqaruvi uchun uning private IP'si va 8080-port kerak.</p>
+<h2 id="section-12">Manbalar</h2>
+<p>Tekshirilgan sana: 2026-10-30. Address, port va ruxsat misollari kursning amaldagi sozlamalariga asoslangan.</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html">AWS IP addressing for your VPCs and subnets</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWS Subnets for your VPC</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html">AWS Internet Gateway</a></li>
+<li><a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml">IANA Service Name and Transport Protocol Port Number Registry</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html">AWS Security group rules</a></li>
+<li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security groups</a></li>
+<li><a href="https://man7.org/linux/man-pages/man7/ip.7.html">Linux man-pages ip(7)</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5737.html">RFC 5737 — hujjatlar uchun IPv4 address'lar</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/development/templates/web-lab-student.template.json">Kursdagi beshta server sxemasi</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/development/01_roles/cyber_security/tools/web_lab_catalog/config/jdu-catalog.nginx.conf">Web server public va boshqaruv kirishi sozlamalari</a></li>
+<li><a href="web_textbook_ch01_uz.html">1-bob</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/02-network-paths.md">Markdown</a></footer></body></html>

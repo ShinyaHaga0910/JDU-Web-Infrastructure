@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>7-bob. Ichki DNS sozlamasi va tekshiruvi</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch06_uz.html">← Oldingi bob</a><a href="web_textbook_ch08_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch07_ru.html">Русский</a></nav><main><h1>7-bob. Ichki DNS sozlamasi va tekshiruvi</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">7.1 BIND 9'ning uch sozlama qismi</a></li><li><a href="#section-3">7.2 Directive va configuration file mosligi</a></li><li><a href="#section-4">7.3 Zone file'ga nom va IP address yozish</a></li><li><a href="#section-5">7.4 DNS tekshiruvi va client sozlash tartibi</a></li><li><a href="#section-6">7.5 DNS server'da configuration'ni tekshirish va qo‘llash</a></li><li><a href="#section-7">7.6 Source server'lardan dig bilan tekshirish</a></li><li><a href="#section-8">7.7 Client Ubuntu OS'ida odatiy DNS'ni sozlash</a></li><li><a href="#section-9">7.8 Mavjud Web'ga nom orqali ulanish</a></li><li><a href="#section-10">Bob yakunidagi savollar</a></li><li><a href="#section-11">Bob savollariga javoblar</a></li><li><a href="#section-12">Manbalar</a></li></ol></details>
+<h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
+<p>Name resolution uchun javob beruvchi DNS va undan foydalanuvchi tomon sozlanadi. Jihozlar tizimida nomlar DNS server'da ro‘yxatga olinadi va Bastion host hamda Web server'dan ishlatiladi.</p>
+<p>BIND sozlamalarini, bevosita DNS query'ni, Ubuntu'ning odatiy name resolution jarayonini va nom orqali Web ko‘rishni ketma-ket o‘rganamiz. Har bir amal qaysi server'da ekaniga e’tibor bering.</p>
+<h2 id="section-2">7.1 BIND 9'ning uch sozlama qismi</h2>
+<p>BIND 9 DNS server'da ishlaydi. Dastur <code>named</code>, Ubuntu service'i <code>named</code>. BIND — software nomi, named esa bajariladigan dastur yoki service nomi.</p>
+<p>Uch qism: umumiy server siyosati, zone ro‘yxati va record'lar. Ubuntu'da asosiy <code>/etc/bind/named.conf</code> boshqa configuration file'larni yuklaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Fayl</th>
+<th>Vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/etc/bind/named.conf.options</td>
+<td>Tinglash IP'si, ruxsat etilgan client'lar, tashqi nom forwarder'i</td>
+</tr>
+<tr>
+<td>/etc/bind/named.conf.local</td>
+<td>lab.test zone'i va zone file joylashuvi</td>
+</tr>
+<tr>
+<td>/etc/bind/zones/db.lab.test</td>
+<td>Zone ma’lumoti va nom–IP kabi record'lar</td>
+</tr>
+</tbody>
+</table>
+<p>Faylni saqlab, tekshirib service'ga qo‘llang. Nginx'dagi kabi saqlangan fayl bilan named ishlatayotgan sozlama alohida. <a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html">BIND sozlamasi va zone'lar</a></p>
+<h2 id="section-3">7.2 Directive va configuration file mosligi</h2>
+<p>Avval directive va joyini ko‘ring. <code>named.conf.options</code> umumiy sozlamalar, <code>named.conf.local</code> zone ro‘yxati. Ikkalasi ham DNS server'da.</p>
+<p><strong>ACL <code>options { ... }</code> va <code>zone &quot;lab.test&quot; { ... }</code> block'laridan tashqarida aniqlanadi.</strong> <code>allow-query</code> kabi directive ACL'ga murojaat qilib query ruxsatini belgilaydi. Hamma sozlama <code>zone</code> ichida turmaydi. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-acl">BIND block'lari</a></p>
+<p>Jadval bu misoldagi joylarni beradi. Ba’zi directive bir nechta joyga yoziladi. <code>allow-transfer</code> <code>options</code> yoki <code>zone</code> ichida bo‘lishi mumkin; <code>zone</code> ichidagi qiymat shu zone'ga tegishli.</p>
+<table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Fayl va block</th>
+<th>Vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. acl</td>
+<td>named.conf.options, options tashqarisida</td>
+<td>Query manbalarining IP ro‘yxatiga nom beradi</td>
+</tr>
+<tr>
+<td>2. listen-on / listen-on-v6</td>
+<td>named.conf.options, options ichida</td>
+<td>DNS server'da query qabul qiluvchi IP'lar</td>
+</tr>
+<tr>
+<td>3. recursion</td>
+<td>named.conf.options, options ichida</td>
+<td>Tashqi nomlar uchun recursive resolution</td>
+</tr>
+<tr>
+<td>4. allow-query</td>
+<td>named.conf.options, options ichida</td>
+<td>Kim DNS query yubora oladi</td>
+</tr>
+<tr>
+<td>5. allow-recursion</td>
+<td>named.conf.options, options ichida</td>
+<td>Kim recursive resolution ishlata oladi</td>
+</tr>
+<tr>
+<td>6. allow-query-cache</td>
+<td>named.conf.options, options ichida</td>
+<td>Kim cache response oladi</td>
+</tr>
+<tr>
+<td>7. forward / forwarders</td>
+<td>named.conf.options, options ichida</td>
+<td>Tashqi nomlar uchun query manzili va faqat forwarder ishlatish</td>
+</tr>
+<tr>
+<td>8. zone / type / file</td>
+<td>named.conf.local; zone ichida type va file</td>
+<td>Nomlar doirasi, boshqaruv turi va zone file yo‘li</td>
+</tr>
+<tr>
+<td>9. allow-transfer</td>
+<td>named.conf.local, zone ichida</td>
+<td>Kimga to‘liq zone transfer beriladi</td>
+</tr>
+<tr>
+<td>10. allow-update</td>
+<td>named.conf.local, zone ichida</td>
+<td>Kim DNS orqali dynamic record update qila oladi</td>
+</tr>
+</tbody>
+</table>
+<p>Ikki misolni solishtiring, keyin jadval raqamlariga mos izohlarni o‘qing.</p>
+<h3>Sozlama A: /etc/bind/named.conf.options</h3>
+<p>Bu umumiy server sozlamasi. Parchada ACL belgilovchi <code>acl</code> va umumiy sozlamalar <code>options</code> bir xil tashqi darajada yoziladi.</p>
+<pre><code class="language-text">acl &quot;jdu_clients&quot; {
+    127.0.0.1;
+    10.20.1.10;
+    10.20.1.20;
+};
+
+options {
+    listen-on { 127.0.0.1; 10.20.2.10; };
+    listen-on-v6 { none; };
+    recursion yes;
+    allow-query { jdu_clients; };
+    allow-recursion { jdu_clients; };
+    allow-query-cache { jdu_clients; };
+    forward only;
+    forwarders { 10.20.0.2; };
+};
+</code></pre>
+<p><code>jdu_clients</code> — IP ro‘yxati nomi. Nomni tanlash mumkin, lekin definition va reference mos bo‘lishi kerak.</p>
+<h3>Sozlama B: /etc/bind/named.conf.local</h3>
+<p>A'dan alohida fayl zone'ni ro‘yxatga oladi. <code>lab.test</code> record'lari <code>/etc/bind/zones/db.lab.test</code> da saqlanishi belgilangan.</p>
+<pre><code class="language-text">zone &quot;lab.test&quot; {
+    type primary;
+    file &quot;/etc/bind/zones/db.lab.test&quot;;
+    allow-transfer { none; };
+    allow-update { none; };
+};
+</code></pre>
+<p>A misoli <code>zone { ... }</code> ichiga yozilmaydi. <code>file</code> ko‘rsatgan <code>db.lab.test</code> alohida fayl. Nom va IP mosligi u yerda yoziladi. Record'lar 7.3-bo‘limda.</p>
+<h3>1. acl: query manbalari ro‘yxati</h3>
+<p><strong>ACL</strong> (Access Control List) tomonlarning IP address ro‘yxati. A'dagi <code>jdu_clients</code> ichida DNS server o‘zi <code>127.0.0.1</code>, Bastion host <code>10.20.1.10</code>, Web server <code>10.20.1.20</code>.</p>
+<p>ACL ta’rifi o‘zi ruxsat bermaydi. 4–6-bandlarda <code>jdu_clients</code> ga murojaat qilinib, ro‘yxat tegishli ishlovga qo‘llanadi.</p>
+<h3>2. listen-on / listen-on-v6: tinglanadigan IP address'lar</h3>
+<p><code>listen-on</code> DNS server'ning qaysi IPv4 address'lari query qabul qilishini belgilaydi. Misolda mahalliy tekshiruv <code>127.0.0.1</code> va boshqa server'lar so‘raydigan private IP <code>10.20.2.10</code>.</p>
+<p><code>listen-on-v6</code> IPv6 tinglash sozlamasi; <code>none</code> bilan o‘chirilgan. Bu yerda DNS server IP'lari yoziladi, Bastion host yoki Web server'niki emas.</p>
+<h3>3. recursion: recursive resolution'ni yoqish</h3>
+<p><code>recursion yes;</code> bilan BIND client nomidan kerakli nom ma’lumotini qidiradi. Masalan, o‘z zone'ida yo‘q <code>google.com</code> ni forwarder'dan so‘rashda. Bu <code>lab.test</code> o‘z zone record'larini qaytarishdan farq qiladi.</p>
+<h3>4. allow-query: query uchun ruxsat</h3>
+<p><code>allow-query { jdu_clients; };</code> ACL'dagi client'lardan DNS query'ni oladi, masalan Bastion host <code>guide.lab.test</code> A record'ini so‘rasa. <code>listen-on</code> qabul qiluvchi IP'ni, bu option source IP'ni belgilaydi.</p>
+<h3>5. allow-recursion: recursive resolution uchun ruxsat</h3>
+<p><code>allow-recursion { jdu_clients; };</code> 3-banddagi funksiyadan kim foydalanishini belgilaydi. A misolida tashqi nom so‘rovchilari shu ACL bilan cheklangan. <code>recursion yes</code> funksiyani yoqadi, <code>allow-recursion</code> client'larni cheklaydi.</p>
+<h3>6. allow-query-cache: cache response olishga ruxsat</h3>
+<p><code>allow-query-cache { jdu_clients; };</code> cache ma’lumoti kimga berilishini belgilaydi. Masalan, avval qidirilgan tashqi nom cache'da bo‘lsa, shu ACL client'iga qaytariladi.</p>
+<p>4–6-bandlar query qabul qilish, recursive resolution va cache response uchun. Misolda uchalasida bitta ACL. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#access-control">BIND access control</a></p>
+<h3>7. forward / forwarders: tashqi nomlar manzili</h3>
+<p><code>forwarders { 10.20.0.2; };</code> tashqi nom qidiruv manzilini belgilaydi. Bizda AWS DNS. <code>forward only;</code> faqat forwarder ishlatadi va u ishlamasa BIND root DNS'dan o‘zi qidirmaydi. Yaroqli cache ishlatilishi mumkin. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-forward">BIND forwarder'lari</a></p>
+<h3>8. zone / type / file: zone va fayl yo‘li</h3>
+<p><code>zone &quot;lab.test&quot;</code> block nomlar doirasini belgilaydi. <code>type primary;</code> zone asl ma’lumoti shu server'da boshqarilishini bildiradi. <code>file</code> zone file joyini ko‘rsatadi.</p>
+<p><code>file &quot;/etc/bind/zones/db.lab.test&quot;;</code> yozish va shu joyda to‘g‘ri record saqlash zarur. Faylni <code>db.lab.test</code> deb nomlash zone'ni BIND'da ro‘yxatga olmaydi.</p>
+<h3>9. allow-transfer: to‘liq zone transfer uchun ruxsat</h3>
+<p><strong>Zone transfer</strong> — zone record'larini boshqa DNS server'ga nusxalash. Masalan, ikki server bir xil javob berishi uchun <code>lab.test</code> ma’lumoti ikkinchisiga ko‘chiriladi. To‘liq uzatish <strong>AXFR</strong> deyiladi. <a href="https://www.rfc-editor.org/rfc/rfc5936.html">Zone transfer spetsifikatsiyasi</a></p>
+<p><code>allow-transfer</code> kimga nusxalash mumkinligini belgilaydi. B'dagi <code>allow-transfer { none; };</code> <code>lab.test</code> ning to‘liq record'larini hech kimga bermaydi. Ikkinchi DNS server qurilmaydi. P2'da A'dagi <code>options</code> ham server darajasida transfer'ni o‘chiradi.</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>So‘ralgan ma’lumot</th>
+<th>Lab qarori</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Odatiy A record query</td>
+<td>guide.lab.test IPv4 address'i</td>
+<td>Ruxsat etilgan client'ga javob</td>
+</tr>
+<tr>
+<td>Zone transfer query (AXFR)</td>
+<td>lab.test barcha record'lari</td>
+<td>allow-transfer ruxsat bermaydi</td>
+</tr>
+</tbody>
+</table>
+<p>Zone transfer taqiqlansa ham A query ishlaydi. 7-banddagi <code>forwarders</code> name resolution uchun, zone nusxasi uchun emas. <a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html#namedconf-statement-allow-transfer">BIND zone transfer sozlamasi</a></p>
+<h3>10. allow-update: dynamic record update uchun ruxsat</h3>
+<p><code>allow-update</code> DNS orqali record qo‘shish yoki o‘zgartirishga ruxsatni belgilaydi. B'dagi <code>allow-update { none; };</code> buni taqiqlaydi. Administratorning zone file'ni tahrirlab, tekshirib qayta yuklashi alohida jarayon.</p>
+<h2 id="section-4">7.3 Zone file'ga nom va IP address yozish</h2>
+<p>7.2 B misolidagi <code>file</code> ko‘rsatgan <strong><code>/etc/bind/zones/db.lab.test</code></strong> ni ko‘ramiz. Bu <code>named.conf.options</code> va <code>named.conf.local</code> dan alohida fayl bo‘lib, SOA, NS va A record'lar shu yerda.</p>
+<p><strong>Misol C. DNS server'dagi /etc/bind/zones/db.lab.test.</strong></p>
+<pre><code class="language-text">$ORIGIN lab.test.
+$TTL 300
+@ IN SOA dns.lab.test. hostmaster.lab.test. (
+    2026112701 3600 600 604800 300 )
+@ IN NS dns.lab.test.
+dns   IN A 10.20.2.10
+guide IN A 10.20.1.20
+</code></pre>
+<p><code>$ORIGIN lab.test.</code> bazaviy nom. <code>guide IN A 10.20.1.20</code> Web server private IP'sini <code>guide.lab.test</code> nomiga bog‘laydi. <code>@</code> bazani, ya’ni <code>lab.test.</code> ni bildiradi. SOA, NS va TTL 6-bobdagidek o‘qiladi.</p>
+<p>Zone o‘zgarganda SOA serial'ini oshiring. Syntax to‘g‘ri bo‘lsa ham noto‘g‘ri IP javobga chiqadi. Nom, baza va IP'ni alohida tekshiring.</p>
+<h2 id="section-5">7.4 DNS tekshiruvi va client sozlash tartibi</h2>
+<p>DNS server'ning uch faylini ko‘rdik. Endi javobni tekshiramiz, keyin source OS doim shu DNS'dan foydalanishini sozlaymiz.</p>
+<p>Bastion host browser'ida <code>http://guide.lab.test/example.txt</code> ochilsa, avval <code>guide.lab.test</code> IP'si aniqlanadi va Web server'ga ulanish boshlanadi. <strong>DNS server sozlamasi</strong> va <strong>shu DNS'ni so‘raydigan source OS sozlamasi</strong> kerak.</p>
+<p>Source — nom bilan aloqani boshlovchi kompyuter. Bastion host browser'i ham, DB'ga ulanadigan Web server ham DNS client'i bo‘ladi. Bitta server o‘z service'ini beradi va boshqa service'dan foydalanadi.</p>
+<table>
+<thead>
+<tr>
+<th>Joy</th>
+<th>Sozlama</th>
+<th>Lab misoli</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS server BIND'i</td>
+<td>Nom–IP, ruxsat etilgan client, tashqi forwarder</td>
+<td>guide.lab.test uchun 10.20.1.20</td>
+</tr>
+<tr>
+<td>Source OS: Bastion host va Web server</td>
+<td>Odatiy DNS server</td>
+<td>Ichki DNS 10.20.2.10</td>
+</tr>
+<tr>
+<td>Bastion host browser'i</td>
+<td>OS name resolution'ini ishlatish</td>
+<td>Tayyor sozlama, qo‘shimcha o‘zgarish yo‘q</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Source OS'dagi <code>10.20.2.10</code> so‘raladigan DNS server IP'si. Web server IP'si <code>10.20.1.20</code> boshqa vazifada.</strong> Nom va ulanish IP'si mosligini DNS boshqaradi. OS qaysi DNS'ga murojaat qilishini bilishi kifoya.</p>
+<p>OS <code>/etc/hosts</code> fayliga nom va IP yozish ham mumkin, ammo Lab'da bunday qilmaymiz. Bastion hosts file'iga <code>guide.lab.test</code> va <code>10.20.1.20</code> yozilsa, DNS'siz nom ishlashi mumkin. Bu ichki DNS javobini tasdiqlamaydi. <a href="https://ubuntu.com/server/docs/explanation/networking/configuring-networks/">Ubuntu name resolution va hosts</a></p>
+<p>Avval DNS javobini tekshiring, keyin source OS odatiy DNS'ini o‘zgartiring. 7.5–7.8 tartibi quyida.</p>
+<table>
+<thead>
+<tr>
+<th>Bo‘lim</th>
+<th>Ish joyi</th>
+<th>Maqsad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.5</td>
+<td>DNS server</td>
+<td>Sozlamani tekshirish, qo‘llash va mahalliy javobni sinash</td>
+</tr>
+<tr>
+<td>7.6</td>
+<td>Bastion host va Web server</td>
+<td>dig'da DNS'ni aniq ko‘rsatib masofadan javobni tekshirish</td>
+</tr>
+<tr>
+<td>7.7</td>
+<td>Bastion host va Web server</td>
+<td>Ubuntu'ning odatiy DNS sozlamasi va resolution natijasini tekshirish</td>
+</tr>
+<tr>
+<td>7.8</td>
+<td>Bastion host</td>
+<td>Browser'da nom orqali Web sahifani ochish</td>
+</tr>
+</tbody>
+</table>
+<p><strong>dig DNS query yuborib response ko‘rsatadi. U DNS record'larini yoki source OS sozlamasini o‘zgartirmaydi.</strong> 7.5–7.6 query tekshiruvi va 7.7 OS sozlamasini ajrating.</p>
+<h2 id="section-6">7.5 DNS server'da configuration'ni tekshirish va qo‘llash</h2>
+<p>Bastion host va Web server default DNS'ini o‘zgartirishdan oldin server o‘z ma’lumotini to‘g‘ri o‘qisin. Erta o‘zgartirsangiz, name resolution hali tayyor bo‘lmagan DNS'ga bog‘liq bo‘ladi.</p>
+<p>Bu bo‘limda DNS server'da ishlaymiz. 7.2–7.3 sozlamalarini tekshiring, named'ni restart qiling va server o‘zidan javobni tekshiring.</p>
+<p><img src="../../assets/figures/ch07-fig01-server-check.png" alt="DNS server'da fayllar tekshiriladi, named restart qilinadi va terminal'dan dig 127.0.0.1 ga query yuboradi."></p>
+<p><strong>7-1-rasm. Sozlamani qo‘llab o‘ziga query yuborish.</strong> ① Fayllarni tekshiring. ② named'ni restart qiling. ③ Shu server terminal'idan query yuboring. ④ Yozilgan Web server IP'si qaytishini tekshiring. Ko‘k — yuklash, yashil — DNS query va response.</p>
+<p><strong>Bajarish joyi: DNS server boshqaruv terminal'i. Syntax tekshiruvi.</strong></p>
+<pre><code class="language-bash">sudo named-checkconf -z
+sudo named-checkzone lab.test /etc/bind/zones/db.lab.test
+</code></pre>
+<p><code>named-checkconf</code> BIND configuration'ni tekshiradi. <code>-z</code> primary zone yuklanishini ham tekshiradi. <code>named-checkzone</code> berilgan zone nomi va faylini birga tekshiradi. Xatodagi fayl yoki qatorni tuzatib qayta sinang. <a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html">BIND tekshiruv command'lari</a></p>
+<p>Xato bo‘lmasa <code>sudo systemctl restart named</code> bilan named'ni restart qiling. Ubuntu systemd process'ni to‘xtatib qayta ishga tushiradi. Yangi named configuration va zone file'ni o‘qiydi va o‘zgargan sozlamani ishlatadi. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#restart%20PATTERN%E2%80%A6">systemctl bilan service restart</a></p>
+<p><strong>Bajarish joyi: DNS server boshqaruv terminal'i. Tekshiruv muvaffaqiyatidan keyin.</strong></p>
+<pre><code class="language-bash">sudo systemctl restart named
+systemctl is-active named
+sudo ss -lntup
+</code></pre>
+<p><code>systemctl is-active named</code> chiqishida <code>active</code> ni tekshiring. <code>ss</code> orqali named private IP <code>10.20.2.10</code> va <code>127.0.0.1</code> ning 53-port'ida UDP hamda TCP qabul qilishini ko‘ring. TCP odatda <code>LISTEN</code>, UDP <code>UNCONN</code> ko‘rinadi.</p>
+<p>Hozircha DNS server'da ishlaymiz. Bastion host va Web server OS DNS sozlamasi hali o‘zgarmaydi.</p>
+<p><strong>dig</strong>'da nomning A record'ini so‘rang. Javob terminal'da chiqadi. Bu fayl tekshiruvidan alohida ravishda ishlab turgan DNS javob berishini tekshiradi. <a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html#dig-dns-lookup-utility">dig qo‘llanishi</a></p>
+<p><strong>Bajarish joyi: DNS server boshqaruv terminal'i. Mahalliy BIND'ga query.</strong></p>
+<pre><code class="language-bash">dig @127.0.0.1 guide.lab.test A
+</code></pre>
+<p><code>@</code> dan keyin DNS IP'si, <code>guide.lab.test</code> — nom, <code>A</code> — IPv4 record turi. <code>127.0.0.1</code> command bajarilayotgan DNS server'ni bildiradi.</p>
+<p>Mahalliy response boshqa server'larga access borligini ko‘rsatmaydi. 7.6 da command Bastion host va Web server'da bajariladi.</p>
+<h2 id="section-7">7.6 Source server'lardan dig bilan tekshirish</h2>
+<p>Mahalliy javobdan keyin Bastion host va Web server terminal'larida ichki DNS <code>10.20.2.10</code> ni aniq ko‘rsating. OS default DNS'i bu bosqichda o‘zgarmaydi.</p>
+<p><img src="../../assets/figures/ch07-fig02-client-check.png" alt="Bastion host va Web server dig orqali 10.20.2.10 ga so‘rov yuboradi va 10.20.1.20 ni tekshiradi."></p>
+<p><strong>7-2-rasm. Ikki source server'dan bevosita DNS query.</strong> Chapdagi ikkala terminal'da <code>dig</code> ning <code>@10.20.2.10</code> parametri orqali o‘ngdagi DNS'ga murojaat qiling. Nom va IP javobini UDP hamda TCP'da tekshiring. Odatiy OS DNS o‘zgarmaydi.</p>
+<p><strong>Bajarish joyi: Bastion host terminal'i. Yozilgan namuna nomga query.</strong></p>
+<pre><code class="language-bash">dig @10.20.2.10 guide.lab.test A
+dig @10.20.2.10 guide.lab.test A +tcp
+</code></pre>
+<p>Birinchi qator ichki DNS <code>10.20.2.10</code> dan <code>guide.lab.test</code> IPv4 address'ini so‘raydi. Javobdagi <code>10.20.1.20</code> Web server IP'si, query yuborilgan DNS IP'sidan farq qiladi.</p>
+<p><code>@10.20.2.10</code> faqat shu dig query'ga tegishli. OS odatiy DNS sozlamasini o‘zgartirmaydi.</p>
+<p>Birinchi qator odatda UDP. Ikkinchi qatordagi <code>+tcp</code> TCP orqali DNS port 53'ga murojaat qiladi. UDP response TCP ishlashini tasdiqlamaydi.</p>
+<p><strong>Misol: response'ning muhim qismi.</strong></p>
+<pre><code class="language-text">status: NOERROR
+flags: qr aa rd ra
+guide.lab.test.  300  IN  A  10.20.1.20
+SERVER: 10.20.2.10#53
+</code></pre>
+<p><code>SERVER</code> — haqiqiy DNS, <code>NOERROR</code> — natija, <code>aa</code> — server boshqaradigan zone asosida javob. A record o‘ngida IPv4, 300 — TTL. Nom to‘g‘ri bo‘lsa ham response qaysi DNS'dan kelganini tekshiring.</p>
+<p>NXDOMAIN — nom yo‘q, REFUSED — siyosat bo‘yicha rad, timeout — vaqtida response yo‘q. AXFR sinovida shu client'dan odatiy query muvaffaqiyati va transfer'ning aniq rad etilishini birga tekshiring. Timeout rad etish va aloqa yo‘qligini ajratmaydi.</p>
+<h2 id="section-8">7.7 Client Ubuntu OS'ida odatiy DNS'ni sozlash</h2>
+<h3>Har query'da ko‘rsatishdan OS sozlamasiga o‘tish</h3>
+<p><code>dig @10.20.2.10 ...</code> DNS'ni faqat o‘sha command uchun belgilaydi. Bu muvaffaqiyat browser va application ham shu DNS'ni odatda ishlatishini ko‘rsatmaydi.</p>
+<p>Browser'da URL bilan DNS IP'si har gal kiritilmaydi. Browser OS resolution'idan foydalanadi va OS oldindan sozlangan DNS'ga query yuboradi. Shuning uchun DNS source OS'ida sozlanadi.</p>
+<p>Ubuntu'da <strong>Netplan</strong> network konfiguratsiyasini boshqaradi, <strong>systemd-resolved</strong> name resolution service'ini ishlatadi. Bastion host va Web server'da upstream DNS sifatida <code>10.20.2.10</code> ni belgilang. Ikki client OS'i sozlanadi, BIND fayllari emas.</p>
+<p><img src="../../assets/figures/ch07-fig03-resolver.png" alt="Bastion host va Web server Netplan fayliga DNS 10.20.2.10 yozadi va OS'ga qo‘llaydi."></p>
+<p><strong>7-3-rasm. Har bir OS uchun DNS sozlash.</strong> ① Netplan fayliga DNS IP'sini yozing. ② Shu OS'ga qo‘llang. ③ Amaldagi DNS <code>10.20.2.10</code> ekanini tekshiring. Ikkala server'da bajaring.</p>
+<p><strong>Sozlama misoli: mavjud network interface sozlamasining bir qismi.</strong></p>
+<pre><code class="language-yaml">dhcp4: true
+dhcp4-overrides:
+  use-dns: false
+nameservers:
+  addresses: [10.20.2.10]
+</code></pre>
+<p><code>dhcp4: true</code> DHCP orqali IP olishni saqlaydi. <code>use-dns: false</code> DHCP bergan DNS'ni qabul qilmaydi. <code>nameservers</code> odatiy DNS'ni beradi. U Bastion host IP'si emas. Nom–Web IP yozuvlari bu faylga yozilmaydi. Mavjud interface nomi va boshqa sozlamalarni saqlang. <a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">Netplan DNS sozlamasi</a></p>
+<p>Saqlagach <code>sudo netplan generate</code> bilan configuration yarating va tekshiring, <code>sudo netplan apply</code> bilan qo‘llang. Saqlashning o‘zi live DNS'ni o‘zgartirmaydi. dig saqlash yoki qo‘llash uchun ishlatilmaydi.</p>
+<h3>Sozlangan DNS'ni tekshirish</h3>
+<p>Qo‘llagach quyidagi ikki jihatni tekshiring.</p>
+<p><strong>Bajarish joyi: Bastion host va Web server terminal'lari.</strong></p>
+<pre><code class="language-bash">resolvectl dns
+getent ahostsv4 guide.lab.test
+</code></pre>
+<p><code>resolvectl dns</code> amaldagi DNS sozlamasini ko‘rsatadi. Upstream DNS <code>10.20.2.10</code> ekanini tekshiring. <code>getent ahostsv4</code> odatiy OS resolution orqali IPv4'ni ko‘rsatadi. <code>guide.lab.test</code> holatida DNS Web server <code>10.20.1.20</code> ni qaytaradi.</p>
+<p>getent hosts ma’lumotini ham o‘qiydi, shuning uchun natija ichki DNS ishlatilganini yakka o‘zi isbotlamaydi. Hosts bilan almashtirmay, Netplan, resolvectl va olingan IP'ni solishtiring. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html">systemd-resolved ishlashi</a></p>
+<h2 id="section-9">7.8 Mavjud Web'ga nom orqali ulanish</h2>
+<p>Bastion host browser'ida IP va nom orqali bir faylni oching, masalan <code>http://10.20.1.20/example.txt</code> va <code>http://guide.lab.test/example.txt</code>. Nomli URL avval resolution bajaradi, keyin shu Web server'ga ulanadi.</p>
+<p><img src="../../assets/figures/ch07-fig04-browser-fqdn.png" alt="Bastion host browser'i guide.lab.test nomini ichki DNS orqali hal qilib, 10.20.1.20 ga HTTP bilan ulanadi."></p>
+<p><strong>7-4-rasm. Bastion host browser'idan FQDN orqali ulanish.</strong> URL'dagi <code>guide.lab.test</code> — FQDN. ① OS nomni ichki DNS'dan so‘raydi. ② <code>10.20.1.20</code> IP keladi. ③ Browser port 80'ga HTTP request yuboradi. ④ Response oladi. Yashil — resolution, ko‘k — Web aloqasi.</p>
+<p>Bastion host Firefox'i OS resolution'iga tayyorlangan. Mustaqil tashqi DNS dastlab o‘chirilgan, shuning uchun browser'ga IP qo‘shmaysiz. Query 7.7 da sozlangan OS orqali ketadi.</p>
+<p>RDP tasvirini ko‘rsatuvchi PC va browser'ni ishlatuvchi Bastion host alohida. Bastion host OS sozlamasi PC OS yoki browser DNS'ini o‘zgartirmaydi.</p>
+<p>Keyin application DB'ga ulanganda Web server DB nomini o‘zi hal qiladi. Har nom ishlatuvchi server'da sozlama va natijani alohida tekshiring.</p>
+<p>Practice va Mission 2 ichki DNS nomlarini Bastion host va Web server'ning odatiy resolution'iga qo‘shadi. Ular internetdagi smartfonlarga e’lon qilinmaydi.</p>
+<h2 id="section-10">Bob yakunidagi savollar</h2>
+<h3>1-savol</h3>
+<p>Zone ro‘yxati va zone file nima belgilaydi?</p>
+<h3>2-savol</h3>
+<p><code>dig @10.20.2.10 guide.lab.test A</code> ishlasa, Bastion host browser'i ham shu DNS'ni ishlatadimi?</p>
+<h3>3-savol</h3>
+<p>AXFR timeout bo‘lsa, BIND zone transfer'ni aniq rad etdi deya olamizmi?</p>
+<h2 id="section-11">Bob savollariga javoblar</h2>
+<h3>1-savol</h3>
+<p>Zone ro‘yxati nomlar doirasi, boshqaruv turi va record faylini belgilaydi. Zone file boshqaruv ma’lumoti va record'larni saqlaydi.</p>
+<h3>2-savol</h3>
+<p>Yo‘q. dig query yuboradi. @ faqat shu query uchun, OS sozlamasi o‘zgarmaydi. Odatiy DNS Netplan'da sozlanadi, resolvectl bilan tekshiriladi. getent va nomli HTTP natijasini ham ko‘ring.</p>
+<h3>3-savol</h3>
+<p>Yo‘q, aloqa yo‘q bo‘lishi ham mumkin. Odatiy query ishlashi va AXFR aniq rad etilishini birga tekshiring.</p>
+<h2 id="section-12">Manbalar</h2>
+<p>Tekshiruv: 2026-11-03. dig va OS resolution 2026-11-05, zone transfer 2026-11-13, fayl joylashuvi 2026-11-27 kuni qayta tekshirilgan. Sozlamalar va chiqishlar namuna.</p>
+<ul>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/chapter3.html">BIND sozlamasi va zone'lar</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc5936.html">RFC 5936 DNS Zone Transfer Protocol (AXFR)</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/reference.html">BIND configuration ma’lumotnomasi</a></li>
+<li><a href="https://bind9.readthedocs.io/en/v9.18.39/manpages.html">BIND command'lari</a></li>
+<li><a href="https://ubuntu.com/server/docs/explanation/networking/configuring-networks/">Ubuntu name resolution va hosts</a></li>
+<li><a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/">Netplan YAML sozlamasi</a></li>
+<li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html">systemd-resolved</a></li>
+<li><a href="web_textbook_ch06_uz.html">6-bob</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/uz/p2.md">Practice P2</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/uz/07-internal-dns-configuration.md">Markdown</a></footer></body></html>

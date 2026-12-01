@@ -8,6 +8,15 @@
 
 2026-11-17：削除済みのストレージの旧第8章を詰め、第1〜13章の連番へ整理した。旧第9〜14章は第8〜13章に対応する。練習P0〜P5と課題M0〜M5はテーマごとに同じ番号を使う。現行の配点は[演習の案内](../labs/README.md)を参照。
 
+## ウズベク語・ロシア語の本文（第1〜9章）
+
+- [O‘zbekcha](docs/uz/README.md)
+- [Русский](docs/ru/README.md)
+- [日・英・ウ・露のIT用語集](localization/terminology.md)
+- [翻訳手順](localization/README.md)
+
+両言語の本文と図のキャプションを翻訳した。図版には日本語版と同じ画像を使用している。
+
 ## 全章をまとめた資料
 
 - [第1〜13章の統合版PDF](output/pdf/web_textbook_ja.pdf)

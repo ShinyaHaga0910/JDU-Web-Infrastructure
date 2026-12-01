@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Глава 9. Настройки безопасности базы данных</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head><body><nav class="bar" aria-label="Оглавление"><strong>JDU</strong><a href="index_ru.html">Оглавление</a><a href="web_textbook_ch08_ru.html">← Предыдущая глава</a><a lang="uz" href="web_textbook_ch09_uz.html">O‘zbekcha</a></nav><main><h1>Глава 9. Настройки безопасности базы данных</h1><details class="section-list"><summary>Разделы</summary><ol><li><a href="#section-1">Что вы узнаете из этой главы</a></li><li><a href="#section-2">9.1 Базы, схемы и таблицы PostgreSQL</a></li><li><a href="#section-3">9.2 Пользователи ОС и роли БД</a></li><li><a href="#section-4">9.3 Владение объектом и разрешение операций</a></li><li><a href="#section-5">9.4 Где ограничиваются подключение веб-сервера и SQL</a></li><li><a href="#section-6">9.5 Запись и применение конфигурации PostgreSQL</a></li><li><a href="#section-7">Вопросы к главе</a></li><li><a href="#section-8">Ответы на вопросы</a></li><li><a href="#section-9">Источники</a></li></ol></details>
+<h2 id="section-1">Что вы узнаете из этой главы</h2>
+<p>Приложение учёта подключается к БД с веб-сервера и отправляет SQL для чтения, добавления или изменения. Нужно определить, кто подключается и какие операции разрешены с данными.</p>
+<p>Изучим безопасность PostgreSQL 16. Сначала различим базы, схемы и таблицы, затем пользователей ОС, роли БД, владельцев и привилегии. Далее рассмотрим файлы подключения веб-сервера, применение настроек и проверку.</p>
+<h2 id="section-2">9.1 Базы, схемы и таблицы PostgreSQL</h2>
+<h3>Объекты привилегий от внешнего уровня к внутреннему</h3>
+<p><strong>Сервер БД</strong> — компьютер с Ubuntu. На нём работает процесс СУБД <strong>PostgreSQL</strong>, обрабатывающий SQL от клиентов.</p>
+<p>PostgreSQL управляет одной или несколькими <strong>базами данных</strong>. Для практики используется <code>jdu_catalog_practice</code>, для задания — <code>jdu_catalog</code>. При подключении выбирают базу по имени и работают с её данными.</p>
+<p><strong>Схема</strong> внутри БД организует имена таблиц и других объектов. Например, в схеме <code>public</code> можно разместить таблицу оборудования <code>catalog_item</code>. В каждой таблице данные записаны в строки и столбцы из главы C8. <a href="https://www.postgresql.org/docs/16/ddl-schemas.html">Связь базы, схемы и таблицы</a></p>
+<p><img src="../../assets/figures/ch09-fig01-objects.png" alt="PostgreSQL в Ubuntu управляет базами практики и задания. В схеме public каждой базы находятся таблица оборудования и журнал административных действий."></p>
+<p><strong>Рис. 9-1. Сервер БД, PostgreSQL, базы, схемы и таблицы.</strong> Показаны две основные таблицы после их создания. <code>public.catalog_item</code> — таблица catalog_item в схеме public. public — имя схемы. Сетевой доступ рассмотрен начиная с 9.4.</p>
+<p>Подключение к базе, использование схемы и чтение таблицы настраиваются на разных объектах. В 9.3 разобраны права для трёх уровней. Указывая владельца или права, определите конкретную базу, схему и таблицу.</p>
+<h3>Что означает 16/main в лаборатории</h3>
+<p><strong>Кластер баз данных</strong> — группа баз и общие объекты PostgreSQL, включая роли. Обе базы на рис. 9-1 входят в один кластер.</p>
+<p>Кластер PostgreSQL 16 в Ubuntu называется <code>main</code>. <code>pg_lsclusters</code> показывает версию 16, имя main, порт, состояние и путь данных. <code>16/main</code> обозначает эту пару.</p>
+<p>Служба ОС для запуска и остановки — <code>postgresql@16-main</code>. Число 16 и имя main в названиях службы и путях указывают на этот кластер.</p>
+<h2 id="section-3">9.2 Пользователи ОС и роли БД</h2>
+<h3>1. Пользователи, которыми управляет Ubuntu</h3>
+<p>Пользователь ОС определяет права на файлы и процессы. Редактирование файлов конфигурации сервера БД и перезапуск службы происходят на уровне ОС.</p>
+<table>
+<thead>
+<tr>
+<th>Пользователь ОС</th>
+<th>Назначение на сервере</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssm-user</code></td>
+<td>Работает в терминале Session Manager, использует sudo для разрешённых действий</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td>Широкие права ОС, например правка конфигурации и управление службами</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td>Запускает процессы PostgreSQL и работает с файлами данных</td>
+</tr>
+</tbody>
+</table>
+<h3>2. Роли, которыми управляет PostgreSQL</h3>
+<p><strong>Роль БД</strong> — единица управления доступом и привилегиями работы с данными. Роль с атрибутом входа используют как пользователя БД. Роли общие для кластера, права в каждой базе задаются отдельно. <a href="https://www.postgresql.org/docs/16/database-roles.html">Роли БД</a></p>
+<table>
+<thead>
+<tr>
+<th>Роль БД</th>
+<th>Назначение в PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>Административная роль для создания БД и ролей и настройки прав</td>
+</tr>
+<tr>
+<td><code>catalog_practice_app</code></td>
+<td>Роль приложения для подключения к учебной БД</td>
+</tr>
+<tr>
+<td><code>catalog_app</code></td>
+<td>Роль приложения для подключения к БД задания</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../../assets/figures/ch09-fig02-identities.png" alt="Пользователи ОС и роли БД показаны отдельно. Процесс PostgreSQL работает с правами пользователя ОС postgres."></p>
+<p><strong>Рис. 9-2. Где управляются пользователи ОС и роли БД.</strong> Пользователь ОС postgres и роль postgres имеют одинаковые имена, но разные области. Первый используется для прав на файлы и процессы, вторая — для прав в PostgreSQL.</p>
+<p>Если пользователь ОС <code>ssm-user</code> запускает psql на веб-сервере и подключается с <code>-U catalog_practice_app</code>, SQL выполняется от роли catalog_practice_app. Создавать такого же пользователя ОС на сервере БД не требуется.</p>
+<h3>LOGIN и SUPERUSER — атрибуты роли</h3>
+<p><code>LOGIN</code> и <code>SUPERUSER</code> — имена <strong>атрибутов</strong> роли. Это параметры роли, а не учётные записи. <a href="https://www.postgresql.org/docs/16/role-attributes.html">Атрибуты ролей</a></p>
+<ul>
+<li><strong>LOGIN / NOLOGIN.</strong> Разрешает или запрещает прямой вход под именем роли. Даже при LOGIN нужно выполнить условия аутентификации и подключения к базе.</li>
+<li><strong>SUPERUSER / NOSUPERUSER.</strong> Задаёт, может ли роль обходить проверки привилегий, кроме права входа. Для приложения задают NOSUPERUSER и только необходимые привилегии.</li>
+</ul>
+<p>Следующий фрагмент SQL задаёт два атрибута новой роли.</p>
+<pre><code class="language-sql">CREATE ROLE catalog_practice_app LOGIN NOSUPERUSER;
+</code></pre>
+<p>Создаётся роль catalog_practice_app с возможностью подключения без прав суперпользователя БД.</p>
+<p>Без этих атрибутов в <code>CREATE ROLE</code> используются NOLOGIN и NOSUPERUSER. Форма <code>CREATE USER</code> подразумевает LOGIN. Различайте имя роли и её атрибуты.</p>
+<p>Пользователь, входящий в интерфейс приложения, управляется отдельно от ролей БД. При его действиях приложение подключается к БД под настроенной для него ролью.</p>
+<h2 id="section-4">9.3 Владение объектом и разрешение операций</h2>
+<h3>У каждого объекта БД свой владелец</h3>
+<p>У БД, схем и таблиц есть <strong>роль-владелец</strong>. Владелец может менять структуру или удалять объект. Обычно владельцем становится создавшая его роль. <a href="https://www.postgresql.org/docs/16/ddl-priv.html">Владельцы и привилегии</a></p>
+<p>Это отдельно от владения файлами ОС. У базы, схемы и таблицы свои владельцы. У базы и таблицы внутри неё владельцами могут быть разные роли.</p>
+<p>В практике роль <code>catalog_practice_setup</code> владеет базой и схемой public. Будущие таблицы готовят той же ролью. Приложение подключается как <code>catalog_practice_app</code> и получает необходимые привилегии.</p>
+<h3>Веб-приложение подключается под настроенной ролью</h3>
+<p>У приложения заданы адрес сервера, имя базы, роль и пароль. PostgreSQL аутентифицирует подключение под указанной ролью и проверяет права для SQL.</p>
+<p>Процесс приложения работает на веб-сервере как пользователь ОС <code>catalog</code>, а к базе подключается под ролью приложения. При приёме подключения сервер БД не переключается на пользователя клиентской ОС.</p>
+<p><img src="../../assets/figures/ch09-fig03-owner-privileges.png" alt="Приложение работает как пользователь ОС catalog и подключается под ролью catalog_practice_app. PostgreSQL проверяет её права. Владелец таблицы catalog_practice_setup — отдельная роль."></p>
+<p><strong>Рис. 9-3. Пользователь приложения, роль подключения и владелец таблицы.</strong> Права SQL проверяются для роли подключения. Владение таблицей и разрешение читать её — разные полномочия.</p>
+<h3>Как разрешить нужные операции ролям без владения</h3>
+<p><strong>GRANT</strong> выдаёт привилегии, <strong>REVOKE</strong> отзывает. Роли без владения тоже могут получить чтение таблицы, добавление или изменение строк.</p>
+<p>Для чтения таблицы после подключения различайте три объекта.</p>
+<ul>
+<li><strong>CONNECT на базе.</strong> Разрешает подключиться к указанной базе.</li>
+<li><strong>USAGE на схеме.</strong> Разрешает обращаться к её таблицам и другим объектам.</li>
+<li><strong>SELECT на таблице.</strong> Разрешает читать её данные.</li>
+</ul>
+<p><strong>Пример SQL: права чтения для уже созданной таблицы оборудования с рис. 9-1.</strong></p>
+<pre><code class="language-sql">GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_app;
+GRANT USAGE ON SCHEMA public TO catalog_practice_app;
+GRANT SELECT ON TABLE public.catalog_item TO catalog_practice_app;
+</code></pre>
+<p>Последовательно указаны база, схема и таблица. Право чтения не делает catalog_practice_app владельцем. Для добавления и изменения нужны соответствующие INSERT и UPDATE. <a href="https://www.postgresql.org/docs/16/sql-grant.html">Объекты и привилегии GRANT</a></p>
+<p>GRANT сохраняет выданные ранее права. Для доступа только на чтение проверьте прежние разрешения и отзовите лишние через REVOKE. Проектирование прав приложения разобрано в главе 12.</p>
+<h2 id="section-5">9.4 Где ограничиваются подключение веб-сервера и SQL</h2>
+<p>При подключении по имени веб-сервер получает адрес БД <code>10.20.2.20</code> у внутреннего DNS. В практике используется <code>practice-db.lab.test</code>, в задании — <code>db.lab.test</code>. Затем выполняется TCP-подключение к порту 5432.</p>
+<p>Контроль распределён по нескольким точкам. Сопоставьте их с ①–④ на рис. 9-4.</p>
+<p><img src="../../assets/figures/ch09-fig04-security.png" alt="На схеме соединения показаны четыре точки: SG AWS, прослушивание PostgreSQL, аутентификация HBA и права на базу, схему и таблицу."></p>
+<p><strong>Рис. 9-4. Где действуют настройки безопасности.</strong> Выноски указывают на границы и объекты. ① контролируется в AWS, ②–④ — в PostgreSQL на сервере БД.</p>
+<h3>① Ограничение трафика между серверами через SG</h3>
+<p>SG сервера БД разрешает трафик от веб-сервера к порту 5432. Это сетевое правило AWS. Роль выполнения SQL определяется в PostgreSQL.</p>
+<h3>② IP-адреса и порт прослушивания PostgreSQL</h3>
+<p>PostgreSQL слушает порт 5432 на <code>10.20.2.20</code>. <code>listen_addresses</code> задаёт адрес прослушивания сервера БД, <code>port</code> — порт. Адрес подключающегося веб-сервера учитывается на шаге ③. <a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">Настройки прослушивания</a></p>
+<h3>③ Аутентификация по источнику, базе и роли</h3>
+<p>PostgreSQL сопоставляет IP источника, имя базы и роль с правилами <code>pg_hba.conf</code>. По совпавшему правилу выполняется, например, проверка пароля. Запрещённые подключения и не прошедшие аутентификацию отклоняются.</p>
+<h3>④ Проверка прав на базу, схему и таблицу</h3>
+<p>PostgreSQL проверяет CONNECT на базе и права на используемые схемы и таблицы. Для чтения таблицы нужен SELECT, даже при верном пароле.</p>
+<p>① настраивается в AWS, ②–③ — в файлах PostgreSQL следующего раздела, ④ — через GRANT и REVOKE из 9.3. Вместе они открывают нужную базу веб-серверу с требуемыми правами.</p>
+<h2 id="section-6">9.5 Запись и применение конфигурации PostgreSQL</h2>
+<p>В 9.4 разобраны точки контроля. Теперь рассмотрим файлы и применение ② прослушивания и ③ аутентификации.</p>
+<p>Файлы находятся на сервере БД. Их читает и применяет <strong>PostgreSQL</strong>. Команды ОС служат для редактирования и перезапуска.</p>
+<table>
+<thead>
+<tr>
+<th>Файл конфигурации</th>
+<th>Назначение</th>
+<th>Рис. 9-4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgresql.conf</code></td>
+<td>Настройки PostgreSQL, в том числе адрес, порт и способ хранения сведений о пароле</td>
+<td>② Прослушивание</td>
+</tr>
+<tr>
+<td><code>pg_hba.conf</code></td>
+<td>Допуск и аутентификация по типу соединения, источнику, БД и роли</td>
+<td>③ Условия и аутентификация</td>
+</tr>
+</tbody>
+</table>
+<h3>Настройка прослушивания в postgresql.conf</h3>
+<p>В лаборатории используется <code>/etc/postgresql/16/main/postgresql.conf</code>. Рассмотрим пример.</p>
+<pre><code class="language-text">listen_addresses = '10.20.2.20'
+port = 5432
+password_encryption = 'scram-sha-256'
+</code></pre>
+<p>Первые две строки задают внутренний IP базы и порт приёма. Последняя задаёт способ хранения сведений о новых паролях. Существующие сведения автоматически не переписываются.</p>
+<h3>Условия подключения и аутентификация в pg_hba.conf</h3>
+<p>В лаборатории используется <code>/etc/postgresql/16/main/pg_hba.conf</code>. HBA означает <strong>Host-Based Authentication</strong>, аутентификацию подключающейся стороны.</p>
+<p>Ниже правило P3 для подключения с веб-сервера под ролью приложения.</p>
+<pre><code class="language-text">host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256
+</code></pre>
+<p>Читайте слева направо.</p>
+<ul>
+<li><code>host</code> — подключение по TCP/IP.</li>
+<li><code>jdu_catalog_practice</code> — разрешённая база назначения.</li>
+<li><code>catalog_practice_app</code> — роль подключения.</li>
+<li><code>10.20.1.20/32</code> — разрешённый IP источника, одного веб-сервера.</li>
+<li><code>scram-sha-256</code> — метод проверки пароля.</li>
+</ul>
+<p><code>10.20.2.20</code> в <code>listen_addresses</code> — IP самого сервера БД. <code>10.20.1.20/32</code> в HBA — IP подключающегося веб-сервера. Различайте их роли.</p>
+<p>HBA читается сверху вниз, применяется <strong>первая строка с совпавшими условиями</strong>. Если аутентификация не прошла, подключение отклоняется без проверки нижних строк. Отсутствие совпадения или совпавший метод <code>reject</code> также дают отказ. <a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">Сопоставление правил HBA</a></p>
+<p>Для административного подключения с самого сервера БД применяется и такое правило.</p>
+<pre><code class="language-text">local all postgres peer
+</code></pre>
+<p><code>local</code> относится к подключениям через сокет Unix на сервере БД. <code>peer</code> проверяет имя пользователя, полученное от ОС. psql запущен от пользователя ОС postgres и подключается как роль postgres. Совпадение имён работает по этому правилу. Для TCP с веб-сервера используется строка host и пароль. <a href="https://www.postgresql.org/docs/16/auth-peer.html">Аутентификация peer</a></p>
+<h3>Перечитывание файлов после сохранения</h3>
+<p>Редактирование и сохранение файла не равнозначно его загрузке работающим PostgreSQL. Примените <code>listen_addresses</code> и <code>port</code> перезапуском.</p>
+<p><strong>Где выполнять: терминал ОС сервера БД.</strong></p>
+<pre><code class="language-bash">sudo systemctl restart postgresql@16-main
+systemctl is-active postgresql@16-main
+</code></pre>
+<p>Первая строка перезапускает PostgreSQL через systemd. Новый процесс читает файлы и применяет, например, изменения прослушивания. Вторая проверяет состояние <code>active</code>.</p>
+<p>Если менялся только HBA, его можно перечитать через <code>sudo systemctl reload postgresql@16-main</code> без остановки. В P3 меняется и прослушивание, поэтому после сохранения обоих файлов нужен перезапуск. <a href="https://www.postgresql.org/docs/16/config-setting.html">Чтение настроек и необходимость перезапуска</a></p>
+<h3>Проверка адреса и роли БД с веб-сервера</h3>
+<p>После применения запустите psql на веб-сервере и проверьте подключение с заданным адресом, базой и ролью.</p>
+<p><strong>Где выполнять: терминал ОС веб-сервера.</strong></p>
+<pre><code class="language-bash">psql -h practice-db.lab.test -p 5432 \
+  -U catalog_practice_app -d jdu_catalog_practice -W
+</code></pre>
+<p><code>-h</code> задаёт адрес, <code>-p</code> — порт, <code>-U</code> — роль, <code>-d</code> — базу. <code>-W</code> запрашивает пароль. Вводимые символы не отображаются.</p>
+<p><strong>Где выполнять: внутри psql после подключения.</strong></p>
+<pre><code class="language-sql">SELECT current_database(), current_user;
+</code></pre>
+<p><strong>Пример подключения к базе практики с её ролью.</strong></p>
+<pre><code class="language-text">   current_database   |     current_user
+----------------------+----------------------
+ jdu_catalog_practice | catalog_practice_app
+(1 row)
+</code></pre>
+<p>Результат показывает текущую базу и роль SQL. Отличайте их от пользователя ОС и входа в интерфейс приложения. Для задания база — <code>jdu_catalog</code>, роль — <code>catalog_app</code>.</p>
+<h2 id="section-7">Вопросы к главе</h2>
+<h3>Вопрос 1</h3>
+<p>Как связаны схема public и таблица catalog_item?</p>
+<h3>Вопрос 2</h3>
+<p>Для каких прав используются пользователь ОС postgres и роль postgres?</p>
+<h3>Вопрос 3</h3>
+<p>Являются ли LOGIN и SUPERUSER именами пользователей? Нужен ли SUPERUSER роли приложения с LOGIN?</p>
+<h3>Вопрос 4</h3>
+<p>Должна ли роль приложения владеть таблицей оборудования, чтобы читать её?</p>
+<h3>Вопрос 5</h3>
+<p>Каким серверам соответствуют 10.20.2.20 в listen_addresses и 10.20.1.20/32 в HBA? Какое ПО читает эти файлы и управляет подключением?</p>
+<h3>Вопрос 6</h3>
+<p>Проверка пароля по первой подходящей строке HBA не прошла. Будут ли проверять следующие строки? Даёт ли успешная аутентификация UPDATE на всех таблицах?</p>
+<h2 id="section-8">Ответы на вопросы</h2>
+<h3>Вопрос 1</h3>
+<p>Схема организует имена таблиц и других объектов. catalog_item находится в public и указывается как public.catalog_item.</p>
+<h3>Вопрос 2</h3>
+<p>Пользователь ОС используется для прав на файлы и процессы Ubuntu, роль БД — для прав на базы, таблицы и другие объекты PostgreSQL. Они управляются отдельно.</p>
+<h3>Вопрос 3</h3>
+<p>Оба — атрибуты роли. LOGIN разрешает прямой вход под этим именем. Для роли приложения задают NOSUPERUSER и отдельно выдают нужные привилегии.</p>
+<h3>Вопрос 4</h3>
+<p>Владение не требуется. Выдайте CONNECT на базе, USAGE на схеме и SELECT на таблице. Право чтения отличается от полномочий владельца изменять структуру.</p>
+<h3>Вопрос 5</h3>
+<p>10.20.2.20 — слушающий сервер БД, 10.20.1.20/32 — один подключающийся веб-сервер. Файлы читает PostgreSQL, а команда ОС, например перезапуск, заставляет их перечитать.</p>
+<h3>Вопрос 6</h3>
+<p>Нижние строки не проверяются. После аутентификации действия определяются привилегиями роли. Без UPDATE изменить таблицу нельзя.</p>
+<h2 id="section-9">Источники</h2>
+<p>Проверено 2026-11-30. Примеры сверены с P3/M3, настройками и SQL приложения. Схемы и права также показывают состояние после создания таблиц. Вывод приведён для иллюстрации и не получен на сервере при этой редакции.</p>
+<ul>
+<li><a href="https://www.postgresql.org/docs/16/ddl-schemas.html">Базы, схемы и таблицы</a></li>
+<li><a href="https://www.postgresql.org/docs/16/database-roles.html">Роли БД</a></li>
+<li><a href="https://www.postgresql.org/docs/16/role-attributes.html">Атрибуты ролей</a></li>
+<li><a href="https://www.postgresql.org/docs/16/ddl-priv.html">Владельцы и привилегии</a></li>
+<li><a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></li>
+<li><a href="https://www.postgresql.org/docs/16/runtime-config-connection.html">Настройки прослушивания</a></li>
+<li><a href="https://www.postgresql.org/docs/16/auth-pg-hba-conf.html">HBA</a></li>
+<li><a href="https://www.postgresql.org/docs/16/auth-peer.html">Аутентификация peer</a></li>
+<li><a href="https://www.postgresql.org/docs/16/config-setting.html">Загрузка конфигурации</a></li>
+<li><a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></li>
+<li><a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/8c4a21a8a4fa047e65d587abf12872fd3fb86c8d/course/labs/docs/ru/p3.md">Практическая работа P3</a></li>
+</ul>
+</main><footer class="bar"><a href="../../docs/ru/09-postgresql-connections.md">Markdown</a></footer></body></html>
