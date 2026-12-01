@@ -113,8 +113,10 @@ def add_navigation(groups, navigation, curriculum):
             around.append(link(text, destination(paths, current, language, after)) + " →")
         sections = []
         if item in task_ids:
-            query = urlencode({"lang": language, "task_id": task_ids[item]})
-            grade_url = f"{navigation['grading_url']}?{query}"
+            grade_url = navigation["grading_guide_url"]
+            if navigation["grading_url"]:
+                query = urlencode({"lang": language, "task_id": task_ids[item]})
+                grade_url = f"{navigation['grading_url']}?{query}"
             sections.append(f"## {labels['grading']}\n\n{link(labels['grade'], grade_url)}")
         if item in notes:
             sections.append(notes[item][language])

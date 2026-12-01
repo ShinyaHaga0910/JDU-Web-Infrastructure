@@ -1,5 +1,6 @@
 {
-  "grading_url": "https://zmc2g027h11nvc69.gpb.lambda-web.us-east-1.on.aws/checks",
+  "grading_url": null,
+  "grading_guide_url": "https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/README.md#採点ページのurlを確認する",
   "ja": {
     "neighbours": "前後の教材",
     "previous": "前のページ",

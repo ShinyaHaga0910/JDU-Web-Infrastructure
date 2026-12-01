@@ -49,10 +49,13 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
       if (id.startsWith('p') || id.startsWith('m')) {
         assert.ok(page.includes('<article lang="' + lang + '"'), file);
         const internalTask = curriculum.active_order.find((key) => (displayTasks[key] ?? key).toLowerCase() === id);
-        const gradeLink = navigation.grading_url + '?lang=' + lang + '&amp;task_id=' + internalTask;
+        const gradeLink = navigation.grading_url
+          ? navigation.grading_url + '?lang=' + lang + '&amp;task_id=' + internalTask
+          : navigation.grading_guide_url;
         assert.ok(page.includes('href="' + gradeLink + '"'), file);
       } else {
-        assert.ok(!page.includes(navigation.grading_url), file);
+        assert.ok(!page.includes(navigation.grading_guide_url), file);
+        if (navigation.grading_url) assert.ok(!page.includes(navigation.grading_url), file);
       }
     }
   }

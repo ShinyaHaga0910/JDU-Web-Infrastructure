@@ -290,8 +290,10 @@ foreach ($language in $languages.Keys) {
     $lessonNote = GroupNote $groupByItem[$id] $language
     $articleClass = if ($ForGitHubPages) { 'markdown markdown-body' } else { 'markdown' }
     $grading = if ($taskIds.ContainsKey($id)) {
-      $gradingUrl = Escape "$($navigation.grading_url)?lang=$language&task_id=$($taskIds[$id])"
-      '<h2>' + (Escape $navWords.grading) + '</h2><p><a class="button primary" href="' + $gradingUrl +
+      $gradingUrl = if ($navigation.grading_url) {
+        "$($navigation.grading_url)?lang=$language&task_id=$($taskIds[$id])"
+      } else { $navigation.grading_guide_url }
+      '<h2>' + (Escape $navWords.grading) + '</h2><p><a class="button primary" href="' + (Escape $gradingUrl) +
         '">' + (Escape $navWords.grade) + '</a></p>'
     }
     $neighbours = Escape $navWords.neighbours
