@@ -325,7 +325,7 @@ foreach ($language in $languages.Keys) {
 $grading
 $lessonNote
 <h2>$neighbours</h2>
-<nav class="pager" aria-label="$neighbours">$previous<strong>$fileCode</strong>$next</nav>
+<nav class="pager" aria-label="$neighbours">$previous$next</nav>
 <h2>$indexLabel</h2>
 <p><a class="button primary" href="$indexHref">$indexLabel</a></p>
 </section>
