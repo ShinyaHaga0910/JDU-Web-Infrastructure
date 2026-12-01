@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-01",
+  "scope": "Teacher installer CLI import regression; no AWS mutations",
+  "reported_error": "ModuleNotFoundError: No module named 'progress_api'",
+  "call_chain": ["approve_classroom_teacher", "prepare_teacher_access", "teacher_progress", "progress_api"],
+  "cause": "The repository CLI did not add the assessment and legacy teacher source directories to Python's module search path. Packaged Lambda modules share one directory; repository sources do not.",
+  "fix": "Resolve the two source directories relative to deploy_classroom_portal.py before importing operator dependencies.",
+  "reproduction": {
+    "fresh_process": true,
+    "unrelated_working_directory": true,
+    "does_not_import_test_path_fixtures": true,
+    "same_error_before_fix": true,
+    "passed_after_fix": true,
+    "mock_new_teacher_registration_and_idempotent_repeat": true
+  },
+  "related_tests_passed": 20,
+  "ci_regression_added": true,
+  "aws_mutations": false,
+  "student_and_teacher_credentials_changed": false,
+  "stack_deletion_required": false,
+  "live_initial_installation_reexecuted": false
+}

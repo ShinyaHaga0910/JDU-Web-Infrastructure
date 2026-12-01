@@ -7,15 +7,21 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 from tempfile import TemporaryDirectory
 
 from botocore.exceptions import ClientError
+
+# Lambda packages place these modules together. The repository CLI must resolve
+# their original directories explicitly, including on a fresh CloudShell.
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent / '01_roles/cyber_security/tools'
+sys.path[:0] = [str(TOOLS / 'web_lab_assessment'), str(TOOLS / 'web_lab_teacher')]
 
 from web.build_web_package import build
 from build_checker_package import build as build_checker
 from build_portal_services_package import build as build_services
 
-HERE = Path(__file__).resolve().parent
 REGION = 'us-east-1'
 STACK = 'jdu-web-infrastructure-portal'
 TEACHER = 'jdu-web-infrastructure-teacher'
