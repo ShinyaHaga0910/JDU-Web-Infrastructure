@@ -155,12 +155,31 @@ body > .bar a, .markdown-body a {
 }
 .section-list summary { font-weight: 600; cursor: pointer; }
 .markdown-body .section-list ol { margin-block: .5rem 0; }
-.chapter-pager { justify-content: space-between; }
-.chapter-pager a[rel="next"] { margin-inline-start: auto; }
+.course-navigation .pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 16px;
+}
+.course-navigation .button { text-decoration: none; }
+.course-navigation .button.primary { color: white; }
+.course-navigation a[rel="next"] { margin-inline-start: auto; }
+.course-plan {
+  width: min(var(--reading-width), calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: 1.5rem;
+  font: 16px/1.5 var(--reading-font);
+}
+.course-plan h1 {
+  margin: 0 0 1rem;
+  padding-bottom: .3em;
+  border-bottom: 1px solid var(--soft-line);
+}
+.course-plan .unit h2 { font-size: 1.5em; }
 
 .layout { max-width: 96rem; }
-.layout .hero h1 { font: 600 2rem/1.25 var(--reading-font); }
-.layout .unit h2 { font: 600 1.5rem/1.25 var(--reading-font); }
 .reader .markdown-body {
   box-sizing: content-box;
   max-width: var(--reading-width);
@@ -181,7 +200,7 @@ body > .bar a, .markdown-body a {
 
 @media print {
   @page { size: A4; margin: 16mm 16mm 19mm; }
-  .bar, .section-list { display: none; }
+  .bar, .section-list, .course-navigation { display: none; }
   body > .markdown-body, .reader .markdown-body { width: auto; max-width: none; padding: 0; }
   .markdown-body :is(img, pre, tr) { break-inside: avoid; }
   .markdown-body img { max-height: 135mm; }

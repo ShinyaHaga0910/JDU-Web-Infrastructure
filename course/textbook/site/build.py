@@ -22,8 +22,6 @@ CHAPTER_PAGES = tuple(
     for chapter in range(1, 10)
 )
 CONTENTS = {"uz": "O‘quv rejasi", "ru": "План курса"}
-PREVIOUS = {"uz": "Oldingi material", "ru": "Предыдущий материал"}
-NEXT = {"uz": "Keyingi material", "ru": "Следующий материал"}
 ATTRIBUTIONS = (
     f"{TEXTBOOK}/assets/third-party/rdp-desktop-example.md",
     f"{TEXTBOOK}/assets/third-party/MicrosoftDocs-CC-BY-4.0.txt",
@@ -72,7 +70,7 @@ def render_edition(page):
 
 
 def index_route(language):
-    return f"learn/{'index' if language == 'uz' else language}.html"
+    return f"{'index' if language == 'ja' else language}.html"
 
 
 def page_link(page, destination):
@@ -89,7 +87,7 @@ def old_index(page, language):
     )
 
 
-def chapter_with_pager(page, language, chapter, order):
+def chapter_with_pager(page, language, chapter, order, labels):
     markup = render_edition(page)
     other = "ru" if language == "uz" else "uz"
     other_label = "Русский" if other == "ru" else "O‘zbekcha"
@@ -97,21 +95,30 @@ def chapter_with_pager(page, language, chapter, order):
     menu = (
         f'<nav class="bar" aria-label="{CONTENTS[language]}"><strong>JDU</strong>'
         f'<a href="{index}">{CONTENTS[language]}</a>'
+        f'<a lang="ja" href="{page_link(page, f"ja-{chapter}.html")}">日本語</a>'
         f'<a lang="{other}" href="web_textbook_ch{chapter[1:]}_{other}.html">{other_label}</a></nav>'
     )
     markup, replaced = re.subn(r'<nav class="bar"[^>]*>.*?</nav>', menu, markup, count=1, flags=re.DOTALL)
     if replaced != 1:
         raise ValueError(f"Missing chapter navigation: {page}")
     i = order.index(chapter)
-    actions = []
-    for position, relation, labels in ((i - 1, "prev", PREVIOUS), (i + 1, "next", NEXT)):
+    actions = [f"<strong>C{int(chapter[1:])}</strong>"]
+    for position, relation, word in ((i - 1, "prev", "previous"), (i + 1, "next", "next")):
         if 0 <= position < len(order):
             item = order[position]
-            label = f"{labels[language]} · {item[0].upper()}{int(item[1:])}"
-            url = page_link(page, f"learn/{language}-{item}.html")
-            actions.append(f'<a rel="{relation}" href="{url}">{label}</a>')
-    pager = f'<nav class="bar chapter-pager" aria-label="{CONTENTS[language]}">{"".join(actions)}</nav>'
-    return markup.replace("</main>", f"</main>{pager}", 1)
+            label = f"{labels[word]}（{item[0].upper()}{int(item[1:])}）"
+            url = page_link(page, f"{language}-{item}.html")
+            action = f'<a rel="{relation}" href="{url}">{label}</a>'
+            actions.insert(0, action) if relation == "prev" else actions.append(action)
+    pager = (
+        f'<section class="course-navigation"><h2>{labels["neighbours"]}</h2>'
+        f'<nav class="pager" aria-label="{labels["neighbours"]}">{"".join(actions)}</nav>'
+        f'<h2>{labels["contents"]}</h2><p><a href="{index}">{labels["contents"]}</a></p></section>'
+    )
+    sources = re.search(r"<h2\b[^>]*>(?:Источники|Список источников|Manbalar|Foydalanilgan manbalar)", markup)
+    if sources:
+        return markup[:sources.start()] + pager + markup[sources.start():]
+    return markup.replace("</main>", f"{pager}</main>", 1)
 
 
 def build(destination):
@@ -121,24 +128,27 @@ def build(destination):
     site_dir = Path(__file__).parent
     portal_dist = PORTAL / "dist"
     order = [item for group in json.loads((PORTAL / "sequence.json").read_text(encoding="utf-8")) for item in group["items"]]
-    pages = {"index.html": (site_dir / "index.html").read_text(encoding="utf-8")}
+    navigation = json.loads((PORTAL / "navigation.json").read_text(encoding="utf-8"))
+    pages = {}
     glossary = f"{HTML_DIRECTORY}/terminology.html"
     pages[glossary] = render_edition(glossary)
     for language in LANGUAGES:
         page = f"{HTML_DIRECTORY}/index_{language}.html"
         pages[page] = old_index(page, language)
     for page, language, chapter in CHAPTER_PAGES:
-        pages[page] = chapter_with_pager(page, language, chapter, order)
+        pages[page] = chapter_with_pager(page, language, chapter, order, navigation[language])
     files = {f"assets/{name}": site_dir / name for name in SITE_ASSETS}
     files.update({path: REPOSITORY / path for path in ATTRIBUTIONS})
     for source in portal_dist.rglob("*"):
         if not source.is_file():
             continue
-        path = f"learn/{source.relative_to(portal_dist).as_posix()}"
+        path = source.relative_to(portal_dist).as_posix()
         if source.suffix == ".html":
             pages[path] = source.read_text(encoding="utf-8")
         else:
             files[path] = source
+    if not {"index.html", "uz.html", "ru.html"}.issubset(pages):
+        raise ValueError("Build the public course reader before assembling the site")
     for page, markup in pages.items():
         for target in linked_files(page, markup):
             if target in pages or target in files:
