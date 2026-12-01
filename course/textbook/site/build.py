@@ -19,7 +19,7 @@ LANGUAGES = ("uz", "ru")
 CHAPTER_PAGES = tuple(
     (f"{HTML_DIRECTORY}/web_textbook_ch{chapter:02d}_{lang}.html", lang, f"c{chapter:02d}")
     for lang in LANGUAGES
-    for chapter in range(1, 10)
+    for chapter in range(1, 14)
 )
 CONTENTS = {"uz": "O‘quv rejasi", "ru": "План курса"}
 ATTRIBUTIONS = (
