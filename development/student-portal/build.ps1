@@ -137,7 +137,7 @@ foreach ($language in @('ja', 'uz', 'ru')) {
 }
 
 $assets = @{}
-foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps)) {
+foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps + @($setupWalkthrough.registration_screen))) {
   $path = 'course/labs/assets/setup/' + $step.file
   if (!$sourceFiles.ContainsKey($path)) { throw "Missing setup screenshot $path." }
   $assets['assets/labs/setup/' + $step.file] = $path
@@ -317,6 +317,8 @@ foreach ($language in $languages.Keys) {
   $registrationSteps = foreach ($step in $navWords.registration_steps) {
     '<li>' + (Escape $step) + '</li>'
   }
+  $registrationScreen = $setupWalkthrough.registration_screen
+  $registrationWidth, $registrationHeight = $registrationScreen.size
   $setupBody = @"
 <div class="reader"><article lang="$language" class="$setupClass">
 <h1>$setupName</h1>
@@ -337,6 +339,10 @@ $($promptSteps -join "`n")
 <ol>
 $($registrationSteps -join "`n")
 </ol>
+<figure class="setup-screen">
+<img src="assets/labs/setup/$($registrationScreen.file)" width="$registrationWidth" height="$registrationHeight" alt="$(Escape $registrationScreen.alt[$language])" loading="lazy">
+<figcaption>$(Escape $registrationScreen.caption[$language])</figcaption>
+</figure>
 <nav class="pager"><a rel="next" class="button primary" href="$firstHref">$(Escape $navWords.next)（C1）</a>
 <a class="button" href="$(IndexFile $language)">$(Escape $navWords.contents)</a></nav>
 </article></div>
