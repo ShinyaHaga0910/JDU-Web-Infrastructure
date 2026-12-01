@@ -1,5 +1,9 @@
 # 5-bob. Nginx orqali static file serving
 
+<!-- jdu:top:start -->
+[日本語](../ja/05-nginx-static-files.md) · **O‘zbekcha** · [Русский](../ru/05-nginx-static-files.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Jihozlar tizimida browser request'ini qabul qilib sahifa yoki rasm qaytaradigan kirish kerak. Web server'dagi **Nginx** («engine x») shu vazifani bajaradi.
@@ -249,6 +253,16 @@ Mahalliy Nginx ulanishi va fayl uzatishi ishlaydi. Nginx tinglash IP va port'i, 
 ### 5-savol
 
 Vaqt, source, `GET /example.txt` path va response status'ini bog‘lang. Eski yozuvni yangi request'dan ajrating.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（C4）](04-http-requests-and-responses.md) · **C5** · [Keyingi sahifa（P1）](../../../labs/docs/uz/p1.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

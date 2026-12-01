@@ -1,5 +1,9 @@
 # 第9章 DBのセキュリティ設定
 
+<!-- jdu:top:start -->
+**日本語** · [O‘zbekcha](../uz/09-postgresql-connections.md) · [Русский](../ru/09-postgresql-connections.md)
+<!-- jdu:top:end -->
+
 ## この章で分かること
 
 備品管理アプリは、WebサーバーからDBサーバーへ接続し、備品を読むSQLや、追加・変更するSQLを送る。その接続を誰に許し、どのデータにどの操作を許すかを決める必要がある。
@@ -296,6 +300,16 @@ OSユーザーはUbuntu OSのファイルやプロセスの権限に使う。DB�
 ### 問6
 
 下の行で試し直すことはしない。認証に成功しても、各表で実行できる操作はDBロールに与えられた権限に従う。必要なUPDATE権限がなければ更新できない。
+
+<!-- jdu:bottom:start -->
+## 前後の教材
+
+← [前のページ（C8）](08-databases-and-sql.md) · **C9** · [次のページ（P3）](../../../labs/docs/ja/p3.md) →
+
+## 目次に戻る
+
+[目次に戻る](../../../labs/README.md#教科書と演習を進める順番)
+<!-- jdu:bottom:end -->
 
 ## 参考資料
 

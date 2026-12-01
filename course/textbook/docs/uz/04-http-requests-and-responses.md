@@ -1,5 +1,9 @@
 # 4-bob. HTTP orqali sahifani so‘rash
 
+<!-- jdu:top:start -->
+[日本語](../ja/04-http-requests-and-responses.md) · **O‘zbekcha** · [Русский](../ru/04-http-requests-and-responses.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Jihozlar ro‘yxati ochilganda browser nom va sonni ko‘rsatadi. U sahifani Web server'dan so‘raydi va qaytgan ma’lumotni ekranga chiqaradi.
@@ -257,6 +261,16 @@ Status natijani, header body turi kabi tavsifni, body matn yoki HTML data'sini b
 ### 4-savol
 
 Body bilan birga response header'larini ko‘rsatadi. Status va Content-Type kabi ma’lumotlar ham o‘qiladi.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（M0）](../../../labs/docs/uz/m0.md) · **C4** · [Keyingi sahifa（C5）](05-nginx-static-files.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

@@ -1,5 +1,9 @@
 # 8-bob. Relational database va SQL asoslari
 
+<!-- jdu:top:start -->
+[日本語](../ja/08-databases-and-sql.md) · **O‘zbekcha** · [Русский](../ru/08-databases-and-sql.md)
+<!-- jdu:top:end -->
+
 ## Bu bobda nimalarni o‘rganamiz
 
 Jihozlar tizimi nom, son, joylashuv va public ko‘rinishini saqlaydi. Web server ro‘yxat tuzganda kerakli jihozlarni saqlangan data'dan olishi kerak.
@@ -360,6 +364,16 @@ FOR UPDATE lock ochilguncha kutadi, keyin row'ni o‘qib lock qiladi. Oddiy SELE
 ### 8-savol
 
 Yo‘q. Shartga mos row yangilanmadi, qoldiq ajratilmadi. 0 row SQL xatosi bo‘lishi shart emas. Natijani application row soni orqali ajratadi.
+
+<!-- jdu:bottom:start -->
+## Oldingi va keyingi materiallar
+
+← [Oldingi sahifa（M2）](../../../labs/docs/uz/m2.md) · **C8** · [Keyingi sahifa（C9）](09-postgresql-connections.md) →
+
+## Mundarijaga qaytish
+
+[Mundarijaga qaytish](README.md)
+<!-- jdu:bottom:end -->
 
 ## Manbalar
 

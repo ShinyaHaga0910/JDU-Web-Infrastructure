@@ -3,6 +3,8 @@
   {"titles":{"ja":"HTTPと静的ファイル","uz":"HTTP va statik fayllar","ru":"HTTP и статические файлы"},"items":["c04","c05","p1","m1"]},
   {"titles":{"ja":"DNSと名前解決","uz":"DNS va nomlarni aniqlash","ru":"DNS и разрешение имён"},"items":["c06","c07","p2","m2"]},
   {"titles":{"ja":"PostgreSQLの接続と認証","uz":"PostgreSQL: ulanish va autentifikatsiya","ru":"PostgreSQL: подключение и аутентификация"},"items":["c08","c09","p3","m3"]},
-  {"titles":{"ja":"アプリの配置と最小権限","uz":"Ilovani joylashtirish va minimal huquqlar","ru":"Развёртывание приложения и минимальные права"},"items":["c10","c11","p4","c12","p5","m4","m5"]},
-  {"titles":{"ja":"運用と障害対応","uz":"Tizimni yuritish va nosozliklarni bartaraf etish","ru":"Эксплуатация и восстановление"},"items":["c13"]}
+  {"titles":{"ja":"アプリの配置とDB接続","uz":"Ilovani joylashtirish va DB’ga ulash","ru":"Развёртывание приложения и подключение к БД"},"items":["c10","c11","p4"]},
+  {"titles":{"ja":"公開範囲と最小権限","uz":"Ochiq kirish chegarasi va eng kam huquqlar","ru":"Границы публичного доступа и минимальные права"},"items":["c12","p5"]},
+  {"titles":{"ja":"アプリの接続と権限を仕上げる","uz":"Ilova ulanishi va huquqlarini yakunlash","ru":"Итоговая настройка подключения и прав приложения"},"items":["m4","m5"]},
+  {"titles":{"ja":"運用と障害対応","uz":"Tizimni yuritish va nosozliklarni bartaraf etish","ru":"Эксплуатация и восстановление"},"items":["c13"],"note":{"ja":"対応する演習は未定です。","uz":"Ushbu bob uchun mashq hali belgilanmagan.","ru":"Практика к этой главе пока не определена."}}
 ]

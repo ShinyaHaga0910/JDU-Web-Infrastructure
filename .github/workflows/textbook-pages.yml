@@ -5,19 +5,25 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/textbook-pages.yml'
+      - 'README.md'
       - 'course/textbook/site/**'
       - 'course/textbook/output/html/**'
       - 'course/textbook/assets/**'
-      - 'course/textbook/docs/ru/**'
-      - 'course/textbook/docs/uz/**'
+      - 'course/textbook/docs/**'
+      - 'course/labs/**'
+      - 'course/curriculum.json'
+      - 'development/student-portal/**'
   pull_request:
     paths:
       - '.github/workflows/textbook-pages.yml'
+      - 'README.md'
       - 'course/textbook/site/**'
       - 'course/textbook/output/html/**'
       - 'course/textbook/assets/**'
-      - 'course/textbook/docs/ru/**'
-      - 'course/textbook/docs/uz/**'
+      - 'course/textbook/docs/**'
+      - 'course/labs/**'
+      - 'course/curriculum.json'
+      - 'development/student-portal/**'
   workflow_dispatch:
 
 permissions: {}
@@ -31,6 +37,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Build the course reader
+        shell: pwsh
+        run: ./development/student-portal/build.ps1 -ForGitHubPages
       - name: Assemble site and validate paths
         run: python3 course/textbook/site/build.py "$RUNNER_TEMP/textbook-site"
       - name: Upload the textbook site

@@ -1,5 +1,9 @@
 # 第10章 WebサーバーとアプリとDBの連携
 
+<!-- jdu:top:start -->
+**日本語** · [O‘zbekcha（日本語本文）](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c10.html) · [Русский（日本語本文）](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c10.html)
+<!-- jdu:top:end -->
+
 ## この章で分かること
 
 これまでに、ファイルを返すWebサーバー、名前を答える内部DNS、データを管理するDBを学んだ。ここからは、それらを学校の備品管理アプリへつなげる。アプリのプログラムは提供済みであり、サーバー上で動かすための土台を構築する。
@@ -176,6 +180,16 @@ Webサーバーの80番ポート、8080番ポート、127.0.0.1の8000番ポー�
 ### 問4
 
 判断できない。非公開なら一般一覧に出さない動作が想定される。管理画面とDBの対象行に保存されているかを比較する。
+
+<!-- jdu:bottom:start -->
+## 前後の教材
+
+← [前のページ（M3）](../../../labs/docs/ja/m3.md) · **C10** · [次のページ（C11）](11-application-deployment.md) →
+
+## 目次に戻る
+
+[目次に戻る](../../../labs/README.md#教科書と演習を進める順番)
+<!-- jdu:bottom:end -->
 
 ## 参考資料
 

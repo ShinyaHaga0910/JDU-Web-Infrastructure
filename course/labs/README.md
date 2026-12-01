@@ -15,7 +15,7 @@
 
 ## 教科書と演習を進める順番
 
-環境構築の案内に従って、自分の演習環境を用意します。共通登録コードを使う場合は[学生用スクリプト](../../README.md#学生側のコマンド)、署名付き配布を使う場合は[初回構築の手順](INITIAL-WORKFLOW.md)を参照してください。
+**C1の前に [初回環境構築](../../README.md#学生側のコマンド)** を行います。教師から共通登録コードを受け取り、学生用Learner LabのCloudShellで学生用スクリプトを実行します。
 
 PとMは、同じ演習環境の5台を使います。練習で導入したソフトウェアや設定は後の課題でも使い、配信ファイルやDNSの名前、データベースなど、課題で指定された対象を設定します。P4では備品管理アプリを練習用DBにつなぎ、P5で練習用の構築権限を片付けてから、M4で同じアプリを課題用DBにつなぎます。M5で課題用の権限と公開範囲を仕上げます。
 
@@ -31,9 +31,8 @@ MではPで練習した操作を、課題で指定されたファイル名・DNS
 | PostgreSQLの接続と認証 | [C8 リレーショナルDBとSQL](../textbook/docs/ja/08-databases-and-sql.md)<br>[C9 DBのセキュリティ設定](../textbook/docs/ja/09-postgresql-connections.md) | [P3](docs/ja/p3.md) → [M3](docs/ja/m3.md) | 9/9 |
 | 提供アプリを練習用DBへ接続する | [C10 Web・アプリ・DBの連携](../textbook/docs/ja/10-web-app-and-database.md)<br>[C11 提供アプリの配置と初期設定](../textbook/docs/ja/11-application-deployment.md) | [P4](docs/ja/p4.md) | 13/13 |
 | 練習環境の公開範囲と権限を整える | [C12 公開範囲と最小権限](../textbook/docs/ja/12-access-and-least-privilege.md) | [P5](docs/ja/p5.md) | 16/16 |
-| 提供アプリを自力課題用DBへ接続する | 必要な箇所をC10・C11で読み返す | [M4](docs/ja/m4.md) | 13/13 |
-| 自力課題の公開範囲と権限を仕上げる | 必要な箇所をC12で読み返す | [M5](docs/ja/m5.md) | 16/16 |
-| 運用・保守と障害への対応 | [C13 運用・保守と障害への対応](../textbook/docs/ja/13-observation-and-recovery.md) | M5の後に読みます。演習中にエラーが出たときも参照できます。 | — |
+| 提供アプリの接続と権限を仕上げる | 必要に応じてC10〜C12を読み返す | [M4](docs/ja/m4.md) → [M5](docs/ja/m5.md) | M4は13/13、M5は16/16 |
+| 運用・保守と障害への対応 | [C13 運用・保守と障害への対応](../textbook/docs/ja/13-observation-and-recovery.md) | 対応する演習は未定です。 | — |
 
 P0〜P5・M0〜M5はすべて採点対象です。Pは60点、Mは63点で、合計**123素点**です。授業の配点は教師の案内に従ってください。
 
