@@ -52,7 +52,7 @@ test('GFM is readable and all local links and figures resolve in a portable stat
     }
   }
   assert.ok(table && code && figures > 0);
-  assert.match(read('uz-c01.html'), /src="assets\/textbook\/figures\/fig01-system-overview\.png"/);
+  assert.match(read('uz-c01.html'), /src="assets\/textbook\/figures\/fig01-system-overview(?:-uz\.svg|\.png)"/);
   assert.match(read('ru-m0.html'), /<html lang="ru">/);
 });
 

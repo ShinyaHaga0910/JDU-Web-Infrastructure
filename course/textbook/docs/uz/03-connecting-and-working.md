@@ -21,7 +21,7 @@ Oyna ichida browser ikonkasini ikki marta bosganingizda, siz PC sichqonchasini i
 
 Bastion host desktop'ida terminal oching va Web server'ga SSH orqali ulaning. Command Bastion host'dan Web server'ga yuboriladi va u yerda bajariladi. Natija Bastion host terminal'ida chiqadi, terminal tasviri esa RDP orqali PC'ga yetadi.
 
-![PC ekranidagi RDP oyna ichida browser va SSH terminal bor. O‘ngda ishni bajaruvchi AWS Bastion host va Web server tasvirlangan.](../../assets/figures/ch03-fig01-nested-screen.png)
+![PC ekranidagi RDP oyna ichida browser va SSH terminal bor. O‘ngda ishni bajaruvchi AWS Bastion host va Web server tasvirlangan.](../../assets/figures/ch03-fig01-nested-screen-uz.svg)
 
 **3-1-rasm. PC, RDP oyna va SSH terminal.** Tashqi ramka PC ekranidir. Ichki yashil ramka Bastion host desktop'i, uning ichidagi terminal Web server'ga SSH orqali ulangan. Oynalar ichma-ich; ikki server esa AWS'da alohida.
 
@@ -46,7 +46,7 @@ RDP oynasida web browser ikonkasini bosib jihozlar ro‘yxatini ochsangiz, brows
 
 «Terminal» ikonkasi dastlab Bastion host command oynasini ochadi. Unda Bastion host sozlamalari ko‘rinadi. Web server sozlamalarini tekshirish uchun terminal'dan Web server'ga SSH ulanishini oching. Bu keyingi qadam 3.3-bo‘limda tushuntiriladi.
 
-![Microsoft misolida Windows RDP oynasi ichida Linux Xfce desktop'i va ikonkalari.](../../assets/figures/ch03-fig02-rdp-desktop-example.png)
+![Microsoft misolida Windows RDP oynasi ichida Linux Xfce desktop'i va ikonkalari.](../../assets/figures/ch03-fig02-rdp-desktop-example-uz.svg)
 
 **3-2-rasm. Windows'dan Linux'ga RDP ulanishi misoli.** Tashqi title bar Windows RDP oynasiniki, ichida Linux desktop'i. Lab'da ham Xfce ishlatiladi, lekin fon, ikonka va ulanish address'i farq qiladi. Manba: Microsoft Learn «[Use xrdp with Linux](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/use-remote-desktop)», © Microsoft, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rasm o‘zgartirilmagan.
 
@@ -56,7 +56,7 @@ Web service yoki DB sozlamalari uchun tegishli server'ga ulaning. Bastion host y
 
 **SSH** (Secure Shell) boshqa kompyuterga xavfsiz ulanib, command bilan boshqarishga xizmat qiladi. Bastion host'dan server private IP'siga TCP 22 orqali ulanamiz. Web server manzili `10.20.1.20` va port'i 22.
 
-![PC AWS IGW orqali Bastion host'ga RDP bilan ulanadi. Bastion terminal'i Web server private IP'siga SSH ulanishini boshlaydi.](../../assets/figures/ch03-fig03-rdp-ssh.png)
+![PC AWS IGW orqali Bastion host'ga RDP bilan ulanadi. Bastion terminal'i Web server private IP'siga SSH ulanishini boshlaydi.](../../assets/figures/ch03-fig03-rdp-ssh-uz.svg)
 
 **3-3-rasm. PC'dan Bastion host orqali Web server'ni boshqarish.** RDP Bastion host desktop'ini ochadi. Terminal'da SSH boshlangandan keyin command'lar Web server'da bajariladi. Yashil strelkalar boshqaruv aloqasini bildiradi.
 
@@ -80,7 +80,7 @@ AWS Management Console'da Lab yaratilgan Region'ni tanlang (kursda `us-east-1`, 
 
 «Name» ustunidan server'ni toping, o‘sha qatordagi «Instance ID» ustunidan ID'ni `i-` bilan birga to‘liq nusxalang. Web server nomi `-web` bilan tugaydi. ID link'i ochilsa, tafsilotlarda ham shu qiymat ko‘rsatiladi.
 
-![EC2 ro‘yxatida «Instances» va «Instance ID» ustuni to‘q sariq ramkada, beshta server Running holatida.](../../assets/figures/ch03-fig04-ec2-instance-id-highlighted.png)
+![EC2 ro‘yxatida «Instances» va «Instance ID» ustuni to‘q sariq ramkada, beshta server Running holatida.](../../assets/figures/ch03-fig04-ec2-instance-id-highlighted-uz.svg)
 
 **3-4-rasm. EC2 instance ro‘yxati.** Lab ekrani misoli. Chap ramkada ochiladigan «Instances», jadvaldagi ramkada ID ustuni. O‘z Lab muhitingizdagi ID'ni ishlating. [AWS tekshirish yo‘riqnomasi](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/tutorial-launch-my-first-ec2-instance.html)
 
@@ -96,7 +96,7 @@ aws ssm start-session --target i-YOUR-WEB-INSTANCE-ID
 
 `aws` AWS CLI dasturi, `ssm start-session` ulanishni boshlaydi, `--target` manzilni tanlaydi. Ulanishdan oldin CloudShell'da, keyin tanlangan Web server OS'ida ishlaysiz.
 
-![PC browser'ida CloudShell ochiladi va Session Manager orqali Web server OS'iga ulanish boshlanadi.](../../assets/figures/ch03-fig05-ssm.png)
+![PC browser'ida CloudShell ochiladi va Session Manager orqali Web server OS'iga ulanish boshlanadi.](../../assets/figures/ch03-fig05-ssm-uz.svg)
 
 **3-5-rasm. CloudShell'dan SSM ulanishida amal joyi.** CloudShell'da Web instance ID tanlanadi, keyingi command'lar Web server'da bajariladi. Doira — CloudShell muhiti, to‘rtburchak — sozlanadigan EC2. Strelka yonidagi Session Manager ulanish funksiyasidir.
 
@@ -120,7 +120,7 @@ RDP desktop ichidagi browser'dan murojaat qilinganda source Bastion host bo‘la
 
 Keyin quriladigan application boshqaruvi uchun Bastion host browser'ida `http://admin.lab.test:8080/admin/` ni oching. Ichki DNS nomni private IP'ga hal qiladi, browser 8080-port'ga ulanadi.
 
-![PC browser'i IGW orqali public IP va port 80'ga, Bastion host browser'i private IP va port 8080'ga ulanadi.](../../assets/figures/ch03-fig06-browsers.png)
+![PC browser'i IGW orqali public IP va port 80'ga, Bastion host browser'i private IP va port 8080'ga ulanadi.](../../assets/figures/ch03-fig06-browsers-uz.svg)
 
 **3-6-rasm. Browser joyi va ulanish nuqtasi.** Ko‘k — PC'dan oddiy ko‘rish, yashil — Bastion host'dan application boshqaruvi. RDP bilan boshqarsangiz ham browser'ning HTTP source'i Bastion host.
 

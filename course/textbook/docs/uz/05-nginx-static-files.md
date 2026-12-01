@@ -20,7 +20,7 @@ Browser fayl URL'ini ochganda Web server'ga GET yuboradi. Nginx mos faylni stora
 
 Static file serving tayyor fayllarni qaytaradi: matn, HTML, rasm yoki CSS. «Static» saqlangan mazmundan foydalanishni anglatadi. Administrator faylni o‘zgartirsa, keyingi request yangi mazmun oladi.
 
-![Bastion host browser'i Nginx'ga GET yuborib, saqlangan fayl mazmunini response'da oladi.](../../assets/figures/ch05-fig01-static-flow.png)
+![Bastion host browser'i Nginx'ga GET yuborib, saqlangan fayl mazmunini response'da oladi.](../../assets/figures/ch05-fig01-static-flow-uz.svg)
 
 **5-1-rasm. Static file browser'ga qanday yetadi.** Chapda Bastion host browser'i, o‘ngda EC2 Web server. Ko‘k — VPC ichidagi HTTP, yashil — server ichida faylni o‘qish va mazmunni uzatish. Nginx va fayl o‘ngdagi server'da.
 
@@ -93,7 +93,7 @@ server {
 
 `location /` `/` bilan boshlanadigan path'larni oladi. `try_files` ichida avval `$uri` path'iga mos fayl, keyin `$uri/` orqali directory qidiriladi. Ikkisi ham topilmasa, 404. Masalan `/example.txt` uchun `root` bilan birlashgan `/var/www/html/example.txt` birinchi tekshiriladi. [root va fayl joyi](https://nginx.org/en/docs/http/ngx_http_core_module.html#root), [try_files](https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files)
 
-![root va request path Web server'dagi fayl joyiga birlashtiriladi.](../../assets/figures/ch05-fig02-path-mapping.png)
+![root va request path Web server'dagi fayl joyiga birlashtiriladi.](../../assets/figures/ch05-fig02-path-mapping-uz.svg)
 
 **5-2-rasm. URL path'idan fayl joyini aniqlash.** `root /var/www/html` configuration'i `/example.txt` request path'i bilan bog‘lanadi. Nginx Web server'dagi `/var/www/html/example.txt` ni o‘qiydi.
 
@@ -111,7 +111,7 @@ Ubuntu faylni ochuvchi process user'iga qarab read permission'ni tekshiradi. Adm
 
 `/var/www/html/example.txt` ni ochish uchun fayl read permission'idan tashqari `/`, `/var`, `/var/www` va `/var/www/html` directory'laridan o‘tish (`x`) kerak. [Linux path va permission'lar](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
 
-![www-data directory'lardan o‘tib uzatiladigan faylni o‘qiydi.](../../assets/figures/ch05-fig03-permissions.png)
+![www-data directory'lardan o‘tib uzatiladigan faylni o‘qiydi.](../../assets/figures/ch05-fig03-permissions-uz.svg)
 
 **5-3-rasm. Nginx worker faylni o‘qishi uchun permission'lar.** ① Directory'lardan o‘tish. ② Boshqa foydalanuvchilar uchun ruxsat bilan faylni o‘qish.
 
@@ -149,7 +149,7 @@ Jadval Web server boshqaruv terminal'idagi command va tekshiriladigan narsani ko
 
 PC, Bastion host va Web server'ning yo‘llari turlicha. Bir xil `/example.txt` olinsa ham, tekshiruv qamrovi request manbasiga bog‘liq.
 
-![PC'dan public IP, Bastion host'dan private IP, Web server'dan loopback ulanishi alohida ko‘rsatilgan.](../../assets/figures/ch05-fig04-observation-points.png)
+![PC'dan public IP, Bastion host'dan private IP, Web server'dan loopback ulanishi alohida ko‘rsatilgan.](../../assets/figures/ch05-fig04-observation-points-uz.svg)
 
 **5-4-rasm. Web server'ni uch joydan tekshirish.** Yuqorida PC'dan internet va IGW orqali, o‘rtada VPC ichidagi Bastion host'dan, pastda server ichidagi loopback yo‘li. Har safar HTTP manzili Web server'ning 80-port'i.
 

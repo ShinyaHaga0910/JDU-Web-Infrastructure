@@ -8,7 +8,7 @@
 <p><strong>DB server</strong> — Ubuntu OS ishlaydigan kompyuter. Ichida DBMS <strong>PostgreSQL</strong> process sifatida ishlaydi va client yuborgan SQL'ni bajaradi.</p>
 <p>PostgreSQL bir yoki bir nechta <strong>database</strong>'ni boshqaradi. Practice uchun <code>jdu_catalog_practice</code>, Mission uchun <code>jdu_catalog</code> ishlatiladi. Ulanishda DB nomi tanlanadi va uning data'si bilan ishlanadi.</p>
 <p><strong>Schema</strong> DB ichida table nomlarini tartiblovchi bo‘lim. Masalan, <code>public</code> schema'sida jihozlar <code>catalog_item</code> table'i bo‘lishi mumkin. Har table'da C8 dagi row va column'larda data yoziladi. <a href="https://www.postgresql.org/docs/16/ddl-schemas.html">DB, schema va table</a></p>
-<p><img src="../../assets/figures/ch09-fig01-objects.png" alt="Ubuntu'dagi PostgreSQL Practice va Mission DB'larini boshqaradi. Har bir public schema'da jihoz table'i va boshqaruv amallari yozuvi bor."></p>
+<p><img src="../../assets/figures/ch09-fig01-objects-uz.svg" alt="Ubuntu'dagi PostgreSQL Practice va Mission DB'larini boshqaradi. Har bir public schema'da jihoz table'i va boshqaruv amallari yozuvi bor."></p>
 <p><strong>9-1-rasm. DB server, PostgreSQL, DB, schema va table.</strong> Table'lar tayyorlangach, asosiy ikki table ko‘rsatilgan. <code>public.catalog_item</code> — public schema'dagi catalog_item table'i. public bo‘lim nomi. Network access 9.4 dan boshlab.</p>
 <p>DB'ga ulanish, schema ishlatish va table o‘qish turli obyektlarda sozlanadi. 9.3 uch privilege doirasini tushuntiradi. Owner yoki privilege belgilaganda DB, schema va table'ni aniq ajrating.</p>
 <h3>Lab'dagi 16/main ma’nosi</h3>
@@ -64,7 +64,7 @@
 </tr>
 </tbody>
 </table>
-<p><img src="../../assets/figures/ch09-fig02-identities.png" alt="OS foydalanuvchilari va DB role'lar alohida. PostgreSQL process'i OS postgres huquqlari bilan ishlaydi."></p>
+<p><img src="../../assets/figures/ch09-fig02-identities-uz.svg" alt="OS foydalanuvchilari va DB role'lar alohida. PostgreSQL process'i OS postgres huquqlari bilan ishlaydi."></p>
 <p><strong>9-2-rasm. OS foydalanuvchilari va DB role'lar qayerda boshqariladi.</strong> OS postgres va DB postgres bir nomli alohida identifikatorlar. Birinchisi OS fayl va process, ikkinchisi PostgreSQL privilege'i uchun.</p>
 <p>Web server OS foydalanuvchisi <code>ssm-user</code> psql'ni ishga tushirib <code>-U catalog_practice_app</code> bilan ulansa, SQL catalog_practice_app DB role'ida bajariladi. Web server OS foydalanuvchisini DB server'da yaratish shart emas.</p>
 <h3>LOGIN va SUPERUSER role attribute'lari</h3>
@@ -87,7 +87,7 @@
 <h3>Web application sozlangan DB role bilan ulanadi</h3>
 <p>Application uchun server manzili, DB nomi, role va password sozlanadi. PostgreSQL shu role credential'ini tekshiradi hamda SQL privilege'larini baholaydi.</p>
 <p>Application process'ining OS foydalanuvchisi boshqa. Web server'da u <code>catalog</code> sifatida ishlaydi, DB'ga application role'i bilan ulanadi. DB server ulanishda client OS foydalanuvchisiga o‘tmaydi.</p>
-<p><img src="../../assets/figures/ch09-fig03-owner-privileges.png" alt="catalog OS foydalanuvchisi application'ni ishlatadi. U catalog_practice_app role'ida ulanadi. PostgreSQL privilege'ni tekshiradi. catalog_practice_setup table owner'i."></p>
+<p><img src="../../assets/figures/ch09-fig03-owner-privileges-uz.svg" alt="catalog OS foydalanuvchisi application'ni ishlatadi. U catalog_practice_app role'ida ulanadi. PostgreSQL privilege'ni tekshiradi. catalog_practice_setup table owner'i."></p>
 <p><strong>9-3-rasm. Application process'i, DB role va table owner.</strong> SQL privilege'i DB ulanish role'i bo‘yicha tekshiriladi. Table owner bo‘lish va uni o‘qishga ruxsat olish alohida.</p>
 <h3>Boshqa role'larga zarur amallarni berish</h3>
 <p><strong>GRANT</strong> privilege beradi, <strong>REVOKE</strong> olib tashlaydi. Owner bo‘lmagan role'ga ham table o‘qish, row qo‘shish yoki o‘zgartirish ruxsatlari beriladi.</p>
@@ -107,7 +107,7 @@ GRANT SELECT ON TABLE public.catalog_item TO catalog_practice_app;
 <h2 id="section-5">9.4 Web server ulanishi va SQL qayerda cheklanadi?</h2>
 <p>Nom orqali Web server ichki DNS'dan DB IP'si <code>10.20.2.20</code> ni oladi. Practice nomi <code>practice-db.lab.test</code>, Mission nomi <code>db.lab.test</code>. Keyin TCP orqali DB 5432'ga ulanadi.</p>
 <p>Aloqa bir necha joyda nazorat qilinadi. 9-4-rasmdagi ①–④ ga qarang.</p>
-<p><img src="../../assets/figures/ch09-fig04-security.png" alt="Web–DB sxemasida AWS SG, PostgreSQL tinglashi, HBA authentication va DB/schema/table privilege tekshiruvlari strelka bilan ko‘rsatilgan."></p>
+<p><img src="../../assets/figures/ch09-fig04-security-uz.svg" alt="Web–DB sxemasida AWS SG, PostgreSQL tinglashi, HBA authentication va DB/schema/table privilege tekshiruvlari strelka bilan ko‘rsatilgan."></p>
 <p><strong>9-4-rasm. Security tekshiruvlari joyi.</strong> Strelkalar nazorat qilinadigan chegara yoki obyektni ko‘rsatadi. ① AWS'da, ②–④ DB server PostgreSQL'ida.</p>
 <h3>① SG'da server'lar orasidagi traffic cheklovi</h3>
 <p>DB SG'sida Web server'dan DB 5432'ga traffic ruxsat etiladi. Bu AWS network sozlamasi. SQL qaysi role bilan bajarilishini PostgreSQL hal qiladi.</p>

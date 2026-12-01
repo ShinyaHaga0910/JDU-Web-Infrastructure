@@ -28,7 +28,7 @@ Bastion host browser'ida `http://web.lab.test/example.txt` ni ochamiz. Ichki DNS
 
 5. Browser `/example.txt` uchun HTTP request yuborib HTTP response oladi.
 
-![Bastion host ichki DNS'dan Web server IP'sini oladi, keyin Web server'ga HTTP orqali ulanadi.](../../assets/figures/ch06-fig01-dns-then-http.png)
+![Bastion host ichki DNS'dan Web server IP'sini oladi, keyin Web server'ga HTTP orqali ulanadi.](../../assets/figures/ch06-fig01-dns-then-http-uz.svg)
 
 **6-1-rasm. Name resolution va sahifa olish.** Yuqoridan o‘qing. Yashil strelkalar DNS query, ko‘klari Web server'ga HTTP request. Sahifani Web server qaytaradi; HTTP DNS server orqali o‘tmaydi.
 
@@ -42,7 +42,7 @@ Endi query'ni qabul qiluvchi DNS server va u boshqaradigan nomlar doirasini ko�
 
 DNS iyerarxiyasi **root**'dan boshlanadi, u `.` bilan yoziladi. Root'gacha yozilgan to‘liq nom — **FQDN** (Fully Qualified Domain Name). Configuration file'da `web.lab.test.` kabi oxirgi nuqta nom to‘liq ekanini ko‘rsatadi. Browser URL'ida nuqta odatda yozilmaydi. [DNS nomlari va FQDN](https://www.rfc-editor.org/rfc/rfc9499.html)
 
-![Root, test, lab.test va web.lab.test iyerarxiyasi hamda lab.test zone chegarasi.](../../assets/figures/ch06-fig02-names-and-zone.png)
+![Root, test, lab.test va web.lab.test iyerarxiyasi hamda lab.test zone chegarasi.](../../assets/figures/ch06-fig02-names-and-zone-uz.svg)
 
 **6-2-rasm. Nomlar iyerarxiyasi va zone.** DNS server rangli `lab.test` hududiga javobgar. Ramkalar kompyuter joylashuvi emas, nomlar doirasini bildiradi.
 
@@ -60,7 +60,7 @@ DNS manzilini qurilma yoki browser sozlamasidan o‘zgartirish mumkin. Odatda qu
 
 Ichki DNS'ga nom qo‘shish uni public DNS'da avtomatik e’lon qilmaydi.
 
-![Internetdagi smartfon va public DNS, intranet'dagi Bastion host va ichki DNS chegaraga ajratilgan.](../../assets/figures/ch06-fig03-internet-intranet.png)
+![Internetdagi smartfon va public DNS, intranet'dagi Bastion host va ichki DNS chegaraga ajratilgan.](../../assets/figures/ch06-fig03-internet-intranet-uz.svg)
 
 **6-3-rasm. Internet va intranet DNS manbalari.** Chapdagi ko‘k — internet, o‘ngdagi yashil — ichki tizim. Smartfon network belgilagan DNS'ga murojaat qiladi. Bastion host ichki DNS'dan `web.lab.test` private IP'sini oladi.
 
@@ -88,7 +88,7 @@ Barcha internet nomlari bir DNS server'da turmaydi. Iyerarxiya bo‘yicha turli 
 
 Root DNS barcha Web IP'larni qaytarish o‘rniga keyingi DNS'ni ko‘rsatadi. `.com` DNS'i `example.com` server'ini ko‘rsatadi. Resolver shu yo‘l bilan javobni topib so‘rovchiga beradi.
 
-![Resolver root DNS'dan domain'ga javobgar DNS'gacha yo‘llanmalarni kuzatadi.](../../assets/figures/ch06-fig04-public-resolution.png)
+![Resolver root DNS'dan domain'ga javobgar DNS'gacha yo‘llanmalarni kuzatadi.](../../assets/figures/ch06-fig04-public-resolution-uz.svg)
 
 **6-4-rasm. Public DNS'da ma’lumot taqsimoti.** Chapda resolver, o‘ngda iyerarxiya DNS'lari. Saqlangan yo‘llanma yoki javob bo‘lmagandagi tartib.
 
@@ -169,7 +169,7 @@ Bastion host `web.lab.test` IP'sini saqlagan bo‘lsa, keyingi marta ishlatishi 
 
 **TTL** (Time to Live) — DNS ma’lumotini cache'dan ishlatishning maksimal muddati. 300 sekundli TTL odatda olish vaqtidan 300 sekundgacha amal qiladi. 120 sekunddan keyin 180 qoladi va qayta foydalanish TTL'ni 300'ga qaytarmaydi.
 
-![TTL 300 sekund. 120 sekunddan keyin 180 qoladi. Muddatdan keyingi name resolution yangi query yuboradi.](../../assets/figures/ch06-fig05-cache-ttl.png)
+![TTL 300 sekund. 120 sekunddan keyin 180 qoladi. Muddatdan keyingi name resolution yangi query yuboradi.](../../assets/figures/ch06-fig05-cache-ttl-uz.svg)
 
 **6-5-rasm. Cache muddati vaqt o‘tishi bilan kamayadi.** 300 sekundli cache ko‘rsatilgan. Muddat o‘tgach odatda yangi query kerak. Ramkalar server'lar emas, saqlangan ma’lumotdir.
 
@@ -191,7 +191,7 @@ Zone'da nom va uning ostidagi nomlar bo‘lmasa, BIND **NXDOMAIN** qaytaradi, ma
 
 AWS DNS — EC2'da quriladigan ichki DNS'dan alohida AWS name resolution service'i. VPC `10.20.0.0/16` uchun network address'ga 2 qo‘shib `10.20.0.2` orqali ham ishlatish mumkin. [AWS taqdim etgan DNS](https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html)
 
-![VPC'da Bastion host, SG, ichki DNS va AWS DNS. Internetda public DNS va Google Web server. Name resolution'dan keyingi HTTPS SG'da bloklanadi.](../../assets/figures/ch06-fig06-internal-and-forward.png)
+![VPC'da Bastion host, SG, ichki DNS va AWS DNS. Internetda public DNS va Google Web server. Name resolution'dan keyingi HTTPS SG'da bloklanadi.](../../assets/figures/ch06-fig06-internal-and-forward-uz.svg)
 
 **6-6-rasm. Nom hal bo‘ladi, tashqi HTTPS SG'da bloklanadi.** ① Bastion host Google nomini ichki DNS'dan so‘raydi. ② Ichki DNS AWS DNS orqali public ma’lumotni topadi. ③ IP Bastion host'ga qaytadi. ④ Browser HTTPS urinishi SG'da to‘xtaydi. Qizil × — blok, uzuq chiziq — yetib bo‘lmaydigan yo‘l, doira — AWS DNS funksiyasi.
 
