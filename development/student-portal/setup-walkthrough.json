@@ -235,5 +235,22 @@
         "ru": "Придумайте пароль длиной от 4 до 128 символов для подключения к рабочему столу сервера-посредника. Введите его и нажмите Enter. Для подтверждения введите тот же пароль и снова нажмите Enter. Введённые символы отображаются как «*»."
       }
     }
-  ]
+  ],
+  "registration_screen": {
+    "file": "13-grading-initial-registration-uz.png",
+    "size": [
+      1120,
+      816
+    ],
+    "alt": {
+      "ja": "ウズベク語の初回登録画面。上にCloudShell用のコマンド、下に連携コードの入力欄と「Bog‘lash」ボタンがある。",
+      "uz": "Birinchi ro‘yxatdan o‘tish sahifasi: tepada CloudShell buyrug‘i, pastda bog‘lash kodi maydoni va «Bog‘lash» tugmasi.",
+      "ru": "Экран первичной регистрации на узбекском языке: сверху команда CloudShell, снизу поле кода привязки и кнопка «Bog‘lash»."
+    },
+    "caption": {
+      "ja": "採点ポータルの初回登録画面（ウズベク語の表示例）",
+      "uz": "Skrinshot: baholash tizimida birinchi ro‘yxatdan o‘tish",
+      "ru": "Экран первичной регистрации в системе проверки заданий (узбекский интерфейс)"
+    }
+  }
 }

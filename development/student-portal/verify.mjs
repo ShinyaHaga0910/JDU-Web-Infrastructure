@@ -35,7 +35,8 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     const setup = read(lang + '-setup.html');
     const setupIndex = index.indexOf('class="course-setup"');
     assert.ok(setupIndex >= 0 && setupIndex < index.indexOf('<section class="unit">'));
-    assert.deepEqual([...setup.matchAll(/<img src="assets\/labs\/setup\/([^"]+)"/g)].map((match) => match[1]), setupScreens);
+    assert.deepEqual([...setup.matchAll(/<img src="assets\/labs\/setup\/([^"]+)"/g)].map((match) => match[1]),
+      [...setupScreens, '13-grading-initial-registration-uz.png']);
     assert.equal((setup.match(/<rect .*?vector-effect="non-scaling-stroke"/g) ?? []).length, setupScreens.length);
     const sidebar = setup.match(/<nav class="sidebar"[^>]*>([\s\S]*?)<\/nav>/)[1];
     assert.match(sidebar, /<a class="sidebar-home" href="[^"]+">1． /);
@@ -48,6 +49,7 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
     const registration = setup.match(/<h2 id="grading-registration">[^<]+<\/h2>\s*<ol>([\s\S]*?)<\/ol>/);
     assert.ok(registration && registration.index > setup.indexOf('12-choose-bastion-password.png'));
     assert.equal((registration[1].match(/<li>/g) ?? []).length, 4);
+    assert.match(setup.slice(registration.index + registration[0].length), /^\s*<figure class="setup-screen">\s*<img src="assets\/labs\/setup\/13-grading-initial-registration-uz\.png"[^>]+alt="[^"]+"/);
     assert.match(registration[1], /@jdu\.uz[\s\S]+CloudShell[\s\S]+jdu-link1\./);
     assert.match(setup, /setup-classroom\.sh[\s\S]+bash [^\n]+ student/);
     assert.ok(setup.includes('href="' + lang + '-c01.html"'));
