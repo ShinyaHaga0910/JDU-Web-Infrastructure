@@ -137,26 +137,47 @@ foreach ($language in @('ja', 'uz', 'ru')) {
 }
 
 $assets = @{}
-foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps + @($setupWalkthrough.registration_screen))) {
+$registrationScreens = $setupWalkthrough.registration_screens
+$registrationAssets = @($registrationScreens.code, $registrationScreens.portal.ja, $registrationScreens.portal.uz, $registrationScreens.complete)
+foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps + $registrationAssets)) {
   $path = 'course/labs/assets/setup/' + $step.file
   if (!$sourceFiles.ContainsKey($path)) { throw "Missing setup screenshot $path." }
   $assets['assets/labs/setup/' + $step.file] = $path
 }
-function RenderSetupSteps($steps, [string]$language) {
-  foreach ($step in $steps) {
-    $image = 'assets/labs/setup/' + $step.file
-    $width, $height = $step.size
-    $x, $y, $boxWidth, $boxHeight = $step.box
-    $instruction = Escape $step.text[$language]
-    @"
-<li>
-<p>$instruction</p>
+function RenderSetupImage($screen, [string]$alt = '') {
+  $image = 'assets/labs/setup/' + $screen.file
+  $width, $height = $screen.size
+  $boxes = $screen.boxes
+  if (!$boxes) { $boxes = ,$screen.box }
+  $rectangles = foreach ($box in $boxes) {
+    $x, $y, $boxWidth, $boxHeight = $box
+    "<rect x=""$x"" y=""$y"" width=""$boxWidth"" height=""$boxHeight"" vector-effect=""non-scaling-stroke""></rect>"
+  }
+  @"
 <div class="setup-screen">
-<img src="$image" width="$width" height="$height" alt="" loading="lazy">
+<img src="$image" width="$width" height="$height" alt="$(Escape $alt)" loading="lazy">
 <svg viewBox="0 0 $width $height" aria-hidden="true" focusable="false">
-<rect x="$x" y="$y" width="$boxWidth" height="$boxHeight" vector-effect="non-scaling-stroke"></rect>
+$($rectangles -join '')
 </svg>
 </div>
+"@
+}
+
+function RenderSetupFigure($screen, [string]$language) {
+  @"
+<figure>
+$(RenderSetupImage $screen $screen.alt[$language])
+<figcaption>$(Escape $screen.caption[$language])</figcaption>
+</figure>
+"@
+}
+
+function RenderSetupSteps($steps, [string]$language) {
+  foreach ($step in $steps) {
+    @"
+<li>
+<p>$(Escape $step.text[$language])</p>
+$(RenderSetupImage $step)
 </li>
 "@
   }
@@ -314,11 +335,19 @@ foreach ($language in $languages.Keys) {
   $setupClass = if ($ForGitHubPages) { 'markdown markdown-body' } else { 'markdown' }
   $setupSteps = RenderSetupSteps $setupWalkthrough.steps $language
   $promptSteps = RenderSetupSteps $setupWalkthrough.prompt_steps $language
-  $registrationSteps = foreach ($step in $navWords.registration_steps) {
-    '<li>' + (Escape $step) + '</li>'
+  $pasteScreen = if ($language -eq 'ja') { $registrationScreens.portal.ja } else { $registrationScreens.portal.uz }
+  $registrationFigures = @{
+    2 = (RenderSetupFigure $registrationScreens.code $language) + (RenderSetupFigure $pasteScreen $language)
+    3 = RenderSetupFigure $registrationScreens.complete $language
   }
-  $registrationScreen = $setupWalkthrough.registration_screen
-  $registrationWidth, $registrationHeight = $registrationScreen.size
+  $registrationSteps = for ($i = 0; $i -lt $navWords.registration_steps.Count; $i++) {
+    $instruction = Escape $navWords.registration_steps[$i]
+    if ($registrationFigures.ContainsKey($i)) {
+      "<li><p>$instruction</p>$($registrationFigures[$i])</li>"
+    } else {
+      "<li>$instruction</li>"
+    }
+  }
   $setupBody = @"
 <div class="reader"><article lang="$language" class="$setupClass">
 <h1>$setupName</h1>
@@ -339,10 +368,6 @@ $($promptSteps -join "`n")
 <ol>
 $($registrationSteps -join "`n")
 </ol>
-<figure class="setup-screen">
-<img src="assets/labs/setup/$($registrationScreen.file)" width="$registrationWidth" height="$registrationHeight" alt="$(Escape $registrationScreen.alt[$language])" loading="lazy">
-<figcaption>$(Escape $registrationScreen.caption[$language])</figcaption>
-</figure>
 <nav class="pager"><a rel="next" class="button primary" href="$firstHref">$(Escape $navWords.next)（C1）</a>
 <a class="button" href="$(IndexFile $language)">$(Escape $navWords.contents)</a></nav>
 </article></div>

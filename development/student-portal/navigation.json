@@ -15,8 +15,8 @@
     "registration_steps": [
       "教師から配布された採点URLを開き、大学のGoogleアカウント（@jdu.uz）でログインします。",
       "「初回登録」画面に表示された「CloudShellで実行するコマンド」をコピーし、初回セットアップを行った自分の学生用Learner LabのCloudShellで実行します。複数の演習環境が表示された場合は、今回使うものを選びます。",
-      "CloudShellに表示された jdu-link1. で始まる連携コードを1行すべてコピーし、同じ初回登録ページの「連携コード」欄に貼り付けて「連携する」を押します。発行から10分を過ぎた場合は、その画面のコマンドを再実行して新しいコードを取得します。",
-      "採点ページに課題一覧が表示されたら登録完了です。すでに課題一覧が開いている場合は登録済みです。C1に進みます。"
+      "CloudShellで「この連携コードを採点ページに貼り付けてください」と表示されたら、そのすぐ下の jdu-link1. で始まる行を、先頭から最後までコピーします。元の初回登録ページに戻り、「連携コード」欄に貼り付けて「連携する」を押します。発行から10分を過ぎた場合は、その画面のコマンドを再実行して新しいコードを取得します。",
+      "「連携する」を押したあと、下のように「課題の確認」画面に合計点と課題一覧が表示されれば、初回登録は完了です。ログイン後にこの画面が直接表示された場合は登録済みです。C1に進みます。"
     ]
   },
   "uz": {
@@ -33,8 +33,8 @@
     "registration_steps": [
       "O‘qituvchi bergan baholash havolasini oching va universitetning Google hisobi (@jdu.uz) bilan kiring.",
       "«Birinchi ro‘yxatdan o‘tish» sahifasida ko‘rsatilgan CloudShell buyrug‘ini nusxalang. Uni dastlabki sozlashni bajargan o‘z Learner Lab’ingizdagi CloudShell’da ishga tushiring. Bir nechta amaliyot muhiti ko‘rsatilsa, hozir foydalanayotgan muhitni tanlang.",
-      "CloudShell’da ko‘rsatilgan jdu-link1. bilan boshlanuvchi bog‘lash kodini to‘liq bir qator qilib nusxalang. Shu ro‘yxatdan o‘tish sahifasidagi «Bog‘lash kodi» maydoniga joylashtiring va «Bog‘lash» tugmasini bosing. 10 daqiqa o‘tgan bo‘lsa, o‘sha sahifadagi buyruqni qayta bajarib, yangi kod oling.",
-      "Baholash sahifasida topshiriqlar ro‘yxati ko‘rinsa, ro‘yxatdan o‘tish tugagan. Ro‘yxat avvaldan ochilgan bo‘lsa, muhitingiz ro‘yxatdan o‘tgan. C1 ga o‘ting."
+      "CloudShell bog‘lash kodini baholash sahifasiga joylashtirishni so‘raganda, xabarning tagidagi jdu-link1. bilan boshlanuvchi qatorni boshidan oxirigacha nusxalang. Birinchi ro‘yxatdan o‘tish sahifasiga qayting, kodni «Bog‘lash kodi» maydoniga joylashtiring va «Bog‘lash» tugmasini bosing. Kod olinganidan 10 daqiqa o‘tgan bo‘lsa, o‘sha sahifadagi buyruqni qayta bajarib, yangi kod oling.",
+      "«Bog‘lash» tugmasini bosgach, quyidagi kabi topshiriqlarni tekshirish sahifasida jami ball va topshiriqlar ro‘yxati ko‘rinsa, ro‘yxatdan o‘tish tugagan. Agar bu sahifa kirgandan keyin darhol ochilsa, muhitingiz allaqachon ro‘yxatdan o‘tgan. C1 ga o‘ting."
     ]
   },
   "ru": {
@@ -51,8 +51,8 @@
     "registration_steps": [
       "Откройте ссылку на систему проверки заданий, которую выдал преподаватель, и войдите с университетским аккаунтом Google (@jdu.uz).",
       "На странице «Первичная регистрация» скопируйте команду CloudShell. Выполните её в CloudShell своего студенческого Learner Lab, где вы делали первоначальную настройку. Если появится несколько учебных сред, выберите ту, с которой сейчас работаете.",
-      "Скопируйте из CloudShell всю строку кода, начинающуюся с jdu-link1. Вставьте её в поле «Код привязки» на той же странице регистрации и нажмите «Привязать». Если прошло 10 минут, повторно выполните команду с этой страницы, чтобы получить новый код.",
-      "Когда появится список заданий, регистрация завершена. Если список открылся сразу, среда уже зарегистрирована. Переходите к C1."
+      "Когда CloudShell предложит вставить код привязки на странице проверки заданий, скопируйте целиком строку под сообщением, начиная с jdu-link1. Вернитесь на ту же страницу первичной регистрации, вставьте код в поле «Код привязки» и нажмите «Привязать». Если с момента получения прошло 10 минут, повторно выполните команду с этой страницы, чтобы получить новый код.",
+      "После нажатия кнопки «Привязать» появится экран проверки заданий, как на снимке ниже. Если на нём видны общий балл и список заданий, регистрация завершена. Если этот экран открылся сразу после входа, среда уже зарегистрирована. Переходите к C1."
     ]
   }
 }
