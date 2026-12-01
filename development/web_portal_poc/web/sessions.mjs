@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
 
 export const ACCESS = '__Host-jdu-access';
+const SESSION_TTL_SECONDS = 45 * 60;
 const digest=value=>createHash('sha256').update(value,'utf8').digest('hex');
 const validId=id=>typeof id==='string' && /^[a-f0-9]{64}$/.test(id);
 const key=id=>({pk:{S:'SESSION#'+digest(id)},sk:{S:'PORTAL'}});
@@ -16,7 +17,7 @@ export function createSessions(env=process.env,client=new DynamoDBClient({region
     async issue(token, googleExpires) {
       const hash=tokenHash(token), now=Math.floor(clock()/1000);
       if (!hash || !Number.isSafeInteger(googleExpires)) throw new Error('Invalid session');
-      const ttl=Math.min(600,googleExpires-now);
+      const ttl=Math.min(SESSION_TTL_SECONDS,googleExpires-now);
       if (ttl<=0) throw new Error('Expired session');
       const id=randomBytes(32).toString('hex');
       await client.send(new PutItemCommand({TableName:table,Item:{...key(id),token_hash:{S:hash},

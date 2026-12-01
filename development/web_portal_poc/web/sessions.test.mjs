@@ -17,7 +17,8 @@ class FakeDynamo {
 test('session stores only hashes, expires, rejects other tokens and can be revoked',async()=>{
   let now=1000000; const db=new FakeDynamo(), s=createSessions({PORTAL_BINDING_TABLE:'binding-table'},db,()=>now);
   const issued=await s.issue('synthetic-google-token',1000+3600);
-  assert.equal(issued.ttl,600); assert.match(issued.id,/^[a-f0-9]{64}$/);
+  assert.equal(issued.ttl,45 * 60); assert.match(issued.id,/^[a-f0-9]{64}$/);
+  assert.equal([...db.rows.values()][0].expires_at.N,'3700');
   const stored=JSON.stringify([...db.rows.values()]);
   assert.doesNotMatch(stored,/synthetic-google-token/); assert.doesNotMatch(stored,new RegExp(issued.id));
   assert.equal(await s.check(issued.id,'synthetic-google-token'),true);
