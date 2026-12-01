@@ -217,6 +217,7 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
   $indexName = Escape $labels.index
   $skip = Escape $labels.skip
   $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="assets/reading.css">' }
+  $portalStylesheet = if ($ForGitHubPages) { "portal.css?v=$revision" } else { 'portal.css' }
   $brandName = if ($ForGitHubPages) { '' } else { $portalName }
   $sidebarMarker = '<span class="sidebar-marker" aria-hidden="true">▶</span>'
   $setupLink = '<a class="sidebar-home" href="' + (PageFile $language 'setup') + '">' +
@@ -236,7 +237,7 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; font-src 'self' file:; img-src 'self' file: https:; base-uri 'none'; form-action 'none'">
 <meta name="source-revision" content="$revision">
 <title>$(Escape $title) · JDU</title>
-<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="$portalStylesheet">
 $readingStyle
 </head>
 <body>
