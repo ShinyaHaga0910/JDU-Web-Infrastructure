@@ -4,7 +4,7 @@
   "ja": {
     "setup": "初回環境構築",
     "setup_intro": "教師から受け取った共通登録コードを用意し、CloudShellで次のコマンドを実行します。",
-    "setup_finish": "表示言語を選び、共通登録コードを入力して、踏み台への接続に使うパスワードを決めます。完了の表示が出たらC1から読み進めます。",
+    "setup_finish": "表示言語を選び、共通登録コードの入力欄に授業で受け取ったコードを貼り付けます。次に、踏み台への接続に使うパスワードを決めます。完了の表示が出たらC1から読み進めます。",
     "neighbours": "前後の教材",
     "previous": "前のページ",
     "next": "次のページ",
@@ -15,7 +15,7 @@
   "uz": {
     "setup": "Muhitni dastlabki sozlash",
     "setup_intro": "O‘qituvchi bergan ro‘yxatdan o‘tish kodini tayyorlang va CloudShell’da quyidagi buyruqni bajaring.",
-    "setup_finish": "Tilni tanlang, ro‘yxatdan o‘tish kodini kiriting va bastion host’ga ulanish parolini belgilang. Sozlash tugagach, C1 dan boshlang.",
+    "setup_finish": "Tilni tanlang va ro‘yxatdan o‘tish kodi so‘ralganda darsda berilgan umumiy kodni joylashtiring. Keyin bastion host’ga ulanish parolini belgilang. Sozlash tugagach, C1 dan boshlang.",
     "neighbours": "Oldingi va keyingi materiallar",
     "previous": "Oldingi sahifa",
     "next": "Keyingi sahifa",
@@ -26,7 +26,7 @@
   "ru": {
     "setup": "Первоначальная настройка среды",
     "setup_intro": "Подготовьте выданный преподавателем код регистрации и выполните следующую команду в CloudShell.",
-    "setup_finish": "Выберите язык, введите код регистрации и задайте пароль для подключения к серверу-посреднику. После завершения настройки начните с C1.",
+    "setup_finish": "Выберите язык и вставьте полученный на занятии общий код в поле регистрации. Затем задайте пароль для подключения к серверу-посреднику. После завершения настройки начните с C1.",
     "neighbours": "Предыдущий и следующий материалы",
     "previous": "Предыдущая страница",
     "next": "Следующая страница",

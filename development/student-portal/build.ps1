@@ -207,11 +207,13 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
     $name = Escape $languages[$languageKey].name
     "<a href=""$url"" lang=""$languageKey"" hreflang=""$languageKey""$current>$name</a>"
   }
-  $menu = foreach ($group in $groups) {
+  $menu = for ($groupIndex = 0; $groupIndex -lt $groups.Count; $groupIndex++) {
+    $group = $groups[$groupIndex]
+    $number = $groupIndex + 3
     $open = if ($active -in $group.items) { ' open' } else { '' }
     $name = Escape $group.titles[$language]
     $links = (ItemLinks $group $language $active) -join ""
-    "<details$open><summary>$name</summary><ul>$links</ul></details>"
+    "<details$open><summary>${number}． $name</summary><ul>$links</ul></details>"
   }
   $portalName = Escape $labels.course
   $indexName = Escape $labels.index
@@ -219,13 +221,20 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
   $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="assets/reading.css">' }
   $portalStylesheet = if ($ForGitHubPages) { "portal.css?v=$revision" } else { 'portal.css' }
   $brandName = if ($ForGitHubPages) { '' } else { $portalName }
-  $sidebarMarker = '<span class="sidebar-marker" aria-hidden="true">▶</span>'
-  $setupLink = '<a class="sidebar-home" href="' + (PageFile $language 'setup') + '">' +
-    $sidebarMarker + (Escape $navigation[$language].setup) + '</a>'
+  $indexCurrent = if (!$active) { ' aria-current="page"' } else { '' }
+  $setupCurrent = if ($active -eq 'setup') { ' aria-current="page"' } else { '' }
+  $setupHref = PageFile $language 'setup'
+  $setupName = Escape $navigation[$language].setup
+  $sidebarPageLinks = @"
+<div class="sidebar-page-links">
+<a class="sidebar-home" href="$indexHref"$indexCurrent>1． $indexName</a>
+<a class="sidebar-home" href="$setupHref"$setupCurrent>2． $setupName</a>
+</div>
+"@
   $pageLayout = if ($ForGitHubPages -and !$active) {
     "<main id=""main"" class=""course-plan"" tabindex=""-1"">$body</main>"
   } else {
-    "<div class=""layout""><nav class=""sidebar"" aria-label=""$indexName""><a class=""sidebar-home"" href=""$indexHref"">$sidebarMarker$indexName</a>$setupLink$($menu -join '')</nav><main id=""main"" tabindex=""-1"">$body</main></div>"
+    "<div class=""layout""><nav class=""sidebar"" aria-label=""$indexName"">$sidebarPageLinks$($menu -join '')</nav><main id=""main"" tabindex=""-1"">$body</main></div>"
   }
 @"
 <!doctype html>
