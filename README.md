@@ -2,7 +2,7 @@
 
 **日本語** · [Русский](README.ru.md) · [O‘zbekcha](README.uz.md)
 
-[採点ページのURLを確認する](#採点ページのurlを確認する)
+[採点ページのURLを確認する](#採点ページのurlを確認する) · [共通登録コードを再表示する](#共通登録コードを再表示する)
 
 JDUのWebインフラストラクチャー構築教材です。今セミスターは`Introduction-CyberSecurity`という統合科目の後半で使用します。将来は、この教材を独立した科目の入口として使用できる構成にします。
 
@@ -23,6 +23,17 @@ AWSの画面からURLを探す場合は、教師用Learner Labの **CloudFormati
 教師用の成績一覧を直接開くには、表示されたURLの末尾に `/teacher?lang=ja` を付け、閲覧権限のある学校Googleアカウントでログインします。学生の課題確認画面は同じポータルの `/checks?lang=ja` にあります。
 
 **学生**は、自分のクラスのLMSで教師が共有した採点ページのURLを開きます。教師側のスタックにあるURLなので、学生用CloudShellでは `portal-url` で取得できません。LMSの案内に見当たらない場合は、教師に確認してください。
+
+## 共通登録コードを再表示する
+
+初回セットアップを実行した**教師用Learner LabのCloudShell**（`us-east-1`）で、次を実行します。保存済みの `jdu2.` から始まる共通登録コードが表示されます。
+
+```bash
+teacher_account=$(aws sts get-caller-identity --query Account --output text) &&
+  cat "$HOME/.local/share/jdu-web-classroom/$teacher_account/teacher/classroom.invitation.txt"
+```
+
+再表示のために初回セットアップをやり直す必要はありません。コードは授業の受講者だけに共有してください。
 
 ## AWS演習環境の構築
 
