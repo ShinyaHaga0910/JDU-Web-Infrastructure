@@ -9,9 +9,9 @@ P3_STEP_DIAGRAMS={
  3:T('DBサーバーのpg_hba.confへ、接続元WebサーバーのIP、接続先DB、DBロールと認証方式を記載する。Webからの接続確認は後のP3.7で行う。',
      'В pg_hba.conf на DB-сервере задаются IP источника Web, БД, роли и методы аутентификации. Само соединение от Web проверяется позже, в P3.7.',
      'DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi.'),
- 5:T('DBサーバー内でSQLを生成し、OSユーザーpostgresで動くpsqlからPostgreSQLへ送る。二つのDBロールと練習用DBを作り、publicスキーマの所有者とアプリ用ロールのCONNECT・USAGE権限を設定する。',
-     'SQL создаётся на DB-сервере и передаётся PostgreSQL через psql от пользователя ОС postgres. Создаются две роли и учебная БД; задаются владелец схемы public и права CONNECT/USAGE роли приложения.',
-     'DB serverda SQL tayyorlanib, OS user postgres ishlatayotgan psql orqali PostgreSQL ga yuboriladi. Ikkita DB roli va mashq DB yaratiladi; public schema egasi va app rolining CONNECT/USAGE huquqlari belgilanadi.'),
+ 5:T('DBサーバーのpsqlにSQLを入力する。PostgreSQLが2つのロールと練習用DBを作り、接続先を練習用DBに切り替えたあと、そのDBとpublicスキーマの権限を設定する。',
+     'SQL вводится в psql на DB-сервере. PostgreSQL создаёт две роли и учебную БД. После подключения к новой БД настраиваются права базы и схемы public.',
+     'SQL buyruqlari DB serverdagi psql ga kiritiladi. PostgreSQL ikkita rol va mashq DB sini yaratadi. Yangi DB ga o‘tgach, DB va public sxemasi huquqlari sozlanadi.'),
  6:T('DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。',
      'В psql на DB-сервере каждой из двух ролей задаётся отдельный пароль. PostgreSQL хранит сведения о паролях в формате SCRAM; вводимые символы в терминале не отображаются.',
      'DB serverdagi psql da ikkita DB roliga alohida parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi.'),
@@ -122,14 +122,14 @@ def draw_postgres_step(s,step):
 
 def draw_objects(s):
     box(s,135,365,310,425,T('DBサーバーの端末','Терминал DB-сервера','DB server terminali'),('OS: ssm-user',),size=23)
-    txt(s,290,465,'profile_sql.py',23,center=True)
-    txt(s,290,510,T('① SQLを生成','① Создать SQL','① SQL tayyorlash'),21,center=True,width=285)
-    txt(s,290,552,'01_create_roles.sql',17,center=True)
-    txt(s,290,587,'02_prepare_schema.sql',17,center=True)
-    txt(s,290,650,'OS: postgres / psql',23,center=True,width=285)
-    txt(s,290,695,T('② SQLを実行','② Выполнить SQL','② SQL bajarish'),21,center=True,width=285)
-    txt(s,290,747,role_label('postgres'),18,center=True)
-    s.path([(290,615),(290,640)],color=BLUE)
+    txt(s,290,478,T('① psqlを開く','① Открыть psql','① psql ni ochish'),21,center=True,width=285)
+    s.path([(290,516),(290,547)],color=BLUE)
+    txt(s,290,562,'OS: postgres / psql',23,center=True,width=285)
+    txt(s,290,601,role_label('postgres'),18,center=True)
+    txt(s,290,651,T('② SQLを入力','② Ввести SQL','② SQL ni kiritish'),21,center=True,width=285)
+    txt(s,290,696,'CREATE ROLE',19,center=True)
+    txt(s,290,727,'CREATE DATABASE',19,center=True)
+    txt(s,290,758,r'\connect',19,center=True)
     s.rect(550,350,725,485,fill='#edf7f4',stroke=GREEN,width=2)
     txt(s,912,365,'PostgreSQL',27,GREEN,True)
     s.rect(575,420,675,145,fill='white',stroke=GREEN,width=2)

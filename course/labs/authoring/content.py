@@ -266,7 +266,7 @@ m = module('P4', T('PostgreSQLへの認証接続', 'Подключение к Po
  T('DB・role・schemaの違いを理解し、Webだけから既存パスワードでSQLを実行する。', 'Различать database, role и schema; выполнять SQL с Web по установленному паролю.', 'Database, role va schema ni farqlash; Web dan belgilangan parol bilan SQL bajarish.'),
  T('jdu_catalog_practice、catalog_practice_setup、catalog_practice_appを作る。Webの10.20.1.20/32だけからSCRAMで接続させる。P4時点ではappのtableは不要。', 'Создайте jdu_catalog_practice, catalog_practice_setup и catalog_practice_app. Разрешите SCRAM только с Web 10.20.1.20/32. Таблицы приложения на этапе P4 не нужны.', 'jdu_catalog_practice, catalog_practice_setup va catalog_practice_app ni yarating. Faqat Web 10.20.1.20/32 dan SCRAM ulanishiga ruxsat bering. P4 da app jadvallari hali kerak emas.'))
 step(m, T("配布サーバーからPostgreSQLをインストールする", "Установить PostgreSQL с сервера пакетов", "Paketlar serveridan PostgreSQL o‘rnatish"), 'db',
- T("DBサーバーにPostgreSQL 16をインストールする。続けて後の手順で使うSQLファイルを展開する。", "Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы SQL для следующих шагов.", "DB serverda PostgreSQL 16 ni o‘rnating. Keyingi qadamlar uchun SQL fayllarini arxivdan chiqaring."),
+ T("DBサーバーにPostgreSQL 16をインストールする。続けて、後のアプリ演習で使うファイルを展開する。", "Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы, которые понадобятся в следующих занятиях по развёртыванию приложения.", "DB serverda PostgreSQL 16 ni o‘rnating. So‘ng keyingi ilova mashqlarida kerak bo‘ladigan fayllarni arxivdan chiqaring."),
  'sudo apt-get update\nsudo apt-get install postgresql-16 postgresql-client-16\nsudo python3 -B /var/lib/jdu-web/lesson-resources-r1/offline_assets.py\npg_lsclusters\nsudo -u postgres psql -X -d postgres -c "SHOW data_directory;"',
  T("ファイルの展開が完了すると `Complete: Application and SQL files are ready.` と `PUBLIC_APP_RESOURCES_VERIFIED` が表示される。アプリとSQLのファイルを準備したという意味で、この時点ではアプリの起動やSQLの実行は行わない。以前に構築した環境で `PUBLIC_APP_RESOURCES_VERIFIED; no application installed` と出る場合も、ファイルの検証・展開は成功している。\n\n`pg_lsclusters` にバージョン `16` とクラスタ名 `main` が表示される。データの保存先は `/var/lib/postgresql/16/main`。", "После распаковки появляются `Complete: Application and SQL files are ready.` и `PUBLIC_APP_RESOURCES_VERIFIED`. Это означает подготовку файлов приложения и SQL; приложение ещё не запускается и SQL не выполняется. В ранее созданной среде сообщение `PUBLIC_APP_RESOURCES_VERIFIED; no application installed` также означает успешную проверку и распаковку.\n\nВ `pg_lsclusters` видны версия `16` и кластер `main`. Каталог данных — `/var/lib/postgresql/16/main`.", "Fayllar ochilgach `Complete: Application and SQL files are ready.` va `PUBLIC_APP_RESOURCES_VERIFIED` chiqadi. App va SQL fayllari tayyor; bu bosqichda app ishga tushirilmaydi va SQL bajarilmaydi. Oldin yaratilgan muhitdagi `PUBLIC_APP_RESOURCES_VERIFIED; no application installed` xabari ham tekshirish va ochish muvaffaqiyatli ekanini bildiradi.\n\n`pg_lsclusters` da `16` versiya va `main` klasteri chiqadi. Ma’lumot katalogi `/var/lib/postgresql/16/main`."),
  None)
@@ -293,13 +293,26 @@ step(m, T("PostgreSQLを再起動して設定を確認する", "Перезапу
  T("サービスは `active`。待受は `10.20.2.20:5432`、パスワードの保存方式は `scram-sha-256`、接続許可ファイルのエラーは `(0 rows)`。", "Служба — `active`, адрес и порт — `10.20.2.20:5432`, способ хранения пароля — `scram-sha-256`, ошибки правил доступа — `(0 rows)`.", "Xizmat `active`, manzil va port `10.20.2.20:5432`, parol saqlash usuli `scram-sha-256`, kirish xatolari `(0 rows)`."),
  None)
 step(m, T("練習用のDBと2つのロールを作る", "Создать учебную БД и две роли", "Mashq DB va ikkita rolini yaratish"), 'db',
- T("付属のSQLで、練習用DB `jdu_catalog_practice` を作る。テーブルを準備するロールは `catalog_practice_setup`、通常のアプリ接続に使うロールは `catalog_practice_app`。最初にSQLの内容を表示し、その後 `psql` に渡して実行する。", "Готовые SQL создают БД `jdu_catalog_practice`. Роль `catalog_practice_setup` подготавливает таблицы, `catalog_practice_app` нужна для обычной работы. Сначала выведите SQL, затем передайте его в `psql`.", "Tayyor SQL `jdu_catalog_practice` DB sini yaratadi. `catalog_practice_setup` jadval tayyorlashga, `catalog_practice_app` odatiy ishlashga xizmat qiladi. Avval SQL ni ko‘ring, so‘ng `psql` orqali bajaring."),
- '''cd /var/lib/jdu-web/lesson-resources-r1/app
-python3 -B profile_sql.py --profile practice 01_create_roles.sql
-python3 -B profile_sql.py --profile practice 01_create_roles.sql | sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d postgres
-python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice''',
- T("`CREATE ROLE` が2回、`CREATE DATABASE` が1回表示される。", "`CREATE ROLE` появляется дважды, `CREATE DATABASE` — один раз.", "`CREATE ROLE` ikki marta, `CREATE DATABASE` bir marta chiqadi."),
- T('already existsなら成功済みの可能性。DROPで消さず\\duと\\lで対応を確認する。パイプ右側psqlにSQL errorがないことを確認する。', 'При already exists возможен повторный запуск. Не используйте DROP; проверьте роли и БД через \\du и \\l. Убедитесь, что psql справа от pipe не сообщил SQL error.', 'already exists oldin bajarilganini anglatishi mumkin. DROP qilmang; \\du va \\l orqali solishtiring. Pipe o‘ngidagi psql SQL error bermaganini tekshiring.'))
+ T('DBサーバーのOS端末で `psql` を開く。`postgres=#` が表示されたら、下のSQLを `psql` に入力する。`psql` がSQLをPostgreSQLへ送り、PostgreSQLがロールとDBを作成する。\n\n先にテーブルを準備するロール `catalog_practice_setup` と、アプリが接続するロール `catalog_practice_app` を作る。`LOGIN` はDBへのログインを可能にする属性で、管理者権限は付与しない。DBを作ったら、`\\connect` で接続先を練習用DBへ切り替え、DBと `public` スキーマの権限を設定する。パスワードは次の手順で設定する。',
+   'Откройте `psql` в терминале ОС на DB-сервере. При появлении приглашения `postgres=#` введите SQL ниже внутри `psql`. Клиент `psql` отправляет команды, а PostgreSQL создаёт роли и БД.\n\nСначала создайте `catalog_practice_setup`, роль для подготовки таблиц, и `catalog_practice_app`, роль для подключения приложения. Атрибут `LOGIN` разрешает вход в БД. Права администратора ролям не выдаются. После создания БД переключитесь на неё командой `\\connect` и настройте права БД и схемы `public`. Пароли задаются на следующем шаге.',
+   'DB serverning OS terminalida `psql` ni oching. `postgres=#` chiqqach quyidagi SQL buyruqlarini `psql` ichida kiriting. `psql` buyruqlarni yuboradi, PostgreSQL esa rollar va DB ni yaratadi.\n\nAvval jadvallarni tayyorlaydigan `catalog_practice_setup` rolini va ilova ulanadigan `catalog_practice_app` rolini yarating. `LOGIN` DB ga kirishga ruxsat beradi. Rollarga administrator huquqlari berilmaydi. DB yaratilgach, `\\connect` orqali unga o‘ting va DB hamda `public` sxemasi huquqlarini sozlang. Parollar keyingi qadamda belgilanadi.'),
+ r'''sudo -u postgres psql -X -d postgres
+CREATE ROLE catalog_practice_setup LOGIN;
+CREATE ROLE catalog_practice_app LOGIN;
+CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
+\connect jdu_catalog_practice
+REVOKE ALL ON DATABASE jdu_catalog_practice FROM PUBLIC;
+GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_setup, catalog_practice_app;
+ALTER SCHEMA public OWNER TO catalog_practice_setup;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO catalog_practice_app;
+ALTER ROLE catalog_practice_setup IN DATABASE jdu_catalog_practice SET search_path = public;
+ALTER ROLE catalog_practice_app IN DATABASE jdu_catalog_practice SET search_path = public;
+\l jdu_catalog_practice
+\dn+ public
+\q''',
+ T('`CREATE ROLE` が2回、`CREATE DATABASE` が1回表示される。`\\connect` の後はプロンプトが `jdu_catalog_practice=#` に変わる。`\\l` と `\\dn+` で、練習用DBと `public` スキーマの所有者が `catalog_practice_setup` であることを確認する。', '`CREATE ROLE` появится дважды, `CREATE DATABASE` — один раз. После `\\connect` приглашение меняется на `jdu_catalog_practice=#`. Через `\\l` и `\\dn+` убедитесь, что владелец учебной БД и схемы `public` — `catalog_practice_setup`.', '`CREATE ROLE` ikki marta, `CREATE DATABASE` bir marta chiqadi. `\\connect` dan so‘ng prompt `jdu_catalog_practice=#` ga o‘zgaradi. `\\l` va `\\dn+` orqali mashq DB va `public` sxemasi egasi `catalog_practice_setup` ekanini tekshiring.'),
+ T('`already exists` が出たら、`\\du` と `\\l` で作成済みのロールとDBを確認し、残りの操作へ進む。', 'Если появилось `already exists`, проверьте существующие роли и БД через `\\du` и `\\l`, затем выполните оставшиеся действия.', '`already exists` chiqsa, `\\du` va `\\l` bilan mavjud rollar va DB ni tekshirib, qolgan amallarni bajaring.'))
 step(m, T("それぞれのDBロールにパスワードを設定する", "Задать пароль каждой роли БД", "Har bir DB roliga parol belgilash"), 'db',
  T("DBサーバーの端末で `psql` を開く。`\\password` を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP5でも使う。 それぞれ4文字以上で異なるものを設定する。", "Откройте `psql` на DB-сервере. Выполняйте `\\password` по одной строке и дважды введите выбранный пароль каждой роли. Символы скрыты. Оба пароля понадобятся в P5. Задайте разные пароли длиной не менее 4 символов.", "DB serverda `psql` ni oching. `\\password` ni bittadan bajaring va har rol uchun tanlagan parolni ikki marta kiriting. Belgilar ko‘rinmaydi. Ikkala parol P5 da ham kerak. Kamida 4 belgili turli parollarni tanlang."),
  r'''sudo -u postgres psql -X -d postgres
@@ -489,15 +502,15 @@ Topshiriqlar sahifasida **M0** ni tanlang. Har bir to‘g‘ri fayl uchun 1 ball
  'M4': T(
   '''P4で使ったPostgreSQLに、下の課題用データベースと2つのロールを作る。アプリのテーブルはM5で用意する。
 
-1. **DBサーバー（P4.2〜P4.6）**　課題用DBとロールを作り、Webサーバー（`10.20.1.20/32`）から指定のDB・ロールで接続できるようにする。認証方式にはP4と同じSCRAMを使う。
+1. **DBサーバー（P4.2〜P4.6）**　P4.5と同じように `psql` を開き、下の表の名前を使って `CREATE ROLE` と `CREATE DATABASE` を実行する。接続先を課題用DBへ切り替え、DBと `public` スキーマの所有者・権限を練習と同じ考え方で設定する。Webサーバー（`10.20.1.20/32`）から指定のDB・ロールでSCRAM認証により接続できるようにする。
 2. **Webサーバー（P4.7〜P4.8）**　`db.lab.test` に通常運用用ロールで接続し、SELECTが成功することを確かめる。P4.8と同じ方法で、既存パスワードを課題用（`mission`）として保存する。''',
   '''В PostgreSQL из P4 создайте основную БД и две роли, указанные ниже. Таблицы приложения создаются в M5.
 
-1. **DB-сервер (P4.2–P4.6).** Создайте БД и роли и разрешите подключение к нужной БД с указанными ролями только с Web-сервера (`10.20.1.20/32`). Используйте SCRAM, как в P4.
+1. **DB-сервер (P4.2–P4.6).** Откройте `psql` как в P4.5 и выполните `CREATE ROLE` и `CREATE DATABASE` с именами из таблицы. Переключите соединение на БД задания и настройте владельца и права БД и схемы `public` по образцу практики. Разрешите подключение к указанной БД с нужными ролями от Web-сервера (`10.20.1.20/32`) с аутентификацией SCRAM.
 2. **Web-сервер (P4.7–P4.8).** Подключитесь к `db.lab.test` под рабочей ролью и выполните SELECT. Сохраните существующий пароль для профиля `mission` тем же способом, что и в P4.8.''',
   '''P4 dagi PostgreSQL da quyida ko‘rsatilgan topshiriq ma’lumotlar bazasi va ikkita rolni yarating. Ilova jadvallari M5 da yaratiladi.
 
-1. **DB server (P4.2–P4.6).** Baza va rollarni yarating. Tegishli bazaga ko‘rsatilgan rollar bilan faqat Web serverdan (`10.20.1.20/32`) ulanishga ruxsat bering. P4 dagidek SCRAM ishlating.
+1. **DB server (P4.2–P4.6).** P4.5 dagidek `psql` ni oching va jadvaldagi nomlar bilan `CREATE ROLE` va `CREATE DATABASE` buyruqlarini bajaring. Topshiriq DB siga o‘tib, mashqdagi kabi DB va `public` sxemasining egasi hamda huquqlarini sozlang. Web serverdan (`10.20.1.20/32`) ko‘rsatilgan DB va rollar bilan SCRAM autentifikatsiyasi orqali ulanishga ruxsat bering.
 2. **Web server (P4.7–P4.8).** Oddiy ish rejimi roli bilan `db.lab.test` ga ulanib, SELECT bajarilishini tekshiring. Mavjud parolni P4.8 dagi usul bilan `mission` profili uchun saqlang.'''),
  'M5': T(
   '''P5で動かした備品管理アプリを、M4で構築した課題用DBにつなぐ。P6で練習用の設定を仕上げてから始める。

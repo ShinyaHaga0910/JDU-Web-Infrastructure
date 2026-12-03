@@ -4,7 +4,7 @@ import shlex
 from content import T
 
 CONFIG_STEPS={('P2',2),('P2',3),('P2',6),('P4',2),('P4',3),('P5',9)}
-PSQL_STEPS={('P4',6),('P6',1)}
+PSQL_STEPS={('P4',5),('P4',6),('P6',1)}
 
 def command_groups(source):
     """Keep quoted multiline values and pipelines as one copyable command."""
@@ -70,6 +70,28 @@ def explanation(command, lang):
             return a(f'{url} へHTTPリクエストを送る。',f'Отправить HTTP-запрос по адресу {url}.',f'{url} manziliga HTTP so‘rov yuborish.')
         return a(f'{url} へHTTP要求し、status・header・本文を表示する。',f'Отправить HTTP к {url}; показать статус, заголовки и тело.',f'{url} ga HTTP yuborib status, header va matnni ko‘rsatish.')
     if args[0]=='psql':return a('Webから指定DBへ既存パスワードで接続し、SELECT結果を読む。','Подключиться с Web к нужной БД с существующим паролем и выполнить SELECT.','Web dan kerakli DB ga mavjud parol bilan ulanib SELECT natijasini o‘qish.')
+    if args[:2] == ['CREATE', 'ROLE']:
+        return a(f'ログインできるDBロール {args[2]} を作る。', f'Создать роль БД {args[2]} с правом входа.', f'Kirish huquqiga ega {args[2]} DB rolini yaratish.')
+    if args[:2] == ['CREATE', 'DATABASE']:
+        return a('構築用ロールを所有者にして練習用DBを作る。', 'Создать учебную БД с ролью настройки в качестве владельца.', 'Sozlash rolini ega qilib mashq DB sini yaratish.')
+    if command.startswith('\\connect '):
+        return a('今作った練習用DBへ接続を切り替える。', 'Переключить соединение на только что созданную учебную БД.', 'Ulanishni hozir yaratilgan mashq DB siga almashtirish.')
+    if command.startswith('REVOKE ALL ON DATABASE '):
+        return a('すべてのロールに共通で与えられていたDB権限を取り消す。', 'Отозвать права на БД, доступные всем ролям.', 'Barcha rollarga berilgan umumiy DB huquqlarini bekor qilish.')
+    if command.startswith('GRANT CONNECT ON DATABASE '):
+        return a('作成した2つのロールにDBへの接続を許可する。', 'Разрешить двум созданным ролям подключаться к БД.', 'Yaratilgan ikkita rolga DB ga ulanishga ruxsat berish.')
+    if command.startswith('ALTER SCHEMA public OWNER TO '):
+        return a('publicスキーマの所有者を構築用ロールにする。', 'Назначить роль настройки владельцем схемы public.', 'Sozlash rolini public sxemasining egasi qilish.')
+    if command.startswith('REVOKE ALL ON SCHEMA '):
+        return a('すべてのロールに共通で与えられていたスキーマ権限を取り消す。', 'Отозвать права на схему, доступные всем ролям.', 'Barcha rollarga berilgan umumiy sxema huquqlarini bekor qilish.')
+    if command.startswith('GRANT USAGE ON SCHEMA '):
+        return a('アプリ用ロールにpublicスキーマの利用を許可する。', 'Разрешить роли приложения использовать схему public.', 'Ilova roliga public sxemasidan foydalanishga ruxsat berish.')
+    if args[:2] == ['ALTER', 'ROLE'] and 'search_path' in args:
+        return a(f'{args[2]} がこのDBでテーブル名を探す先をpublicにする。', f'Указать public для поиска таблиц ролью {args[2]} в этой БД.', f'{args[2]} roli bu DB da jadvallarni public sxemasidan qidirishini belgilash.')
+    if command.startswith('\\l '):
+        return a('練習用DBの所有者とアクセス権限を確認する。', 'Проверить владельца учебной БД и права доступа к ней.', 'Mashq DB egasi va kirish huquqlarini tekshirish.')
+    if command == '\\dn+ public':
+        return a('publicスキーマの所有者とアクセス権限を確認する。', 'Проверить владельца схемы public и права доступа к ней.', 'public sxemasi egasi va kirish huquqlarini tekshirish.')
     if command.startswith('\\password '):
         role=args[-1]
         return a(f'psql内で {role} のパスワードを非表示入力する。',f'В psql скрыто задать пароль роли {role}.',f'Psql ichida {role} parolini yashirin kiritish.')
@@ -183,7 +205,8 @@ def annotated_blocks(module, index, source, lang):
     for is_command,command in groups:
         if not is_command:parts.append(command);continue
         number+=1
-        if (module,index) in PSQL_STEPS and command.startswith('\\') and not psql:
+        if (module,index) in PSQL_STEPS and not psql and (
+                command.startswith('\\') or command.startswith('CREATE ROLE ')):
             out.append(('bash','\n'.join(parts)));parts=[];psql=True
         prefix='--' if psql else '#'
         note=explanation(command,lang)

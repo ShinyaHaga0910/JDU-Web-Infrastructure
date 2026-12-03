@@ -153,7 +153,7 @@ Boshlashdan oldin baholash sahifasida [M2](m2.md) uchun to‘liq ball olinganini
 
 P3 dagi PostgreSQL da quyida ko‘rsatilgan topshiriq ma’lumotlar bazasi va ikkita rolni yarating. Ilova jadvallari M4 da yaratiladi.
 
-1. **DB server (P3.2-P3.6).** Baza va rollarni yarating. Tegishli bazaga ko‘rsatilgan rollar bilan faqat Web serverdan (`10.20.1.20/32`) ulanishga ruxsat bering. P3 dagidek SCRAM ishlating.
+1. **DB server (P3.2-P3.6).** P3.5 dagidek `psql` ni oching va jadvaldagi nomlar bilan `CREATE ROLE` va `CREATE DATABASE` buyruqlarini bajaring. Topshiriq DB siga o‘tib, mashqdagi kabi DB va `public` sxemasining egasi hamda huquqlarini sozlang. Web serverdan (`10.20.1.20/32`) ko‘rsatilgan DB va rollar bilan SCRAM autentifikatsiyasi orqali ulanishga ruxsat bering.
 2. **Web server (P3.7-P3.8).** Oddiy ish rejimi roli bilan `db.lab.test` ga ulanib, SELECT bajarilishini tekshiring. Mavjud parolni P3.8 dagi usul bilan `mission` profili uchun saqlang.
 
 ### Topshiriq diagrammasi
