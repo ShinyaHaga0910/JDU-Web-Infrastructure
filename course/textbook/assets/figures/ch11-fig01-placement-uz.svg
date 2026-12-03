@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="548" viewBox="0 0 1280 548" role="img">
+<title>11-1-rasm  Fayllar va ma’lumotlar qayerda turadi</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">11-1-rasm  Fayllar va ma’lumotlar qayerda turadi</text>
+<rect x="24" y="82" width="714" height="442" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="42" y="94" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Web server</text>
+<rect x="934" y="82" width="322" height="442" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="952" y="94" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">DB server</text>
+<rect x="48" y="144" width="440" height="94" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="268.0" y="155" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ilova kodi</text>
+<text x="268.0" y="196" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/opt/jdu-catalog/app</text>
+<rect x="48" y="260" width="440" height="94" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="268.0" y="271" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Python va paketlar</text>
+<text x="268.0" y="312" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/opt/jdu-catalog/venv</text>
+<rect x="48" y="376" width="440" height="94" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="268.0" y="387" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">DB ga ulanish sozlamalari</text>
+<text x="268.0" y="428" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/etc/jdu-catalog/app.env</text>
+<rect x="535" y="258" width="179" height="102" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="624.5" y="269" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ilova</text>
+<text x="624.5" y="310" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Django</text>
+<polyline points="488,190 511,190 511,275 535,275" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="535,275 520.5928463623571,281.9594485457797 520.5928463623571,268.0405514542203" fill="#2165a7"/>
+<polyline points="488,305 511,305 511,305 535,305" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="535,305 520.5928463623571,311.9594485457797 520.5928463623571,298.0405514542203" fill="#2165a7"/>
+<polyline points="488,422 511,422 511,343 535,343" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="535,343 520.5928463623571,349.9594485457797 520.5928463623571,336.0405514542203" fill="#2165a7"/>
+<rect x="954" y="246" width="282" height="126" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1095.0" y="257" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL</text>
+<text x="1095.0" y="298" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Jihoz yozuvlari</text>
+<text x="1095.0" y="333" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Administratorlar</text>
+<polyline points="714,310 954,310" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="954,310 939.5928463623571,316.9594485457797 939.5928463623571,303.0405514542203" fill="#16745b"/>
+<text x="828" y="268" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">TCP 5432</text>
+</svg>

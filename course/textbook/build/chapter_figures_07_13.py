@@ -1,36 +1,6 @@
 """Editable diagrams for the second half of the textbook; no AWS operations."""
 from build_chapter01 import Scene, BLUE, GREEN, AMBER
-
-
-def cards(ch, number, stem, title, entries, note):
-    """Three successive conceptual stages, explicitly labelled as such."""
-    s=Scene(1600,910,title)
-    s.text(40,18,f'図{ch}-{number}  {title}',35)
-    s.text(55,100,'左から順に、情報や処理の対応を読む',28)
-    for i,(heading,lines) in enumerate(entries):
-        x=40+i*535;c=(BLUE,GREEN,AMBER)[i]
-        s.rect(x,210,490,420,'#f7f9fc',c)
-        s.text(x+245,240,heading,31,c,center=True)
-        for j,line in enumerate(lines):s.text(x+245,330+j*68,line,27,center=True)
-        if i<2:s.arrow([(x+490,465),(x+535,465)],c)
-    for i,line in enumerate(note):s.text(55,725+i*65,line,28)
-    s.save(f'ch{ch:02}-fig{number:02}-{stem}')
-
-
-def rows(ch,number,stem,title,pairs,note):
-    """Side-by-side mappings, not additional machines or network hops."""
-    s=Scene(1600,1100,title)
-    s.text(40,18,f'図{ch}-{number}  {title}',35)
-    s.text(55,98,'同じ高さの枠を一組として読む',28)
-    for i,(left,right) in enumerate(pairs):
-        y=180+i*225;c=(BLUE,GREEN,AMBER)[i%3]
-        s.rect(40,y,610,175,'#f7f9fc',c)
-        s.rect(830,y,730,175,'#f7f9fc',c)
-        for j,line in enumerate(left):s.text(345,y+25+j*65,line,30,c,center=True)
-        for j,line in enumerate(right):s.text(1195,y+25+j*65,line,29,c,center=True)
-        s.arrow([(650,y+88),(830,y+88)],c)
-    for i,line in enumerate(note):s.text(55,930+i*65,line,28)
-    s.save(f'ch{ch:02}-fig{number:02}-{stem}')
+from chapter11_figures import chapter11
 
 
 def stack(ch,number,stem,title,entries,note):
@@ -615,19 +585,6 @@ def chapter10():
         s.save(f'ch10-fig{number:02}-{stem}')
     sequence(3,'list','DBから備品を読み、一覧を表示する')
     sequence(4,'save','アプリの管理機能で備品を追加・変更する',True)
-
-
-def chapter11():
-    cards(11,1,'phases','初期準備と、通常の動作を分ける',[
-        ('構築用の接続',['提供済みmigrationを適用','初期データを準備','アプリ管理者を作成']),
-        ('通常用権限を準備',['表・列の必要な操作','シーケンスのUSAGE','接続ロールを分ける']),
-        ('通常サービスの起動',['runtime設定で起動','必要な画面操作を使う','構築用接続は後で終了'])],
-        ['OSの起動のたびに、表や初期データを作り直す構成ではない。'])
-    rows(11,2,'service','サービスの定義と、起動する対象',[
-        (['User と WorkingDirectory'],['OSユーザー catalog','/opt/jdu-catalog/app']),
-        (['EnvironmentFile'],['管理側がroot専用設定を読む','必要な値をプロセスへ渡す']),
-        (['ExecStart と Nginxの転送先'],['venv内のGunicornでアプリを実行','HTTP：127.0.0.1の8000番ポート'])],
-        ['ユニット読込み、アプリの起動、Nginx設定の反映は対象が異なる。'])
 
 
 def chapter12():

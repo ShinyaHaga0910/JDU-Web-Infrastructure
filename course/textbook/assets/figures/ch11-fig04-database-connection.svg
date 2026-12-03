@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="674" viewBox="0 0 1280 674" role="img">
+<title>図11-4  接続設定がWebからDBにつながるまで</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">図11-4  接続設定がWebからDBにつながるまで</text>
+<rect x="24" y="81" width="729" height="567" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="42" y="93" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Webサーバー</text>
+<rect x="54" y="145" width="670" height="147" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="389.0" y="156" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">/etc/jdu-catalog/app.env</text>
+<text x="389.0" y="197" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">root:root · 0600</text>
+<text x="389.0" y="232" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="23" dominant-baseline="text-before-edge" text-anchor="middle">DB_HOST · DB_PORT · DB_NAME · DB_USER · DB_PASSWORD</text>
+<rect x="54" y="348" width="670" height="96" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="389.0" y="359" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">systemd</text>
+<text x="389.0" y="400" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">EnvironmentFile</text>
+<rect x="54" y="532" width="670" height="91" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="389.0" y="543" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">アプリのプロセス</text>
+<text x="389.0" y="584" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Gunicorn / Django · catalog</text>
+<polyline points="389,292 389,348" fill="none" stroke="#9d651a" stroke-width="5"/><polygon points="389,348 382.0405514542203,333.5928463623572 395.9594485457797,333.5928463623572" fill="#9d651a"/>
+<polyline points="389,444 389,532" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="389,532 382.0405514542203,517.5928463623571 395.9594485457797,517.5928463623571" fill="#2165a7"/>
+<text x="411" y="472" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="start">環境変数を渡す</text>
+<rect x="943" y="81" width="313" height="567" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="961" y="93" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">DBサーバー</text>
+<rect x="961" y="396" width="277" height="226" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1099.5" y="407" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL</text>
+<text x="1099.5" y="448" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">db.lab.test:5432</text>
+<text x="1099.5" y="483" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.2.20</text>
+<text x="1099.5" y="518" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">DB名を選ぶ</text>
+<text x="1099.5" y="553" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">ロールで認証</text>
+<polyline points="724,573 961,573" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="961,573 946.5928463623571,579.9594485457797 946.5928463623571,566.0405514542203" fill="#16745b"/>
+<text x="846" y="530" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">TCP 5432</text>
+</svg>

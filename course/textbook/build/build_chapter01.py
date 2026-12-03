@@ -296,6 +296,7 @@ def inline(text, pdf=False):
 
 
 def blocks(text):
+    text=re.sub(r'(?ms)^<!-- jdu:(top|bottom):start -->[ \t]*\n.*?^<!-- jdu:\1:end -->[ \t]*\n?', '', text)
     lines=text.splitlines(); i=0
     while i<len(lines):
         line=lines[i].strip()

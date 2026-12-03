@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="554" viewBox="0 0 1280 554" role="img">
+<title>Рис. 11-2  Куда устанавливаются пакеты Python</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">Рис. 11-2  Куда устанавливаются пакеты Python</text>
+<rect x="24" y="82" width="318" height="431" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="42" y="94" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Сервер пакетов</text>
+<rect x="45" y="189" width="276" height="140" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="183.0" y="200" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Пакеты</text>
+<text x="183.0" y="241" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">wheel (.whl)</text>
+<rect x="487" y="82" width="769" height="431" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="505" y="94" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Веб-сервер</text>
+<rect x="505" y="150" width="711" height="104" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="860.5" y="161" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Терминал SSM</text>
+<text x="860.5" y="202" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">ssm-user / sudo</text>
+<rect x="516" y="311" width="224" height="136" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="628.0" y="322" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Готовые файлы</text>
+<text x="628.0" y="363" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">wheels/</text>
+<text x="628.0" y="398" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="25" dominant-baseline="text-before-edge" text-anchor="middle">requirements.lock</text>
+<rect x="810" y="282" width="407" height="188" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="1013.5" y="293" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">venv</text>
+<text x="1013.5" y="334" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/opt/jdu-catalog/venv</text>
+<text x="1013.5" y="369" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Django · Gunicorn · psycopg</text>
+<polyline points="321,259 402,259 402,376 516,376" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="516,376 501.5928463623572,382.9594485457797 501.5928463623572,369.0405514542203" fill="#16745b"/>
+<polyline points="740,378 810,378" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="810,378 795.5928463623571,384.9594485457797 795.5928463623571,371.0405514542203" fill="#2165a7"/>
+<text x="772" y="334" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">pip</text>
+<polyline points="1013,254 1013,282" fill="none" stroke="#9d651a" stroke-width="5"/><polygon points="1013,282 1006.0405514542203,267.5928463623572 1019.9594485457797,267.5928463623572" fill="#9d651a"/>
+</svg>

@@ -1,11 +1,11 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-03",
   "chapters": [
     {
       "chapter": 1,
       "title": "第1章 Webシステムを構成するもの",
       "source": "docs/ja/01-web-system.md",
-      "source_sha256": "9665eba68addd55844979aab892e8d6612b980abc7d698fd44db8dcb3a94934d",
+      "source_sha256": "18a5631811aeb3a58de42bf222d1c0d55085f959eaa09cea2a57ab94d00d63b9",
       "pdf": "output/pdf/web_textbook_ch01_ja.pdf",
       "pdf_sha256": "389605ba7d4afba52ca4f9c195cc17a2dd5ce8b1e8ccbbdea2e15f81688a695c",
       "pages": 15,
@@ -43,7 +43,7 @@
       "chapter": 2,
       "title": "第2章 AWS上のネットワークと通信経路",
       "source": "docs/ja/02-network-paths.md",
-      "source_sha256": "f33c68a5e0a90d7b8d5eb32c1be759b95cf85b75f08298d9d4808744668d2dc2",
+      "source_sha256": "007762641e6bf3cc307796bb23ce190de9cf591788e494c04a4e76b7ee8ea3de",
       "pdf": "output/pdf/web_textbook_ch02_ja.pdf",
       "pdf_sha256": "72f757f0ae82b4c5729792dabad798059da040aef14fe6fc1109d39539c1e123",
       "pages": 12,
@@ -77,7 +77,7 @@
       "chapter": 3,
       "title": "第3章 サーバーへの接続と作業場所",
       "source": "docs/ja/03-connecting-and-working.md",
-      "source_sha256": "4dbb6849aeca2f5a2aac71f6dc5916a07f83d2ba14db72f4e329a4310e1d71e3",
+      "source_sha256": "6715a5ebcb9ae251a3ba80320df9b9bce07ef118d7e8c2b91a20a7589984c7c7",
       "pdf": "output/pdf/web_textbook_ch03_ja.pdf",
       "pdf_sha256": "72fc7d9911caaa6f60516a50b853121a007f682d3453a5794309a87b8daf451c",
       "pages": 13,
@@ -115,7 +115,7 @@
       "chapter": 4,
       "title": "第4章 HTTPでページをリクエストする仕組み",
       "source": "docs/ja/04-http-requests-and-responses.md",
-      "source_sha256": "5f7d6d9d4c9d8e3e74aaba5bf71e566e45285be82e8e5fea1ed985808c9b75c9",
+      "source_sha256": "ad138c91a6ce673bf05f47b6dd5cbde3498b95abdd187af5c0f39a316d94bf18",
       "pdf": "output/pdf/web_textbook_ch04_ja.pdf",
       "pdf_sha256": "46ccc551f3686e66d47c9981b6888e67f01c4cb7cd3c801ec97baa6521ef229f",
       "pages": 13,
@@ -153,7 +153,7 @@
       "chapter": 5,
       "title": "第5章 Nginxによる静的ファイルの配信",
       "source": "docs/ja/05-nginx-static-files.md",
-      "source_sha256": "d349cca1cdc4879c57ba0d34f190cee3cf282e130a1d948353ae2eef4bebb4df",
+      "source_sha256": "d0f1f13a63ea4b643dbfeb3c341d9293b9d081ca2cfee716a383ecc6f36e13bb",
       "pdf": "output/pdf/web_textbook_ch05_ja.pdf",
       "pdf_sha256": "25ea50b1644d7ad1345fe5a9cdf5ba25061c92e9f9287d10abf766531efd13bc",
       "pages": 12,
@@ -183,7 +183,7 @@
       "chapter": 6,
       "title": "第6章 DNSによる名前解決の仕組み",
       "source": "docs/ja/06-dns-name-resolution.md",
-      "source_sha256": "d7a20d6055ccd2f744f8007a839593dbefdeda44799db2ba9a6feee5276c163a",
+      "source_sha256": "a341aef70149fc3540dd63e46d1689bdc17fe7df02579553ff492bd40375d38b",
       "pdf": "output/pdf/web_textbook_ch06_ja.pdf",
       "pdf_sha256": "c25897bf52fe21f40ebfadf9e02381d4525ba6d8e1f3b98e49cda1def5273a95",
       "pages": 15,
@@ -221,7 +221,7 @@
       "chapter": 7,
       "title": "第7章 内部DNSの設定と動作確認",
       "source": "docs/ja/07-internal-dns-configuration.md",
-      "source_sha256": "f9a6bc5e6e220236cd2bb1180991c31dc2cab739e91caee6ae1352c5703d7ca5",
+      "source_sha256": "0215c872af20e93f139537028c9f723ab45d6e91ce5c3642a208abbfa333e5bc",
       "pdf": "output/pdf/web_textbook_ch07_ja.pdf",
       "pdf_sha256": "c9ae8439fd00b1a6edc11881dd5e8b0f9a4dda29233dbddd53097d00562f7056",
       "pages": 17,
@@ -251,7 +251,7 @@
       "chapter": 8,
       "title": "第8章 リレーショナルDBとSQLの基本",
       "source": "docs/ja/08-databases-and-sql.md",
-      "source_sha256": "20d648fac79187d712a008ecf81c55019c0b39856fea158574ea376824aa8b0f",
+      "source_sha256": "d042d00b3ae2c8fcd4eb76885baaa4c0c5bfd4f33fd1033332b093d51cdd1e6f",
       "pdf": "output/pdf/web_textbook_ch08_ja.pdf",
       "pdf_sha256": "7fff8518006513e124561cf7ef7a76d574c66ddd1f8bf0ddcf26ad59a91092a6",
       "pages": 16,
@@ -285,7 +285,7 @@
       "chapter": 9,
       "title": "第9章 DBのセキュリティ設定",
       "source": "docs/ja/09-postgresql-connections.md",
-      "source_sha256": "713d0bb371c5995595cc4276b9a4dae1cd9b8228ab8311bc65ae243309ef53c3",
+      "source_sha256": "cbb7861d412fbeda2da206587ea43fef069c19e3685dc68f15309103b0687124",
       "pdf": "output/pdf/web_textbook_ch09_ja.pdf",
       "pdf_sha256": "319c9b1bd2c7ff9728ed4d2e4260322312212907e329e9812615bcfa4dc9c534",
       "pages": 13,
@@ -315,7 +315,7 @@
       "chapter": 10,
       "title": "第10章 WebサーバーとアプリとDBの連携",
       "source": "docs/ja/10-web-app-and-database.md",
-      "source_sha256": "964ef26e09508f33f67ce4b968aae02d3156f6dbdd80bb573ea39a409ff471f5",
+      "source_sha256": "dc3aa85df0643aa6c5ba6dda02f1451110e5349ebe612b22b326ed038c33da72",
       "pdf": "output/pdf/web_textbook_ch10_ja.pdf",
       "pdf_sha256": "9807f1e50cf0e2888083030983a5f73580fcb069cf1c69e31343047847070ea9",
       "pages": 11,
@@ -345,34 +345,62 @@
       "chapter": 11,
       "title": "第11章 提供アプリの配置と初期設定",
       "source": "docs/ja/11-application-deployment.md",
-      "source_sha256": "120d9008700e7f8386c1a1861a145ea23bd82ee81443ae329f999017cb1d3bc2",
+      "source_sha256": "aec9e3a28cc60314af9815bf74c38a07189665b0c7e1c9c40c7a2345fbab61fb",
       "pdf": "output/pdf/web_textbook_ch11_ja.pdf",
-      "pdf_sha256": "b703a070297ce687cf412f290c4a3a7972188dea3f8033c332da9c11eaf07924",
-      "pages": 10,
+      "pdf_sha256": "4af3b05d63bded5d9fdde9fe827c78db18612e04d2d9fa5689f0f5b2bc5a4e8c",
+      "pages": 12,
       "start_page": 140,
-      "end_page": 149,
+      "end_page": 151,
       "figures": [
         {
-          "path": "assets/figures/ch11-fig01-phases.png",
-          "sha256": "549c67560a1f1fa4cd4fd35a1a3ad57a4c17667763b3f3ab7667a88654308a28"
+          "path": "assets/figures/ch11-fig01-placement.png",
+          "sha256": "9a4ddc319cbc6b7afcaabb31bb30d86563a479c5723f7b9a6aac9062f955573c"
         },
         {
-          "path": "assets/figures/ch11-fig02-service.png",
-          "sha256": "437e0ed13d031e4058f8361b7118637d3340e348252c480a54cab058fc8a92eb"
+          "path": "assets/figures/ch11-fig02-python-environment.png",
+          "sha256": "09ed25d33b3a9ef7f019345530507b46b1f451990d50b45fe76938cb56533091"
+        },
+        {
+          "path": "assets/figures/ch11-fig03-os-users.png",
+          "sha256": "d261bcc714dc020b14644a7a32df1a6596a12b6116db12f8588494d690aa5a04"
+        },
+        {
+          "path": "assets/figures/ch11-fig04-database-connection.png",
+          "sha256": "120e1dc0310d72405533bb182eab398cd2493ae277b7c211b3a991c2ac6d48f6"
+        },
+        {
+          "path": "assets/figures/ch11-fig05-database-initialization.png",
+          "sha256": "c42eff7235330279ede196125ce8fe450af90babedfc765e4ace7fe28970ecfb"
+        },
+        {
+          "path": "assets/figures/ch11-fig06-database-roles.png",
+          "sha256": "ac526f7250006f910c6a40fee34f468cd6e490a0b0fa9b9bbbc47b163209c255"
+        },
+        {
+          "path": "assets/figures/ch11-fig07-systemd-service.png",
+          "sha256": "cdf2f394cca631798a14f53e3e070518a33e4dca3196f5e1d9a3eea42bce3591"
+        },
+        {
+          "path": "assets/figures/ch11-fig08-nginx-routes.png",
+          "sha256": "fc59fb262d71e8ae178eb16814cdd24926f839f67f4b193f9c9c9a19cd0ed456"
+        },
+        {
+          "path": "assets/figures/ch11-fig09-profiles.png",
+          "sha256": "6aaccb71c634575b895466b5e29704b2f675cc200b823665aa75d3687d9b6d81"
         }
       ],
-      "text_blocks": 116
+      "text_blocks": 123
     },
     {
       "chapter": 12,
       "title": "第12章 公開範囲と最小権限",
       "source": "docs/ja/12-access-and-least-privilege.md",
-      "source_sha256": "3d09a8c501245827af6ebc72891005e8a67052e8c4d3491eb8a4347e66e39448",
+      "source_sha256": "e328013d47846d9c3ebc07b628dfe0cf834cdd8c1767cbcd8940c8880e118e96",
       "pdf": "output/pdf/web_textbook_ch12_ja.pdf",
       "pdf_sha256": "b938a17a183a3cb7895b5473608ff835055a949dac5c243829847d378b3832ac",
       "pages": 9,
-      "start_page": 150,
-      "end_page": 158,
+      "start_page": 152,
+      "end_page": 160,
       "figures": [
         {
           "path": "assets/figures/ch12-fig01-boundaries.png",
@@ -389,55 +417,56 @@
       "chapter": 13,
       "title": "第13章 運用・保守と障害への対応",
       "source": "docs/ja/13-observation-and-recovery.md",
-      "source_sha256": "2f0dd17fde1a7d09b9c99e1eb992bf4fd2b86297ab68478b0c38c882ed86a76e",
+      "source_sha256": "1ee92f91a1f4897b30ec284efa62ced84030e0ac832ffb77e82bfacda88b537f",
       "pdf": "output/pdf/web_textbook_ch13_ja.pdf",
       "pdf_sha256": "cdc980b69b0c299309d75296403565a8579d68000b7f407c71e8944aa1b78c88",
       "pages": 9,
-      "start_page": 159,
-      "end_page": 167,
+      "start_page": 161,
+      "end_page": 169,
       "figures": [],
       "text_blocks": 130
     }
   ],
-  "total_pages": 167,
+  "total_pages": 169,
   "front_matter_pages": 2,
   "chapter_count": 13,
   "contents_links": 13,
   "input_snapshot": {
-    "build\\build_chapter01.py": "e596d83dd7941a390baea8fefc158020dc639ccadad03060f0196f9e04f84769",
+    "build\\build_chapter01.py": "d400011cf9c8e66cfa61384a1694c2e235080ae6f69beb1361bf634ebbfc668a",
     "build\\build_chapter02.py": "ef08d5ad93504c85a3961ddfc90137827c03cfcf11d745c905babe1c48ce1282",
     "build\\build_chapter03.py": "864aef46f7e520f3f4b3218d5bbaf22e195e1db948f4d9340554305d19f0a27c",
     "build\\build_chapter04.py": "7cf272d632203974d9a21bbeae73ba2f2a94beeaf25483aeed0e36783032c8ee",
     "build\\build_chapter05.py": "16f8e526d0e128acd9f478703700bfe8bff8f0ccec998e45a5a10704f78876ac",
-    "build\\build_chapter06.py": "70f1e26c4a0435a7d782abfc9d8957885574efaa06c162ba24b00ac7e9d48f1e",
+    "build\\build_chapter06.py": "e9be11ce274609ca4381d7b73299db349a956da8fa058848d6fd6a6a405dad54",
     "build\\build_chapter07.py": "8d446062f41f893c118e00e2657ac9f70a9c689e004734e52174b22a03acf181",
     "build\\build_chapter08.py": "cb505225fa8c43066010062039d70536df83e3b895e83a4aae8036444960de16",
     "build\\build_chapter09.py": "1c87c945736e496cf3944891553d785cdbd0893dbbaaeab15d63406ff87aab10",
     "build\\build_chapter10.py": "c6a0ca00655078c3f16d0580e10a48bb800ef61c8b872540bdd456d50f1f3074",
-    "build\\build_chapter11.py": "28a7d068bce140c9a813efebb83eef2cd08f86de86e51c2e819aa45d5c186d60",
+    "build\\build_chapter11.py": "7d3350bbe8ae2db26cd6e855a27c0033f1e165ae7a3f9b88865151e6e7e2eb3c",
     "build\\build_chapter12.py": "324d5146b129d69a2e5aeddeb129d804a14d4c77b27c3060b7f6532a2e621b2c",
     "build\\build_chapter13.py": "4ee8642e0cca71017f3dabe87a2a3ef9c00ad3b60b64987b4d6a44f5459e13a5",
     "build\\build_textbook.py": "b75904a5cc997702901330475c6592884043447f6ef5a4fbfcfdeff8ff95ef06",
-    "build\\chapter_figures_07_13.py": "1418f70431f80771461e2bd4ae42588ad3daf28927cc851947a446fc237bbed6",
-    "docs\\ja\\01-web-system.md": "9665eba68addd55844979aab892e8d6612b980abc7d698fd44db8dcb3a94934d",
-    "docs\\ja\\02-network-paths.md": "f33c68a5e0a90d7b8d5eb32c1be759b95cf85b75f08298d9d4808744668d2dc2",
-    "docs\\ja\\03-connecting-and-working.md": "4dbb6849aeca2f5a2aac71f6dc5916a07f83d2ba14db72f4e329a4310e1d71e3",
-    "docs\\ja\\04-http-requests-and-responses.md": "5f7d6d9d4c9d8e3e74aaba5bf71e566e45285be82e8e5fea1ed985808c9b75c9",
-    "docs\\ja\\05-nginx-static-files.md": "d349cca1cdc4879c57ba0d34f190cee3cf282e130a1d948353ae2eef4bebb4df",
-    "docs\\ja\\06-dns-name-resolution.md": "d7a20d6055ccd2f744f8007a839593dbefdeda44799db2ba9a6feee5276c163a",
-    "docs\\ja\\07-internal-dns-configuration.md": "f9a6bc5e6e220236cd2bb1180991c31dc2cab739e91caee6ae1352c5703d7ca5",
-    "docs\\ja\\08-databases-and-sql.md": "20d648fac79187d712a008ecf81c55019c0b39856fea158574ea376824aa8b0f",
-    "docs\\ja\\09-postgresql-connections.md": "713d0bb371c5995595cc4276b9a4dae1cd9b8228ab8311bc65ae243309ef53c3",
-    "docs\\ja\\10-web-app-and-database.md": "964ef26e09508f33f67ce4b968aae02d3156f6dbdd80bb573ea39a409ff471f5",
-    "docs\\ja\\11-application-deployment.md": "120d9008700e7f8386c1a1861a145ea23bd82ee81443ae329f999017cb1d3bc2",
-    "docs\\ja\\12-access-and-least-privilege.md": "3d09a8c501245827af6ebc72891005e8a67052e8c4d3491eb8a4347e66e39448",
-    "docs\\ja\\13-observation-and-recovery.md": "2f0dd17fde1a7d09b9c99e1eb992bf4fd2b86297ab68478b0c38c882ed86a76e"
+    "build\\chapter11_figures.py": "d737b13a1d87f9e94d969700721add1d0df1576717b3318b4205ea106fad32f2",
+    "build\\chapter_figures_07_13.py": "b700d4f9214b7a9aa4d7f40527f3ea3a25ff60bdeb0cda73a2faac738c2309fc",
+    "docs\\ja\\01-web-system.md": "18a5631811aeb3a58de42bf222d1c0d55085f959eaa09cea2a57ab94d00d63b9",
+    "docs\\ja\\02-network-paths.md": "007762641e6bf3cc307796bb23ce190de9cf591788e494c04a4e76b7ee8ea3de",
+    "docs\\ja\\03-connecting-and-working.md": "6715a5ebcb9ae251a3ba80320df9b9bce07ef118d7e8c2b91a20a7589984c7c7",
+    "docs\\ja\\04-http-requests-and-responses.md": "ad138c91a6ce673bf05f47b6dd5cbde3498b95abdd187af5c0f39a316d94bf18",
+    "docs\\ja\\05-nginx-static-files.md": "d0f1f13a63ea4b643dbfeb3c341d9293b9d081ca2cfee716a383ecc6f36e13bb",
+    "docs\\ja\\06-dns-name-resolution.md": "a341aef70149fc3540dd63e46d1689bdc17fe7df02579553ff492bd40375d38b",
+    "docs\\ja\\07-internal-dns-configuration.md": "0215c872af20e93f139537028c9f723ab45d6e91ce5c3642a208abbfa333e5bc",
+    "docs\\ja\\08-databases-and-sql.md": "d042d00b3ae2c8fcd4eb76885baaa4c0c5bfd4f33fd1033332b093d51cdd1e6f",
+    "docs\\ja\\09-postgresql-connections.md": "cbb7861d412fbeda2da206587ea43fef069c19e3685dc68f15309103b0687124",
+    "docs\\ja\\10-web-app-and-database.md": "dc3aa85df0643aa6c5ba6dda02f1451110e5349ebe612b22b326ed038c33da72",
+    "docs\\ja\\11-application-deployment.md": "aec9e3a28cc60314af9815bf74c38a07189665b0c7e1c9c40c7a2345fbab61fb",
+    "docs\\ja\\12-access-and-least-privilege.md": "e328013d47846d9c3ebc07b628dfe0cf834cdd8c1767cbcd8940c8880e118e96",
+    "docs\\ja\\13-observation-and-recovery.md": "1ee92f91a1f4897b30ec284efa62ced84030e0ac832ffb77e82bfacda88b537f"
   },
   "fonts": {
     "C:\\Windows\\Fonts\\NotoSansJP-VF.ttf": "5113756f8a3b5d01b2211025e267c50121e3b36f465b7bbaf3cdaf4c3430bfd0",
     "C:\\Windows\\Fonts\\NotoSerifJP-VF.ttf": "b7e0d299a21bd2009eff27aca5e9508c75ab494de222f96bd0bbe355a8d8ced5"
   },
-  "sha256": "6e045733dfc20090d74dfed169ff2630dc53e8c185ea835f2576562872f97eb7",
+  "sha256": "f3c8af3c2be61b80fd7b78fc5e1ecfef58f1f6834dade65c5ae481099e0ccc8a",
   "all_chapters_rebuilt": true,
   "source_inputs_unchanged_during_build": true,
   "chapter_text_preserved": true,

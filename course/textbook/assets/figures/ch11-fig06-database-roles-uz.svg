@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="596" viewBox="0 0 1280 596" role="img">
+<title>11-6-rasm  Bitta DB ga ikki xil rol bilan ulanish</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">11-6-rasm  Bitta DB ga ikki xil rol bilan ulanish</text>
+<rect x="24" y="83" width="535" height="492" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="42" y="95" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Web server</text>
+<rect x="767" y="83" width="489" height="492" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="785" y="95" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">DB server</text>
+<text x="791" y="146" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="start">PostgreSQL / jdu_catalog_practice</text>
+<rect x="48" y="192" width="487" height="134" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="291.5" y="203" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Tayyorlash jarayoni</text>
+<text x="291.5" y="244" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">setup.env</text>
+<text x="291.5" y="279" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_practice_setup</text>
+<rect x="791" y="192" width="440" height="134" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="1011.0" y="203" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Sozlash roli</text>
+<text x="1011.0" y="244" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Jadvallarni yaratadi</text>
+<rect x="48" y="385" width="487" height="134" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="291.5" y="396" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ishlayotgan ilova</text>
+<text x="291.5" y="437" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">app.env</text>
+<text x="291.5" y="472" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_practice_app</text>
+<rect x="791" y="385" width="440" height="134" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1011.0" y="396" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Odatiy ish roli</text>
+<text x="1011.0" y="437" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_item</text>
+<text x="1011.0" y="472" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">SELECT · INSERT · UPDATE</text>
+<polyline points="535,256 791,256" fill="none" stroke="#9d651a" stroke-width="5"/><polygon points="791,256 776.5928463623571,262.9594485457797 776.5928463623571,249.04055145422032" fill="#9d651a"/>
+<text x="650" y="214" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">TCP 5432</text>
+<polyline points="535,451 791,451" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="791,451 776.5928463623571,457.9594485457797 776.5928463623571,444.0405514542203" fill="#16745b"/>
+<text x="650" y="409" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">TCP 5432</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="698" viewBox="0 0 1280 698" role="img">
+<title>図11-9  同じアプリで接続先を切り替える</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">図11-9  同じアプリで接続先を切り替える</text>
+<rect x="24" y="83" width="1232" height="382" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="42" y="95" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Webサーバー</text>
+<rect x="340" y="135" width="600" height="101" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="640.0" y="146" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">次にアプリが読む設定は1つ</text>
+<text x="640.0" y="187" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/etc/jdu-catalog/app.env</text>
+<text x="640" y="260" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">選んだ設定をコピー</text>
+<rect x="58" y="335" width="523" height="121" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="319.5" y="346" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">practice</text>
+<text x="319.5" y="387" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">profiles/practice.app.env</text>
+<text x="319.5" y="422" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_practice_app</text>
+<rect x="698" y="335" width="523" height="121" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="959.5" y="346" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">mission</text>
+<text x="959.5" y="387" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">profiles/mission.app.env</text>
+<text x="959.5" y="422" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_app</text>
+<polyline points="320,335 320,301 480,301 480,236" fill="none" stroke="#9d651a" stroke-width="5"/><polygon points="480,236 486.9594485457797,250.40715363764284 473.0405514542203,250.40715363764284" fill="#9d651a"/>
+<polyline points="960,335 960,301 800,301 800,236" fill="none" stroke="#9d651a" stroke-width="5"/><polygon points="800,236 806.9594485457797,250.40715363764284 793.0405514542203,250.40715363764284" fill="#9d651a"/>
+<rect x="24" y="510" width="1232" height="105" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="42" y="522" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">DBサーバー</text>
+<text x="327" y="562" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">jdu_catalog_practice</text>
+<text x="950" y="562" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">jdu_catalog</text>
+<polyline points="320,456 320,552" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="320,552 313.0405514542203,537.5928463623571 326.9594485457797,537.5928463623571" fill="#16745b"/>
+<polyline points="960,456 960,552" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="960,552 953.0405514542203,537.5928463623571 966.9594485457797,537.5928463623571" fill="#16745b"/>
+<text x="640" y="640" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="middle">サービスを停止 → activate --profile … → 新しい設定で起動</text>
+</svg>

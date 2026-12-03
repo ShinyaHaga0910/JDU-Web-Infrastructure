@@ -6,9 +6,11 @@
 <h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
 <p>Jihozlar ilovasi ishlashi uchun dasturni Web serverga ko‘chirgach, uning ish muhitini tayyorlash kerak. Ilova DB manzilini bilmasa, ro‘yxatni ololmaydi. Ulanish mavjud bo‘lsa ham, jadval yoki huquqlar yetishmasa, jihoz qo‘shib yoki o‘zgartirib bo‘lmaydi.</p>
 <p>Sozlamalar OS va ilovaga qaysi dasturdan foydalanish, ma’lumotni qayerdan olish va qaysi huquqlar bilan ishlashni bildiradi. Shu sabab ishga tushmayotgan ilova bilan ishlayotgan, ammo DB ga ulanmayotgan ilovada turli joylar tekshiriladi.</p>
-<p>10-bobda brauzer, Nginx, Gunicorn, ilova va DB birga qanday ishlashini ko‘rdik. Bu bobda ularni tayyorlashdan maqsadni va sabablarni tushuntiramiz. Beshinchi mashq va topshiriq mavzusida tayyor ilovani DB bilan ishlaydigan qilib sozlaysiz.</p>
+<p>10-bobda brauzer, Nginx, Gunicorn, ilova va DB birga qanday ishlashini ko‘rdik. Bu bobda ularni tayyorlashdan maqsadni va sabablarni tushuntiramiz. P4 va M4 da tayyor ilovani DB bilan ishlaydigan qilib sozlaysiz.</p>
 <h2 id="section-2">11.1 Kod, bog‘liqliklar, sozlamalar va ma’lumotlar</h2>
 <p>Jihoz miqdorini 4 dan 6 ga o‘zgartirish uchun DB dagi qiymat yangilanadi. Mashq DB sidan topshiriq DB siga o‘tish uchun ilovaning ulanish sozlamasi o‘zgaradi. Ikkala holatda ham ro‘yxatni tuzadigan kod o‘zgarmaydi. Qaysi qismga murojaat qilish maqsadga bog‘liq.</p>
+<p><img src="../../assets/figures/ch11-fig01-placement-uz.svg" alt="Kod, Python muhiti va ulanish sozlamalari Web serverda, jihoz yozuvlari esa DB serverda saqlanadi." /></p>
+<p><strong>11-1-rasm.</strong> Kod, Python muhiti va ulanish sozlamalari Web serverda, jihoz yozuvlari esa DB serverda saqlanadi.</p>
 <p><strong>Kod</strong> ro‘yxat olish va saqlash kabi amallarni yozadi. <strong>Bog‘liq paketlar</strong> — Django va DB ulanish kutubxonasi kabi kod ishlatadigan komponentlar. <strong>Sozlamalar</strong> — ulanish manzili va ishlash vaqtida kerakli qiymatlar. <strong>Ma’lumotlar</strong> — DB da saqlangan jihoz va administrator yozuvlari.</p>
 <p>Ularni ajratish orqali bir xil kod bilan boshqa DB ga ulanish va boshqa jihozlarni saqlash mumkin. Parol alohida saqlanadi, shunda umumiy dasturda maxfiy qiymat bo‘lmaydi.</p>
 <table>
@@ -43,16 +45,22 @@
 </table>
 <h2 id="section-3">11.2 Ilova uchun alohida Python muhiti</h2>
 <p>Tayyor kod Django va DB kutubxonasi funksiyalarini chaqiradi. Shuning uchun kod bilan birga kerakli paketlar ham o‘rnatiladi. Paket yetishmasa, shu funksiya chaqirilganda xato chiqib, amal to‘xtaydi.</p>
+<p><img src="../../assets/figures/ch11-fig02-python-environment-uz.svg" alt="Ichki serverdagi paketlar Web terminalida tayyorlanadi va pip orqali ilovaning venv muhitiga o‘rnatiladi." /></p>
+<p><strong>11-2-rasm.</strong> Ichki serverdagi paketlar Web terminalida tayyorlanadi va pip orqali ilovaning venv muhitiga o‘rnatiladi.</p>
 <p>Paket versiyalarining imkoniyatlari va ishlashi farqlanishi mumkin. Tayyor kodga mos versiyalarni tanlash va ularni OS hamda boshqa ilovalar paketlaridan ajratish qulay. <strong>venv</strong> shu Web serverda alohida katalog sifatida Python muhiti yaratadi. <a href="https://docs.python.org/3/library/venv.html">Python venv</a></p>
 <p><code>/opt/jdu-catalog/venv</code> ichida venv yaratiladi. Ichki paket serveridan belgilangan versiyalar o‘rnatiladi. Django va Gunicorn ham shu muhitda bo‘ladi.</p>
 <p>Dastlabki tayyorgarlik <code>/opt/jdu-catalog/venv/bin/python</code> orqali, xizmat esa shu venv ichidagi Gunicorn orqali ishga tushadi. Fayl yo‘lini aniq belgilash ikkala bosqichda ham bir xil paketlarni ishlatishga imkon beradi.</p>
 <h2 id="section-4">11.3 Ilovani boshqarish va ishga tushirish huquqlarini ajratish</h2>
 <p>Web ilova brauzerdan kirgan qiymatlarni qayta ishlaydi. OS jarayoni sifatida u ishga tushirgan foydalanuvchining huquqlariga ega. Root nomidan ishga tushirish ilovaga butun OS ni o‘zgartirish imkonini berardi.</p>
+<p><img src="../../assets/figures/ch11-fig03-os-users-uz.svg" alt="Kod va venv ni root boshqaradi. catalog ularni o‘qib ishga tushiradi va statik fayllar katalogiga yoza oladi." /></p>
+<p><strong>11-3-rasm.</strong> Kod va venv ni root boshqaradi. catalog ularni o‘qib ishga tushiradi va statik fayllar katalogiga yoza oladi.</p>
 <p>Ro‘yxat chiqarish va miqdorni DB ga yozish uchun bunday huquqlar kerak emas. Ilova kodni o‘qib bajara oladigan maxsus <strong>catalog</strong> OS foydalanuvchisi nomidan ishlaydi.</p>
 <p>Kod va venv ni root boshqaradi. Catalog ularni erkin o‘zgartira olmaydi. Bajarish va tahrirlash huquqlari ajratilganda, ilovadagi nosozlik orqali keyingi ishga tushishda ishlatiladigan kod yoki paketlar o‘zgartirilishidan himoyalanadi.</p>
 <p>OS administratori fayl va sozlamalarni tayyorlaydi, ilova esa kerakli huquqlar bilan ishlaydi. Catalog OS jarayonini ishga tushiradi. Ilova administratori boshqaruv sahifasiga boshqa hisob bilan kiradi.</p>
 <h2 id="section-5">11.4 Ilovaning DB ga ulanish sozlamalari</h2>
 <p>Ilova ma’lumotlarni DB server orqali o‘qiydi va yozadi. Web serverdagi sozlamada manzil, foydalaniladigan baza va ulanishdan keyingi huquqlar ko‘rsatiladi.</p>
+<p><img src="../../assets/figures/ch11-fig04-database-connection-uz.svg" alt="systemd Web serverdagi app.env faylini o‘qib, sozlamalarni ilovaga beradi. Ilova shu sozlamalar bilan DB serverga ulanadi." /></p>
+<p><strong>11-4-rasm.</strong> systemd Web serverdagi app.env faylini o‘qib, sozlamalarni ilovaga beradi. Ilova shu sozlamalar bilan DB serverga ulanadi.</p>
 <p>8-bobda ko‘rganimizdek, bitta PostgreSQL bir nechta bazani boshqarishi mumkin. Server nomi mashq yoki topshiriq bazasini tanlamaydi. Bir bazada ham bajariladigan amallar DB roliga bog‘liq.</p>
 <table>
 <thead>
@@ -91,22 +99,26 @@
 <p>Sozlama tekshiruvi natijasi, fayl egasi va huquqlariga qarang. Maxfiy qiymatlarni to‘liq ekranga chiqarmang. DB, RDP va ilova administratori parollari turli kirishlar uchun ishlatiladi.</p>
 <h2 id="section-6">11.5 Jadvallar, boshlang‘ich ma’lumot va ilova administratori</h2>
 <p>Faqat ulanishning o‘zi yetarli emas. Ilovaga nom va miqdor kabi ustunlar hamda ularga mos jadvallar kerak. DB ichida ilova kutadigan tuzilma yaratiladi.</p>
+<p><img src="../../assets/figures/ch11-fig05-database-initialization-uz.svg" alt="Buyruqlar Web terminalida bajariladi. Jadvallar, namuna yozuvlari va administrator hisobi DB serverda yaratiladi." /></p>
+<p><strong>11-5-rasm.</strong> Buyruqlar Web terminalida bajariladi. Jadvallar, namuna yozuvlari va administrator hisobi DB serverda yaratiladi.</p>
 <p><strong>Migratsiya</strong> tayyor ta’rif bo‘yicha jadval kabi tuzilmalarni DB ga qo‘llaydi. Bu yerda kodga mos ta’riflar berilgan. Tayyorlash amali Web serverda boshlanib, sozlash roli bilan DB serverga ulanadi. <a href="https://docs.djangoproject.com/en/5.2/topics/migrations/">Django migratsiyalari</a></p>
 <p>Jadvallar tayyorlangach, ular to‘ldiriladi.</p>
 <ul>
 <li><strong>Seed orqali boshlang‘ich ma’lumot.</strong> Ro‘yxatda darhol ma’lumot chiqishi uchun tayyor, to‘qima jihozlar kiritiladi.</li>
 <li><strong>Ilova administratori.</strong> Jihoz qo‘shadigan va o‘zgartiradigan mas’ul xodim ro‘yxatga olinadi. Hisob ma’lumotlari DB da saqlanadi, kirish va huquqlarni tekshirishda ishlatiladi.</li>
 </ul>
-<p><img src="../../assets/figures/ch11-fig01-phases-uz.svg" alt="Sozlash roli bilan tayyorlashdan odatiy rol bilan ishlashga o‘tish." /></p>
-<p><strong>11-1-rasm. Bir martalik tayyorlash va odatiy ishga tushirish.</strong> Avval jadvallar, boshlang‘ich yozuvlar va administrator tayyorlanadi, so‘ng ilova ishga tushadi.</p>
 <p>Keyingi ishga tushishlarda saqlangan jihoz va administratorlar ishlatiladi. Har safar DB boshlang‘ich holatga qaytarilmaydi, bir xil yozuvlar qayta yaratilmaydi. Yordamchi amal mavjud holatni topsa, saqlangan ma’lumotlar hisobga olinadi.</p>
 <h2 id="section-7">11.6 Tayyorlash va odatiy ishlash uchun DB rollari</h2>
 <p>Dastlab jadval yaratish huquqi kerak. Kundalik ishlashda ro‘yxat uchun qatorlar o‘qiladi, boshqaruv sahifasi esa qatorlarni qo‘shadi va o‘zgartiradi. Kerakli amallar turlicha.</p>
+<p><img src="../../assets/figures/ch11-fig06-database-roles-uz.svg" alt="Tayyorlashda shu DB ga setup roli, odatiy ishda esa app roli bilan ulaniladi." /></p>
+<p><strong>11-6-rasm.</strong> Tayyorlashda shu DB ga setup roli, odatiy ishda esa app roli bilan ulaniladi.</p>
 <p>Miqdorni o‘zgartiradigan ilova jadvalni ham o‘chira olsa, nosozlik yoki noto‘g‘ri foydalanish ta’siri kattalashadi. Tuzilmani yaratadigan sozlash roli va odatiy o‘qish-yozish roli ajratiladi.</p>
 <p>Jadvallar tayyorlangach, odatiy rolga jihozlar uchun SELECT, INSERT va UPDATE, yordamchi jadvallar uchun kerakli amallar hamda zarur sequence’lar uchun USAGE beriladi. Muvaffaqiyatli autentifikatsiya ulanish imkonini beradi. Har bir amal uchun tegishli ruxsat ham kerak.</p>
 <p>Xizmat ishga tushganda DB_USER orqali odatiy rolni oladi. Huquq yetishmasa, rolni owner yoki superuser qilish o‘rniga qaysi obyektda qaysi amal kerakligini aniqlang. Sozlash ulanishini tugatish 12-bobda ko‘rsatiladi.</p>
 <h2 id="section-8">11.7 Systemd ishga tushirish va Nginx sozlamasini moslash</h2>
 <p>Foydalanuvchi sahifani ochganda ishlov berish uchun Gunicorn ishga tushib, so‘rov kutishi kerak. Bunda OS foydalanuvchisi, kod, Python muhiti va DB sozlamalari tanlanadi. Systemd ularni yozib, jarayonni xizmat sifatida boshqaradi.</p>
+<p><img src="../../assets/figures/ch11-fig07-systemd-service-uz.svg" alt="Web serverdagi systemd unit faylini o‘qiydi va Gunicorn ni ko‘rsatilgan sozlamalar bilan ishga tushiradi." /></p>
+<p><strong>11-7-rasm.</strong> Web serverdagi systemd unit faylini o‘qiydi va Gunicorn ni ko‘rsatilgan sozlamalar bilan ishga tushiradi.</p>
 <p><strong>Unit fayli</strong> systemd ga xizmatni qanday ishga tushirishni aytadi. <code>jdu-catalog.service</code> ishga tushirish va qayta ishga tushirish shartlarini saqlaydi. Avtomatik start yoqilsa, Ubuntu yuklangach ilova ham ishga tushadi.</p>
 <p><strong>Berilgan unit faylidan misol.</strong></p>
 <pre><code class="language-ini">User=catalog
@@ -114,13 +126,15 @@ WorkingDirectory=/opt/jdu-catalog/app
 EnvironmentFile=/etc/jdu-catalog/app.env
 </code></pre>
 <p><code>User</code> OS foydalanuvchisini, <code>WorkingDirectory</code> ish katalogini, <code>EnvironmentFile</code> kerakli qiymatlar faylini belgilaydi. Ular oldin tayyorlangan foydalanuvchi, kod manzili va DB sozlamalariga mos. <code>ExecStart</code> venv ichidagi Gunicorn bilan ilovani ishga tushirib, <code>127.0.0.1:8000</code> da tinglashni belgilaydi.</p>
-<p><img src="../../assets/figures/ch11-fig02-service-uz.svg" alt="Systemd unit, ishga tushadigan jarayon va Nginx uzatish manzili." /></p>
-<p><strong>11-2-rasm. Tayyor komponentlar va xizmatni ishga tushirish shartlari.</strong> Ishga tushiruvchi foydalanuvchi, kod yo‘li, sozlamalar va dastur moslanadi.</p>
 <p>Brauzer HTTP so‘rovi Nginx ga keladi. Ommaviy 80 va boshqaruv 8080-portlaridagi kirishlarda uzatish manzili Gunicorn ning shu Web serverdagi haqiqiy tinglash manziliga mos bo‘lishi kerak.</p>
+<p><img src="../../assets/figures/ch11-fig08-nginx-routes-uz.svg" alt="Nginx ommaviy so‘rovlarni 80-portda, bastiondan kelgan boshqaruv so‘rovlarini 8080-portda qabul qiladi. Ilovaga oid so‘rovlar Gunicorn ga uzatiladi, CSS fayldan beriladi." /></p>
+<p><strong>11-8-rasm.</strong> Nginx ommaviy so‘rovlarni 80-portda, bastiondan kelgan boshqaruv so‘rovlarini 8080-portda qabul qiladi. Ilovaga oid so‘rovlar Gunicorn ga uzatiladi, CSS fayldan beriladi.</p>
 <p>Brauzer sahifani ko‘rsatish uchun HTML va CSS olishi kerak. <code>collectstatic</code> CSS kabi resurslarni Nginx uzatadigan katalogga yig‘adi. Bizda bu <code>/var/lib/jdu-catalog/static</code>. Unga maxfiy sozlamalar joylanmaydi. Avvalgi statik URL lar ham ishlashda davom etadi.</p>
 <p>Yangi unit faylini systemd ga tanitish uchun <code>systemctl daemon-reload</code> bajaring. Nginx uzatish sozlamasi o‘zgarsa, Nginx uchun <code>reload</code> ishlating. Ilova startda oladigan DB qiymatlari o‘zgarsa, xizmatni qayta ishga tushirib, yangi jarayonga yangi qiymatlarni bering. Qo‘llash usuli o‘zgargan komponentga bog‘liq.</p>
 <h2 id="section-9">11.8 Practice va mission orasida sozlamani almashtirish</h2>
 <p>Mashq va topshiriq bir xil ilovadan foydalanadi. Jihoz va administratorlar alohida saqlanadi. Mashqdagi qo‘shimcha yoki o‘zgarish topshiriq ma’lumotlariga ta’sir qilmasligi uchun turli DB va rollar ishlatiladi.</p>
+<p><img src="../../assets/figures/ch11-fig09-profiles-uz.svg" alt="practice yoki mission tanlanganda, uning sozlamalari app.env ga yoziladi. Keyingi ishga tushirishda mos DB va rol ishlatiladi." /></p>
+<p><strong>11-9-rasm.</strong> practice yoki mission tanlanganda, uning sozlamalari app.env ga yoziladi. Keyingi ishga tushirishda mos DB va rol ishlatiladi.</p>
 <p><strong>Profil</strong> practice yoki mission sozlamalarining nomlangan to‘plami. Profil o‘zgarsa, ilova oladigan DB nomi va roli ham o‘zgaradi. Bir xil kod boshqa jihoz va administrator yozuvlarini ishlatadi.</p>
 <table>
 <thead>
@@ -150,7 +164,7 @@ EnvironmentFile=/etc/jdu-catalog/app.env
 </table>
 <p>Faylni almashtirish oldin ishga tushgan jarayon qiymatlarini o‘zgartirmaydi. Xizmatni to‘xtating, profilni aniq tanlang va yangi sozlama bilan ishga tushiring. To‘g‘ri DB nomi va rol kerakli ma’lumotga kerakli huquq bilan ulanishni ta’minlaydi.</p>
 <p>Amallar tartibi <strong>P4 → P5 → M4 → M5</strong>. P4 da mashq ilovasi ishga tushadi. P5 da mashq uchun sozlash ulanishi tugatiladi. Keyin M4 da topshiriq profiliga o‘tiladi. Vaqtinchalik sozlamalarni aralashtirmang.</p>
-<p>Beshinchi mashq va topshiriq mavzusida kod, paket, sozlama, DB tayyorgarligi va xizmat birlashtiriladi. 12-bobda kerakli ishni saqlagan holda ochiqlik va huquqlar cheklanadi.</p>
+<p>P4 va M4 da kod, paket, sozlama, DB tayyorgarligi va xizmat birlashtiriladi. 12-bobda kerakli ishni saqlagan holda ochiqlik va huquqlar cheklanadi.</p>
 <h2 id="section-10">Bob yakunidagi savollar</h2>
 <h3 id="savol-1">Savol 1</h3>
 <p>Nega Python paketlari alohida venv ichiga o‘rnatiladi?</p>
