@@ -25,7 +25,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>P3.1 Установить PostgreSQL с сервера пакетов</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы, которые понадобятся в следующих занятиях по развёртыванию приложения.</p>
+<p>Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы для настройки прав БД и следующих занятий по развёртыванию приложения.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Обновить список пакетов с внутреннего сервера.
 sudo apt-get update
@@ -140,9 +140,8 @@ sudo -u postgres psql -X -d postgres -c \
 <h3>P3.5 Создать учебную БД и две роли</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>Откройте <code>psql</code> в терминале ОС на DB-сервере. При появлении приглашения <code>postgres=#</code> введите SQL ниже внутри <code>psql</code>. Клиент <code>psql</code> отправляет команды, а PostgreSQL создаёт роли и БД.</p>
-<p>Сначала создайте <code>catalog_practice_setup</code>, роль для подготовки таблиц, и <code>catalog_practice_app</code>, роль для подключения приложения. Атрибут <code>LOGIN</code> разрешает вход в БД. Права администратора ролям не выдаются. После создания БД переключитесь на неё командой <code>\connect</code> и настройте права БД и схемы <code>public</code>. Пароли задаются на следующем шаге.</p>
-<p><img src="../../../assets/ru/p3-step-5.png" alt="SQL вводится в psql на DB-сервере. PostgreSQL создаёт две роли и учебную БД. После подключения к новой БД настраиваются права базы и схемы public." width="1040" height="680" loading="lazy"></p>
+<p>Откройте <code>psql</code>. Когда появится приглашение <code>postgres=#</code>, введите SQL для создания двух ролей и учебной БД. Роль <code>setup</code> подготавливает таблицы, а роль <code>app</code> используется приложением для подключения. В <code>OWNER</code> указывается владелец БД.</p>
+<p><img src="../../../assets/ru/p3-step-5.png" alt="Введите SQL в psql на DB-сервере, чтобы создать две роли и учебную БД. Права созданной БД и схемы public настраиваются готовым SQL." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.
 sudo -u postgres psql -X -d postgres
@@ -154,33 +153,18 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. Создать учебную БД с ролью настройки в качестве владельца.
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. Переключить соединение на только что созданную учебную БД.
-\connect jdu_catalog_practice
--- 6. Отозвать права на БД, доступные всем ролям.
-REVOKE ALL ON DATABASE jdu_catalog_practice FROM PUBLIC;
--- 7. Разрешить двум созданным ролям подключаться к БД.
-GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_setup, catalog_practice_app;
--- 8. Назначить роль настройки владельцем схемы public.
-ALTER SCHEMA public OWNER TO catalog_practice_setup;
--- 9. Отозвать права на схему, доступные всем ролям.
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
--- 10. Разрешить роли приложения использовать схему public.
-GRANT USAGE ON SCHEMA public TO catalog_practice_app;
--- 11. Указать public для поиска таблиц ролью catalog_practice_setup в этой БД.
-ALTER ROLE catalog_practice_setup IN DATABASE jdu_catalog_practice SET search_path = public;
--- 12. Указать public для поиска таблиц ролью catalog_practice_app в этой БД.
-ALTER ROLE catalog_practice_app IN DATABASE jdu_catalog_practice SET search_path = public;
--- 13. Проверить владельца учебной БД и права доступа к ней.
-\l jdu_catalog_practice
--- 14. Проверить владельца схемы public и права доступа к ней.
-\dn+ public
--- 15. Выйти из psql в терминал ОС того же DB-сервера.
+-- 5. Выйти из psql в терминал ОС того же DB-сервера.
 \q
 </code></pre>
+<p>После <code>\q</code> выполните команды ниже в терминале ОС, чтобы настроить права БД и схемы <code>public</code>. <code>python3</code> подставляет учебные имена в SQL, а <code>psql</code> выполняет его в учебной БД.</p>
+<pre><code class="language-bash"># 6. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
+cd /var/lib/jdu-web/lesson-resources-r1/app
+# 7. Сформировать SQL для настройки прав созданной БД и схемы public и применить через postgres к нужной БД.
+python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
+  psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+</code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p><code>CREATE ROLE</code> появится дважды, <code>CREATE DATABASE</code> - один раз. После <code>\connect</code> приглашение меняется на <code>jdu_catalog_practice=#</code>. Через <code>\l</code> и <code>\dn+</code> убедитесь, что владелец учебной БД и схемы <code>public</code> - <code>catalog_practice_setup</code>.</p>
-<p><strong>Если не получилось:</strong></p>
-<p>Если появилось <code>already exists</code>, проверьте существующие роли и БД через <code>\du</code> и <code>\l</code>, затем выполните оставшиеся действия.</p>
+<p><code>CREATE ROLE</code> появится дважды, <code>CREATE DATABASE</code> - один раз. При настройке прав появятся, среди прочего, <code>GRANT</code> и <code>ALTER SCHEMA</code>. Две последние строки <code>ALTER ROLE</code> означают завершение.</p>
 <h3>P3.6 Задать пароль каждой роли БД</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>

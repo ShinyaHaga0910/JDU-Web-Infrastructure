@@ -263,7 +263,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>始める前に、採点ページで <a href="m2.html">M2</a> が満点になっていることを確認する。</p>
 <p>P3で使ったPostgreSQLに、下の課題用データベースと2つのロールを作る。アプリのテーブルはM4で用意する。</p>
 <ol>
-<li><strong>DBサーバー（P3.2〜P3.6）</strong>　P3.5と同じように <code>psql</code> を開き、下の表の名前を使って <code>CREATE ROLE</code> と <code>CREATE DATABASE</code> を実行する。接続先を課題用DBへ切り替え、DBと <code>public</code> スキーマの所有者・権限を練習と同じ考え方で設定する。Webサーバー（<code>10.20.1.20/32</code>）から指定のDB・ロールでSCRAM認証により接続できるようにする。</li>
+<li><strong>DBサーバー（P3.2〜P3.6）</strong>　P3.5と同じように <code>psql</code> を開き、下の表の名前を使って <code>CREATE ROLE</code> と <code>CREATE DATABASE</code> を実行する。<code>\q</code> でOS端末に戻り、P3.5の最後のコマンドを <code>--profile mission</code>、<code>-d jdu_catalog</code> に変更して権限を設定する。Webサーバー（<code>10.20.1.20/32</code>）から指定のDB・ロールでSCRAM認証により接続できるようにする。</li>
 <li><strong>Webサーバー（P3.7〜P3.8）</strong>　<code>db.lab.test</code> に通常運用用ロールで接続し、SELECTが成功することを確かめる。P3.8と同じ方法で、既存パスワードを課題用（<code>mission</code>）として保存する。</li>
 </ol>
 <h3>今回の見取り図</h3>

@@ -74,24 +74,6 @@ def explanation(command, lang):
         return a(f'ログインできるDBロール {args[2]} を作る。', f'Создать роль БД {args[2]} с правом входа.', f'Kirish huquqiga ega {args[2]} DB rolini yaratish.')
     if args[:2] == ['CREATE', 'DATABASE']:
         return a('構築用ロールを所有者にして練習用DBを作る。', 'Создать учебную БД с ролью настройки в качестве владельца.', 'Sozlash rolini ega qilib mashq DB sini yaratish.')
-    if command.startswith('\\connect '):
-        return a('今作った練習用DBへ接続を切り替える。', 'Переключить соединение на только что созданную учебную БД.', 'Ulanishni hozir yaratilgan mashq DB siga almashtirish.')
-    if command.startswith('REVOKE ALL ON DATABASE '):
-        return a('すべてのロールに共通で与えられていたDB権限を取り消す。', 'Отозвать права на БД, доступные всем ролям.', 'Barcha rollarga berilgan umumiy DB huquqlarini bekor qilish.')
-    if command.startswith('GRANT CONNECT ON DATABASE '):
-        return a('作成した2つのロールにDBへの接続を許可する。', 'Разрешить двум созданным ролям подключаться к БД.', 'Yaratilgan ikkita rolga DB ga ulanishga ruxsat berish.')
-    if command.startswith('ALTER SCHEMA public OWNER TO '):
-        return a('publicスキーマの所有者を構築用ロールにする。', 'Назначить роль настройки владельцем схемы public.', 'Sozlash rolini public sxemasining egasi qilish.')
-    if command.startswith('REVOKE ALL ON SCHEMA '):
-        return a('すべてのロールに共通で与えられていたスキーマ権限を取り消す。', 'Отозвать права на схему, доступные всем ролям.', 'Barcha rollarga berilgan umumiy sxema huquqlarini bekor qilish.')
-    if command.startswith('GRANT USAGE ON SCHEMA '):
-        return a('アプリ用ロールにpublicスキーマの利用を許可する。', 'Разрешить роли приложения использовать схему public.', 'Ilova roliga public sxemasidan foydalanishga ruxsat berish.')
-    if args[:2] == ['ALTER', 'ROLE'] and 'search_path' in args:
-        return a(f'{args[2]} がこのDBでテーブル名を探す先をpublicにする。', f'Указать public для поиска таблиц ролью {args[2]} в этой БД.', f'{args[2]} roli bu DB da jadvallarni public sxemasidan qidirishini belgilash.')
-    if command.startswith('\\l '):
-        return a('練習用DBの所有者とアクセス権限を確認する。', 'Проверить владельца учебной БД и права доступа к ней.', 'Mashq DB egasi va kirish huquqlarini tekshirish.')
-    if command == '\\dn+ public':
-        return a('publicスキーマの所有者とアクセス権限を確認する。', 'Проверить владельца схемы public и права доступа к ней.', 'public sxemasi egasi va kirish huquqlarini tekshirish.')
     if command.startswith('\\password '):
         role=args[-1]
         return a(f'psql内で {role} のパスワードを非表示入力する。',f'В psql скрыто задать пароль роли {role}.',f'Psql ichida {role} parolini yashirin kiritish.')
@@ -174,7 +156,7 @@ def explanation(command, lang):
             stage=args[args.index('--profile')+2]
             actions={
               '01_create_roles.sql':T('練習用DB roleを作るSQL','SQL создания учебных ролей','Mashq DB role yaratish SQL i'),
-              '02_prepare_schema.sql':T('練習用DBとschemaを作るSQL','SQL создания учебной БД и схемы','Mashq DB va schema yaratish SQL i'),
+              '02_prepare_schema.sql':T('作成済みのDBとpublicスキーマの権限を設定するSQL','SQL для настройки прав созданной БД и схемы public','Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL'),
               '03_runtime_grants.sql':T('runtimeへ必要なSQL権限を与えるSQL','SQL необходимых прав runtime','Runtime uchun kerakli SQL huquqlari SQL i'),
               '04_disable_setup.sql':T('構築用roleのログインを無効にするSQL','SQL отключения входа setup','Setup role login ini o‘chirish SQL i')}
             action=actions[stage][lang]
@@ -224,6 +206,9 @@ def annotated_blocks(module, index, source, lang):
                    f'Убедиться, что {service} слушает {address}.',
                    f'{service} {address} da tinglayotganini tekshirish.')[lang]
         parts += [f'{prefix} {number}. {note}',command]
+        if (module,index)==('P4',5) and command=='\\q':
+            out.append(('sql','\n'.join(parts)))
+            parts=[];psql=False
         if ((module,index)==('P1',2) and command=='nano practice.txt'
                 or (module,index) in {('P1',3),('P5',8)} and command.startswith('sudo nano ')):
             out.append(('bash','\n'.join(parts)))

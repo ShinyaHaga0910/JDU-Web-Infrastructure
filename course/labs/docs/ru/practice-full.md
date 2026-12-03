@@ -869,7 +869,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 
 SSM-терминал DB-сервера: ssm-user
 
-Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы, которые понадобятся в следующих занятиях по развёртыванию приложения.
+Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы для настройки прав БД и следующих занятий по развёртыванию приложения.
 
 Команды: нумерация внутри этого шага
 
@@ -1045,11 +1045,9 @@ sudo -u postgres psql -X -d postgres -c \
 
 SSM-терминал DB-сервера: ssm-user
 
-Откройте `psql` в терминале ОС на DB-сервере. При появлении приглашения `postgres=#` введите SQL ниже внутри `psql`. Клиент `psql` отправляет команды, а PostgreSQL создаёт роли и БД.
+Откройте `psql`. Когда появится приглашение `postgres=#`, введите SQL для создания двух ролей и учебной БД. Роль `setup` подготавливает таблицы, а роль `app` используется приложением для подключения. В `OWNER` указывается владелец БД.
 
-Сначала создайте `catalog_practice_setup`, роль для подготовки таблиц, и `catalog_practice_app`, роль для подключения приложения. Атрибут `LOGIN` разрешает вход в БД. Права администратора ролям не выдаются. После создания БД переключитесь на неё командой `\connect` и настройте права БД и схемы `public`. Пароли задаются на следующем шаге.
-
-![SQL вводится в psql на DB-сервере. PostgreSQL создаёт две роли и учебную БД. После подключения к новой БД настраиваются права базы и схемы public.](../../assets/ru/p3-step-5.png)
+![Введите SQL в psql на DB-сервере, чтобы создать две роли и учебную БД. Права созданной БД и схемы public настраиваются готовым SQL.](../../assets/ru/p3-step-5.png)
 
 Команды: нумерация внутри этого шага
 
@@ -1067,37 +1065,23 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. Создать учебную БД с ролью настройки в качестве владельца.
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. Переключить соединение на только что созданную учебную БД.
-\connect jdu_catalog_practice
--- 6. Отозвать права на БД, доступные всем ролям.
-REVOKE ALL ON DATABASE jdu_catalog_practice FROM PUBLIC;
--- 7. Разрешить двум созданным ролям подключаться к БД.
-GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_setup, catalog_practice_app;
--- 8. Назначить роль настройки владельцем схемы public.
-ALTER SCHEMA public OWNER TO catalog_practice_setup;
--- 9. Отозвать права на схему, доступные всем ролям.
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
--- 10. Разрешить роли приложения использовать схему public.
-GRANT USAGE ON SCHEMA public TO catalog_practice_app;
--- 11. Указать public для поиска таблиц ролью catalog_practice_setup в этой БД.
-ALTER ROLE catalog_practice_setup IN DATABASE jdu_catalog_practice SET search_path = public;
--- 12. Указать public для поиска таблиц ролью catalog_practice_app в этой БД.
-ALTER ROLE catalog_practice_app IN DATABASE jdu_catalog_practice SET search_path = public;
--- 13. Проверить владельца учебной БД и права доступа к ней.
-\l jdu_catalog_practice
--- 14. Проверить владельца схемы public и права доступа к ней.
-\dn+ public
--- 15. Выйти из psql в терминал ОС того же DB-сервера.
+-- 5. Выйти из psql в терминал ОС того же DB-сервера.
 \q
+```
+
+После `\q` выполните команды ниже в терминале ОС, чтобы настроить права БД и схемы `public`. `python3` подставляет учебные имена в SQL, а `psql` выполняет его в учебной БД.
+
+```bash
+# 6. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
+cd /var/lib/jdu-web/lesson-resources-r1/app
+# 7. Сформировать SQL для настройки прав созданной БД и схемы public и применить через postgres к нужной БД.
+python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
+  psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 ```
 
 **Ожидаемый результат и его смысл:**
 
-`CREATE ROLE` появится дважды, `CREATE DATABASE` - один раз. После `\connect` приглашение меняется на `jdu_catalog_practice=#`. Через `\l` и `\dn+` убедитесь, что владелец учебной БД и схемы `public` - `catalog_practice_setup`.
-
-**Если не получилось:**
-
-Если появилось `already exists`, проверьте существующие роли и БД через `\du` и `\l`, затем выполните оставшиеся действия.
+`CREATE ROLE` появится дважды, `CREATE DATABASE` - один раз. При настройке прав появятся, среди прочего, `GRANT` и `ALTER SCHEMA`. Две последние строки `ALTER ROLE` означают завершение.
 
 #### P3.6 Задать пароль каждой роли БД
 

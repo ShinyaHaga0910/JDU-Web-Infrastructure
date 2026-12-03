@@ -869,7 +869,7 @@ DB serverda PostgreSQL ni sozlab, Web serverdan mashq DB siga parol bilan ulanin
 
 DB serverning SSM terminali: ssm-user
 
-DB serverda PostgreSQL 16 ni o‘rnating. So‘ng keyingi ilova mashqlarida kerak bo‘ladigan fayllarni arxivdan chiqaring.
+DB serverda PostgreSQL 16 ni o‘rnating. So‘ng DB huquqlarini sozlash va keyingi ilova mashqlari uchun kerakli fayllarni arxivdan chiqaring.
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1045,11 +1045,9 @@ Xizmat `active`, manzil va port `10.20.2.20:5432`, parol saqlash usuli `scram-sh
 
 DB serverning SSM terminali: ssm-user
 
-DB serverning OS terminalida `psql` ni oching. `postgres=#` chiqqach quyidagi SQL buyruqlarini `psql` ichida kiriting. `psql` buyruqlarni yuboradi, PostgreSQL esa rollar va DB ni yaratadi.
+`psql` ni oching. `postgres=#` chiqqach ikkita rol va mashq DB sini yaratish uchun SQL kiriting. `setup` roli jadvallarni tayyorlaydi, `app` roli bilan ilova DB ga ulanadi. `OWNER` orqali DB egasi belgilanadi.
 
-Avval jadvallarni tayyorlaydigan `catalog_practice_setup` rolini va ilova ulanadigan `catalog_practice_app` rolini yarating. `LOGIN` DB ga kirishga ruxsat beradi. Rollarga administrator huquqlari berilmaydi. DB yaratilgach, `\connect` orqali unga o‘ting va DB hamda `public` sxemasi huquqlarini sozlang. Parollar keyingi qadamda belgilanadi.
-
-![SQL buyruqlari DB serverdagi psql ga kiritiladi. PostgreSQL ikkita rol va mashq DB sini yaratadi. Yangi DB ga o‘tgach, DB va public sxemasi huquqlari sozlanadi.](../../assets/uz/p3-step-5.png)
+![Ikkita rol va mashq DB sini yaratish uchun SQL ni DB serverdagi psql ga kiriting. Yaratilgan DB va public sxemasi huquqlari tayyor SQL bilan sozlanadi.](../../assets/uz/p3-step-5.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1067,37 +1065,23 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. Sozlash rolini ega qilib mashq DB sini yaratish.
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. Ulanishni hozir yaratilgan mashq DB siga almashtirish.
-\connect jdu_catalog_practice
--- 6. Barcha rollarga berilgan umumiy DB huquqlarini bekor qilish.
-REVOKE ALL ON DATABASE jdu_catalog_practice FROM PUBLIC;
--- 7. Yaratilgan ikkita rolga DB ga ulanishga ruxsat berish.
-GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_setup, catalog_practice_app;
--- 8. Sozlash rolini public sxemasining egasi qilish.
-ALTER SCHEMA public OWNER TO catalog_practice_setup;
--- 9. Barcha rollarga berilgan umumiy sxema huquqlarini bekor qilish.
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
--- 10. Ilova roliga public sxemasidan foydalanishga ruxsat berish.
-GRANT USAGE ON SCHEMA public TO catalog_practice_app;
--- 11. catalog_practice_setup roli bu DB da jadvallarni public sxemasidan qidirishini belgilash.
-ALTER ROLE catalog_practice_setup IN DATABASE jdu_catalog_practice SET search_path = public;
--- 12. catalog_practice_app roli bu DB da jadvallarni public sxemasidan qidirishini belgilash.
-ALTER ROLE catalog_practice_app IN DATABASE jdu_catalog_practice SET search_path = public;
--- 13. Mashq DB egasi va kirish huquqlarini tekshirish.
-\l jdu_catalog_practice
--- 14. public sxemasi egasi va kirish huquqlarini tekshirish.
-\dn+ public
--- 15. Psql dan chiqib ayni DB server OS terminaliga qaytish.
+-- 5. Psql dan chiqib ayni DB server OS terminaliga qaytish.
 \q
+```
+
+`\q` bilan OS terminaliga qaytgach, quyidagi buyruqlar bilan DB va `public` sxemasi huquqlarini sozlang. `python3` SQL ga mashq nomlarini qo‘yadi, `psql` esa uni mashq DB sida bajaradi.
+
+```bash
+# 6. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
+cd /var/lib/jdu-web/lesson-resources-r1/app
+# 7. Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL ni yaratib postgres orqali kerakli DB ga qo‘llash.
+python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
+  psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 ```
 
 **Kutilgan natija va ma’nosi:**
 
-`CREATE ROLE` ikki marta, `CREATE DATABASE` bir marta chiqadi. `\connect` dan so‘ng prompt `jdu_catalog_practice=#` ga o‘zgaradi. `\l` va `\dn+` orqali mashq DB va `public` sxemasi egasi `catalog_practice_setup` ekanini tekshiring.
-
-**Ishlamasa:**
-
-`already exists` chiqsa, `\du` va `\l` bilan mavjud rollar va DB ni tekshirib, qolgan amallarni bajaring.
+`CREATE ROLE` ikki marta, `CREATE DATABASE` bir marta chiqadi. Huquqlar sozlanganda `GRANT` va `ALTER SCHEMA` kabi natijalar chiqadi. Oxirgi ikki qator `ALTER ROLE` bo‘lsa, sozlash yakunlangan.
 
 #### P3.6 Har bir DB roliga parol belgilash
 

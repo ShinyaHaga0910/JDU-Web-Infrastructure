@@ -662,7 +662,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <h4>P3.1 Paketlar serveridan PostgreSQL o‘rnatish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p>DB serverda PostgreSQL 16 ni o‘rnating. So‘ng keyingi ilova mashqlarida kerak bo‘ladigan fayllarni arxivdan chiqaring.</p>
+<p>DB serverda PostgreSQL 16 ni o‘rnating. So‘ng DB huquqlarini sozlash va keyingi ilova mashqlari uchun kerakli fayllarni arxivdan chiqaring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ichki serverdagi paketlar ro‘yxatini yangilash.
 sudo apt-get update
@@ -777,9 +777,8 @@ sudo -u postgres psql -X -d postgres -c \
 <h4>P3.5 Mashq DB va ikkita rolini yaratish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p>DB serverning OS terminalida <code>psql</code> ni oching. <code>postgres=#</code> chiqqach quyidagi SQL buyruqlarini <code>psql</code> ichida kiriting. <code>psql</code> buyruqlarni yuboradi, PostgreSQL esa rollar va DB ni yaratadi.</p>
-<p>Avval jadvallarni tayyorlaydigan <code>catalog_practice_setup</code> rolini va ilova ulanadigan <code>catalog_practice_app</code> rolini yarating. <code>LOGIN</code> DB ga kirishga ruxsat beradi. Rollarga administrator huquqlari berilmaydi. DB yaratilgach, <code>\connect</code> orqali unga o‘ting va DB hamda <code>public</code> sxemasi huquqlarini sozlang. Parollar keyingi qadamda belgilanadi.</p>
-<p><img src="../../../assets/uz/p3-step-5.png" alt="SQL buyruqlari DB serverdagi psql ga kiritiladi. PostgreSQL ikkita rol va mashq DB sini yaratadi. Yangi DB ga o‘tgach, DB va public sxemasi huquqlari sozlanadi." width="1040" height="680" loading="lazy"></p>
+<p><code>psql</code> ni oching. <code>postgres=#</code> chiqqach ikkita rol va mashq DB sini yaratish uchun SQL kiriting. <code>setup</code> roli jadvallarni tayyorlaydi, <code>app</code> roli bilan ilova DB ga ulanadi. <code>OWNER</code> orqali DB egasi belgilanadi.</p>
+<p><img src="../../../assets/uz/p3-step-5.png" alt="Ikkita rol va mashq DB sini yaratish uchun SQL ni DB serverdagi psql ga kiriting. Yaratilgan DB va public sxemasi huquqlari tayyor SQL bilan sozlanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
 sudo -u postgres psql -X -d postgres
@@ -791,33 +790,18 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. Sozlash rolini ega qilib mashq DB sini yaratish.
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. Ulanishni hozir yaratilgan mashq DB siga almashtirish.
-\connect jdu_catalog_practice
--- 6. Barcha rollarga berilgan umumiy DB huquqlarini bekor qilish.
-REVOKE ALL ON DATABASE jdu_catalog_practice FROM PUBLIC;
--- 7. Yaratilgan ikkita rolga DB ga ulanishga ruxsat berish.
-GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_setup, catalog_practice_app;
--- 8. Sozlash rolini public sxemasining egasi qilish.
-ALTER SCHEMA public OWNER TO catalog_practice_setup;
--- 9. Barcha rollarga berilgan umumiy sxema huquqlarini bekor qilish.
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
--- 10. Ilova roliga public sxemasidan foydalanishga ruxsat berish.
-GRANT USAGE ON SCHEMA public TO catalog_practice_app;
--- 11. catalog_practice_setup roli bu DB da jadvallarni public sxemasidan qidirishini belgilash.
-ALTER ROLE catalog_practice_setup IN DATABASE jdu_catalog_practice SET search_path = public;
--- 12. catalog_practice_app roli bu DB da jadvallarni public sxemasidan qidirishini belgilash.
-ALTER ROLE catalog_practice_app IN DATABASE jdu_catalog_practice SET search_path = public;
--- 13. Mashq DB egasi va kirish huquqlarini tekshirish.
-\l jdu_catalog_practice
--- 14. public sxemasi egasi va kirish huquqlarini tekshirish.
-\dn+ public
--- 15. Psql dan chiqib ayni DB server OS terminaliga qaytish.
+-- 5. Psql dan chiqib ayni DB server OS terminaliga qaytish.
 \q
 </code></pre>
+<p><code>\q</code> bilan OS terminaliga qaytgach, quyidagi buyruqlar bilan DB va <code>public</code> sxemasi huquqlarini sozlang. <code>python3</code> SQL ga mashq nomlarini qo‘yadi, <code>psql</code> esa uni mashq DB sida bajaradi.</p>
+<pre><code class="language-bash"># 6. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
+cd /var/lib/jdu-web/lesson-resources-r1/app
+# 7. Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL ni yaratib postgres orqali kerakli DB ga qo‘llash.
+python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
+  psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+</code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>CREATE ROLE</code> ikki marta, <code>CREATE DATABASE</code> bir marta chiqadi. <code>\connect</code> dan so‘ng prompt <code>jdu_catalog_practice=#</code> ga o‘zgaradi. <code>\l</code> va <code>\dn+</code> orqali mashq DB va <code>public</code> sxemasi egasi <code>catalog_practice_setup</code> ekanini tekshiring.</p>
-<p><strong>Ishlamasa:</strong></p>
-<p><code>already exists</code> chiqsa, <code>\du</code> va <code>\l</code> bilan mavjud rollar va DB ni tekshirib, qolgan amallarni bajaring.</p>
+<p><code>CREATE ROLE</code> ikki marta, <code>CREATE DATABASE</code> bir marta chiqadi. Huquqlar sozlanganda <code>GRANT</code> va <code>ALTER SCHEMA</code> kabi natijalar chiqadi. Oxirgi ikki qator <code>ALTER ROLE</code> bo‘lsa, sozlash yakunlangan.</p>
 <h4>P3.6 Har bir DB roliga parol belgilash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>

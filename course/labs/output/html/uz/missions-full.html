@@ -263,7 +263,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Boshlashdan oldin baholash sahifasida <a href="m2.html">M2</a> uchun to‘liq ball olinganini tekshiring.</p>
 <p>P3 dagi PostgreSQL da quyida ko‘rsatilgan topshiriq ma’lumotlar bazasi va ikkita rolni yarating. Ilova jadvallari M4 da yaratiladi.</p>
 <ol>
-<li><strong>DB server (P3.2-P3.6).</strong> P3.5 dagidek <code>psql</code> ni oching va jadvaldagi nomlar bilan <code>CREATE ROLE</code> va <code>CREATE DATABASE</code> buyruqlarini bajaring. Topshiriq DB siga o‘tib, mashqdagi kabi DB va <code>public</code> sxemasining egasi hamda huquqlarini sozlang. Web serverdan (<code>10.20.1.20/32</code>) ko‘rsatilgan DB va rollar bilan SCRAM autentifikatsiyasi orqali ulanishga ruxsat bering.</li>
+<li><strong>DB server (P3.2-P3.6).</strong> P3.5 dagidek <code>psql</code> ni oching va jadvaldagi nomlar bilan <code>CREATE ROLE</code> va <code>CREATE DATABASE</code> buyruqlarini bajaring. <code>\q</code> bilan OS terminaliga qayting. Huquqlarni sozlash uchun P3.5 ning oxirgi buyrug‘ida <code>--profile mission</code> va <code>-d jdu_catalog</code> ni ishlating. Web serverdan (<code>10.20.1.20/32</code>) ko‘rsatilgan DB va rollar bilan SCRAM autentifikatsiyasi orqali ulanishga ruxsat bering.</li>
 <li><strong>Web server (P3.7-P3.8).</strong> Oddiy ish rejimi roli bilan <code>db.lab.test</code> ga ulanib, SELECT bajarilishini tekshiring. Mavjud parolni P3.8 dagi usul bilan <code>mission</code> profili uchun saqlang.</li>
 </ol>
 <h3>Topshiriq diagrammasi</h3>

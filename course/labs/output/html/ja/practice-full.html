@@ -662,7 +662,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <h4>P3.1 配布サーバーからPostgreSQLをインストールする</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p>DBサーバーにPostgreSQL 16をインストールする。続けて、後のアプリ演習で使うファイルを展開する。</p>
+<p>DBサーバーにPostgreSQL 16をインストールする。続けて、DBの権限設定や後のアプリ演習で使うファイルを展開する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 配布サーバーのパッケージ一覧を更新する。
 sudo apt-get update
@@ -777,9 +777,8 @@ sudo -u postgres psql -X -d postgres -c \
 <h4>P3.5 練習用のDBと2つのロールを作る</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p>DBサーバーのOS端末で <code>psql</code> を開く。<code>postgres=#</code> が表示されたら、下のSQLを <code>psql</code> に入力する。<code>psql</code> がSQLをPostgreSQLへ送り、PostgreSQLがロールとDBを作成する。</p>
-<p>先にテーブルを準備するロール <code>catalog_practice_setup</code> と、アプリが接続するロール <code>catalog_practice_app</code> を作る。<code>LOGIN</code> はDBへのログインを可能にする属性で、管理者権限は付与しない。DBを作ったら、<code>\connect</code> で接続先を練習用DBへ切り替え、DBと <code>public</code> スキーマの権限を設定する。パスワードは次の手順で設定する。</p>
-<p><img src="../../../assets/ja/p3-step-5.png" alt="DBサーバーのpsqlにSQLを入力する。PostgreSQLが2つのロールと練習用DBを作り、接続先を練習用DBに切り替えたあと、そのDBとpublicスキーマの権限を設定する。" width="1040" height="680" loading="lazy"></p>
+<p><code>psql</code> を開き、<code>postgres=#</code> が表示されたら、2つのロールと練習用DBを作るSQLを入力する。<code>setup</code> はテーブルを準備するロール、<code>app</code> はアプリが接続するロールである。<code>OWNER</code> で、どのロールがDBを所有するかを指定する。</p>
+<p><img src="../../../assets/ja/p3-step-5.png" alt="DBサーバーのpsqlにSQLを入力して2つのロールと練習用DBを作る。作成したDBとpublicスキーマの権限は、配布済みのSQLでまとめて設定する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
 sudo -u postgres psql -X -d postgres
@@ -791,33 +790,18 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. 構築用ロールを所有者にして練習用DBを作る。
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. 今作った練習用DBへ接続を切り替える。
-\connect jdu_catalog_practice
--- 6. すべてのロールに共通で与えられていたDB権限を取り消す。
-REVOKE ALL ON DATABASE jdu_catalog_practice FROM PUBLIC;
--- 7. 作成した2つのロールにDBへの接続を許可する。
-GRANT CONNECT ON DATABASE jdu_catalog_practice TO catalog_practice_setup, catalog_practice_app;
--- 8. publicスキーマの所有者を構築用ロールにする。
-ALTER SCHEMA public OWNER TO catalog_practice_setup;
--- 9. すべてのロールに共通で与えられていたスキーマ権限を取り消す。
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
--- 10. アプリ用ロールにpublicスキーマの利用を許可する。
-GRANT USAGE ON SCHEMA public TO catalog_practice_app;
--- 11. catalog_practice_setup がこのDBでテーブル名を探す先をpublicにする。
-ALTER ROLE catalog_practice_setup IN DATABASE jdu_catalog_practice SET search_path = public;
--- 12. catalog_practice_app がこのDBでテーブル名を探す先をpublicにする。
-ALTER ROLE catalog_practice_app IN DATABASE jdu_catalog_practice SET search_path = public;
--- 13. 練習用DBの所有者とアクセス権限を確認する。
-\l jdu_catalog_practice
--- 14. publicスキーマの所有者とアクセス権限を確認する。
-\dn+ public
--- 15. psqlを終了し、同じDBサーバーのOS端末へ戻る。
+-- 5. psqlを終了し、同じDBサーバーのOS端末へ戻る。
 \q
 </code></pre>
+<p><code>\q</code> でOS端末に戻ったら、以下を実行してDBと <code>public</code> スキーマの権限をまとめて設定する。<code>python3</code> は練習用の名前に合わせたSQLを用意し、<code>psql</code> が練習用DBで実行する。</p>
+<pre><code class="language-bash"># 6. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
+cd /var/lib/jdu-web/lesson-resources-r1/app
+# 7. 作成済みのDBとpublicスキーマの権限を設定するSQLを生成し、postgres経由で指定DBへ適用する。
+python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
+  psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+</code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p><code>CREATE ROLE</code> が2回、<code>CREATE DATABASE</code> が1回表示される。<code>\connect</code> の後はプロンプトが <code>jdu_catalog_practice=#</code> に変わる。<code>\l</code> と <code>\dn+</code> で、練習用DBと <code>public</code> スキーマの所有者が <code>catalog_practice_setup</code> であることを確認する。</p>
-<p><strong>うまくいかないとき:</strong></p>
-<p><code>already exists</code> が出たら、<code>\du</code> と <code>\l</code> で作成済みのロールとDBを確認し、残りの操作へ進む。</p>
+<p><code>CREATE ROLE</code> が2回、<code>CREATE DATABASE</code> が1回表示される。権限設定では <code>GRANT</code> や <code>ALTER SCHEMA</code> が表示され、最後の2行が <code>ALTER ROLE</code> になれば完了する。</p>
 <h4>P3.6 それぞれのDBロールにパスワードを設定する</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>

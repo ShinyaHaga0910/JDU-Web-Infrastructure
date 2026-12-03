@@ -353,6 +353,11 @@ def make_markdown(reg, lang, kind):
                                       'nano oynasiga yuqoridagi qatorni aynan yozing va oxirida Enter tugmasini bosing. Ctrl+O va Enter orqali saqlang, Ctrl+X orqali chiqing. Terminalga qaytgach, 6-qadamdan davom eting.'))[lang], '']
                         label=T('設定・入力データ（端末で実行するコマンドではない）','Конфигурация или данные: не выполнять как команды','Sozlama yoki ma’lumot: terminal buyrug‘i emas')[lang] if fence=='text' else T('入力するコマンド（番号はこの手順内の順番）','Команды: нумерация внутри этого шага','Buyruqlar: raqamlar shu qadam ichidagi tartib')[lang]
                         if fence=='sql':label=T('ここからはpsql内で入力する','Далее вводить внутри psql','Bundan keyin psql ichida kiriting')[lang]
+                        if step_id == 'P4.5' and block_index == 2:
+                            label = T(
+                                '`\\q` でOS端末に戻ったら、以下を実行してDBと `public` スキーマの権限をまとめて設定する。`python3` は練習用の名前に合わせたSQLを用意し、`psql` が練習用DBで実行する。',
+                                'После `\\q` выполните команды ниже в терминале ОС, чтобы настроить права БД и схемы `public`. `python3` подставляет учебные имена в SQL, а `psql` выполняет его в учебной БД.',
+                                '`\\q` bilan OS terminaliga qaytgach, quyidagi buyruqlar bilan DB va `public` sxemasi huquqlarini sozlang. `python3` SQL ga mashq nomlarini qo‘yadi, `psql` esa uni mashq DB sida bajaradi.')[lang]
                         out += [label, '', '```' + fence, shell_lines(source) if fence=='bash' else source, '```', '']
                 if step_id=='P0.3':
                     out += illustrated_steps(lang, rdp_steps[2:])
