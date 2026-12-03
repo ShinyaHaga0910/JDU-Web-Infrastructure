@@ -151,7 +151,7 @@ Har bir mezon 1 ball.
 
 Boshlashdan oldin baholash sahifasida [M2](m2.md) uchun to‘liq ball olinganini tekshiring.
 
-1. **Ikkita rol va DB yarating (DB server)** P3.5 dagi misol asosida `psql` da quyidagi jadvalda ko‘rsatilgan ikkita rolni yarating. So‘ng sozlash rolini ega qilib, topshiriq DB sini yarating.
+1. **Ikkita rol va DB yarating (DB server)** P3.5 dagi misol asosida `psql` da topshiriq uchun ikkita rol, `catalog_setup` va `catalog_app` ni yarating. So‘ng `jdu_catalog` topshiriq DB sini yaratib, uning egasi sifatida `catalog_setup` ni ko‘rsating.
 2. **Huquqlar va ulanish ruxsatlarini sozlang (DB server)** P3.5 dagi huquqlarni sozlash buyrug‘ida `--profile mission` va `-d jdu_catalog` ni ko‘rsating. P3.6 dagidek ikkala rolga parol belgilang. P3.3 dagi `pg_hba.conf` ni oching, mashq qoidalarini saqlang va Web serverdan (`10.20.1.20/32`) topshiriq DB siga jadvaldagi ikkita rol bilan SCRAM orqali ulanish uchun ikkita qoida qo‘shing. Ularni oxirgi `reject` qatorlaridan yuqoriga joylang. Sozlamani qo‘llash uchun PostgreSQL ni P3.4 dagidek qayta ishga tushiring.
 3. **Ulanishni tekshiring (Web server)** P3.7 dagidek oddiy ish rejimi roli bilan `db.lab.test` ga ulaning va `SELECT` bajarilishini tekshiring. Shu parolni P3.8 dagidek `mission` profili uchun saqlang.
 

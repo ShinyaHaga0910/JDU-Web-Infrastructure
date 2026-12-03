@@ -75,7 +75,7 @@ password_encryption = 'scram-sha-256'
 <h3>P3.3 WebサーバーからのDB接続を許可する</h3>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。P3では、Webサーバーの内部IP <code>10.20.1.20</code> から練習用DBへの接続を、練習用の2つのロールに許可する。課題用DBへの接続許可はM3で追加する。</p>
+<p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。P3では、Webサーバーの内部IP <code>10.20.1.20</code> から練習用DBへの接続を、練習用の2つのロールに許可する。</p>
 <p><strong>有効な接続ルールは、この手順に掲載した6行にそろえる。初期設定の <code>replication</code> 用の3行も削除する。<code>#</code> で始まる説明のコメントは残してよい。</strong></p>
 <p><img src="../../../assets/ja/p3-step-3.png" alt="DBサーバーのpg_hba.confへ、接続元WebサーバーのIP、接続先DB、DBロールと認証方式を記載する。Webからの接続確認は後のP3.7で行う。" width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
@@ -136,7 +136,7 @@ sudo -u postgres psql -X -d postgres -c \
 <h3>P3.5 練習用のDBと2つのロールを作る</h3>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p><code>psql</code> を開き、<code>postgres=#</code> が表示されたら、2つのロールと練習用DBを作るSQLを入力する。<code>setup</code> はテーブルを準備するロール、<code>app</code> はアプリが接続するロールである。<code>OWNER</code> で、どのロールがDBを所有するかを指定する。</p>
+<p><code>psql</code> を開き、<code>postgres=#</code> が表示されたら、練習用の構築ロール <code>catalog_practice_setup</code> と、アプリが接続するロール <code>catalog_practice_app</code> を作る。次に、練習用DB <code>jdu_catalog_practice</code> を作る。<code>OWNER</code> には <code>catalog_practice_setup</code> を指定する。</p>
 <p><img src="../../../assets/ja/p3-step-5.png" alt="DBサーバーのpsqlにSQLを入力して2つのロールと練習用DBを作る。作成したDBとpublicスキーマの権限は、配布済みのSQLでまとめて設定する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。

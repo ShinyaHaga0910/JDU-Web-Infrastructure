@@ -20,7 +20,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-1">Tayyor holat talablari</h2>
 <p>Boshlashdan oldin baholash sahifasida <a href="m2.html">M2</a> uchun to‘liq ball olinganini tekshiring.</p>
 <ol>
-<li><strong>Ikkita rol va DB yarating (DB server)</strong> P3.5 dagi misol asosida <code>psql</code> da quyidagi jadvalda ko‘rsatilgan ikkita rolni yarating. So‘ng sozlash rolini ega qilib, topshiriq DB sini yarating.</li>
+<li><strong>Ikkita rol va DB yarating (DB server)</strong> P3.5 dagi misol asosida <code>psql</code> da topshiriq uchun ikkita rol, <code>catalog_setup</code> va <code>catalog_app</code> ni yarating. So‘ng <code>jdu_catalog</code> topshiriq DB sini yaratib, uning egasi sifatida <code>catalog_setup</code> ni ko‘rsating.</li>
 <li><strong>Huquqlar va ulanish ruxsatlarini sozlang (DB server)</strong> P3.5 dagi huquqlarni sozlash buyrug‘ida <code>--profile mission</code> va <code>-d jdu_catalog</code> ni ko‘rsating. P3.6 dagidek ikkala rolga parol belgilang. P3.3 dagi <code>pg_hba.conf</code> ni oching, mashq qoidalarini saqlang va Web serverdan (<code>10.20.1.20/32</code>) topshiriq DB siga jadvaldagi ikkita rol bilan SCRAM orqali ulanish uchun ikkita qoida qo‘shing. Ularni oxirgi <code>reject</code> qatorlaridan yuqoriga joylang. Sozlamani qo‘llash uchun PostgreSQL ni P3.4 dagidek qayta ishga tushiring.</li>
 <li><strong>Ulanishni tekshiring (Web server)</strong> P3.7 dagidek oddiy ish rejimi roli bilan <code>db.lab.test</code> ga ulaning va <code>SELECT</code> bajarilishini tekshiring. Shu parolni P3.8 dagidek <code>mission</code> profili uchun saqlang.</li>
 </ol>

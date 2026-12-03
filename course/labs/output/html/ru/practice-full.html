@@ -712,7 +712,7 @@ password_encryption = 'scram-sha-256'
 <h4>P3.3 Разрешить соединения с БД от Web-сервера</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>В <code>pg_hba.conf</code> задаются источники соединений, БД и роли. В P3 разрешите подключение к учебной БД двум учебным ролям с внутреннего IP Web-сервера <code>10.20.1.20</code>. Правила для БД задания добавляются в M3.</p>
+<p>В <code>pg_hba.conf</code> задаются источники соединений, БД и роли. В P3 разрешите подключение к учебной БД двум учебным ролям с внутреннего IP Web-сервера <code>10.20.1.20</code>.</p>
 <p><strong>Оставьте шесть действующих правил из этого шага. Удалите три начальные строки для <code>replication</code>. Комментарии, начинающиеся с <code>#</code>, можно оставить.</strong></p>
 <p><img src="../../../assets/ru/p3-step-3.png" alt="В pg_hba.conf на DB-сервере задаются IP источника Web, БД, роли и методы аутентификации. Само соединение от Web проверяется позже, в P3.7." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Создать резервную копию для возврата при ошибке; существующую копию не перезаписывать.
@@ -773,7 +773,7 @@ sudo -u postgres psql -X -d postgres -c \
 <h4>P3.5 Создать учебную БД и две роли</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>Откройте <code>psql</code>. Когда появится приглашение <code>postgres=#</code>, введите SQL для создания двух ролей и учебной БД. Роль <code>setup</code> подготавливает таблицы, а роль <code>app</code> используется приложением для подключения. В <code>OWNER</code> указывается владелец БД.</p>
+<p>Откройте <code>psql</code>. Когда появится приглашение <code>postgres=#</code>, создайте учебную роль настройки <code>catalog_practice_setup</code> и роль приложения <code>catalog_practice_app</code>. Затем создайте учебную БД <code>jdu_catalog_practice</code> и укажите <code>catalog_practice_setup</code> в <code>OWNER</code>.</p>
 <p><img src="../../../assets/ru/p3-step-5.png" alt="Введите SQL в psql на DB-сервере, чтобы создать две роли и учебную БД. Права созданной БД и схемы public настраиваются готовым SQL." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.

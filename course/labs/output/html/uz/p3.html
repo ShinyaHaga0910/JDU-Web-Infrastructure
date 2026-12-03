@@ -75,7 +75,7 @@ password_encryption = 'scram-sha-256'
 <h3>P3.3 Web serveridan DB ulanishiga ruxsat berish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p><code>pg_hba.conf</code> da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning <code>10.20.1.20</code> ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering. Topshiriq DB si uchun ulanish qoidalarini M3 da qo‘shasiz.</p>
+<p><code>pg_hba.conf</code> da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning <code>10.20.1.20</code> ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering.</p>
 <p><strong>Shu qadamdagi oltita faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
 <p><img src="../../../assets/uz/p3-step-3.png" alt="DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
@@ -136,7 +136,7 @@ sudo -u postgres psql -X -d postgres -c \
 <h3>P3.5 Mashq DB va ikkita rolini yaratish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p><code>psql</code> ni oching. <code>postgres=#</code> chiqqach ikkita rol va mashq DB sini yaratish uchun SQL kiriting. <code>setup</code> roli jadvallarni tayyorlaydi, <code>app</code> roli bilan ilova DB ga ulanadi. <code>OWNER</code> orqali DB egasi belgilanadi.</p>
+<p><code>psql</code> ni oching. <code>postgres=#</code> chiqqach mashq uchun sozlash roli <code>catalog_practice_setup</code> va ilova ulanishi uchun <code>catalog_practice_app</code> rolini yarating. So‘ng <code>jdu_catalog_practice</code> mashq DB sini yarating va <code>OWNER</code> da <code>catalog_practice_setup</code> ni ko‘rsating.</p>
 <p><img src="../../../assets/uz/p3-step-5.png" alt="Ikkita rol va mashq DB sini yaratish uchun SQL ni DB serverdagi psql ga kiriting. Yaratilgan DB va public sxemasi huquqlari tayyor SQL bilan sozlanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
