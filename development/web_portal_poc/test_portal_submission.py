@@ -11,7 +11,7 @@ import progress_api as legacy
 from progress_api_v2 import AssessmentStore, assessment_attempt
 from portal_submission import PortalSubmissions
 from portal_checker_handler import serve
-from registry import build_report, canonical_checks, COURSE_INTRO_MARKERS
+from registry import build_report, canonical_checks, COURSE_INTRO_MARKERS, TASKS
 from grading import grade_key, current_key, project_lab, project_course_lab
 from grade_reader import project_student
 
@@ -96,6 +96,27 @@ class SubmissionTest(unittest.TestCase):
         view = project_lab(self.grades.labs(self.meta['lab_id'])[0])
         self.assertEqual(view['raw_earned'],62)
         self.assertIn('M5',view['current_unresolved'])
+
+    def test_p3_reports_six_confirmed_points_before_the_remaining_checks_finish(self):
+        task = 'P4'  # The current curriculum labels this database exercise P3.
+        failed, unknown_a, unknown_b = TASKS[task]['progress_scored_checks'][-3:]
+        baseline = project_student(self.grades.labs(self.meta['lab_id'])[0])['raw_earned']
+        self.spec = self.new_spec(task)
+        report = self.report(task, observations={failed: False, unknown_a: None, unknown_b: None})
+        self.assertFalse(self.save(report)['evaluable'])
+        self.assertIsNone(self.grades.get(self.meta['pk'], grade_key(task)))
+        view = project_student(self.grades.labs(self.meta['lab_id'])[0], task)
+        self.assertEqual((view['selected'][task]['raw_earned'], view['selected'][task]['raw_maximum']), (6, 9))
+        self.assertIn(task, view['missing_or_unresolved'])
+        self.assertEqual(view['raw_earned'], baseline + 6)
+
+        self.spec = self.new_spec(task)
+        self.assertTrue(self.save(self.report(task))['evaluable'])
+        view = project_student(self.grades.labs(self.meta['lab_id'])[0])
+        self.assertEqual(view['raw_earned'], baseline + 9)
+        self.spec = self.new_spec(task)
+        self.assertFalse(self.save(self.report(task, observations={failed: None}))['evaluable'])
+        self.assertEqual(project_student(self.grades.labs(self.meta['lab_id'])[0])['raw_earned'], baseline + 9)
 
     def test_practice_creates_selected_grade_but_preparation_without_markers_does_not(self):
         for task in ('P1','M0'):

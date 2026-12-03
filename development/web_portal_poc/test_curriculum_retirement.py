@@ -122,11 +122,31 @@ class RetirementTest(unittest.TestCase):
         self.assertEqual((view['raw_earned'], view['raw_maximum']), (21, 123))
         self.assertEqual(view['selected']['P1']['raw_earned'], 8)
         self.assertEqual(lab, before)
-        # Unresolved and foreign-deployment observations never award points.
+        # Readiness is required for partial results. Foreign results never count.
         lab['results'].append({**practice, 'sk': current_key('P2'), 'contract_sha256': CONTRACT_SHA256,
                                'raw_earned': 12, 'raw_maximum': 13, 'evaluable': False})
         lab['results'].append({**practice, 'sk': current_key('P4'), 'contract_sha256': CONTRACT_SHA256,
                                'raw_earned': 9, 'raw_maximum': 9, 'deployment_id': 'foreign'})
         self.assertEqual(project_course_lab(lab)['raw_earned'], 21)
+
+    def test_partial_credit_uses_the_current_rubric_for_all_tasks(self):
+        lab = {'lab_id': 'synthetic-course', 'deployment_id': 'same', 'results': []}
+        for task, maximum in COURSE_POINTS.items():
+            with self.subTest(task=task):
+                contract = {'P0': INTRO_CONTRACT_SHA256, 'M0': M0_CONTRACT_SHA256,
+                            'P1': HTTP_CONTRACT_SHA256, 'M1': HTTP_CONTRACT_SHA256}.get(task, CONTRACT_SHA256)
+                row = dict(sk=current_key(task, contract), contract_sha256=contract, deployment_id='same',
+                           raw_maximum=maximum, raw_earned=maximum - 1, unresolved=1,
+                           readiness_ok=True, evaluable=False, complete=False)
+                lab['results'] = [row]
+                view = project_course_lab(lab)
+                self.assertEqual((view['raw_earned'], view['raw_maximum']), (maximum - 1, 123))
+                self.assertIn(task, view['missing_or_unresolved'])
+                self.assertIn(task, view['current_unresolved'])
+                self.assertFalse(view['fully_evaluated'])
+                self.assertFalse(view['complete'])
+                for change in ({'deployment_id': 'other'}, {'readiness_ok': False}, {'raw_maximum': maximum + 1}):
+                    lab['results'] = [row | change]
+                    self.assertEqual(project_course_lab(lab)['raw_earned'], 0)
 
 if __name__ == '__main__': unittest.main()

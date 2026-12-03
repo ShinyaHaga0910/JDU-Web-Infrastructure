@@ -1,4 +1,4 @@
-"""Fixed-denominator views; latest evaluable attempt is separate from current health."""
+"""Fixed-denominator views for confirmed grades and current assessment results."""
 from registry import (CONTRACT_ID, CONTRACT_SHA256, INTRO_CONTRACT_SHA256, M0_CONTRACT_SHA256, INTRO_MARKERS, MAXIMUM, MISSIONS, TASKS,
                       COURSE_ID, COURSE_TASKS, COURSE_GRADED_TASKS, COURSE_MAXIMUM, COURSE_POINTS, HTTP_CONTRACT_SHA256)
 
@@ -69,18 +69,24 @@ def project_course_lab(lab):
         elif 'M0' in target:
             target['M0'] = {**target['M0'], 'raw_maximum': COURSE_POINTS['M0'],
                             'unresolved': COURSE_POINTS['M0'] - 1, 'complete': False, 'evaluable': False}
-    # Before practices counted toward the course, their validated latest report
-    # was saved without a GRADE row. Reuse a fully evaluated same-deployment
-    # result, including its original rubric, rather than asking for a new check.
-    # An unknown observation never replaces an existing selected grade.
+    # Recover older practice grades saved before GRADE rows existed for practice.
+    # Also count verified criteria in an incomplete result until a grade is confirmed.
+    pending = []
     for task in COURSE_GRADED_TASKS:
+        if task in selected:
+            continue
         latest = current.get(task)
-        if (task.startswith('P') and task not in INTRO_MARKERS and task not in selected and latest
-                and latest.get('deployment_id') == lab.get('deployment_id')
-                and latest.get('evaluable') is True
-                and latest.get('raw_maximum') == COURSE_POINTS[task]):
-            selected[task] = latest
-    pending = [mid for mid in COURSE_GRADED_TASKS if mid not in selected]
+        maximum = COURSE_POINTS[task]
+        if (latest and latest.get('deployment_id') == lab.get('deployment_id')
+                and latest.get('raw_maximum') == maximum):
+            if latest.get('evaluable') is True and task.startswith('P') and task not in INTRO_MARKERS:
+                selected[task] = latest
+                continue
+            if (latest.get('evaluable') is False and latest.get('readiness_ok') is True
+                    and 0 < latest.get('raw_earned', 0) < maximum
+                    and 0 < latest.get('unresolved', 0) <= maximum - latest['raw_earned']):
+                selected[task] = latest
+        pending.append(task)
     uncertain = [mid for mid in COURSE_GRADED_TASKS if mid in current and not current[mid].get('evaluable')]
     return {**view, 'curriculum_id': COURSE_ID, 'raw_maximum': COURSE_MAXIMUM,
             'raw_earned': sum(int(selected[mid]['raw_earned']) for mid in COURSE_GRADED_TASKS if mid in selected),
