@@ -133,11 +133,11 @@ sudo -u postgres psql -X -d postgres -c \
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>Служба - <code>active</code>, адрес и порт - <code>10.20.2.20:5432</code>, способ хранения пароля - <code>scram-sha-256</code>, ошибки правил доступа - <code>(0 rows)</code>.</p>
-<h3>P3.5 Создать учебную БД и две роли</h3>
+<h3>P3.5 Создать учебную БД и роли, назначить владельца схемы public</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>Откройте <code>psql</code>. Когда появится приглашение <code>postgres=#</code>, создайте учебную роль настройки <code>catalog_practice_setup</code> и роль приложения <code>catalog_practice_app</code>. Затем создайте учебную БД <code>jdu_catalog_practice</code> и укажите <code>catalog_practice_setup</code> в <code>OWNER</code>.</p>
-<p><img src="../../../assets/ru/p3-step-5.png" alt="Введите SQL в psql на DB-сервере, чтобы создать две роли и учебную БД. Права созданной БД и схемы public настраиваются готовым SQL." width="1040" height="680" loading="lazy"></p>
+<p>Откройте <code>psql</code> в терминале DB-сервера. При приглашении <code>postgres=#</code> создайте роли <code>catalog_practice_setup</code> и <code>catalog_practice_app</code>, затем учебную БД <code>jdu_catalog_practice</code> с владельцем <code>catalog_practice_setup</code>. Переключитесь на учебную БД командой <code>\connect</code>. Когда приглашение сменится на <code>jdu_catalog_practice=#</code>, введите <code>ALTER SCHEMA</code>, чтобы владельцем схемы <code>public</code> также стала роль <code>catalog_practice_setup</code>. Проверьте владельца командой <code>\dn public</code>, выйдите в терминал через <code>\q</code> и настройте остальные права готовым SQL.</p>
+<p><img src="../../../assets/ru/p3-step-5.png" alt="Создайте роли и БД в psql на DB-сервере. Переключитесь на учебную БД и назначьте владельца схемы public командой ALTER SCHEMA." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.
 sudo -u postgres psql -X -d postgres
@@ -149,18 +149,24 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. Создать учебную БД с ролью настройки в качестве владельца.
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. Выйти из psql в терминал ОС того же DB-сервера.
+-- 5. Переключиться на созданную учебную БД.
+\connect jdu_catalog_practice
+-- 6. Изменить владельца схемы public в текущей БД.
+ALTER SCHEMA public OWNER TO catalog_practice_setup;
+-- 7. Показать владельца схемы public.
+\dn public
+-- 8. Выйти из psql в терминал ОС того же DB-сервера.
 \q
 </code></pre>
 <p>После <code>\q</code> выполните команды ниже в терминале ОС, чтобы настроить права БД и схемы <code>public</code>. <code>python3</code> подставляет учебные имена в SQL, а <code>psql</code> выполняет его в учебной БД.</p>
-<pre><code class="language-bash"># 6. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
+<pre><code class="language-bash"># 9. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 7. Сформировать SQL для настройки прав созданной БД и схемы public и применить через postgres к нужной БД.
+# 10. Сформировать SQL для настройки прав созданной БД и схемы public и применить через postgres к нужной БД.
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p><code>CREATE ROLE</code> появится дважды, <code>CREATE DATABASE</code> - один раз. При настройке прав появятся, среди прочего, <code>GRANT</code> и <code>ALTER SCHEMA</code>. Две последние строки <code>ALTER ROLE</code> означают завершение.</p>
+<p>Появится <code>ALTER SCHEMA</code>. В выводе <code>\dn public</code> в столбце <code>Owner</code> будет <code>catalog_practice_setup</code>. После применения готового SQL последние две строки - <code>ALTER ROLE</code>.</p>
 <h3>P3.6 Задать пароль каждой роли БД</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
@@ -206,7 +212,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <h3>P3.8 Сохранить пароль БД для проверки на Web-сервере</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
-<p>Запустите команду и дважды введите тот же пароль, который был задан роли БД <code>catalog_practice_app</code> в P3.6. Здесь не задают новый пароль. Ввод скрыт, пароль сохраняется на Web в защищённом файле для проверки подключения. Проверка сначала подключается с Web к DB с сохранённым паролем, затем автоматически проверяет отказ для неверного пароля, роли БД <code>postgres</code> и неразрешённых БД. Эти ограничения настроены в <code>pg_hba.conf</code> в P3.3. Откройте страницу оценок и проверьте P3.</p>
+<p>После успешного подключения в P3.7 выполните приведённую ниже команду сохранения в том же терминале Web-сервера. На оба запроса введите тот же пароль роли <code>catalog_practice_app</code>, с которым подключились в P3.7. Символы не отображаются. При проверке сначала используется сохранённый пароль, а затем проверяется отказ при неверном пароле или попытке подключения к неразрешённой БД либо под неразрешённой ролью. После сообщения о сохранении откройте на своём компьютере страницу оценок и проверьте P3.</p>
 <p><img src="../../../assets/ru/p3-step-8.png" alt="В терминале Web вводится пароль, уже заданный в P3.6. database_secret.py сохраняет его в файле Web, доступном только root. Пароль роли на стороне DB задаётся в P3.6." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Скрыто ввести существующий пароль учебной БД и сохранить только на Web.

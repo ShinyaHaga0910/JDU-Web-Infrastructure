@@ -4,7 +4,7 @@
   "pdfs": [
     {
       "file": "web_lab_missions_ja.pdf",
-      "sha256": "9bbc446a025f8118b623ce0ccebc7048ea27f1cf6b1700e35c3a6dacd3395f13",
+      "sha256": "e37cc86bc5d81cd571b6156aad3fc218fdbeeae0e2347cfec48eb5e1d3894be3",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -12,7 +12,7 @@
     },
     {
       "file": "web_lab_missions_ru.pdf",
-      "sha256": "fd9c36a7d4d2d516cf1d23f4cff3a0032f9ffa4c80632b3643f4806eda0cf83d",
+      "sha256": "7bd0a864f57cf4a82016020c62abd6948dd013087d5762aa1666edc7a4e650a9",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -20,7 +20,7 @@
     },
     {
       "file": "web_lab_missions_uz.pdf",
-      "sha256": "954d474f41d2fcf0312b97aad397a9f45643ab174f920ddefb601068d6054732",
+      "sha256": "0ed333a52e173279e83170c6d77dbffb40b06863adfad57b0edb8049fcffd6fe",
       "pages": 12,
       "rendered_pages": 12,
       "out_of_bounds_words": 0,
@@ -28,31 +28,31 @@
     },
     {
       "file": "web_lab_practice_ja.pdf",
-      "sha256": "954a11801d5836d3217583422fe4893c273692d8b7bac503f4c072337f9325b9",
-      "pages": 52,
-      "rendered_pages": 52,
+      "sha256": "bc67d9a86e0848a4217513086fee910cc989150209262ffbda0b5a0d9d3ba10b",
+      "pages": 53,
+      "rendered_pages": 53,
       "out_of_bounds_words": 0,
       "issues": []
     },
     {
       "file": "web_lab_practice_ru.pdf",
-      "sha256": "89c49024e75b9b31608f0dfb0530fba83a2979d695a0c9048014a4f599e19a40",
-      "pages": 52,
-      "rendered_pages": 52,
+      "sha256": "24a8fb63949596756e21f4667b9fd47d5adf3620977e15e08be8b4c12339c9c7",
+      "pages": 53,
+      "rendered_pages": 53,
       "out_of_bounds_words": 0,
       "issues": []
     },
     {
       "file": "web_lab_practice_uz.pdf",
-      "sha256": "34a0269babaaf8a93dcab29e954d0c853c8241907c4191b498c8818b92828979",
+      "sha256": "e3c85ac7654608c164f6aeb6deaf9661c6db79d27e10019c45e353222b0a2c46",
       "pages": 51,
       "rendered_pages": 51,
       "out_of_bounds_words": 0,
       "issues": []
     }
   ],
-  "pdf_pages_checked": 191,
-  "rendered_pages": 191,
+  "pdf_pages_checked": 193,
+  "rendered_pages": 193,
   "out_of_bounds_words": 0,
   "teacher_visual_review": false,
   "native_language_review": false,

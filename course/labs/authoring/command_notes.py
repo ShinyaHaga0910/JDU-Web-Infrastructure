@@ -74,6 +74,14 @@ def explanation(command, lang):
         return a(f'ログインできるDBロール {args[2]} を作る。', f'Создать роль БД {args[2]} с правом входа.', f'Kirish huquqiga ega {args[2]} DB rolini yaratish.')
     if args[:2] == ['CREATE', 'DATABASE']:
         return a('構築用ロールを所有者にして練習用DBを作る。', 'Создать учебную БД с ролью настройки в качестве владельца.', 'Sozlash rolini ega qilib mashq DB sini yaratish.')
+    if command.startswith('\\connect '):
+        return a('作成した練習用DBへ切り替える。', 'Переключиться на созданную учебную БД.', 'Yaratilgan mashq DB siga o‘tish.')
+    if args[:2] == ['ALTER', 'SCHEMA']:
+        return a('接続中のDBでpublicスキーマの所有者を変更する。',
+                 'Изменить владельца схемы public в текущей БД.',
+                 'Joriy DB da public sxemasi egasini o‘zgartirish.')
+    if command == '\\dn public':
+        return a('publicスキーマの所有者を表示する。', 'Показать владельца схемы public.', 'Public sxemasi egasini ko‘rsatish.')
     if command.startswith('\\password '):
         role=args[-1]
         return a(f'psql内で {role} のパスワードを非表示入力する。',f'В psql скрыто задать пароль роли {role}.',f'Psql ichida {role} parolini yashirin kiritish.')

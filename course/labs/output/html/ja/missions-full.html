@@ -262,9 +262,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>完成要件</h3>
 <p>始める前に、採点ページで <a href="m2.html">M2</a> が満点になっていることを確認する。</p>
 <ol>
-<li><strong>ロールを2つ作り、DBを作る（DBサーバー）</strong> P3.5を参考に、<code>psql</code> で課題用の2つのロール <code>catalog_setup</code> と <code>catalog_app</code> を作る。次に課題用DB <code>jdu_catalog</code> を作り、所有者に <code>catalog_setup</code> を指定する。</li>
+<li><strong>ロール・DBを作り、スキーマの所有者を設定する（DBサーバー）</strong> P3.5を参考に、<code>psql</code> で2つのロール <code>catalog_setup</code> と <code>catalog_app</code> を作り、<code>catalog_setup</code> を所有者にして <code>jdu_catalog</code> を作る。課題用DBに切り替え、<code>ALTER SCHEMA</code> を直接入力して <code>public</code> の所有者も <code>catalog_setup</code> にする。<code>\dn public</code> で所有者を確認する。</li>
 <li><strong>権限と接続許可を設定する（DBサーバー）</strong> P3.5の権限設定コマンドで <code>--profile mission</code> と <code>-d jdu_catalog</code> を指定し、P3.6と同じ方法で2つのロールのパスワードを設定する。P3.3で編集した <code>pg_hba.conf</code> を開く。練習用の許可ルールを残し、Webサーバー（<code>10.20.1.20/32</code>）から課題用DBへSCRAMで接続できるよう、表の2つのロールの許可ルールを1行ずつ入力する。追加する2行は末尾の <code>reject</code> 行のすぐ上に置く。P3.4と同じようにPostgreSQLを再起動して反映する。</li>
-<li><strong>接続を確認する（Webサーバー）</strong> P3.7を参考に、通常運用用ロールで <code>db.lab.test</code> に接続し、<code>SELECT</code> が成功することを確認する。接続に使ったパスワードを、P3.8の方法で課題用（<code>mission</code>）として保存する。</li>
+<li><strong>接続を確認する（Webサーバー）</strong> P3.7を参考に、<code>catalog_app</code> で <code>db.lab.test</code> に接続し、<code>SELECT</code> の結果が <code>jdu_catalog</code>、<code>catalog_app</code>、<code>1</code> になることを確認する。</li>
+<li><strong>採点用にパスワードを保存する（Webサーバー）</strong> P3.8の保存コマンドで <code>--profile mission</code> を指定する。手順3で接続に使った <code>catalog_app</code> のパスワードを2回入力し、保存完了のメッセージを確認してから採点する。</li>
 </ol>
 <p>アプリのテーブルはM4で作る。</p>
 <h3>今回の見取り図</h3>

@@ -1033,15 +1033,15 @@ sudo -u postgres psql -X -d postgres -c \
 
 サービスは `active`。待受は `10.20.2.20:5432`、パスワードの保存方式は `scram-sha-256`、接続許可ファイルのエラーは `(0 rows)`。
 
-#### P3.5 練習用のDBと2つのロールを作る
+#### P3.5 練習用DBとロールを作り、publicスキーマの所有者を設定する
 
 **実行環境:**
 
 DBサーバーのSSM端末：ssm-user
 
-`psql` を開き、`postgres=#` が表示されたら、練習用の構築ロール `catalog_practice_setup` と、アプリが接続するロール `catalog_practice_app` を作る。次に、練習用DB `jdu_catalog_practice` を作る。`OWNER` には `catalog_practice_setup` を指定する。
+DBサーバーの端末で `psql` を開く。`postgres=#` が表示されたら、`catalog_practice_setup` と `catalog_practice_app` を作り、`catalog_practice_setup` を所有者にして練習用DB `jdu_catalog_practice` を作る。続けて `\connect` で練習用DBに切り替える。表示が `jdu_catalog_practice=#` に変わったら、`ALTER SCHEMA` を入力して `public` スキーマの所有者も `catalog_practice_setup` にする。`\dn public` で所有者を確認し、`\q` で端末に戻って残りの権限を配布済みのSQLで設定する。
 
-![DBサーバーのpsqlにSQLを入力して2つのロールと練習用DBを作る。作成したDBとpublicスキーマの権限は、配布済みのSQLでまとめて設定する。](../../assets/ja/p3-step-5.png)
+![DBサーバーのpsqlでロールとDBを作る。練習用DBへ切り替え、ALTER SCHEMAでpublicスキーマの所有者を設定する。](../../assets/ja/p3-step-5.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1059,23 +1059,29 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. 構築用ロールを所有者にして練習用DBを作る。
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. psqlを終了し、同じDBサーバーのOS端末へ戻る。
+-- 5. 作成した練習用DBへ切り替える。
+\connect jdu_catalog_practice
+-- 6. 接続中のDBでpublicスキーマの所有者を変更する。
+ALTER SCHEMA public OWNER TO catalog_practice_setup;
+-- 7. publicスキーマの所有者を表示する。
+\dn public
+-- 8. psqlを終了し、同じDBサーバーのOS端末へ戻る。
 \q
 ```
 
 `\q` でOS端末に戻ったら、以下を実行してDBと `public` スキーマの権限をまとめて設定する。`python3` は練習用の名前に合わせたSQLを用意し、`psql` が練習用DBで実行する。
 
 ```bash
-# 6. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
+# 9. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 7. 作成済みのDBとpublicスキーマの権限を設定するSQLを生成し、postgres経由で指定DBへ適用する。
+# 10. 作成済みのDBとpublicスキーマの権限を設定するSQLを生成し、postgres経由で指定DBへ適用する。
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 ```
 
 **期待する結果と読み方:**
 
-`CREATE ROLE` が2回、`CREATE DATABASE` が1回表示される。権限設定では `GRANT` や `ALTER SCHEMA` が表示され、最後の2行が `ALTER ROLE` になれば完了する。
+`ALTER SCHEMA` が表示され、`\dn public` の `Owner` 欄は `catalog_practice_setup` になる。配布済みのSQLを適用すると、最後に `ALTER ROLE` が2回表示される。
 
 #### P3.6 それぞれのDBロールにパスワードを設定する
 
@@ -1150,7 +1156,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 
 WebサーバーのSSM端末：ssm-user
 
-コマンドを実行し、P3.6でDBロール `catalog_practice_app` に設定したものと同じパスワードを2回入力する。ここで新しいパスワードを決めるのではない。入力は画面に表示されず、採点で接続を確認できるようWebサーバーの保護されたファイルに保存される。採点では、保存したパスワードでWebサーバーからDBへの接続が成功することを確認する。その後、誤ったパスワードやDBロール `postgres`、許可していないDBへの接続が拒否されるかを自動で確認する。拒否の設定はP3.3の `pg_hba.conf` に記載している。自分のPCの採点ページでP3を確認する。
+P3.7で接続に成功したら、同じWebサーバーの端末で下の保存コマンドを実行する。P3.7で使った `catalog_practice_app` のパスワードを、表示される2つの入力欄に同じように入力する。入力した文字は表示されない。採点では、保存したパスワードで接続できることを確認してから、誤ったパスワードや許可していないロール・DBへの接続が拒否されるかを確認する。保存完了のメッセージが出たら、自分のPCの採点ページでP3を確認する。
 
 ![Webサーバーの端末でP3.6の既存パスワードを入力し、database_secret.pyがWeb内のroot専用ファイルへ保存する。DB側のパスワードを設定する作業はP3.6で行っている。](../../assets/ja/p3-step-8.png)
 

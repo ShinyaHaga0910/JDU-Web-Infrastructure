@@ -1033,15 +1033,15 @@ sudo -u postgres psql -X -d postgres -c \
 
 Xizmat `active`, manzil va port `10.20.2.20:5432`, parol saqlash usuli `scram-sha-256`, kirish xatolari `(0 rows)`.
 
-#### P3.5 Mashq DB va ikkita rolini yaratish
+#### P3.5 Mashq DB va rollarni yaratish, public sxemasi egasini belgilash
 
 **Bajarish muhiti:**
 
 DB serverning SSM terminali: ssm-user
 
-`psql` ni oching. `postgres=#` chiqqach mashq uchun sozlash roli `catalog_practice_setup` va ilova ulanishi uchun `catalog_practice_app` rolini yarating. So‘ng `jdu_catalog_practice` mashq DB sini yarating va `OWNER` da `catalog_practice_setup` ni ko‘rsating.
+DB server terminalida `psql` ni oching. `postgres=#` chiqqach `catalog_practice_setup` va `catalog_practice_app` rollarini yarating. `catalog_practice_setup` egasi bilan `jdu_catalog_practice` mashq DB sini yarating. `\connect` bilan mashq DB siga o‘ting. Taklif satri `jdu_catalog_practice=#` ga o‘zgargach, `ALTER SCHEMA` ni kiritib, `public` sxemasi egasi sifatida ham `catalog_practice_setup` ni belgilang. Egasini `\dn public` bilan tekshiring, `\q` bilan terminalga qayting va qolgan huquqlarni tayyor SQL bilan sozlang.
 
-![Ikkita rol va mashq DB sini yaratish uchun SQL ni DB serverdagi psql ga kiriting. Yaratilgan DB va public sxemasi huquqlari tayyor SQL bilan sozlanadi.](../../assets/uz/p3-step-5.png)
+![DB serverdagi psql da rollar va DB ni yarating. Mashq DB siga o‘tib, ALTER SCHEMA bilan public sxemasi egasini belgilang.](../../assets/uz/p3-step-5.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1059,23 +1059,29 @@ CREATE ROLE catalog_practice_setup LOGIN;
 CREATE ROLE catalog_practice_app LOGIN;
 -- 4. Sozlash rolini ega qilib mashq DB sini yaratish.
 CREATE DATABASE jdu_catalog_practice OWNER catalog_practice_setup ENCODING 'UTF8' TEMPLATE template0;
--- 5. Psql dan chiqib ayni DB server OS terminaliga qaytish.
+-- 5. Yaratilgan mashq DB siga o‘tish.
+\connect jdu_catalog_practice
+-- 6. Joriy DB da public sxemasi egasini o‘zgartirish.
+ALTER SCHEMA public OWNER TO catalog_practice_setup;
+-- 7. Public sxemasi egasini ko‘rsatish.
+\dn public
+-- 8. Psql dan chiqib ayni DB server OS terminaliga qaytish.
 \q
 ```
 
 `\q` bilan OS terminaliga qaytgach, quyidagi buyruqlar bilan DB va `public` sxemasi huquqlarini sozlang. `python3` SQL ga mashq nomlarini qo‘yadi, `psql` esa uni mashq DB sida bajaradi.
 
 ```bash
-# 6. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
+# 9. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 7. Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL ni yaratib postgres orqali kerakli DB ga qo‘llash.
+# 10. Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL ni yaratib postgres orqali kerakli DB ga qo‘llash.
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 ```
 
 **Kutilgan natija va ma’nosi:**
 
-`CREATE ROLE` ikki marta, `CREATE DATABASE` bir marta chiqadi. Huquqlar sozlanganda `GRANT` va `ALTER SCHEMA` kabi natijalar chiqadi. Oxirgi ikki qator `ALTER ROLE` bo‘lsa, sozlash yakunlangan.
+`ALTER SCHEMA` chiqadi. `\dn public` natijasidagi `Owner` ustunida `catalog_practice_setup` ko‘rinadi. Tayyor SQL qo‘llangach, oxirida `ALTER ROLE` ikki marta chiqadi.
 
 #### P3.6 Har bir DB roliga parol belgilash
 
@@ -1150,7 +1156,7 @@ IP orqali ulanish ishlasa, nom orqali esa ishlamasa, P2 dagi tizim DNS i va mash
 
 Web serverning SSM terminali: ssm-user
 
-Buyruqni bajarib P3.6 da `catalog_practice_app` DB roliga belgilangan ayni parolni ikki marta kiriting. Bu yerda yangi parol belgilanmaydi. Kiritish yashirin, parol ulanishni tekshirish uchun Web serverdagi himoyalangan faylga yoziladi. Baholash avval saqlangan parol bilan Web dan DB ga ulanishni, so‘ng noto‘g‘ri parol, `postgres` DB roli va ruxsat berilmagan DB larga ulanish rad etilishini avtomatik tekshiradi. Bu cheklovlar P3.3 dagi `pg_hba.conf` da belgilangan. Baholash sahifasida P3 ni tekshiring.
+P3.7 da ulanish muvaffaqiyatli bo‘lgach, o‘sha Web server terminalida quyidagi saqlash buyrug‘ini bajaring. Ikkala so‘rovga ham P3.7 da ishlatgan `catalog_practice_app` parolini kiriting. Kiritilgan belgilar ko‘rinmaydi. Baholash avval saqlangan parol bilan ulanishni, keyin noto‘g‘ri parol, ruxsat berilmagan rol yoki DB bilan ulanish rad etilishini tekshiradi. Saqlash tugagani haqida xabar chiqqach, kompyuteringizda baholash sahifasini ochib P3 ni tekshiring.
 
 ![Web terminalida P3.6 da belgilangan mavjud parol kiritiladi. database_secret.py uni Web dagi faqat root uchun faylga saqlaydi. DB roli paroli P3.6 da belgilanadi.](../../assets/uz/p3-step-8.png)
 
