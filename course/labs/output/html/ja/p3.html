@@ -75,15 +75,15 @@ password_encryption = 'scram-sha-256'
 <h3>P3.3 WebサーバーからのDB接続を許可する</h3>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。Webサーバーの内部IP <code>10.20.1.20</code> を送信元にし、練習用と課題用のDB・ロールの組み合わせを許可する。</p>
-<p><strong>有効な接続ルールは、この手順に掲載した8行にそろえる。初期設定の <code>replication</code> 用の3行も削除する。<code>#</code> で始まる説明のコメントは残してよい。</strong></p>
+<p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。P3では、Webサーバーの内部IP <code>10.20.1.20</code> から練習用DBへの接続を、練習用の2つのロールに許可する。課題用DBへの接続許可はM3で追加する。</p>
+<p><strong>有効な接続ルールは、この手順に掲載した6行にそろえる。初期設定の <code>replication</code> 用の3行も削除する。<code>#</code> で始まる説明のコメントは残してよい。</strong></p>
 <p><img src="../../../assets/ja/p3-step-3.png" alt="DBサーバーのpg_hba.confへ、接続元WebサーバーのIP、接続先DB、DBロールと認証方式を記載する。Webからの接続確認は後のP3.7で行う。" width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
 sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
 # 2. 接続元と認証方式を設定するため、pg_hba.confをnanoで開く。
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<p>Ctrl+W で <code>Database administrative login</code> を検索する。その直下の <code>local all postgres peer</code> を残し、通常の接続ルールを下の8行の順にそろえる。コメント行は残してよい。初期設定の127.0.0.1/32、::1/128、および <code>replication</code> を指定する接続ルールは削除し、下に別の許可ルールを残さない。</p>
+<p>Ctrl+W で <code>Database administrative login</code> を検索する。その直下の <code>local all postgres peer</code> を残し、接続ルールを下の6行の順にそろえる。コメント行は残してよい。初期設定の127.0.0.1/32、::1/128、および <code>replication</code> を指定する接続ルールは削除する。</p>
 <p><img src="../../../assets/shared/postgresql-hba-before.png" alt="変更前：Database administrative login以下に、localとhostの初期ルールがある。" width="881" height="487" loading="lazy"></p>
 <p>変更前：Database administrative login以下に、localとhostの初期ルールがある。</p>
 <p><strong>nanoに入力する内容</strong></p>
@@ -91,13 +91,9 @@ sudo nano /etc/postgresql/16/main/pg_hba.conf
 local all all reject
 host jdu_catalog_practice catalog_practice_setup 10.20.1.20/32 scram-sha-256
 host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_setup 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 </code></pre>
-<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="変更後：管理用のlocalが1行、拒否するlocalが1行、許可するhostが4行、拒否するhostが2行の計8行。認証方式はscram-sha-256で、初期設定のreplication用3行も削除している。" width="1528" height="686" loading="lazy"></p>
-<p>変更後：管理用のlocalが1行、拒否するlocalが1行、許可するhostが4行、拒否するhostが2行の計8行。認証方式はscram-sha-256で、初期設定のreplication用3行も削除している。</p>
 <p><strong>上から順に、接続の条件と照合する</strong></p>
 <p>PostgreSQLは、接続方法・DB名・DBロール・送信元が最初に一致した行を使う。認証に失敗しても、下の行でやり直さない。ここでは、次の接続を例に読む。</p>
 <ol>
@@ -108,10 +104,10 @@ host all all ::/0 reject
 <p><strong>ほかのDBロールによるサーバー内の接続。</strong> 例えば同じDBサーバー内から <code>catalog_practice_app</code> でUnixソケット接続すると、最初のpostgres限定の行には一致せず、次の <code>local all all reject</code> で拒否される。先に一致したpostgresの管理接続が、この行で再び拒否されることはない。</p>
 </li>
 <li>
-<p><strong>Webサーバーからの接続。</strong> <code>host</code> はTCP/IPの接続を表す。今回のWebサーバーからの通信も、インターネットからではなくVPC内のTCP接続である。送信元が <code>10.20.1.20</code>、DBが <code>jdu_catalog_practice</code>、ロールが <code>catalog_practice_app</code> なら、対応するhost行でSCRAMのパスワード認証を行う。ほかの3行も、それぞれ記載されたDBとロールの組み合わせを扱う。</p>
+<p><strong>Webサーバーからの接続。</strong> <code>host</code> はTCP/IPの接続を表す。ここではVPC内のTCP接続を受け付ける。送信元が <code>10.20.1.20</code>、DBが <code>jdu_catalog_practice</code>、ロールが <code>catalog_practice_app</code> なら、対応するhost行でSCRAMのパスワード認証を行う。もう1行は、同じDBに構築用ロールで接続するときに使う。</p>
 </li>
 <li>
-<p><strong>許可した組み合わせ以外のTCP接続。</strong> 例えば踏み台サーバー <code>10.20.1.10</code> からの接続は、許可した4行の送信元と一致しない。末尾の <code>host all all 0.0.0.0/0 reject</code> でIPv4接続を拒否する。最後の <code>::/0</code> はIPv6接続を拒否する。<code>host</code> には同じサーバー内のTCP接続も含まれ、localとの違いは接続方式にある。</p>
+<p><strong>許可した組み合わせ以外のTCP接続。</strong> 例えば踏み台サーバー <code>10.20.1.10</code> からの接続は、許可した2行の送信元と一致しない。末尾の <code>host all all 0.0.0.0/0 reject</code> でIPv4接続を拒否する。最後の <code>::/0</code> はIPv6接続を拒否する。<code>host</code> には同じサーバー内のTCP接続も含まれ、localとの違いは接続方式にある。</p>
 </li>
 </ol>
 <p>認証方式の綴りは <strong><code>scram-sha-256</code></strong>。<code>scream-sha-256</code> と書くと認証方式が不明となり、PostgreSQLを起動できない。</p>

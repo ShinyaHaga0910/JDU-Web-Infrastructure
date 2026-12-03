@@ -19,11 +19,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>対応する詳しい練習は<a href="p3.html">P3</a>。</p>
 <h2 id="section-1">完成要件</h2>
 <p>始める前に、採点ページで <a href="m2.html">M2</a> が満点になっていることを確認する。</p>
-<p>P3で使ったPostgreSQLに、下の課題用データベースと2つのロールを作る。アプリのテーブルはM4で用意する。</p>
 <ol>
-<li><strong>DBサーバー（P3.2〜P3.6）</strong>　P3.5と同じように <code>psql</code> を開き、下の表の名前を使って <code>CREATE ROLE</code> と <code>CREATE DATABASE</code> を実行する。<code>\q</code> でOS端末に戻り、P3.5の最後のコマンドを <code>--profile mission</code>、<code>-d jdu_catalog</code> に変更して権限を設定する。Webサーバー（<code>10.20.1.20/32</code>）から指定のDB・ロールでSCRAM認証により接続できるようにする。</li>
-<li><strong>Webサーバー（P3.7〜P3.8）</strong>　<code>db.lab.test</code> に通常運用用ロールで接続し、SELECTが成功することを確かめる。P3.8と同じ方法で、既存パスワードを課題用（<code>mission</code>）として保存する。</li>
+<li><strong>ロールを2つ作り、DBを作る（DBサーバー）</strong> P3.5を参考に、<code>psql</code> で下の表にある2つのロールを作る。続けて、構築用ロールを所有者に指定して課題用DBを作る。</li>
+<li><strong>権限と接続許可を設定する（DBサーバー）</strong> P3.5の権限設定コマンドで <code>--profile mission</code> と <code>-d jdu_catalog</code> を指定し、P3.6と同じ方法で2つのロールのパスワードを設定する。P3.3で編集した <code>pg_hba.conf</code> を開き、練習用の許可ルールを残したまま、Webサーバー（<code>10.20.1.20/32</code>）から課題用DBへ接続するためのSCRAMの許可ルールを、表の2つのロールについて追加する。追加する2行は末尾の <code>reject</code> の行より上に置く。P3.4と同じようにPostgreSQLを再起動して反映する。</li>
+<li><strong>接続を確認する（Webサーバー）</strong> P3.7を参考に、通常運用用ロールで <code>db.lab.test</code> に接続し、<code>SELECT</code> が成功することを確認する。接続に使ったパスワードを、P3.8の方法で課題用（<code>mission</code>）として保存する。</li>
 </ol>
+<p>アプリのテーブルはM4で作る。</p>
 <h2 id="section-2">今回の見取り図</h2>
 <p><img src="../../../assets/ja/m3.png" alt="公開サブネットのWebサーバーが、非公開サブネットのDNSでDBサーバーの名前を解決し、同じ非公開サブネットのDBへ接続する。" width="1040" height="680" loading="lazy"></p>
 <table>
@@ -48,6 +49,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 </tbody>
 </table>
+<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="M3での変更後。課題用DBの許可2行を、練習用DBの許可行の下、拒否行の上に置く。" width="1528" height="686" loading="lazy"></p>
+<p>M3での変更後。課題用DBの許可2行を、練習用DBの許可行の下、拒否行の上に置く。</p>
 <h2 id="section-3">採点基準</h2>
 <p>各項目は1点。</p>
 <table>

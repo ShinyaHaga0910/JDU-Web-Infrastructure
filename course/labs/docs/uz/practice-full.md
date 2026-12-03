@@ -955,9 +955,9 @@ Uchta parametrni bitta faylga saqlang. Qayta ishga tushirish kirish sozlangach P
 
 DB serverning SSM terminali: ssm-user
 
-`pg_hba.conf` da manba, DB va rollarni belgilang. Web serverning `10.20.1.20` ichki manzilidan mashq va topshiriq uchun ko‘rsatilgan DB va rol juftliklariga ruxsat bering.
+`pg_hba.conf` da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning `10.20.1.20` ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering. Topshiriq DB si uchun ulanish qoidalarini M3 da qo‘shasiz.
 
-**Faqat shu qadamda berilgan sakkizta faol qoidani qoldiring. `replication` uchun boshlang‘ich uchta qatorni ham o‘chiring. `#` bilan boshlangan izohlarni qoldirish mumkin.**
+**Shu qadamdagi oltita faol qoidani qoldiring. `replication` uchun boshlang‘ich uchta qatorni ham o‘chiring. `#` bilan boshlangan izohlarni qoldirish mumkin.**
 
 ![DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi.](../../assets/uz/p3-step-3.png)
 
@@ -968,7 +968,7 @@ sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.c
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 ```
 
-Ctrl+W bilan `Database administrative login` ni qidiring. Ostidagi `local all postgres peer` ni saqlang va qoidalarni quyidagi sakkiz qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va `replication` qoidalarini o‘chiring; pastda boshqa ruxsat qoidalarini qoldirmang.
+Ctrl+W bilan `Database administrative login` ni qidiring. Ostidagi `local all postgres peer` ni saqlang va qoidalarni quyidagi olti qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va `replication` qoidalarini o‘chiring.
 
 ![Oldin: Database administrative login ostida local va host boshlang‘ich qoidalari bor.](../../assets/shared/postgresql-hba-before.png)
 
@@ -981,15 +981,9 @@ local all postgres peer
 local all all reject
 host jdu_catalog_practice catalog_practice_setup 10.20.1.20/32 scram-sha-256
 host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_setup 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 ```
-
-![Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host - jami sakkiz qator. Usul - scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan.](../../assets/shared/postgresql-hba-after.png)
-
-Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host - jami sakkiz qator. Usul - scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan.
 
 **Qoidalar yuqoridan pastga qanday tekshiriladi**
 
@@ -999,9 +993,9 @@ PostgreSQL ulanish usuli, DB, rol va manbaga birinchi mos kelgan qatorni ishlata
 
 2. **Boshqa DB roli bilan server ichidagi ulanish.** Masalan, `catalog_practice_app` bilan Unix socket ulanishi birinchi postgres qatoriga mos kelmaydi va keyingi `local all all reject` da rad etiladi. Birinchi qatorga mos kelgan postgres ulanishi qayta tekshirilmaydi.
 
-3. **Web serverdan ulanish.** `host` TCP/IP ulanishini bildiradi. Bu mashqda Internetdan emas, VPC ichidan TCP ulanishi keladi. Manba `10.20.1.20`, DB `jdu_catalog_practice` va rol `catalog_practice_app` bo‘lsa, mos host qatorida SCRAM parol authentication bajariladi. Qolgan uchta qatorda ham o‘z DB va rol juftliklari berilgan.
+3. **Web serverdan ulanish.** `host` TCP/IP ulanishini bildiradi. Bu yerda TCP ulanishi VPC ichidan keladi. Manba `10.20.1.20`, DB `jdu_catalog_practice` va rol `catalog_practice_app` bo‘lsa, mos host qatorida SCRAM paroli tekshiriladi. Ikkinchi ruxsat qatori shu DB ning sozlash roli uchun ishlatiladi.
 
-4. **Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.** Masalan, bastion `10.20.1.10` manbasi to‘rtta ruxsat qatoriga mos kelmaydi. `host all all 0.0.0.0/0 reject` qolgan IPv4 ulanishlarini, oxirgi `::/0` esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham `host` bo‘ladi; local dan farqi ulanish usulidadir.
+4. **Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.** Masalan, bastion `10.20.1.10` manbasi ikkita ruxsat qatoriga mos kelmaydi. `host all all 0.0.0.0/0 reject` qolgan IPv4 ulanishlarini, oxirgi `::/0` esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham `host` bo‘ladi; local dan farqi ulanish usulidadir.
 
 To‘g‘ri yozilishi - **`scram-sha-256`**. `scream-sha-256` yozilsa usul tanilmaydi va PostgreSQL ishga tushmaydi.
 

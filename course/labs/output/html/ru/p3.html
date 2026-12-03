@@ -75,15 +75,15 @@ password_encryption = 'scram-sha-256'
 <h3>P3.3 Разрешить соединения с БД от Web-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
-<p>В <code>pg_hba.conf</code> задайте источники, БД и роли. Разрешите указанные пары БД и ролей для практики и задания с внутреннего IP Web <code>10.20.1.20</code>.</p>
-<p><strong>Оставьте только восемь действующих правил из этого шага. Удалите также три начальные строки для <code>replication</code>. Комментарии, начинающиеся с <code>#</code>, можно оставить.</strong></p>
+<p>В <code>pg_hba.conf</code> задаются источники соединений, БД и роли. В P3 разрешите подключение к учебной БД двум учебным ролям с внутреннего IP Web-сервера <code>10.20.1.20</code>. Правила для БД задания добавляются в M3.</p>
+<p><strong>Оставьте шесть действующих правил из этого шага. Удалите три начальные строки для <code>replication</code>. Комментарии, начинающиеся с <code>#</code>, можно оставить.</strong></p>
 <p><img src="../../../assets/ru/p3-step-3.png" alt="В pg_hba.conf на DB-сервере задаются IP источника Web, БД, роли и методы аутентификации. Само соединение от Web проверяется позже, в P3.7." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Создать резервную копию для возврата при ошибке; существующую копию не перезаписывать.
 sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
 # 2. Открыть pg_hba.conf в nano для настройки источников и аутентификации.
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<p>Найдите <code>Database administrative login</code> через Ctrl+W. Сохраните строку <code>local all postgres peer</code> сразу под ним и приведите правила к восьми строкам ниже в указанном порядке. Комментарии можно оставить. Удалите начальные правила для 127.0.0.1/32, ::1/128 и <code>replication</code>; других разрешающих правил ниже не оставляйте.</p>
+<p>Найдите <code>Database administrative login</code> через Ctrl+W. Сохраните строку <code>local all postgres peer</code> сразу под ним и приведите правила к шести строкам ниже в указанном порядке. Комментарии можно оставить. Удалите начальные правила для 127.0.0.1/32, ::1/128 и <code>replication</code>.</p>
 <p><img src="../../../assets/shared/postgresql-hba-before.png" alt="До: под Database administrative login находятся начальные правила local и host." width="881" height="487" loading="lazy"></p>
 <p>До: под Database administrative login находятся начальные правила local и host.</p>
 <p><strong>Текст для ввода в nano</strong></p>
@@ -91,13 +91,9 @@ sudo nano /etc/postgresql/16/main/pg_hba.conf
 local all all reject
 host jdu_catalog_practice catalog_practice_setup 10.20.1.20/32 scram-sha-256
 host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_setup 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 </code></pre>
-<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="После: одна строка local для администрирования, одна запрещающая local, четыре разрешающие host и две запрещающие host - всего восемь. Метод - scram-sha-256; три начальные строки replication удалены." width="1528" height="686" loading="lazy"></p>
-<p>После: одна строка local для администрирования, одна запрещающая local, четыре разрешающие host и две запрещающие host - всего восемь. Метод - scram-sha-256; три начальные строки replication удалены.</p>
 <p><strong>Как правила проверяются сверху вниз</strong></p>
 <p>PostgreSQL использует первую строку, подходящую по способу соединения, БД, роли и источнику. При неудачной аутентификации нижние строки не пробуются. Рассмотрим примеры.</p>
 <ol>
@@ -108,10 +104,10 @@ host all all ::/0 reject
 <p><strong>Локальное соединение с другой ролью БД.</strong> Например, Unix-сокет с ролью <code>catalog_practice_app</code> не подходит первой строке для postgres. Следующая строка <code>local all all reject</code> его отклоняет. Соединение postgres, уже совпавшее с первой строкой, повторно не проверяется.</p>
 </li>
 <li>
-<p><strong>Соединение от Web-сервера.</strong> <code>host</code> означает TCP/IP. Здесь это соединение внутри VPC, а не из Интернета. Источник <code>10.20.1.20</code>, БД <code>jdu_catalog_practice</code> и роль <code>catalog_practice_app</code> выбирают соответствующую строку host с проверкой пароля SCRAM. Ещё три строки задают свои пары БД и ролей.</p>
+<p><strong>Соединение от Web-сервера.</strong> <code>host</code> означает TCP/IP. Здесь соединение поступает из VPC. Источник <code>10.20.1.20</code>, БД <code>jdu_catalog_practice</code> и роль <code>catalog_practice_app</code> выбирают строку host с проверкой пароля SCRAM. Вторая разрешающая строка нужна роли настройки этой же БД.</p>
 </li>
 <li>
-<p><strong>Остальные TCP-соединения.</strong> Например, источник bastion <code>10.20.1.10</code> не подходит четырём разрешающим строкам. Строка <code>host all all 0.0.0.0/0 reject</code> отклоняет остальные IPv4-соединения, последняя <code>::/0</code> - IPv6. Тип <code>host</code> также включает TCP с того же сервера: отличие от local состоит в способе соединения.</p>
+<p><strong>Остальные TCP-соединения.</strong> Например, источник bastion <code>10.20.1.10</code> не подходит двум разрешающим строкам. Строка <code>host all all 0.0.0.0/0 reject</code> отклоняет остальные IPv4-соединения, последняя <code>::/0</code> - IPv6. Тип <code>host</code> также включает TCP с того же сервера: отличие от local состоит в способе соединения.</p>
 </li>
 </ol>
 <p>Правильное написание - <strong><code>scram-sha-256</code></strong>. При <code>scream-sha-256</code> метод не распознаётся и PostgreSQL не запускается.</p>

@@ -712,15 +712,15 @@ password_encryption = 'scram-sha-256'
 <h4>P3.3 Web serveridan DB ulanishiga ruxsat berish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p><code>pg_hba.conf</code> da manba, DB va rollarni belgilang. Web serverning <code>10.20.1.20</code> ichki manzilidan mashq va topshiriq uchun ko‘rsatilgan DB va rol juftliklariga ruxsat bering.</p>
-<p><strong>Faqat shu qadamda berilgan sakkizta faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
+<p><code>pg_hba.conf</code> da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning <code>10.20.1.20</code> ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering. Topshiriq DB si uchun ulanish qoidalarini M3 da qo‘shasiz.</p>
+<p><strong>Shu qadamdagi oltita faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
 <p><img src="../../../assets/uz/p3-step-3.png" alt="DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
 sudo cp -an /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.before-p4
 # 2. Manba va authentication sozlamalari uchun pg_hba.conf ni nano da oching.
 sudo nano /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<p>Ctrl+W bilan <code>Database administrative login</code> ni qidiring. Ostidagi <code>local all postgres peer</code> ni saqlang va qoidalarni quyidagi sakkiz qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va <code>replication</code> qoidalarini o‘chiring; pastda boshqa ruxsat qoidalarini qoldirmang.</p>
+<p>Ctrl+W bilan <code>Database administrative login</code> ni qidiring. Ostidagi <code>local all postgres peer</code> ni saqlang va qoidalarni quyidagi olti qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va <code>replication</code> qoidalarini o‘chiring.</p>
 <p><img src="../../../assets/shared/postgresql-hba-before.png" alt="Oldin: Database administrative login ostida local va host boshlang‘ich qoidalari bor." width="881" height="487" loading="lazy"></p>
 <p>Oldin: Database administrative login ostida local va host boshlang‘ich qoidalari bor.</p>
 <p><strong>nano da kiritiladigan matn</strong></p>
@@ -728,13 +728,9 @@ sudo nano /etc/postgresql/16/main/pg_hba.conf
 local all all reject
 host jdu_catalog_practice catalog_practice_setup 10.20.1.20/32 scram-sha-256
 host jdu_catalog_practice catalog_practice_app 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_setup 10.20.1.20/32 scram-sha-256
-host jdu_catalog catalog_app 10.20.1.20/32 scram-sha-256
 host all all 0.0.0.0/0 reject
 host all all ::/0 reject
 </code></pre>
-<p><img src="../../../assets/shared/postgresql-hba-after.png" alt="Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host - jami sakkiz qator. Usul - scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan." width="1528" height="686" loading="lazy"></p>
-<p>Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host - jami sakkiz qator. Usul - scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan.</p>
 <p><strong>Qoidalar yuqoridan pastga qanday tekshiriladi</strong></p>
 <p>PostgreSQL ulanish usuli, DB, rol va manbaga birinchi mos kelgan qatorni ishlatadi. Authentication xato bo‘lsa pastdagi qatorda qayta urinmaydi. Quyidagi misollarni ko‘rib chiqing.</p>
 <ol>
@@ -745,10 +741,10 @@ host all all ::/0 reject
 <p><strong>Boshqa DB roli bilan server ichidagi ulanish.</strong> Masalan, <code>catalog_practice_app</code> bilan Unix socket ulanishi birinchi postgres qatoriga mos kelmaydi va keyingi <code>local all all reject</code> da rad etiladi. Birinchi qatorga mos kelgan postgres ulanishi qayta tekshirilmaydi.</p>
 </li>
 <li>
-<p><strong>Web serverdan ulanish.</strong> <code>host</code> TCP/IP ulanishini bildiradi. Bu mashqda Internetdan emas, VPC ichidan TCP ulanishi keladi. Manba <code>10.20.1.20</code>, DB <code>jdu_catalog_practice</code> va rol <code>catalog_practice_app</code> bo‘lsa, mos host qatorida SCRAM parol authentication bajariladi. Qolgan uchta qatorda ham o‘z DB va rol juftliklari berilgan.</p>
+<p><strong>Web serverdan ulanish.</strong> <code>host</code> TCP/IP ulanishini bildiradi. Bu yerda TCP ulanishi VPC ichidan keladi. Manba <code>10.20.1.20</code>, DB <code>jdu_catalog_practice</code> va rol <code>catalog_practice_app</code> bo‘lsa, mos host qatorida SCRAM paroli tekshiriladi. Ikkinchi ruxsat qatori shu DB ning sozlash roli uchun ishlatiladi.</p>
 </li>
 <li>
-<p><strong>Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.</strong> Masalan, bastion <code>10.20.1.10</code> manbasi to‘rtta ruxsat qatoriga mos kelmaydi. <code>host all all 0.0.0.0/0 reject</code> qolgan IPv4 ulanishlarini, oxirgi <code>::/0</code> esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham <code>host</code> bo‘ladi; local dan farqi ulanish usulidadir.</p>
+<p><strong>Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.</strong> Masalan, bastion <code>10.20.1.10</code> manbasi ikkita ruxsat qatoriga mos kelmaydi. <code>host all all 0.0.0.0/0 reject</code> qolgan IPv4 ulanishlarini, oxirgi <code>::/0</code> esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham <code>host</code> bo‘ladi; local dan farqi ulanish usulidadir.</p>
 </li>
 </ol>
 <p>To‘g‘ri yozilishi - <strong><code>scram-sha-256</code></strong>. <code>scream-sha-256</code> yozilsa usul tanilmaydi va PostgreSQL ishga tushmaydi.</p>

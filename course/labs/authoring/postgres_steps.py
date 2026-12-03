@@ -4,12 +4,19 @@ from content import T
 SCREENSHOTS = (
     'postgresql-connection-before', 'postgresql-connection-after',
     'postgresql-authentication-before', 'postgresql-authentication-after',
-    'postgresql-hba-before', 'postgresql-hba-after',
+    'postgresql-hba-before',
 )
 
 
 def photo(name, caption, lang):
     return [f'![{caption[lang]}](../../assets/shared/{name}.png)', '', caption[lang], '']
+
+
+def mission_hba_example(lang):
+    return photo('postgresql-hba-after', T(
+        'M3での変更後。課題用DBの許可2行を、練習用DBの許可行の下、拒否行の上に置く。',
+        'После M3: две строки для БД задания стоят после учебных разрешений и перед строками reject.',
+        'M3 dan keyin: topshiriq DB si uchun ikkita ruxsat qatori mashq qoidalaridan keyin, reject qatorlaridan oldin turadi.'), lang)
 
 
 def postgres_editor(step_id, source, lang):
@@ -49,15 +56,11 @@ def postgres_editor(step_id, source, lang):
         out += photo(SCREENSHOTS[3], T('変更後：行頭の#を外し、scram-sha-256を有効にする。', 'После: начальный # удалён, scram-sha-256 включён.', 'Keyin: qator boshidagi # olib tashlangan, scram-sha-256 yoqilgan.'), lang)
     else:
         out += [T(
-            'Ctrl+W で `Database administrative login` を検索する。その直下の `local all postgres peer` を残し、通常の接続ルールを下の8行の順にそろえる。コメント行は残してよい。初期設定の127.0.0.1/32、::1/128、および `replication` を指定する接続ルールは削除し、下に別の許可ルールを残さない。',
-            'Найдите `Database administrative login` через Ctrl+W. Сохраните строку `local all postgres peer` сразу под ним и приведите правила к восьми строкам ниже в указанном порядке. Комментарии можно оставить. Удалите начальные правила для 127.0.0.1/32, ::1/128 и `replication`; других разрешающих правил ниже не оставляйте.',
-            'Ctrl+W bilan `Database administrative login` ni qidiring. Ostidagi `local all postgres peer` ni saqlang va qoidalarni quyidagi sakkiz qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va `replication` qoidalarini o‘chiring; pastda boshqa ruxsat qoidalarini qoldirmang.')[lang], '']
+            'Ctrl+W で `Database administrative login` を検索する。その直下の `local all postgres peer` を残し、接続ルールを下の6行の順にそろえる。コメント行は残してよい。初期設定の127.0.0.1/32、::1/128、および `replication` を指定する接続ルールは削除する。',
+            'Найдите `Database administrative login` через Ctrl+W. Сохраните строку `local all postgres peer` сразу под ним и приведите правила к шести строкам ниже в указанном порядке. Комментарии можно оставить. Удалите начальные правила для 127.0.0.1/32, ::1/128 и `replication`.',
+            'Ctrl+W bilan `Database administrative login` ni qidiring. Ostidagi `local all postgres peer` ni saqlang va qoidalarni quyidagi olti qator tartibiga keltiring. Comment qatorlari qolishi mumkin. Boshlang‘ich 127.0.0.1/32, ::1/128 va `replication` qoidalarini o‘chiring.')[lang], '']
         out += photo(SCREENSHOTS[4], T('変更前：Database administrative login以下に、localとhostの初期ルールがある。', 'До: под Database administrative login находятся начальные правила local и host.', 'Oldin: Database administrative login ostida local va host boshlang‘ich qoidalari bor.'), lang)
         out += [T('**nanoに入力する内容**', '**Текст для ввода в nano**', '**nano da kiritiladigan matn**')[lang], '', '```text', source, '```', '']
-        out += photo(SCREENSHOTS[5], T(
-            '変更後：管理用のlocalが1行、拒否するlocalが1行、許可するhostが4行、拒否するhostが2行の計8行。認証方式はscram-sha-256で、初期設定のreplication用3行も削除している。',
-            'После: одна строка local для администрирования, одна запрещающая local, четыре разрешающие host и две запрещающие host — всего восемь. Метод — scram-sha-256; три начальные строки replication удалены.',
-            'Keyin: boshqaruv uchun bitta local, bitta rad etuvchi local, to‘rtta ruxsat beruvchi host va ikkita rad etuvchi host — jami sakkiz qator. Usul — scram-sha-256; boshlang‘ich uchta replication qatori ham o‘chirilgan.'), lang)
         out += [T('**上から順に、接続の条件と照合する**', '**Как правила проверяются сверху вниз**', '**Qoidalar yuqoridan pastga qanday tekshiriladi**')[lang], '',
             T('PostgreSQLは、接続方法・DB名・DBロール・送信元が最初に一致した行を使う。認証に失敗しても、下の行でやり直さない。ここでは、次の接続を例に読む。',
               'PostgreSQL использует первую строку, подходящую по способу соединения, БД, роли и источнику. При неудачной аутентификации нижние строки не пробуются. Рассмотрим примеры.',
@@ -68,12 +71,12 @@ def postgres_editor(step_id, source, lang):
             T('2. **ほかのDBロールによるサーバー内の接続。** 例えば同じDBサーバー内から `catalog_practice_app` でUnixソケット接続すると、最初のpostgres限定の行には一致せず、次の `local all all reject` で拒否される。先に一致したpostgresの管理接続が、この行で再び拒否されることはない。',
               '2. **Локальное соединение с другой ролью БД.** Например, Unix-сокет с ролью `catalog_practice_app` не подходит первой строке для postgres. Следующая строка `local all all reject` его отклоняет. Соединение postgres, уже совпавшее с первой строкой, повторно не проверяется.',
               '2. **Boshqa DB roli bilan server ichidagi ulanish.** Masalan, `catalog_practice_app` bilan Unix socket ulanishi birinchi postgres qatoriga mos kelmaydi va keyingi `local all all reject` da rad etiladi. Birinchi qatorga mos kelgan postgres ulanishi qayta tekshirilmaydi.')[lang], '',
-            T('3. **Webサーバーからの接続。** `host` はTCP/IPの接続を表す。今回のWebサーバーからの通信も、インターネットからではなくVPC内のTCP接続である。送信元が `10.20.1.20`、DBが `jdu_catalog_practice`、ロールが `catalog_practice_app` なら、対応するhost行でSCRAMのパスワード認証を行う。ほかの3行も、それぞれ記載されたDBとロールの組み合わせを扱う。',
-              '3. **Соединение от Web-сервера.** `host` означает TCP/IP. Здесь это соединение внутри VPC, а не из Интернета. Источник `10.20.1.20`, БД `jdu_catalog_practice` и роль `catalog_practice_app` выбирают соответствующую строку host с проверкой пароля SCRAM. Ещё три строки задают свои пары БД и ролей.',
-              '3. **Web serverdan ulanish.** `host` TCP/IP ulanishini bildiradi. Bu mashqda Internetdan emas, VPC ichidan TCP ulanishi keladi. Manba `10.20.1.20`, DB `jdu_catalog_practice` va rol `catalog_practice_app` bo‘lsa, mos host qatorida SCRAM parol authentication bajariladi. Qolgan uchta qatorda ham o‘z DB va rol juftliklari berilgan.')[lang], '',
-            T('4. **許可した組み合わせ以外のTCP接続。** 例えば踏み台サーバー `10.20.1.10` からの接続は、許可した4行の送信元と一致しない。末尾の `host all all 0.0.0.0/0 reject` でIPv4接続を拒否する。最後の `::/0` はIPv6接続を拒否する。`host` には同じサーバー内のTCP接続も含まれ、localとの違いは接続方式にある。',
-              '4. **Остальные TCP-соединения.** Например, источник bastion `10.20.1.10` не подходит четырём разрешающим строкам. Строка `host all all 0.0.0.0/0 reject` отклоняет остальные IPv4-соединения, последняя `::/0` — IPv6. Тип `host` также включает TCP с того же сервера: отличие от local состоит в способе соединения.',
-              '4. **Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.** Masalan, bastion `10.20.1.10` manbasi to‘rtta ruxsat qatoriga mos kelmaydi. `host all all 0.0.0.0/0 reject` qolgan IPv4 ulanishlarini, oxirgi `::/0` esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham `host` bo‘ladi; local dan farqi ulanish usulidadir.')[lang], '',
+            T('3. **Webサーバーからの接続。** `host` はTCP/IPの接続を表す。ここではVPC内のTCP接続を受け付ける。送信元が `10.20.1.20`、DBが `jdu_catalog_practice`、ロールが `catalog_practice_app` なら、対応するhost行でSCRAMのパスワード認証を行う。もう1行は、同じDBに構築用ロールで接続するときに使う。',
+              '3. **Соединение от Web-сервера.** `host` означает TCP/IP. Здесь соединение поступает из VPC. Источник `10.20.1.20`, БД `jdu_catalog_practice` и роль `catalog_practice_app` выбирают строку host с проверкой пароля SCRAM. Вторая разрешающая строка нужна роли настройки этой же БД.',
+              '3. **Web serverdan ulanish.** `host` TCP/IP ulanishini bildiradi. Bu yerda TCP ulanishi VPC ichidan keladi. Manba `10.20.1.20`, DB `jdu_catalog_practice` va rol `catalog_practice_app` bo‘lsa, mos host qatorida SCRAM paroli tekshiriladi. Ikkinchi ruxsat qatori shu DB ning sozlash roli uchun ishlatiladi.')[lang], '',
+            T('4. **許可した組み合わせ以外のTCP接続。** 例えば踏み台サーバー `10.20.1.10` からの接続は、許可した2行の送信元と一致しない。末尾の `host all all 0.0.0.0/0 reject` でIPv4接続を拒否する。最後の `::/0` はIPv6接続を拒否する。`host` には同じサーバー内のTCP接続も含まれ、localとの違いは接続方式にある。',
+              '4. **Остальные TCP-соединения.** Например, источник bastion `10.20.1.10` не подходит двум разрешающим строкам. Строка `host all all 0.0.0.0/0 reject` отклоняет остальные IPv4-соединения, последняя `::/0` — IPv6. Тип `host` также включает TCP с того же сервера: отличие от local состоит в способе соединения.',
+              '4. **Ruxsat berilgan juftliklardan boshqa TCP ulanishlari.** Masalan, bastion `10.20.1.10` manbasi ikkita ruxsat qatoriga mos kelmaydi. `host all all 0.0.0.0/0 reject` qolgan IPv4 ulanishlarini, oxirgi `::/0` esa IPv6 ulanishlarini rad etadi. Shu serverning o‘zidan kelgan TCP ham `host` bo‘ladi; local dan farqi ulanish usulidadir.')[lang], '',
             T('認証方式の綴りは **`scram-sha-256`**。`scream-sha-256` と書くと認証方式が不明となり、PostgreSQLを起動できない。',
               'Правильное написание — **`scram-sha-256`**. При `scream-sha-256` метод не распознаётся и PostgreSQL не запускается.',
               'To‘g‘ri yozilishi — **`scram-sha-256`**. `scream-sha-256` yozilsa usul tanilmaydi va PostgreSQL ishga tushmaydi.')[lang], '']

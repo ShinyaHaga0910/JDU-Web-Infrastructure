@@ -19,7 +19,7 @@ from pages import write_pages, browser_check
 from command_notes import annotated_blocks, CONFIG_STEPS
 from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS as SERVER_LABELS
 from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
-from postgres_steps import postgres_editor
+from postgres_steps import mission_hba_example, postgres_editor
 from postgres_diagrams import P3_STEP_DIAGRAMS
 from content import LANGS, T, PLACES, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
@@ -398,6 +398,8 @@ def make_markdown(reg, lang, kind):
                 out += instance_id_guide(lang)
                 out += session_connect_guide(lang)
             out += task_spec(task, reg, lang)
+            if task['id'] == 'M4':
+                out += mission_hba_example(lang)
             if task['id'] == 'M3':
                 out += [T('本文の{lab_id}は自分の匿名Lab IDに置き換える。file0644/root:root、親directory0755/root:root。停止はWebのみ、同じ元instance/volumeで行う。', 'Замените {lab_id} своим анонимным ID. Файл 0644/root:root, каталог 0755/root:root. Останавливайте только тот же исходный Web/volume.', '{lab_id} ni o‘z anonim ID ga almashtiring. Fayl 0644/root:root, katalog 0755/root:root. Faqat ayni asl Web/volume ni to‘xtating.')[lang], '']
             if number:
