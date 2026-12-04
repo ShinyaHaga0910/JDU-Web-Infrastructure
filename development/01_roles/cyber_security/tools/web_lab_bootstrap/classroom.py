@@ -29,6 +29,7 @@ from threading import Event, Thread
 import time
 import tty
 from unicodedata import east_asian_width
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 import uuid
@@ -62,6 +63,11 @@ MAX_ASSET = 200 * 1024 * 1024
 ARCHIVE_TARGET = 160 * 1024 * 1024
 ASSET_DOWNLOAD_WORKERS = 8
 ARCHIVE_TRANSFER_WORKERS = 5
+UBUNTU_SNAPSHOT = 'https://snapshot.ubuntu.com/ubuntu/20261015T090000Z/'
+UBUNTU_BUNDLE_URL = ('https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/releases/download/'
+                     'classroom-ubuntu-packages-20261204/jdu-ubuntu-noble-amd64-20261015.tar')
+UBUNTU_BUNDLE_SHA256 = '22a6aa2aaf6f834de6aec320746749aa83417b3dce8537de4b7a769304b6ec57'
+UBUNTU_BUNDLE_LIMIT = 850 * 1024 * 1024
 AWS_PROGRESS_INTERVAL = 30
 STAGES = {
     'teacher': ('aws', 'stack', 'invites', 'portal', 'done'),
@@ -789,18 +795,33 @@ def exchange(port, method, name, digest, path=None):
         conn.close()
 
 
-def download_asset(name, url, expected, path):
+def download_asset(name, url, expected, path, *, size_limit=MAX_ASSET):
     digest = hashlib.sha256()
     size = 0
     with urlopen(url, timeout=45) as response, path.open('wb') as stream:
         while chunk := response.read(1024 * 1024):
             size += len(chunk)
-            if size > MAX_ASSET:
+            if size > size_limit:
                 raise ValueError(f'ASSET_SIZE {name}')
             digest.update(chunk)
             stream.write(chunk)
     if digest.hexdigest() != expected:
         raise ValueError(f'ASSET_VERIFICATION {name}')
+
+
+def download_ubuntu_bundle(path):
+    for attempt in range(3):
+        try:
+            download_asset('ubuntu-package-bundle', UBUNTU_BUNDLE_URL, UBUNTU_BUNDLE_SHA256, path,
+                           size_limit=UBUNTU_BUNDLE_LIMIT)
+            return
+        except HTTPError as error:
+            if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise ValueError(f'UBUNTU_BUNDLE_HTTP_{error.code}') from None
+        except (OSError, http.client.HTTPException):
+            if attempt == 2:
+                raise ValueError('UBUNTU_BUNDLE_CONNECTION') from None
+        time.sleep(2 ** attempt)
 
 
 def download_packages(index, cache, directory, update_count):
@@ -817,10 +838,7 @@ def download_packages(index, cache, directory, update_count):
                 return path
         return None
 
-    def download(name):
-        url, expected = index[name]
-        source = directory / name
-        download_asset(name, url, expected, source)
+    def save(name, source):
         partial = None
         try:
             with tempfile.NamedTemporaryFile(dir=cache, prefix='.partial-', delete=False) as stream:
@@ -840,9 +858,27 @@ def download_packages(index, cache, directory, update_count):
         source.unlink()
         return saved
 
+    def download(name):
+        url, expected = index[name]
+        source = directory / name
+        download_asset(name, url, expected, source)
+        return save(name, source)
+
     with ThreadPoolExecutor(max_workers=ASSET_DOWNLOAD_WORKERS) as executor:
         sources = {name: path for name, path in zip(index, executor.map(reuse, index)) if path is not None}
         update_count(len(sources))
+        ubuntu = {name: item for name, item in index.items()
+                  if name not in sources and item[0].startswith(UBUNTU_SNAPSHOT)}
+        if ubuntu:
+            bundle = directory / '.ubuntu-packages.tar'
+            try:
+                download_ubuntu_bundle(bundle)
+                existing = len(sources)
+                extracted = load_package_bundle(bundle, ubuntu, directory,
+                                                lambda count: update_count(existing + count))
+            finally:
+                bundle.unlink(missing_ok=True)
+            sources.update((name, save(name, path)) for name, path in extracted.items())
         futures = {executor.submit(download, name): name for name in index if name not in sources}
         try:
             for future in as_completed(futures):
@@ -851,6 +887,31 @@ def download_packages(index, cache, directory, update_count):
         finally:
             for future in futures:
                 future.cancel()
+    return sources
+
+
+def load_package_bundle(bundle, index, directory, update_count):
+    sources = {}
+    update_count(0)
+    try:
+        with tarfile.open(bundle, mode='r|*') as archive:
+            for member in archive:
+                if member.name not in index:
+                    continue
+                name = member.name
+                if not member.isfile() or name in sources or not 0 < member.size <= MAX_ASSET:
+                    raise ValueError(f'PACKAGE_BUNDLE_MEMBER {name}')
+                destination = directory / name
+                with archive.extractfile(member) as stream, destination.open('xb') as output:
+                    shutil.copyfileobj(stream, output, 1024 * 1024)
+                if summary(destination) != index[name][1]:
+                    raise ValueError(f'ASSET_VERIFICATION {name}')
+                sources[name] = destination
+                update_count(len(sources))
+    except (OSError, tarfile.TarError):
+        raise ValueError('PACKAGE_BUNDLE_READ') from None
+    if missing := sorted(index.keys() - sources.keys()):
+        raise ValueError(f'PACKAGE_BUNDLE_MISSING {missing[0]}')
     return sources
 
 

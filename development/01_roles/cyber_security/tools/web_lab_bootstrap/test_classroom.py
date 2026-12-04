@@ -13,6 +13,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
 import classroom
@@ -290,6 +291,48 @@ class ClassroomTests(unittest.TestCase):
                         classroom.setup_student(Mock(ref=latest), Mock(), Mock(), '012345678901', {}, work, '123456789012')
                     assets.assert_called_once_with(expected)
                 (work / 'deployment.json').touch()
+
+    def test_ubuntu_bundle_populates_and_reuses_the_verified_cache(self):
+        content = b'ubuntu archive fixture'
+        name = 'ubuntu.deb'
+        index = {name: (classroom.UBUNTU_SNAPSHOT + 'pool/' + name, hashlib.sha256(content).hexdigest())}
+
+        def copy_bundle(path):
+            with tarfile.open(path, 'w') as archive:
+                member = tarfile.TarInfo(name)
+                member.size = len(content)
+                archive.addfile(member, io.BytesIO(content))
+
+        with (
+            tempfile.TemporaryDirectory() as scratch,
+            patch.object(classroom, 'download_ubuntu_bundle', side_effect=copy_bundle) as bundle,
+            patch.object(classroom, 'urlopen', side_effect=AssertionError('unexpected direct download')),
+        ):
+            directory = Path(scratch)
+            cache = directory / 'cache'
+            for _ in range(2):
+                sources = classroom.download_packages(index, cache, directory, Mock())
+                self.assertEqual(sources[name], cache / name)
+                self.assertEqual(sources[name].read_bytes(), content)
+            bundle.assert_called_once()
+
+        with tempfile.TemporaryDirectory() as scratch:
+            directory = Path(scratch)
+            archive = directory / 'package.tar'
+            copy_bundle(archive)
+            wrong_index = {name: (index[name][0], '0' * 64)}
+            with self.assertRaisesRegex(ValueError, 'ASSET_VERIFICATION ubuntu.deb'):
+                classroom.load_package_bundle(archive, wrong_index, directory, Mock())
+
+    def test_retry_transient_github_bundle_error(self):
+        failure = HTTPError(classroom.UBUNTU_BUNDLE_URL, 502, 'Bad Gateway', {}, None)
+        with (
+            patch.object(classroom, 'download_asset', side_effect=[failure, None]) as download,
+            patch.object(classroom.time, 'sleep') as delay,
+        ):
+            classroom.download_ubuntu_bundle(Path('bundle.tar'))
+            self.assertEqual(download.call_count, 2)
+            delay.assert_called_once_with(1)
 
     def test_downloads_eight_in_parallel_then_packs_and_unpacks(self):
         contents = {f'package-{i}.deb': f'fixture-{i}'.encode() for i in range(8)}
