@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 APP_HASH = '212cc8faf7a37bf0b3227de69993f5e2c5fa4e403b9b815ce280bf408dd53d24'
 CONFIGURATION_BASE_SHA256 = '427db320d4e6d700e296d6614b3b69ac26ae980bd11aab82afeb3b5dcece42e3'
+DJANGO_SETTINGS_BASE_SHA256 = 'f8fc646989ba544d2c73d85643ad28638705a7c02c5a2e94301d598bc0ebc83b'
 
 
 def previous_classroom_configuration(raw):
@@ -37,6 +38,21 @@ def classroom_configuration(raw):
              b"        print('CATALOG_CONFIGURATION_STOPPED=PasswordConfirmationMismatch')\n"
              b"        raise SystemExit(2)")
     return previous.replace(before, after)
+
+
+def classroom_app_overlays(files):
+    """Map verified app files to their classroom bytes and approved predecessors."""
+    configuration = files['configuration.py']
+    name = 'jdu_catalog/settings.py'
+    django_settings = files[name]
+    before = b"required('DB_PASSWORD',16)"
+    if hashlib.sha256(django_settings).hexdigest() != DJANGO_SETTINGS_BASE_SHA256 or django_settings.count(before) != 1:
+        raise ValueError('Unrecognized Django DB password policy')
+    return {
+        'configuration.py': (classroom_configuration(configuration),
+                             (configuration, previous_classroom_configuration(configuration))),
+        name: (django_settings.replace(before, b"required('DB_PASSWORD',4)"), (django_settings,)),
+    }
 
 
 def unpack(raw, registry):
@@ -93,12 +109,11 @@ def main():
     if b['role'] not in ('web', 'db') or a.wheels and b['role'] != 'web':
         raise ValueError('Wheels are for the Web server only')
     registry = json.loads((ROOT / 'assessment-registry.json').read_text())
-    for name, raw in unpack((ROOT / 'catalog-app.tar.gz').read_bytes(), registry).items():
-        if name == 'configuration.py':
-            retain(ROOT / 'app' / name, classroom_configuration(raw),
-                   previous=(raw, previous_classroom_configuration(raw)))
-        else:
-            retain(ROOT / 'app' / name, raw)
+    files = unpack((ROOT / 'catalog-app.tar.gz').read_bytes(), registry)
+    overlays = classroom_app_overlays(files)
+    for name, raw in files.items():
+        desired, previous = overlays.get(name, (raw, ()))
+        retain(ROOT / 'app' / name, desired, previous=previous)
     print('Complete: Application and SQL files are ready.')
     print('PUBLIC_APP_RESOURCES_VERIFIED')
     if not a.wheels:

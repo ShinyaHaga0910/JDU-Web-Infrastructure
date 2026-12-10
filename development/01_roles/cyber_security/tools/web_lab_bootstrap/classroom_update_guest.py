@@ -7,6 +7,8 @@ from pathlib import Path
 import stat
 import sys
 
+APP_FILES = ('configuration.py', 'jdu_catalog/settings.py')
+
 
 def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
           bootstrap=Path('/etc/jdu-web/bootstrap.json'), app=Path('/opt/jdu-catalog/app')):
@@ -17,15 +19,12 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
         raise ValueError('UPDATE_WRONG_SERVER')
     source = base64.b64decode(request['helper'], validate=True)
     digest = hashlib.sha256
-    if digest(source).hexdigest() != '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e':
+    if digest(source).hexdigest() != '17a811f6e35b9185d9b4c6010726871f8f07b03258abe1f5141c12fcd2a5ddba':
         raise ValueError('UPDATE_UNRECOGNIZED_HELPER')
     helper = root/'offline_assets.py'
-    staged = root/'app/configuration.py'
-    installed = app/'configuration.py'
-    candidates = [helper, staged]
-    if request['role'] == 'web':
-        candidates.append(installed)
-    for path in candidates:
+    locations = (root/'app', app) if request['role'] == 'web' else (root/'app',)
+    candidates = {directory/name: name for directory in locations for name in APP_FILES}
+    for path in (helper, *candidates):
         if any(parent.is_symlink() for parent in (path, *path.parents)):
             raise ValueError('UPDATE_LINKED_FILE')
         if path.exists():
@@ -33,18 +32,21 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
             if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o644:
                 raise ValueError('UPDATE_UNSAFE_FILE')
     original_helper = helper.read_bytes()
-    if original_helper != source and digest(original_helper).hexdigest() != '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815':
+    if original_helper != source and digest(original_helper).hexdigest() not in {
+        '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815',
+        '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e',
+    }:
         raise ValueError('UPDATE_UNRECOGNIZED_EXISTING_HELPER')
     module = {'__file__': str(helper), '__name__': 'approved_classroom_helper'}
     exec(compile(source, str(helper), 'exec'), module)
     registry = json.loads((root/'assessment-registry.json').read_bytes())
-    original = module['unpack']((root/'catalog-app.tar.gz').read_bytes(), registry)['configuration.py']
-    patched = module['classroom_configuration'](original)
-    accepted = (original, module['previous_classroom_configuration'](original))
-    existing = [p for p in candidates[1:] if p.exists()]
-    if any(p.read_bytes() not in (*accepted, patched) for p in existing):
-        raise ValueError('UPDATE_UNRECOGNIZED_CONFIGURATION')
-    for path in existing:
+    files = module['unpack']((root/'catalog-app.tar.gz').read_bytes(), registry)
+    overlays = module['classroom_app_overlays'](files)
+    existing = {path: overlays[name] for path, name in candidates.items() if path.exists()}
+    for path, (patched, accepted) in existing.items():
+        if path.read_bytes() not in (*accepted, patched):
+            raise ValueError('UPDATE_UNRECOGNIZED_CONFIGURATION')
+    for path, (patched, accepted) in existing.items():
         module['retain'](path, patched, previous=accepted)
     module['retain'](helper, source, previous=(original_helper,))
     return {'updated': True, 'role': request['role']}

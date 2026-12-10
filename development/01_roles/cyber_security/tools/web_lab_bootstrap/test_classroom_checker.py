@@ -87,11 +87,11 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
-        functions.invoke.side_effect = [status({'status': 'unauthorized'}), status({'status': 'ok', 'version': 'v1.1'})]
+        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.1'}), status({'status': 'ok', 'version': 'v1.2'})]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.1')
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2')
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]
@@ -115,13 +115,19 @@ class CheckerSetupTests(unittest.TestCase):
             source = (materials/'offline_assets.py').read_bytes()
             scope = {'__name__': 'fixture', '__file__': str(root/'offline_assets.py')}
             exec(compile(source, str(root/'offline_assets.py'), 'exec'), scope)
-            baseline = (ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog/configuration.py').read_bytes()
+            catalog = ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog'
+            baseline = (catalog/'configuration.py').read_bytes()
+            settings = 'jdu_catalog/settings.py'
+            for directory in (app, staged):
+                (directory/'jdu_catalog').mkdir()
             for path, data in {
                 root/'offline_assets.py': source,
                 root/'catalog-app.tar.gz': (kit/'catalog-app.tar.gz').read_bytes(),
                 root/'assessment-registry.json': (kit/'assessment-registry.json').read_bytes(),
                 app/'configuration.py': scope['previous_classroom_configuration'](baseline),
                 staged/'configuration.py': baseline,
+                app/settings: (catalog/settings).read_bytes(),
+                staged/settings: (catalog/settings).read_bytes(),
             }.items():
                 path.write_bytes(data)
                 path.chmod(0o644)
@@ -129,6 +135,8 @@ class CheckerSetupTests(unittest.TestCase):
             self.assertEqual(apply(request, root, bootstrap, app), {'updated': True, 'role': 'web'})
             self.assertEqual(apply(request, root, bootstrap, app), {'updated': True, 'role': 'web'})
             self.assertEqual((app/'configuration.py').read_bytes(), scope['classroom_configuration'](baseline))
+            for directory in (app, staged):
+                self.assertIn(b"required('DB_PASSWORD',4)", (directory/settings).read_bytes())
             (app/'configuration.py').write_bytes(b'other code')
             with self.assertRaisesRegex(ValueError, 'UPDATE_UNRECOGNIZED_CONFIGURATION'):
                 apply(request, root, bootstrap, app)

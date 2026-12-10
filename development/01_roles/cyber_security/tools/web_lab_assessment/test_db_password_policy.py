@@ -9,6 +9,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+import types
 from unittest.mock import patch
 
 import database_secret
@@ -124,6 +125,28 @@ class DatabasePasswordPolicy(unittest.TestCase):
         self.assertEqual(module['private_read'](self.root/'app.env', 'runtime'), runtime)
         self.assertNotIn('1234', output.getvalue())
         self.assertNotIn('5678', output.getvalue())
+
+    def test_django_settings_use_the_same_four_character_db_minimum(self):
+        app = ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog'
+        name = 'jdu_catalog/settings.py'
+        files = {path: (app/path).read_bytes() for path in ('configuration.py', name)}
+        revised, previous = assets.classroom_app_overlays(files)[name]
+        self.assertEqual(previous, (files[name],))
+        self.assertIn(hashlib.sha256(revised).hexdigest(), Path(system_observer.__file__).read_text())
+        with self.assertRaises(ValueError):
+            assets.classroom_app_overlays({**files, name: files[name]+b'\n'})
+        exception = type('ImproperlyConfigured', (Exception,), {})
+        settings_env = dict(DJANGO_SECRET_KEY='x'*50, DJANGO_ALLOWED_HOSTS='web.lab.test,admin.lab.test,10.20.1.20',
+                            DB_HOST='db.lab.test', DB_NAME='jdu_catalog_practice')
+        with patch.dict('sys.modules', {'django.core.exceptions': types.SimpleNamespace(ImproperlyConfigured=exception)}):
+            for user in ('catalog_practice_setup', 'catalog_practice_app'):
+                with patch.dict(os.environ, dict(settings_env, DB_USER=user, DB_PASSWORD='1234'), clear=True):
+                    settings = {'__file__': str(app/name)}
+                    exec(compile(revised, str(app/name), 'exec'), settings)
+                    self.assertEqual(settings['DATABASES']['default']['PASSWORD'], '1234')
+                    self.assertEqual(settings['AUTH_PASSWORD_VALIDATORS'][1]['OPTIONS']['min_length'], 12)
+                    with patch.dict(os.environ, {'DB_PASSWORD': '123'}), self.assertRaisesRegex(exception, 'DB_PASSWORD'):
+                        exec(compile(revised, str(app/name), 'exec'), settings)
 
 
 if __name__ == '__main__':
