@@ -273,13 +273,26 @@ def configuration_instructions(step_id, source, lang):
             'Quyida mavjud faylni tahrirlash namunasi. O‘z interfeysingiz bo‘limida `dhcp4-overrides` va `nameservers` ni qo‘shing yoki tuzating. Interfeys nomi va boshqa sozlamalarni saqlang.'))
     if step_id in ('P4.2', 'P4.3'):
         return postgres_editor(step_id, source, lang)
-    rows = [record.split(' | ') for record in source.splitlines()]
-    columns = T('備品コード | 備品名 | 数量 | 保管場所 | 公開する',
-                'Код | Название | Количество | Место хранения | Опубликовать',
-                'Jihoz kodi | Jihoz nomi | Miqdor | Saqlash joyi | Ochiq')[lang]
-    states = T(('チェックを入れる', 'チェックを外す'), ('Отметьте', 'Снимите отметку'), ('Belgilang', 'Belgini olib tashlang'))[lang]
-    return [f'| {columns} |', '| --- | --- | --- | --- | --- |',
-            *(f"| {' | '.join(row[:-1])} | {states[0 if row[-1].endswith('=true') else 1]} |" for row in rows), '']
+    fields = T(('備品コード', '備品名', '数量', '保管場所', '公開する'),
+               ('Код', 'Название', 'Количество', 'Место хранения', 'Опубликовать'),
+               ('Jihoz kodi', 'Jihoz nomi', 'Miqdor', 'Saqlash joyi', 'Ochiq'))[lang]
+    records = {
+        'is_public=true': T(('公開備品', 'チェックを入れる'),
+                            ('Открытая запись', 'Поставьте отметку'),
+                            ('Ochiq yozuv', 'Belgi qo‘ying')),
+        'is_public=false': T(('非公開備品', 'チェックを外す'),
+                             ('Закрытая запись', 'Снимите отметку'),
+                             ('Yopiq yozuv', 'Belgini olib tashlang')),
+    }
+    out = []
+    for record in source.splitlines():
+        *values, visibility = record.split(' | ')
+        title, checkbox = records[visibility][lang]
+        out += [f'##### {title}', '']
+        for label, value in zip(fields[:-1], values, strict=True):
+            out += [f'**{label}**', '', '```copy-value', value, '```', '']
+        out += [f'**{fields[-1]}** · {checkbox}', '']
+    return out
 
 
 def make_markdown(reg, lang, kind):
@@ -461,7 +474,10 @@ def render_html(md, lang, kind):
     body = re.sub(r'<h2>(.*?)</h2>', heading, body)
     links = ' · '.join(f'<a href="#{slug}">{text}</a>' for slug, text in toc)
     title = html.escape(md.splitlines()[0].removeprefix('# '))
-    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style></head><body><a class="skip" href="#content">{html.escape(L["intro"][lang])}</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents">{links}</nav></header><main id="content" tabindex="-1">{body}</main></body></html>'
+    style = CSS
+    if 'class="language-copy-value"' in body:
+        style += 'pre:has(> .language-copy-value){white-space:pre;overflow:auto}\n'
+    return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{style}</style></head><body><a class="skip" href="#content">{html.escape(L["intro"][lang])}</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents">{links}</nav></header><main id="content" tabindex="-1">{body}</main></body></html>'
 
 def make_pdf(md, lang, target):
     from reportlab.lib import colors
@@ -478,7 +494,7 @@ def make_pdf(md, lang, target):
     pdfmetrics.registerFontFamily(body_font, normal=body_font, bold=body_font, italic=body_font, boldItalic=body_font)
     width = A4[0] - 88
     styles = {0: ParagraphStyle('body', fontName=body_font, fontSize=10, leading=15.8, spaceAfter=8, wordWrap='CJK' if lang=='ja' else None,allowWidows=0,allowOrphans=0)}
-    for n, size in [(1,20),(2,16),(3,12),(4,11)]:
+    for n, size in [(1,20),(2,16),(3,12),(4,11),(5,10)]:
         styles[n] = ParagraphStyle('h'+str(n), parent=styles[0], fontSize=size, leading=size*1.45,
             textColor=colors.HexColor('#134c61'), spaceBefore=14 if n>1 else 4, spaceAfter=9, keepWithNext=True)
     code_style = ParagraphStyle('code', fontName='Mono', fontSize=8.1, leading=11.3, leftIndent=7, rightIndent=3,

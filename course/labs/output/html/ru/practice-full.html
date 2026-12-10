@@ -13,6 +13,7 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 </style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Как пользоваться пособием</a> · <a href="#section-2">Среда и подготовка</a> · <a href="#section-3">Как читать шаги</a> · <a href="#section-4">Система и пути соединений</a> · <a href="#section-5">P0 Своя среда и место выполнения команд</a> · <a href="#section-6">P1 Выдача статического файла по HTTP</a> · <a href="#section-7">P2 Внутренний DNS и системное разрешение имён</a> · <a href="#section-8">P3 Подключение к PostgreSQL с аутентификацией</a> · <a href="#section-9">P4 Соединить предоставленное приложение с Web и DB</a> · <a href="#section-10">P5 Минимальные права и границы публикации</a> · <a href="#section-11">Продолжение и результаты</a> · <a href="#section-12">Справочные материалы</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: практика P0-P5 с подробными шагами</h1>
 <p>Первая редакция для проверки преподавателем. Полное прохождение по пособию студентом ещё не проверено.</p>
 <p>Русский и узбекский тексты синхронизированы с японским оригиналом. Редактура носителями языка ещё не выполнена.</p>
@@ -1099,35 +1100,36 @@ curl -i http://127.0.0.1/practice.txt
 <p>Пример на японском языке. IP-адрес в заголовке окна зависит от учебной среды.</p>
 <p><strong>3. Добавьте одну открытую и одну скрытую запись</strong></p>
 <p><img src="../../../assets/shared/catalog-admin-items.png" alt="Панель управления после входа. Вверху можно выбрать язык, справа от строки оборудования находятся кнопки добавления и изменения." width="1438" height="537" loading="lazy"></p>
-<p>После входа нажмите <strong>Добавить</strong> напротив <strong>Оборудование</strong>. Заполните форму по первой строке таблицы. Оставьте поле <strong>Описание</strong> пустым и нажмите <strong>Сохранить</strong>. Вернувшись к списку, откройте форму добавления ещё раз и сохраните вторую запись.</p>
+<p>После входа нажмите <strong>Добавить</strong> напротив <strong>Оборудование</strong>. По одному скопируйте значения из блоков раздела «Открытая запись» в одноимённые поля формы. Отметьте <strong>Опубликовать</strong>, оставьте <strong>Описание</strong> пустым и нажмите <strong>Сохранить</strong>. В списке снова нажмите <strong>Добавить</strong> и вставьте значения из раздела «Закрытая запись». Снимите отметку <strong>Опубликовать</strong> и сохраните запись.</p>
 <p><img src="../../../assets/ru/p4-step-9.png" alt="Добавление записей из панели управления. Внести две записи в Firefox на бастионе. Изменить и восстановить количество." width="1040" height="680" loading="lazy"></p>
-<table>
-<thead>
-<tr>
-<th scope="col">Код</th>
-<th scope="col">Название</th>
-<th scope="col">Количество</th>
-<th scope="col">Место хранения</th>
-<th scope="col">Опубликовать</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P5-PUBLIC-001</td>
-<td>Practice keyboard</td>
-<td>4</td>
-<td>Training shelf A</td>
-<td>Отметьте</td>
-</tr>
-<tr>
-<td>P5-PRIVATE-001</td>
-<td>Practice mouse</td>
-<td>2</td>
-<td>Training shelf B</td>
-<td>Снимите отметку</td>
-</tr>
-</tbody>
-</table>
+<h5>Открытая запись</h5>
+<p><strong>Код</strong></p>
+<pre><code class="language-copy-value">P5-PUBLIC-001
+</code></pre>
+<p><strong>Название</strong></p>
+<pre><code class="language-copy-value">Practice keyboard
+</code></pre>
+<p><strong>Количество</strong></p>
+<pre><code class="language-copy-value">4
+</code></pre>
+<p><strong>Место хранения</strong></p>
+<pre><code class="language-copy-value">Training shelf A
+</code></pre>
+<p><strong>Опубликовать</strong> · Поставьте отметку</p>
+<h5>Закрытая запись</h5>
+<p><strong>Код</strong></p>
+<pre><code class="language-copy-value">P5-PRIVATE-001
+</code></pre>
+<p><strong>Название</strong></p>
+<pre><code class="language-copy-value">Practice mouse
+</code></pre>
+<p><strong>Количество</strong></p>
+<pre><code class="language-copy-value">2
+</code></pre>
+<p><strong>Место хранения</strong></p>
+<pre><code class="language-copy-value">Training shelf B
+</code></pre>
+<p><strong>Опубликовать</strong> · Снимите отметку</p>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>После сохранения в списке видны оба кода. Нажмите код открытой записи <code>P5-PUBLIC-001</code>, задайте <strong>Количество</strong> <code>5</code> и нажмите <strong>Сохранить</strong>. Когда в списке появится <code>5</code>, снова откройте запись, верните <code>4</code> и сохраните. Чтобы проверить удаление, добавьте отдельную пробную запись с кодом <code>P4-DELETE-TEST</code>. Откройте её для изменения, нажмите <strong>Удалить</strong>, сверьте код на экране подтверждения и подтвердите удаление. Проверьте, что пробной записи больше нет в списке.</p>
 <p><strong>Если не получилось:</strong></p>
@@ -1147,7 +1149,7 @@ ORDER BY code;&quot;
 psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &quot;$QUERY&quot;
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p>У <code>P5-PUBLIC-001</code> количество <code>4</code> и признак <code>t</code>, у <code>P5-PRIVATE-001</code> - <code>2</code> и <code>f</code>. Сверьте также название и место хранения с таблицей P4.9.</p>
+<p>У <code>P5-PUBLIC-001</code> количество <code>4</code> и признак <code>t</code>, у <code>P5-PRIVATE-001</code> - <code>2</code> и <code>f</code>. Сверьте также название и место хранения со значениями в P4.9.</p>
 <p><strong>Затем откройте общедоступную страницу в Firefox на бастионе</strong></p>
 <ol>
 <li>Вернитесь на удалённый рабочий стол и откройте новую вкладку Firefox. Введите <code>http://web.lab.test/</code> в адресной строке и нажмите Enter. Список оборудования откроется без входа.</li>

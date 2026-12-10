@@ -13,6 +13,7 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Qo‘llanmadan foydalanish</a> · <a href="#section-2">Muhit va tayyorgarlik</a> · <a href="#section-3">Qadamlarni qanday o‘qish kerak</a> · <a href="#section-4">Tayyor tizim va ulanish yo‘llari</a> · <a href="#section-5">P0 Shaxsiy muhit va buyruqlarni bajarish joyi</a> · <a href="#section-6">P1 HTTP orqali statik faylni qaytarish</a> · <a href="#section-7">P2 Ichki DNS va odatiy nom yechimi</a> · <a href="#section-8">P3 PostgreSQL ga autentifikatsiya bilan ulanish</a> · <a href="#section-9">P4 Berilgan app ni Web va DB bilan bog‘lash</a> · <a href="#section-10">P5 Eng kam huquq va ochiq kirish chegarasi</a> · <a href="#section-11">Davom ettirish va natijalar</a> · <a href="#section-12">Ma’lumot manbalari</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: P0-P5 mashqlar va batafsil qadamlar</h1>
 <p>O‘qituvchi tekshiruvi uchun birinchi nashr. Talabaning qo‘llanma bo‘yicha boshidan oxirigacha o‘tishi hali tekshirilmagan.</p>
 <p>Ruscha va o‘zbekcha matn yaponcha asl nusxa bilan bir xil qadam va shartlarga ega. Ona tili mutaxassisi tahriri hali bajarilmagan.</p>
@@ -1099,35 +1100,36 @@ curl -i http://127.0.0.1/practice.txt
 <p>Yapon tilidagi misol. Oyna sarlavhasidagi IP manzil har bir Lab uchun farq qiladi.</p>
 <p><strong>3. Bittadan ochiq va yopiq yozuv qo‘shing</strong></p>
 <p><img src="../../../assets/shared/catalog-admin-items.png" alt="Kirishdan keyingi boshqaruv sahifasi. Til havolalari yuqorida, qo‘shish va o‘zgartirish tugmalari jihozlar qatorining o‘ng tomonida." width="1438" height="537" loading="lazy"></p>
-<p>Kirganingizdan keyin <strong>Jihozlar</strong> qatoridagi <strong>Qo‘shish</strong> ni bosing. Jadvalning birinchi qatoriga qarab shaklni to‘ldiring. <strong>Tavsif</strong> maydonini bo‘sh qoldiring va <strong>Saqlash</strong> ni bosing. Ro‘yxatga qaytgach, qo‘shish shaklini yana oching va ikkinchi yozuvni saqlang.</p>
+<p>Kirganingizdan keyin <strong>Jihozlar</strong> qatoridagi <strong>Qo‘shish</strong> ni bosing. «Ochiq yozuv» bo‘limidagi har bir ramkadan qiymatni alohida nusxalab, shakldagi mos maydonga qo‘ying. <strong>Ochiq</strong> katagiga belgi qo‘ying, <strong>Tavsif</strong> maydonini bo‘sh qoldiring va <strong>Saqlash</strong> ni bosing. Ro‘yxatga qaytgach, yana <strong>Qo‘shish</strong> ni bosing va «Yopiq yozuv» qiymatlarini kiriting. <strong>Ochiq</strong> katagidan belgini olib tashlab, yozuvni saqlang.</p>
 <p><img src="../../../assets/uz/p4-step-9.png" alt="Boshqaruv sahifasidan jihoz qo‘shish. Bastiondagi Firefox orqali ikkita yozuv kiritish. Ochiq jihoz miqdorini o‘zgartirib qaytarish." width="1040" height="680" loading="lazy"></p>
-<table>
-<thead>
-<tr>
-<th scope="col">Jihoz kodi</th>
-<th scope="col">Jihoz nomi</th>
-<th scope="col">Miqdor</th>
-<th scope="col">Saqlash joyi</th>
-<th scope="col">Ochiq</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>P5-PUBLIC-001</td>
-<td>Practice keyboard</td>
-<td>4</td>
-<td>Training shelf A</td>
-<td>Belgilang</td>
-</tr>
-<tr>
-<td>P5-PRIVATE-001</td>
-<td>Practice mouse</td>
-<td>2</td>
-<td>Training shelf B</td>
-<td>Belgini olib tashlang</td>
-</tr>
-</tbody>
-</table>
+<h5>Ochiq yozuv</h5>
+<p><strong>Jihoz kodi</strong></p>
+<pre><code class="language-copy-value">P5-PUBLIC-001
+</code></pre>
+<p><strong>Jihoz nomi</strong></p>
+<pre><code class="language-copy-value">Practice keyboard
+</code></pre>
+<p><strong>Miqdor</strong></p>
+<pre><code class="language-copy-value">4
+</code></pre>
+<p><strong>Saqlash joyi</strong></p>
+<pre><code class="language-copy-value">Training shelf A
+</code></pre>
+<p><strong>Ochiq</strong> · Belgi qo‘ying</p>
+<h5>Yopiq yozuv</h5>
+<p><strong>Jihoz kodi</strong></p>
+<pre><code class="language-copy-value">P5-PRIVATE-001
+</code></pre>
+<p><strong>Jihoz nomi</strong></p>
+<pre><code class="language-copy-value">Practice mouse
+</code></pre>
+<p><strong>Miqdor</strong></p>
+<pre><code class="language-copy-value">2
+</code></pre>
+<p><strong>Saqlash joyi</strong></p>
+<pre><code class="language-copy-value">Training shelf B
+</code></pre>
+<p><strong>Ochiq</strong> · Belgini olib tashlang</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning <code>P5-PUBLIC-001</code> kodini bosing, <strong>Miqdor</strong> ni <code>5</code> ga o‘zgartiring va <strong>Saqlash</strong> ni bosing. Ro‘yxatda <code>5</code> ko‘ringach, yozuvni qayta ochib, <code>4</code> ga qaytaring va saqlang. O‘chirishni sinash uchun <code>P4-DELETE-TEST</code> kodi bilan alohida sinov jihozini qo‘shing. Uni tahrirlash uchun oching, <strong>O‘chirish</strong> ni bosing va tasdiqlash oynasida kodni tekshirgach, o‘chirishni tasdiqlang. Ro‘yxatda sinov yozuvi qolmaganini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
@@ -1147,7 +1149,7 @@ ORDER BY code;&quot;
 psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &quot;$QUERY&quot;
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>P5-PUBLIC-001</code> miqdori <code>4</code>, ochiqligi <code>t</code>. <code>P5-PRIVATE-001</code> miqdori <code>2</code>, ochiqligi <code>f</code>. Nom va saqlash joyini ham P4.9 jadvali bilan solishtiring.</p>
+<p><code>P5-PUBLIC-001</code> miqdori <code>4</code>, ochiqligi <code>t</code>. <code>P5-PRIVATE-001</code> miqdori <code>2</code>, ochiqligi <code>f</code>. Nom va saqlash joyini ham P4.9 dagi qiymatlar bilan solishtiring.</p>
 <p><strong>So‘ng oraliq serverdagi Firefox da ochiq sahifani tekshiring</strong></p>
 <ol>
 <li>Masofaviy ish stoliga qayting va Firefox da yangi varaq oching. Manzil satriga <code>http://web.lab.test/</code> ni yozib, Enter tugmasini bosing. Jihozlar ro‘yxati tizimga kirmasdan ochiladi.</li>

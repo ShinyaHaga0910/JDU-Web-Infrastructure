@@ -261,6 +261,8 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
   $skip = Escape $labels.skip
   $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="assets/reading.css">' }
   $portalStylesheet = if ($ForGitHubPages) { "portal.css?v=$revision" } else { 'portal.css' }
+  $copyPolicy = if ($ForGitHubPages -and $active -eq 'p4') { "; script-src 'self'" } else { '' }
+  $copyScript = if ($copyPolicy) { '<script src="copy-values.js" defer></script>' }
   $brandName = if ($ForGitHubPages) { '' } else { $portalName }
   $indexCurrent = if (!$active) { ' aria-current="page"' } else { '' }
   $setupCurrent = if ($active -eq 'setup') { ' aria-current="page"' } else { '' }
@@ -284,11 +286,12 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; font-src 'self' file:; img-src 'self' file: https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; font-src 'self' file:; img-src 'self' file: https:; base-uri 'none'; form-action 'none'$copyPolicy">
 <meta name="source-revision" content="$revision">
 <title>$(Escape $title) · JDU</title>
 <link rel="stylesheet" href="$portalStylesheet">
 $readingStyle
+$copyScript
 </head>
 <body>
 <a class="skip" href="#main">$skip</a>
@@ -309,6 +312,9 @@ if (Test-Path -LiteralPath $dist) {
 }
 New-Item -ItemType Directory -Path $dist | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'portal.css') -Destination $dist
+if ($ForGitHubPages) {
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'copy-values.js') -Destination $dist
+}
 
 foreach ($language in $languages.Keys) {
   $labels = $languages[$language]
