@@ -1306,7 +1306,7 @@ getent passwd catalog
 
 WebサーバーのSSM端末：ssm-user
 
-AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、`YOUR-CURRENT-WEB-PUBLIC-IP` と置き換える。設定コマンドで入力を求められたら、P3で `catalog_practice_app` に設定したパスワードを入力する。作成した練習用の設定をアプリで使うように選ぶ。 入力した文字は画面に表示されない。
+AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、`YOUR-CURRENT-WEB-PUBLIC-IP` と置き換える。設定コマンドで入力を求められたら、DBサーバーのP3.6で `catalog_practice_app` に設定したパスワードを入力する。これはP3.7で練習用DBへの接続に使ったパスワードと同じ。作成した練習用の設定をアプリで使うように選ぶ。入力した文字は画面に表示されない。
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1327,6 +1327,10 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
 **期待する結果と読み方:**
 
 `CATALOG_ENV_CREATED=practice`、`CATALOG_PROFILE_ACTIVATED=practice`、`VALID` が表示される。`app.env` の所有者は `root:root`、権限は `600`。
+
+**うまくいかないとき:**
+
+**パスワードを忘れた場合**は、P3.6で設定した `catalog_practice_app` のパスワードの控えを確認する。控えがなければ、DBサーバーの `psql` でP3.6と同じ `\password catalog_practice_app` を実行して再設定し、P3.7で接続を確認する。P3.8で保存済みの採点用パスワードも更新が必要になる。保存コマンドは既存ファイルを上書きしないので、更新方法は教員に確認する。
 
 #### P4.5 備品管理アプリのテーブルと管理者を用意する
 

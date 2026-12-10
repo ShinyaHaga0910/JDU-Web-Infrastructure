@@ -99,7 +99,7 @@ getent passwd catalog
 <h3>P4.4 Настроить обычное подключение приложения к БД</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
-<p>Замените <code>YOUR-CURRENT-WEB-PUBLIC-IP</code> на текущий публичный IPv4 Web из AWS Console. При запросе введите пароль <code>catalog_practice_app</code> из P3. Выберите созданные учебные настройки для приложения. Вводимые символы скрыты.</p>
+<p>Замените <code>YOUR-CURRENT-WEB-PUBLIC-IP</code> на текущий публичный IPv4 Web из AWS Console. При запросе введите пароль роли <code>catalog_practice_app</code>, заданный на сервере БД в P3.6. Это тот же пароль, с которым вы подключались к учебной БД в P3.7. Выберите созданные учебные настройки для приложения. Вводимые символы скрыты.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Указать текущий public IPv4 Web из AWS Console.
 PUBLIC_WEB_IPV4='YOUR-CURRENT-WEB-PUBLIC-IP'
@@ -115,6 +115,8 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>Вывод содержит <code>CATALOG_ENV_CREATED=practice</code>, <code>CATALOG_PROFILE_ACTIVATED=practice</code> и <code>VALID</code>. Для <code>app.env</code> ожидаются <code>root:root</code> и <code>600</code>.</p>
+<p><strong>Если не получилось:</strong></p>
+<p><strong>Если забыли пароль</strong>, проверьте, где вы сохранили пароль роли <code>catalog_practice_app</code> из P3.6. Если найти его не удалось, задайте новый пароль в <code>psql</code> на сервере БД командой <code>\password catalog_practice_app</code>, как в P3.6, и проверьте подключение по P3.7. Пароль для проверки, уже сохранённый в P3.8, тоже нужно обновить. Команда сохранения не перезаписывает файл. Уточните способ обновления у преподавателя.</p>
 <h3>P4.5 Подготовить таблицы и администратора приложения</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>

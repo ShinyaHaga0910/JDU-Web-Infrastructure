@@ -99,7 +99,7 @@ getent passwd catalog
 <h3>P4.4 Ilovaning odatiy DB ulanishini sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
-<p><code>YOUR-CURRENT-WEB-PUBLIC-IP</code> o‘rniga AWS Console dagi Web serverning joriy ochiq IPv4 manzilini yozing. So‘ralganda P3 dagi <code>catalog_practice_app</code> parolini kiriting. Yaratilgan mashq sozlamasini ilova uchun tanlang. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
+<p><code>YOUR-CURRENT-WEB-PUBLIC-IP</code> o‘rniga AWS Console dagi Web serverning joriy ochiq IPv4 manzilini yozing. So‘ralganda DB serverda P3.6 da <code>catalog_practice_app</code> roliga belgilagan parolni kiriting. Bu P3.7 da mashq DB siga ulanish uchun ishlatgan parolingiz. Yaratilgan mashq sozlamasini ilova uchun tanlang. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. AWS Console dagi joriy Web public IPv4 ni belgilash.
 PUBLIC_WEB_IPV4='YOUR-CURRENT-WEB-PUBLIC-IP'
@@ -115,6 +115,8 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p><code>CATALOG_ENV_CREATED=practice</code>, <code>CATALOG_PROFILE_ACTIVATED=practice</code> va <code>VALID</code> chiqadi. <code>app.env</code> egasi va guruhi <code>root:root</code>, huquqi <code>600</code>.</p>
+<p><strong>Ishlamasa:</strong></p>
+<p><strong>Parolni unutgan bo‘lsangiz</strong>, P3.6 da <code>catalog_practice_app</code> roli uchun belgilab, saqlab qo‘ygan parolingizni tekshiring. Uni topa olmasangiz, DB serverdagi <code>psql</code> da P3.6 dagi <code>\password catalog_practice_app</code> buyrug‘i bilan yangi parol belgilang va P3.7 bo‘yicha ulanishni tekshiring. P3.8 da baholash uchun saqlangan parolni ham yangilash kerak. Saqlash buyrug‘i mavjud fayl ustiga yozmaydi. Yangilash usulini o‘qituvchidan so‘rang.</p>
 <h3>P4.5 Ilova jadvallari va administratorini tayyorlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>

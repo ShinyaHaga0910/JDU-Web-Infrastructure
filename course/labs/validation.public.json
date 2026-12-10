@@ -1,6 +1,6 @@
 {
   "scope": "D12_P_M_materials_local_checks_not_AWS_walkthrough",
-  "checked_on": "2026-12-03",
+  "checked_on": "2026-12-10",
   "languages": [
     "ja",
     "ru",
@@ -37,20 +37,20 @@
     },
     "web_lab_practice_ja.pdf": {
       "pages": 53,
-      "bytes": 5645000
+      "bytes": 5645546
     },
     "web_lab_practice_ru.pdf": {
       "pages": 53,
-      "bytes": 5396515
+      "bytes": 5397289
     },
     "web_lab_practice_uz.pdf": {
       "pages": 51,
-      "bytes": 5322659
+      "bytes": 5322912
     }
   },
   "distribution_id": "web-course-class193548-20261103-r3",
   "registry_sha256": "3feeb3d8a9225e6e19e06f68367b07c6cb4a657f05818c146ccb22cfcd654c33",
-  "package_sha256": "7dcc4dbef59ec48c64a3ef767f69f7d5f81fe4dee4a9b1a000d4a01314c5ceb2",
+  "package_sha256": "c98b3e20331e5176b93b51b4c3655f9fde9dc8ee8b11ca0beca55bd6d1191ea7",
   "new_material_AWS_walkthrough": false,
   "native_language_review": false,
   "teacher_visual_review": false,

@@ -948,7 +948,7 @@ getent passwd catalog
 <h4>P4.4 アプリの通常のDB接続を設定する</h4>
 <p><strong>実行環境:</strong></p>
 <p>WebサーバーのSSM端末：ssm-user</p>
-<p>AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、<code>YOUR-CURRENT-WEB-PUBLIC-IP</code> と置き換える。設定コマンドで入力を求められたら、P3で <code>catalog_practice_app</code> に設定したパスワードを入力する。作成した練習用の設定をアプリで使うように選ぶ。 入力した文字は画面に表示されない。</p>
+<p>AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、<code>YOUR-CURRENT-WEB-PUBLIC-IP</code> と置き換える。設定コマンドで入力を求められたら、DBサーバーのP3.6で <code>catalog_practice_app</code> に設定したパスワードを入力する。これはP3.7で練習用DBへの接続に使ったパスワードと同じ。作成した練習用の設定をアプリで使うように選ぶ。入力した文字は画面に表示されない。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. AWS画面で確認した現在のWeb公開IPv4を変数へ入れる。
 PUBLIC_WEB_IPV4='YOUR-CURRENT-WEB-PUBLIC-IP'
@@ -964,6 +964,8 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
 <p><code>CATALOG_ENV_CREATED=practice</code>、<code>CATALOG_PROFILE_ACTIVATED=practice</code>、<code>VALID</code> が表示される。<code>app.env</code> の所有者は <code>root:root</code>、権限は <code>600</code>。</p>
+<p><strong>うまくいかないとき:</strong></p>
+<p><strong>パスワードを忘れた場合</strong>は、P3.6で設定した <code>catalog_practice_app</code> のパスワードの控えを確認する。控えがなければ、DBサーバーの <code>psql</code> でP3.6と同じ <code>\password catalog_practice_app</code> を実行して再設定し、P3.7で接続を確認する。P3.8で保存済みの採点用パスワードも更新が必要になる。保存コマンドは既存ファイルを上書きしないので、更新方法は教員に確認する。</p>
 <h4>P4.5 備品管理アプリのテーブルと管理者を用意する</h4>
 <p><strong>実行環境:</strong></p>
 <p>WebサーバーのSSM端末：ssm-user</p>

@@ -1,6 +1,6 @@
 {
   "scope": "D12_P_M_all_page_render_and_bounds_not_visual_approval",
-  "checked_on": "2026-12-03",
+  "checked_on": "2026-12-10",
   "pdfs": [
     {
       "file": "web_lab_missions_ja.pdf",
@@ -28,7 +28,7 @@
     },
     {
       "file": "web_lab_practice_ja.pdf",
-      "sha256": "bc67d9a86e0848a4217513086fee910cc989150209262ffbda0b5a0d9d3ba10b",
+      "sha256": "5fdebb637ddd9665283fad6052219420f3af7f137568b5b252747f2c6eda3dde",
       "pages": 53,
       "rendered_pages": 53,
       "out_of_bounds_words": 0,
@@ -36,7 +36,7 @@
     },
     {
       "file": "web_lab_practice_ru.pdf",
-      "sha256": "24a8fb63949596756e21f4667b9fd47d5adf3620977e15e08be8b4c12339c9c7",
+      "sha256": "66e502512f0317d91d90075a511f10a6649c0c08370da76a2a9339df30d5a95a",
       "pages": 53,
       "rendered_pages": 53,
       "out_of_bounds_words": 0,
@@ -44,7 +44,7 @@
     },
     {
       "file": "web_lab_practice_uz.pdf",
-      "sha256": "e3c85ac7654608c164f6aeb6deaf9661c6db79d27e10019c45e353222b0a2c46",
+      "sha256": "be7a9f17a1ec5534140fd66ebba7db3f5df0eb65af173a2e80762dbd2255d648",
       "pages": 51,
       "rendered_pages": 51,
       "out_of_bounds_words": 0,
