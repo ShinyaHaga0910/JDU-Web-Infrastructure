@@ -5,9 +5,9 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 import sys
-
-APP_FILES = ('configuration.py', 'jdu_catalog/settings.py', 'catalog/management/password_input.py')
+import zlib
 
 
 def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
@@ -17,14 +17,12 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
     if (os.geteuid() != 0 or request['role'] not in ('web', 'db')
             or any(request[k] != binding.get(k) for k in fields)):
         raise ValueError('UPDATE_WRONG_SERVER')
-    source = base64.b64decode(request['helper'], validate=True)
+    source = zlib.decompress(base64.b64decode(request['helper'], validate=True))
     digest = hashlib.sha256
-    if digest(source).hexdigest() != '4b700e81946016ed21cd2488553baf6bfc023d801d4a63298489fc693fbd16f5':
+    if digest(source).hexdigest() != '00be31df38751f84700d9dd17d05af57a3713ec21585ceb4d091be4d6fbe3061':
         raise ValueError('UPDATE_UNRECOGNIZED_HELPER')
     helper = root/'offline_assets.py'
-    locations = (root/'app', app) if request['role'] == 'web' else (root/'app',)
-    candidates = {directory/name: name for directory in locations for name in APP_FILES}
-    for path in (helper, *candidates):
+    for path in (helper, root/'catalog-app.tar.gz', root/'assessment-registry.json'):
         if any(parent.is_symlink() for parent in (path, *path.parents)):
             raise ValueError('UPDATE_LINKED_FILE')
         if path.exists():
@@ -36,6 +34,7 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
         '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815',
         '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e',
         '17a811f6e35b9185d9b4c6010726871f8f07b03258abe1f5141c12fcd2a5ddba',
+        '4b700e81946016ed21cd2488553baf6bfc023d801d4a63298489fc693fbd16f5',
     }:
         raise ValueError('UPDATE_UNRECOGNIZED_EXISTING_HELPER')
     module = {'__file__': str(helper), '__name__': 'approved_classroom_helper'}
@@ -43,15 +42,43 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
     registry = json.loads((root/'assessment-registry.json').read_bytes())
     files = module['unpack']((root/'catalog-app.tar.gz').read_bytes(), registry)
     overlays = module['classroom_app_overlays'](files)
-    existing = {path: overlays[name] for path, name in candidates.items() if path.exists()}
-    for path, (patched, accepted) in existing.items():
-        if path.read_bytes() not in (*accepted, patched):
-            raise ValueError('UPDATE_UNRECOGNIZED_CONFIGURATION')
-    for path, (patched, accepted) in existing.items():
+    locations = (root/'app', app) if request['role'] == 'web' else (root/'app',)
+    prepared = set()
+    for directory in locations:
+        manifest = directory/'APP-MANIFEST.json'
+        if manifest.is_symlink():
+            raise ValueError('UPDATE_LINKED_FILE')
+        if manifest.is_file() and manifest.read_bytes() == files['APP-MANIFEST.json']:
+            prepared.add(directory)
+    updates = {
+        directory/name: (patched, accepted)
+        for directory in locations for name, (patched, accepted) in overlays.items()
+        if (directory/name).exists() or (name not in files and directory in prepared)
+    }
+    for path, (patched, accepted) in updates.items():
+        for parent in path.parents:
+            if parent.is_symlink():
+                raise ValueError('UPDATE_LINKED_FILE')
+            if parent.exists():
+                info = parent.stat()
+                if info.st_uid != 0 or (info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX):
+                    raise ValueError('UPDATE_UNSAFE_DIRECTORY')
+        if path.is_symlink():
+            raise ValueError('UPDATE_LINKED_FILE')
+        if path.exists():
+            info = path.stat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o644:
+                raise ValueError('UPDATE_UNSAFE_FILE')
+            if path.read_bytes() not in (*accepted, patched):
+                raise ValueError('UPDATE_UNRECOGNIZED_CONFIGURATION')
+    for path, (patched, accepted) in updates.items():
         module['retain'](path, patched, previous=accepted)
     module['retain'](helper, source, previous=(original_helper,))
     return {'updated': True, 'role': request['role']}
 
 
 if __name__ == '__main__':
-    print(json.dumps(apply(json.load(sys.stdin))))
+    result = apply(json.load(sys.stdin))
+    if result['role'] == 'web' and Path('/etc/systemd/system/jdu-catalog.service').is_file():
+        subprocess.run(['systemctl', 'try-restart', 'jdu-catalog.service'], check=True)
+    print(json.dumps(result))

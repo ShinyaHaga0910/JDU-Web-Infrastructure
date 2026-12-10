@@ -131,7 +131,7 @@ class DatabasePasswordPolicy(unittest.TestCase):
         name = 'jdu_catalog/settings.py'
         names = ('configuration.py', name, assets.ADMIN_PASSWORD_INPUT)
         files = {path: (app/path).read_bytes() for path in names}
-        overlays = assets.classroom_app_overlays(files)
+        overlays = assets.password_overlays(files)
         revised, previous = overlays[name]
         self.assertEqual(previous, (files[name], files[name].replace(b"required('DB_PASSWORD',16)",
                                                                    b"required('DB_PASSWORD',4)")))
@@ -140,7 +140,7 @@ class DatabasePasswordPolicy(unittest.TestCase):
         self.assertIn(hashlib.sha256(password_input).hexdigest(), Path(system_observer.__file__).read_text())
         self.assertIn(hashlib.sha256(revised).hexdigest(), Path(system_observer.__file__).read_text())
         with self.assertRaises(ValueError):
-            assets.classroom_app_overlays({**files, name: files[name]+b'\n'})
+            assets.password_overlays({**files, name: files[name]+b'\n'})
         exception = type('ImproperlyConfigured', (Exception,), {})
         settings_env = dict(DJANGO_SECRET_KEY='x'*50, DJANGO_ALLOWED_HOSTS='web.lab.test,admin.lab.test,10.20.1.20',
                             DB_HOST='db.lab.test', DB_NAME='jdu_catalog_practice')

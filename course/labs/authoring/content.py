@@ -393,25 +393,70 @@ step(m, T("Nginxに公開用と管理用の入口を設定する", "Настро
    "`nginx -t` muvaffaqiyatli. `/practice.txt` HTTP `200` va `JDU WEB-02 practice: HTTP response verified.` qaytaradi. Shu usulda `http://127.0.0.1/mission.txt` ni ochib M1 matnini tekshiring."),
  None)
 step(m, T("管理画面から公開・非公開の備品を1件ずつ登録する", "Добавить через админку открытую и скрытую записи", "Boshqaruv sahifasida bittadan ochiq va yopiq jihoz qo‘shish"), 'gui',
- T("踏み台サーバーへRDP接続し、その中のFirefoxで `http://admin.lab.test:8080/admin/` を開く。P5.5で設定した `practice_admin` でログインする。「備品管理」の「備品」から追加画面を開き、下の表に従って1件ずつ保存する。登録後は公開備品を開いて数量を変更して保存し、表の数量4に戻す。",
-   "Подключитесь к бастиону по RDP и откройте в его Firefox `http://admin.lab.test:8080/admin/`. Войдите как `practice_admin` с паролем из P5.5. Откройте «備品» (оборудование) и сохраните две записи по таблице. У опубликованной записи измените количество, сохраните и верните его к 4.",
-   "Bastion serveriga RDP orqali ulanib, Firefox da `http://admin.lab.test:8080/admin/` ni oching. P5.5 dagi parol bilan `practice_admin` sifatida kiring. «備品» (jihozlar) bo‘limida jadvaldagi ikki yozuvni bittadan qo‘shing. Ochiq yozuv miqdorini o‘zgartirib saqlang, so‘ng 4 ga qaytaring."),
+ T(
+ """**1. 自分のPCから踏み台へ接続する**
+
+AWSコンソールで **EC2 → Instances** を開く。自分のLabで名前が `-bastion` で終わるインスタンスを選び、詳細画面の **Public IPv4 address** をコピーする。Windowsで **Windowsキー＋R** を押し、`mstsc /prompt` を実行する。**コンピューター** 欄にコピーしたアドレスを貼り付け、**接続** を押す。xrdpの画面で **Session** を `Xorg` にし、**username** に `labuser`、**password** に初回セットアップで決めたRDPパスワードを入力する。**OK** を押す。左上に **Applications** があるデスクトップが開けば接続できている。すでに開いていれば次へ進む。接続画面の例は [P0の手順3](p0.md) を参照。
+
+**2. 踏み台のFirefoxで管理画面にログインする**
+
+リモートデスクトップの左上から **Applications → Internet → FireFox** を選び、アドレス欄に `http://admin.lab.test:8080/admin/` を入力して Enter を押す。
+
+![踏み台でFirefoxを開く場所。](../../assets/shared/firefox-launch-menu.png)
+
+「JDU 備品管理」が表示されたら、必要に応じて上部の言語リンクを選ぶ。**ユーザー名** に `practice_admin`、**パスワード** に P5.5 の `create_lab_admin` で設定した管理画面用パスワードを入力し、**ログイン** を押す。
+
+**3. 公開と非公開の備品を1件ずつ登録する**
+
+ログイン後、**備品** の行にある **追加** を押す。下の表の1行目をフォームに入力し、**説明** は空欄のまま **保存** を押す。備品一覧に戻ったら、もう一度追加画面を開いて2行目も保存する。""",
+ """**1. Подключитесь к бастиону со своего компьютера**
+
+В консоли AWS откройте **EC2 → Instances**, найдите экземпляр своего Lab с именем, оканчивающимся на `-bastion`, и скопируйте **Public IPv4 address** из его сведений. В Windows нажмите **Windows+R** и выполните `mstsc /prompt`. Вставьте адрес в поле **Компьютер** и нажмите **Подключить**. На экране xrdp выберите `Xorg` в поле **Session**. В поле **username** введите `labuser`, в поле **password** — пароль RDP, заданный при первоначальной настройке. Нажмите **OK**. Если виден рабочий стол с меню **Applications** слева вверху, подключение готово. Если он уже открыт, переходите дальше. Снимки окон есть в [шаге 3 практики P0](p0.md).
+
+**2. Откройте панель управления в Firefox на бастионе**
+
+На удалённом рабочем столе выберите **Applications → Internet → FireFox**. В адресной строке введите `http://admin.lab.test:8080/admin/` и нажмите Enter.
+
+![Где открыть Firefox на бастионе.](../../assets/shared/firefox-launch-menu.png)
+
+На странице «JDU 備品管理» выберите **Русский** вверху. Введите имя `practice_admin` и пароль администратора, который задали командой `create_lab_admin` в P5.5. Нажмите **Войти**.
+
+**3. Добавьте одну открытую и одну скрытую запись**
+
+После входа нажмите **Добавить** напротив **Оборудование**. Заполните форму по первой строке таблицы. Оставьте поле **Описание** пустым и нажмите **Сохранить**. Вернувшись к списку, откройте форму добавления ещё раз и сохраните вторую запись.""",
+ """**1. O‘z kompyuteringizdan oraliq serverga ulaning**
+
+AWS konsolida **EC2 → Instances** bo‘limini oching. O‘z Lab muhitingizda nomi `-bastion` bilan tugaydigan instansni tanlang va tafsilotlaridan **Public IPv4 address** qiymatini nusxalang. Windows da **Windows+R** tugmalarini bosib, `mstsc /prompt` buyrug‘ini bajaring. Manzilni **Computer** maydoniga qo‘ying va **Connect** ni bosing. xrdp oynasida **Session** uchun `Xorg` ni tanlang. **username** maydoniga `labuser`, **password** maydoniga dastlabki sozlashda belgilagan RDP parolingizni kiriting. **OK** ni bosing. Yuqori chapda **Applications** menyusi bor ish stoli ochilsa, ulanish tayyor. U avvaldan ochiq bo‘lsa, keyingi qadamga o‘ting. Oynalar rasmlari [P0 mashqining 3-qadamida](p0.md) bor.
+
+**2. Oraliq serverdagi Firefox orqali boshqaruv sahifasiga kiring**
+
+Masofaviy ish stolining yuqori chapida **Applications → Internet → FireFox** ni tanlang. Manzil satriga `http://admin.lab.test:8080/admin/` ni yozing va Enter tugmasini bosing.
+
+![Oraliq serverda Firefox ochiladigan joy.](../../assets/shared/firefox-launch-menu.png)
+
+«JDU 備品管理» sahifasi ochilgach, yuqoridan **O‘zbekcha** ni tanlang. Foydalanuvchi nomiga `practice_admin` ni va P5.5 da `create_lab_admin` bilan belgilagan boshqaruv sahifasi parolini kiriting. **Kirish** ni bosing.
+
+**3. Bittadan ochiq va yopiq yozuv qo‘shing**
+
+Kirganingizdan keyin **Jihozlar** qatoridagi **Qo‘shish** ni bosing. Jadvalning birinchi qatoriga qarab shaklni to‘ldiring. **Tavsif** maydonini bo‘sh qoldiring va **Saqlash** ni bosing. Ro‘yxatga qaytgach, qo‘shish shaklini yana oching va ikkinchi yozuvni saqlang."""),
  'P5-PUBLIC-001 | Practice keyboard | 4 | Training shelf A | is_public=true\nP5-PRIVATE-001 | Practice mouse | 2 | Training shelf B | is_public=false',
- T("管理画面には `P5-PUBLIC-001` と `P5-PRIVATE-001` が表示される。Webサーバーの公開一覧で新しく表示されるのは `P5-PUBLIC-001`。", "В админке видны `P5-PUBLIC-001` и `P5-PRIVATE-001`. В публичном списке из новых записей появляется `P5-PUBLIC-001`.", "Boshqaruv sahifasida `P5-PUBLIC-001` va `P5-PRIVATE-001` ko‘rinadi. Ochiq ro‘yxatda yangi yozuvlardan `P5-PUBLIC-001` chiqadi."),
- None)
-step(m, T("登録した2件がDBに保存されたことを確かめる", "Проверить сохранение обеих записей в БД", "Ikkala yozuv DB ga saqlanganini tekshirish"), 'web',
+ T("保存後、備品一覧に2件のコードが表示される。公開備品のコード `P5-PUBLIC-001` をクリックし、**数量** を `5` に変えて **保存** を押す。一覧で `5` が表示されたら開き直し、`4` に戻してもう一度保存する。", "После сохранения в списке видны оба кода. Нажмите код открытой записи `P5-PUBLIC-001`, задайте **Количество** `5` и нажмите **Сохранить**. Когда в списке появится `5`, снова откройте запись, верните `4` и сохраните.", "Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning `P5-PUBLIC-001` kodini bosing, **Miqdor** ni `5` ga o‘zgartiring va **Saqlash** ni bosing. Ro‘yxatda `5` ko‘ringach, yozuvni qayta ochib, `4` ga qaytaring va saqlang."),
+ T("ログイン画面が開かないときは、踏み台のFirefoxで `http://` と `:8080/admin/` まで入力したかを確認し、P5.8 の Nginx 設定を見直す。画面は開くのにログインできないときは、P5.5 で管理者作成が完了したかと、そのとき設定したパスワードを確認する。", "Если страница входа не открывается, проверьте адрес в Firefox на бастионе, включая `http://` и `:8080/admin/`, и настройки Nginx из P5.8. Если страница открылась, но войти не удаётся, проверьте, был ли создан администратор в P5.5, и используйте заданный там пароль.", "Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da `http://` va `:8080/admin/` qismlari yozilganini hamda P5.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P5.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring."))
+step(m, T("DBの2件と一般公開ページを照合する", "Сравнить две записи в БД с открытой страницей", "DB dagi ikki yozuvni ochiq sahifa bilan solishtirish"), 'web',
  T("Webサーバーの端末で `psql` を使い、管理画面から登録した2件をDBから読み出す。パスワードを聞かれたらP4.6で設定した `catalog_practice_app` のものを使う。", "В терминале Web прочитайте через `psql` две записи, добавленные в админке. Используйте пароль `catalog_practice_app` из P4.6.", "Web terminalida `psql` orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P4.6 dagi `catalog_practice_app` parolini ishlating."),
  '''QUERY="SELECT code,name,quantity,location,is_public
 FROM catalog_item
 WHERE code IN ('P5-PUBLIC-001','P5-PRIVATE-001')
 ORDER BY code;"
 psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c "$QUERY" ''',
- T("`P5-PUBLIC-001` の数量は `4`、公開設定は `t`。`P5-PRIVATE-001` の数量は `2`、公開設定は `f`。名前と保管場所もP5.9の表と照合する。", "У `P5-PUBLIC-001` количество `4` и признак `t`, у `P5-PRIVATE-001` — `2` и `f`. Сверьте также название и место хранения с таблицей P5.9.", "`P5-PUBLIC-001` miqdori `4`, ochiqligi `t`. `P5-PRIVATE-001` miqdori `2`, ochiqligi `f`. Nom va saqlash joyini ham P5.9 jadvali bilan solishtiring."),
+ T("`P5-PUBLIC-001` の数量は `4`、公開設定は `t`。`P5-PRIVATE-001` の数量は `2`、公開設定は `f`。名前と保管場所もP5.9の表と照合する。\n\n**続いて、踏み台のFirefoxで一般公開ページを確認する**\n\n1. 踏み台のリモートデスクトップに戻り、Firefoxで新しいタブを開く。アドレス欄に `http://web.lab.test/` と入力して Enter を押す。備品一覧がログインなしで開く。\n2. `P5-PUBLIC-001` の名前、数量 `4`、保管場所がSQLの結果と同じか確かめる。`P5-PRIVATE-001` は一覧に表示されない。\n\nWebアプリは、DBに保存された備品のうち、公開設定が `t` の行を読み出して一覧に表示する。", "У `P5-PUBLIC-001` количество `4` и признак `t`, у `P5-PRIVATE-001` — `2` и `f`. Сверьте также название и место хранения с таблицей P5.9.\n\n**Затем откройте общедоступную страницу в Firefox на бастионе**\n\n1. Вернитесь на удалённый рабочий стол и откройте новую вкладку Firefox. Введите `http://web.lab.test/` в адресной строке и нажмите Enter. Список оборудования откроется без входа.\n2. Сверьте название, количество `4` и место хранения записи `P5-PUBLIC-001` с результатом SQL. Убедитесь, что `P5-PRIVATE-001` в списке отсутствует.\n\nWeb-приложение читает из БД записи с признаком публикации `t` и показывает их в открытом списке.", "`P5-PUBLIC-001` miqdori `4`, ochiqligi `t`. `P5-PRIVATE-001` miqdori `2`, ochiqligi `f`. Nom va saqlash joyini ham P5.9 jadvali bilan solishtiring.\n\n**So‘ng oraliq serverdagi Firefox da ochiq sahifani tekshiring**\n\n1. Masofaviy ish stoliga qayting va Firefox da yangi varaq oching. Manzil satriga `http://web.lab.test/` ni yozib, Enter tugmasini bosing. Jihozlar ro‘yxati tizimga kirmasdan ochiladi.\n2. `P5-PUBLIC-001` yozuvining nomi, `4` miqdori va saqlash joyini SQL natijasi bilan solishtiring. `P5-PRIVATE-001` ro‘yxatda ko‘rinmasligini tekshiring.\n\nWeb ilova DB dan ochiqlik belgisi `t` bo‘lgan yozuvlarni o‘qib, ularni ochiq ro‘yxatda ko‘rsatadi."),
  None)
-step(m, T("採点ページでアプリの動作を確かめる", "Проверить работу приложения на странице оценок", "Baholash sahifasida ilova ishini tekshirish"), 'portal',
- T("自分のPCの採点ページでP5を開き、**機能・権限を含めて確認する** を選ぶ。`practice_admin` のパスワードを入力し、**このパスワードで確認する** を押す。採点では管理画面から確認用の備品を1件登録し、数量の変更も確かめる。", "На своём компьютере откройте P5 на странице оценок и выберите проверку функций и прав. Введите пароль `practice_admin` и запустите проверку. Она создаёт одну контрольную запись и проверяет изменение количества.", "O‘z kompyuteringizdan baholash sahifasida P5 ni ochib, funksiya va huquqlarni tekshirishni tanlang. `practice_admin` parolini kiritib tekshiruvni boshlang. Tekshiruv bitta nazorat yozuvini yaratadi va miqdor o‘zgarishini tekshiradi."),
+step(m, T("採点ページでP5を採点する", "Проверить P5 на странице оценок", "P5 ni baholash sahifasida tekshirish"), 'portal',
+ T("自分のPCで採点ページの **P5** を開き、**機能・権限を含めて確認する** を選ぶ。",
+   "На своём компьютере откройте **P5** на странице оценок и запустите проверку функций и прав.",
+   "O‘z kompyuteringizda baholash sahifasidan **P5** ni oching va funksiya hamda huquqlarni tekshirishni tanlang."),
  '',
- T("P5の13項目の結果が表示される。採点で登録した確認用の備品は管理画面に残る。", "Появятся результаты 13 критериев P5. Контрольная запись остаётся в админке.", "P5 ning 13 mezoni chiqadi. Nazorat jihozi boshqaruv sahifasida qoladi."),
+ T("結果を課題画面で確認する。", "Посмотрите результат на странице задания.", "Natijani topshiriq sahifasida ko‘ring."),
  None)
 
 m = module('P6', T('最小権限と公開範囲', 'Минимальные права и границы публикации', 'Eng kam huquq va ochiq kirish chegarasi'),

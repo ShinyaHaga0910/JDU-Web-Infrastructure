@@ -15,14 +15,14 @@ const request=(path,options={})=>new Request(env.PUBLIC_ORIGIN+path,{headers:{co
 
 test('shows the caller’s Lab version or an unknown status on the task list without starting a check',async()=>{
   const grade={raw_earned:0,raw_maximum:123,selected:{},current_unresolved:[],missing_or_unresolved:[]};
-  for(const installed of ['v1.0','v1.2','v1.2.1',null]) {
+  for(const installed of ['v1.0','v1.2.1','v1.2.2',null]) {
     const lookedUp=[];
     const app=createApp({...credentials,getGrade:async()=>({status:'ok',grade}),checker:async()=>{throw Error('unexpected check');},
-      getVersion:async subject=>{lookedUp.push(subject);return installed?{status:'ok',installed,latest:'v1.2.1'}:{status:'unavailable'};}});
+      getVersion:async subject=>{lookedUp.push(subject);return installed?{status:'ok',installed,latest:'v1.2.2'}:{status:'unavailable'};}});
     const html=await (await app(request('/checks?lang=ja'))).text();
     assert.deepEqual(lookedUp,['1234567890']);
-    if(installed)assert.match(html,/v1\.2\.1/);else assert.match(html,/現在のバージョンを確認できません/);
-    assert.equal(html.includes('STUDENT-UPDATE.md'),installed!==null && installed!=='v1.2.1');
+    if(installed)assert.match(html,/v1\.2\.2/);else assert.match(html,/現在のバージョンを確認できません/);
+    assert.equal(html.includes('STUDENT-UPDATE.md'),installed!==null && installed!=='v1.2.2');
   }
 });
 

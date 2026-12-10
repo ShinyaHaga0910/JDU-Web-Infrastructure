@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
+import struct
 import sys
 import tarfile
 import urllib.request
@@ -42,7 +43,7 @@ def classroom_configuration(raw):
     return previous.replace(before, after)
 
 
-def classroom_app_overlays(files):
+def password_overlays(files):
     """Map verified app files to their classroom bytes and approved predecessors."""
     configuration = files['configuration.py']
     name = 'jdu_catalog/settings.py'
@@ -67,6 +68,188 @@ def classroom_app_overlays(files):
         ADMIN_PASSWORD_INPUT: (password_input.replace(b'12 or more characters', b'4 or more characters'),
                                (password_input,)),
     }
+
+
+CATALOG_MESSAGES = {
+    '言語': ('Язык', 'Til'),
+    'JDU 備品管理': ('JDU · Управление оборудованием', 'JDU · Jihozlarni boshqarish'),
+    'JDU 備品カタログ': ('JDU · Каталог оборудования', 'JDU · Jihozlar katalogi'),
+    '備品管理': ('Управление оборудованием', 'Jihozlarni boshqarish'),
+    '備品一覧': ('Список оборудования', 'Jihozlar ro‘yxati'),
+    '一覧へ移動': ('Перейти к списку', 'Ro‘yxatga o‘tish'),
+    '公開中の備品を閲覧できます。': ('Здесь можно посмотреть открытые записи.', 'Bu yerda ochiq jihozlar ro‘yxatini ko‘rish mumkin.'),
+    '閲覧専用': ('Только просмотр', 'Faqat ko‘rish'),
+    '公開中の備品': ('Открытые записи', 'Ochiq jihozlar'),
+    '表が収まらない場合は、左右にスクロールできます。': ('Если таблица не помещается, прокрутите её по горизонтали.', 'Jadval sig‘masa, uni yon tomonga suring.'),
+    '公開備品一覧': ('Список открытых записей', 'Ochiq jihozlar ro‘yxati'),
+    '備品コード・名前・数量・保管場所・説明': ('Код, название, количество, место хранения и описание', 'Kod, nom, miqdor, saqlash joyi va tavsif'),
+    '備品コード': ('Код', 'Jihoz kodi'),
+    '備品名': ('Название', 'Jihoz nomi'),
+    '数量': ('Количество', 'Miqdor'),
+    '保管場所': ('Место хранения', 'Saqlash joyi'),
+    '説明': ('Описание', 'Tavsif'),
+    '公開する': ('Опубликовать', 'Ochiq'),
+    '作成日時': ('Дата создания', 'Yaratilgan vaqt'),
+    '更新日時': ('Дата изменения', 'Yangilangan vaqt'),
+    '備品': ('Оборудование', 'Jihozlar'),
+    '現在、公開中の備品はありません。': ('Сейчас открытых записей нет.', 'Hozir ochiq jihozlar yo‘q.'),
+    '授業用の架空の備品データです。': ('Вымышленные данные об оборудовании для занятий.', 'Dars uchun o‘ylab topilgan jihozlar ma’lumotlari.'),
+    'ログアウト': ('Выйти', 'Chiqish'),
+    'Log in': ('Войти', 'Kirish'),
+    'username': ('имя пользователя', 'foydalanuvchi nomi'),
+    'Username': ('Имя пользователя', 'Foydalanuvchi nomi'),
+    'Password': ('Пароль', 'Parol'),
+    'Home': ('Главная', 'Bosh sahifa'),
+    'Welcome,': ('Здравствуйте,', 'Xush kelibsiz,'),
+    'Recent actions': ('Недавние действия', 'So‘nggi amallar'),
+    'My actions': ('Мои действия', 'Mening amallarim'),
+    'None available': ('Действий пока нет', 'Hozircha amallar yo‘q'),
+    'Add': ('Добавить', 'Qo‘shish'),
+    'Change': ('Изменить', 'O‘zgartirish'),
+    'View': ('Просмотреть', 'Ko‘rish'),
+    'Save': ('Сохранить', 'Saqlash'),
+    'Save and add another': ('Сохранить и добавить ещё', 'Saqlash va yana qo‘shish'),
+    'Save and continue editing': ('Сохранить и продолжить редактирование', 'Saqlash va tahrirlashni davom ettirish'),
+    'Add %(name)s': ('Добавить: %(name)s', 'Qo‘shish: %(name)s'),
+    'Change %s': ('Изменить: %s', 'O‘zgartirish: %s'),
+    'Select %s to change': ('Выберите запись для изменения: %s', 'O‘zgartiriladigan yozuvni tanlang: %s'),
+    'Please enter the correct %(username)s and password for a staff account. Note that both fields may be case-sensitive.': (
+        'Введите правильное имя пользователя и пароль сотрудника. Учитывайте регистр символов.',
+        'Xodim hisobining foydalanuvchi nomi va parolini to‘g‘ri kiriting. Katta va kichik harflarga e’tibor bering.'),
+}
+LANGUAGE_MIDDLEWARE = """
+
+CATALOG_LANGUAGES = (('ja', '日本語'), ('ru', 'Русский'), ('uz', 'O‘zbekcha'))
+LANGUAGE_CODES = dict(CATALOG_LANGUAGES)
+LANGUAGE_COOKIE = 'jdu_catalog_language'
+
+
+class CatalogLanguageMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        selected = request.GET.get('lang') if request.method in ('GET', 'HEAD') else None
+        saved = request.COOKIES.get(LANGUAGE_COOKIE)
+        active = selected if selected in LANGUAGE_CODES else saved
+        if active not in LANGUAGE_CODES:
+            active = settings.LANGUAGE_CODE
+        if 'lang' in request.GET:
+            request.GET = request.GET.copy()
+            request.GET.pop('lang')
+        request.LANGUAGE_CODE = active
+        with translation.override(active):
+            response = self.get_response(request)
+        response.setdefault('Content-Language', active)
+        patch_vary_headers(response, ('Cookie',))
+        if selected in LANGUAGE_CODES and selected != saved:
+            response.set_cookie(LANGUAGE_COOKIE, selected, max_age=180 * 86400,
+                                httponly=True, secure=request.is_secure(), samesite='Lax')
+        return response
+
+
+def catalog_languages(request):
+    options = []
+    for code, label in CATALOG_LANGUAGES:
+        query = request.GET.copy()
+        query['lang'] = code
+        options.append((code, label, '?' + query.urlencode()))
+    return {'catalog_languages': options}
+"""
+LANGUAGE_NAV = """{% load i18n %}
+<nav aria-label="{% translate '言語' %}">
+  {% for code, label, href in catalog_languages %}
+    <a href="{{ href }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == request.LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+"""
+
+
+def message_catalog(language, column):
+    """Generate a GNU gettext catalog using the UTF-8 source strings above."""
+    messages = {b'': f'Content-Type: text/plain; charset=UTF-8\nLanguage: {language}\n'.encode()}
+    messages.update((key.encode(), values[column].encode()) for key, values in CATALOG_MESSAGES.items())
+    pairs = sorted(messages.items())
+    count = len(pairs)
+    source_offset = 28
+    translation_offset = source_offset + count * 8
+    strings_offset = translation_offset + count * 8
+
+    def table(strings, offset):
+        entries, data = bytearray(), bytearray()
+        for value in strings:
+            entries += struct.pack('<2I', len(value), offset + len(data))
+            data += value + b'\0'
+        return entries, data
+
+    source, source_data = table((key for key, _ in pairs), strings_offset)
+    translations, translation_data = table((value for _, value in pairs), strings_offset + len(source_data))
+    header = struct.pack('<7I', 0x950412de, 0, count, source_offset, translation_offset, 0, 0)
+    return bytes(header + source + translations + source_data + translation_data)
+
+
+def classroom_app_overlays(files):
+    """Map verified app files to their classroom bytes and approved predecessors."""
+    overlays = password_overlays(files)
+    name = 'jdu_catalog/settings.py'
+    settings, predecessors = overlays[name]
+    localized = settings.replace(
+        b"'django.contrib.sessions.middleware.SessionMiddleware',",
+        b"'jdu_catalog.middleware.CatalogLanguageMiddleware',\n    'django.contrib.sessions.middleware.SessionMiddleware',",
+    ).replace(
+        b"'django.template.context_processors.request',",
+        b"'django.template.context_processors.request','jdu_catalog.middleware.catalog_languages',",
+    ).replace(
+        b"LANGUAGE_CODE='ja'", b"LANGUAGE_CODE='ja'\nLOCALE_PATHS=[BASE_DIR/'locale']",
+    )
+    overlays[name] = localized, (*predecessors, settings)
+
+    def original(path, replacement):
+        overlays[path] = replacement.encode(), (files[path],)
+
+    middleware = 'jdu_catalog/middleware.py'
+    original(middleware, files[middleware].decode().replace(
+        'from django.http import HttpResponseNotFound',
+        'from django.conf import settings\nfrom django.http import HttpResponseNotFound\n'
+        'from django.utils import translation\nfrom django.utils.cache import patch_vary_headers',
+    ).rstrip() + LANGUAGE_MIDDLEWARE)
+    for path, labels in (
+        ('catalog/apps.py', ('備品管理',)),
+        ('catalog/admin.py', ('JDU 備品管理', '備品管理')),
+        ('catalog/models.py', ('備品コード', '備品名', '数量', '保管場所', '説明', '公開する', '作成日時', '更新日時', '備品')),
+        ('catalog/views.py', ()),
+    ):
+        text = 'from django.utils.translation import gettext_lazy as _\n' + files[path].decode()
+        for label in labels:
+            text = text.replace(repr(label), f'_({label!r})')
+        if path == 'catalog/views.py':
+            text = text.replace('settings.CATALOG_SITE_NAME', '_(settings.CATALOG_SITE_NAME)')
+        original(path, text)
+
+    admin = 'templates/admin/base_site.html'
+    text = files[admin].decode().replace('{% extends "admin/base.html" %}',
+                                        '{% extends "admin/base.html" %}\n{% load i18n %}')
+    text = text.replace('JDU 備品管理', "{% translate 'JDU 備品管理' %}")
+    text = text.replace(' | 備品管理', " | {% translate '備品管理' %}")
+    text = text.replace('>ログアウト<', ">{% translate 'ログアウト' %}<")
+    original(admin, text.replace('</div>{% endblock %}', '</div>{% include "catalog/languages.html" %}{% endblock %}'))
+
+    inventory = 'templates/catalog/inventory.html'
+    text = files[inventory].decode().replace('{% load static %}', '{% load static i18n %}')
+    text = text.replace('lang="ja"', 'lang="{{ request.LANGUAGE_CODE }}"')
+    text = text.replace('<main>', '<main>\n  {% include "catalog/languages.html" %}')
+    for label in ('備品一覧', '一覧へ移動', '公開中の備品を閲覧できます。', '閲覧専用', '公開中の備品',
+                  '表が収まらない場合は、左右にスクロールできます。', '公開備品一覧',
+                  '備品コード・名前・数量・保管場所・説明', '備品コード', '備品名', '数量', '保管場所', '説明',
+                  '現在、公開中の備品はありません。', '授業用の架空の備品データです。'):
+        trans = "{% translate '" + label + "' %}"
+        text = text.replace('>'+label+'<', '>'+trans+'<').replace(' — '+label+'<', ' — '+trans+'<')
+        text = text.replace('aria-label="'+label+'"', 'aria-label="'+trans+'"')
+    original(inventory, text)
+    overlays['templates/catalog/languages.html'] = LANGUAGE_NAV.encode(), ()
+    for column, language in enumerate(('ru', 'uz')):
+        overlays[f'locale/{language}/LC_MESSAGES/django.mo'] = message_catalog(language, column), ()
+    return overlays
 
 
 def unpack(raw, registry):
@@ -125,8 +308,8 @@ def main():
     registry = json.loads((ROOT / 'assessment-registry.json').read_text())
     files = unpack((ROOT / 'catalog-app.tar.gz').read_bytes(), registry)
     overlays = classroom_app_overlays(files)
-    for name, raw in files.items():
-        desired, previous = overlays.get(name, (raw, ()))
+    for name in sorted(files.keys() | overlays.keys()):
+        desired, previous = overlays[name] if name in overlays else (files[name], ())
         retain(ROOT / 'app' / name, desired, previous=previous)
     print('Complete: Application and SQL files are ready.')
     print('PUBLIC_APP_RESOURCES_VERIFIED')

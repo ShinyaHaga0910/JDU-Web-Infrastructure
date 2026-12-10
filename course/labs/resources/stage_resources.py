@@ -12,9 +12,8 @@ import time
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 
-GUEST = '''import base64,hashlib,json,os,stat,tempfile
+GUEST = '''import hashlib,json,os,stat,tempfile
 from pathlib import Path
-p=json.load(__import__('sys').stdin)
 b=json.loads(Path('/etc/jdu-web/bootstrap.json').read_text())
 if os.geteuid()!=0 or any(b[k]!=p[k] for k in ('lab_id','deployment_id','instance_id','role')):
  raise ValueError('Wrong registered node')
@@ -23,7 +22,9 @@ for parent in (root,*root.parents):
  if parent.is_symlink(): raise ValueError('Linked destination refused')
  if parent.exists() and (parent.stat().st_uid!=0 or parent.stat().st_mode&0o022):
   raise ValueError('Root-controlled destination required')
-files={name:base64.b64decode(value,validate=True) for name,value in p['files'].items()}
+files={name:incoming.read(size) for name,size in p['files'].items()}
+if any(len(data)!=p['files'][name] for name,data in files.items()) or incoming.read(1):
+ raise ValueError('Wrong resource transfer size')
 if any(Path(name).name!=name for name in files): raise ValueError('Invalid name')
 if root.exists():
  updates={}
@@ -34,9 +35,10 @@ if root.exists():
    raise ValueError('Existing different resource retained')
   current=target.read_bytes()
   if current!=data:
-   if name!='offline_assets.py' or hashlib.sha256(data).hexdigest() != '4b700e81946016ed21cd2488553baf6bfc023d801d4a63298489fc693fbd16f5' or hashlib.sha256(current).hexdigest() not in (
+   if name!='offline_assets.py' or hashlib.sha256(data).hexdigest() != '00be31df38751f84700d9dd17d05af57a3713ec21585ceb4d091be4d6fbe3061' or hashlib.sha256(current).hexdigest() not in (
        '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815',
        '17a811f6e35b9185d9b4c6010726871f8f07b03258abe1f5141c12fcd2a5ddba',
+       '4b700e81946016ed21cd2488553baf6bfc023d801d4a63298489fc693fbd16f5',
        '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e'):
     raise ValueError('Existing different resource retained')
    updates[target]=data
@@ -57,10 +59,13 @@ print(json.dumps(dict(public_resources_ready=True,role=b['role'],file_count=len(
 
 
 def packed_command(request):
-    data=json.dumps(dict(source=GUEST,request=request)).encode()
-    packed=base64.b85encode(zlib.compress(data,9)).decode()
-    program=("import base64,zlib,json,io,sys;p=json.loads(zlib.decompress(base64.b85decode("
-             + repr(packed) + ")));sys.stdin=io.StringIO(json.dumps(p['request']));exec(p['source'])")
+    # Keep the binary files out of the JSON so even offline resources fit in one SSM command.
+    files = {name: base64.b64decode(value, validate=True) for name, value in request['files'].items()}
+    header = dict(source=GUEST, request=dict(request, files={name: len(raw) for name, raw in files.items()}))
+    data = json.dumps(header).encode() + b'\n' + b''.join(files.values())
+    packed = base64.b85encode(zlib.compress(data, 9)).decode()
+    program = ("import base64,zlib,json,io;incoming=io.BytesIO(zlib.decompress(base64.b85decode("
+               + repr(packed) + ")));header=json.loads(incoming.readline());p=header['request'];exec(header['source'])")
     command='python3 -B -c '+shlex.quote(program)
     if len(command.encode())>60000:
         raise ValueError('Public resource command exceeds the bounded staging size')

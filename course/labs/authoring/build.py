@@ -274,10 +274,10 @@ def configuration_instructions(step_id, source, lang):
     if step_id in ('P4.2', 'P4.3'):
         return postgres_editor(step_id, source, lang)
     rows = [record.split(' | ') for record in source.splitlines()]
-    columns = T('コード | 名前 | 数量 | 保管場所 | 公開する',
+    columns = T('備品コード | 備品名 | 数量 | 保管場所 | 公開する',
                 'Код | Название | Количество | Место хранения | Опубликовать',
-                'Kod | Nom | Miqdor | Saqlash joyi | Ochiq')[lang]
-    states = T(('チェックを入れる', 'チェックを外す'), ('Да', 'Нет'), ('Ha', 'Yo‘q'))[lang]
+                'Jihoz kodi | Jihoz nomi | Miqdor | Saqlash joyi | Ochiq')[lang]
+    states = T(('チェックを入れる', 'チェックを外す'), ('Отметьте', 'Снимите отметку'), ('Belgilang', 'Belgini olib tashlang'))[lang]
     return [f'| {columns} |', '| --- | --- | --- | --- | --- |',
             *(f"| {' | '.join(row[:-1])} | {states[0 if row[-1].endswith('=true') else 1]} |" for row in rows), '']
 

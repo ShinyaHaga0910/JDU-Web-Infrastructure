@@ -3,6 +3,7 @@ import base64
 import json
 import re
 import shlex
+import zlib
 
 from classroom_checker import checker_archive, install_code
 from classroom_version import CURRENT, VERSION_PATTERN
@@ -47,7 +48,7 @@ def apply(session, account, lab, stack, deployment, source, command):
         if tuple(map(int, version[1:].split('.'))) > tuple(map(int, CURRENT[1:].split('.'))):
             raise ValueError('UPDATE_NEWER_VERSION_ALREADY_INSTALLED')
     archive = checker_archive(source)
-    helper = base64.b64encode(source('course/labs/resources/offline_assets.py')).decode()
+    helper = base64.b64encode(zlib.compress(source('course/labs/resources/offline_assets.py'))).decode()
     guest = base64.b64encode(source(BOOT + 'classroom_update_guest.py')).decode()
     launcher = 'import base64;exec(base64.b64decode(' + repr(guest) + '))'
     for role in ('web', 'db'):

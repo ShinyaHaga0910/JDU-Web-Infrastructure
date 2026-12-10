@@ -1514,20 +1514,38 @@ curl -i http://127.0.0.1/practice.txt
 
 RDP orqali bastiondagi Firefox
 
-Bastion serveriga RDP orqali ulanib, Firefox da `http://admin.lab.test:8080/admin/` ni oching. P4.5 dagi parol bilan `practice_admin` sifatida kiring. «備品» (jihozlar) bo‘limida jadvaldagi ikki yozuvni bittadan qo‘shing. Ochiq yozuv miqdorini o‘zgartirib saqlang, so‘ng 4 ga qaytaring.
+**1. O‘z kompyuteringizdan oraliq serverga ulaning**
 
-![Boshqaruv sahifasidan jihoz qo‘shish. Bastiondagi Firefox orqali ikkita yozuv kiritish. Ochiq ro‘yxatdagi jihozni tekshirish.](../../assets/uz/p4-step-9.png)
+AWS konsolida **EC2 → Instances** bo‘limini oching. O‘z Lab muhitingizda nomi `-bastion` bilan tugaydigan instansni tanlang va tafsilotlaridan **Public IPv4 address** qiymatini nusxalang. Windows da **Windows+R** tugmalarini bosib, `mstsc /prompt` buyrug‘ini bajaring. Manzilni **Computer** maydoniga qo‘ying va **Connect** ni bosing. xrdp oynasida **Session** uchun `Xorg` ni tanlang. **username** maydoniga `labuser`, **password** maydoniga dastlabki sozlashda belgilagan RDP parolingizni kiriting. **OK** ni bosing. Yuqori chapda **Applications** menyusi bor ish stoli ochilsa, ulanish tayyor. U avvaldan ochiq bo‘lsa, keyingi qadamga o‘ting. Oynalar rasmlari [P0 mashqining 3-qadamida](p0.md) bor.
 
-| Kod | Nom | Miqdor | Saqlash joyi | Ochiq |
+**2. Oraliq serverdagi Firefox orqali boshqaruv sahifasiga kiring**
+
+Masofaviy ish stolining yuqori chapida **Applications → Internet → FireFox** ni tanlang. Manzil satriga `http://admin.lab.test:8080/admin/` ni yozing va Enter tugmasini bosing.
+
+![Oraliq serverda Firefox ochiladigan joy.](../../assets/shared/firefox-launch-menu.png)
+
+«JDU 備品管理» sahifasi ochilgach, yuqoridan **O‘zbekcha** ni tanlang. Foydalanuvchi nomiga `practice_admin` ni va P4.5 da `create_lab_admin` bilan belgilagan boshqaruv sahifasi parolini kiriting. **Kirish** ni bosing.
+
+**3. Bittadan ochiq va yopiq yozuv qo‘shing**
+
+Kirganingizdan keyin **Jihozlar** qatoridagi **Qo‘shish** ni bosing. Jadvalning birinchi qatoriga qarab shaklni to‘ldiring. **Tavsif** maydonini bo‘sh qoldiring va **Saqlash** ni bosing. Ro‘yxatga qaytgach, qo‘shish shaklini yana oching va ikkinchi yozuvni saqlang.
+
+![Boshqaruv sahifasidan jihoz qo‘shish. Bastiondagi Firefox orqali ikkita yozuv kiritish. Ochiq jihoz miqdorini o‘zgartirib qaytarish.](../../assets/uz/p4-step-9.png)
+
+| Jihoz kodi | Jihoz nomi | Miqdor | Saqlash joyi | Ochiq |
 | --- | --- | --- | --- | --- |
-| P5-PUBLIC-001 | Practice keyboard | 4 | Training shelf A | Ha |
-| P5-PRIVATE-001 | Practice mouse | 2 | Training shelf B | Yo‘q |
+| P5-PUBLIC-001 | Practice keyboard | 4 | Training shelf A | Belgilang |
+| P5-PRIVATE-001 | Practice mouse | 2 | Training shelf B | Belgini olib tashlang |
 
 **Kutilgan natija va ma’nosi:**
 
-Boshqaruv sahifasida `P5-PUBLIC-001` va `P5-PRIVATE-001` ko‘rinadi. Ochiq ro‘yxatda yangi yozuvlardan `P5-PUBLIC-001` chiqadi.
+Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning `P5-PUBLIC-001` kodini bosing, **Miqdor** ni `5` ga o‘zgartiring va **Saqlash** ni bosing. Ro‘yxatda `5` ko‘ringach, yozuvni qayta ochib, `4` ga qaytaring va saqlang.
 
-#### P4.10 Ikkala yozuv DB ga saqlanganini tekshirish
+**Ishlamasa:**
+
+Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da `http://` va `:8080/admin/` qismlari yozilganini hamda P4.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P4.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring.
+
+#### P4.10 DB dagi ikki yozuvni ochiq sahifa bilan solishtirish
 
 **Bajarish muhiti:**
 
@@ -1535,7 +1553,7 @@ Web serverning SSM terminali: ssm-user
 
 Web terminalida `psql` orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P3.6 dagi `catalog_practice_app` parolini ishlating.
 
-![Ikkita yozuvni SQL bilan tekshirish. Web terminalidan odatiy rol bilan ulanib, SELECT yuborish. Natija Web terminaliga qaytadi.](../../assets/uz/p4-step-10.png)
+![DB yozuvlarini ochiq sahifa bilan solishtirish. Web terminalidan odatiy rol bilan ulanib, SELECT yuborish. Natija Web terminaliga qaytadi. Ochiq ro‘yxatni oraliq serverdan ochish.](../../assets/uz/p4-step-10.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1553,19 +1571,24 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c "$Q
 
 `P5-PUBLIC-001` miqdori `4`, ochiqligi `t`. `P5-PRIVATE-001` miqdori `2`, ochiqligi `f`. Nom va saqlash joyini ham P4.9 jadvali bilan solishtiring.
 
-#### P4.11 Baholash sahifasida ilova ishini tekshirish
+**So‘ng oraliq serverdagi Firefox da ochiq sahifani tekshiring**
+
+1. Masofaviy ish stoliga qayting va Firefox da yangi varaq oching. Manzil satriga `http://web.lab.test/` ni yozib, Enter tugmasini bosing. Jihozlar ro‘yxati tizimga kirmasdan ochiladi.
+2. `P5-PUBLIC-001` yozuvining nomi, `4` miqdori va saqlash joyini SQL natijasi bilan solishtiring. `P5-PRIVATE-001` ro‘yxatda ko‘rinmasligini tekshiring.
+
+Web ilova DB dan ochiqlik belgisi `t` bo‘lgan yozuvlarni o‘qib, ularni ochiq ro‘yxatda ko‘rsatadi.
+
+#### P4.11 P4 ni baholash sahifasida tekshirish
 
 **Bajarish muhiti:**
 
 Shaxsiy PC brauzeri: Web Portal
 
-O‘z kompyuteringizdan baholash sahifasida P4 ni ochib, funksiya va huquqlarni tekshirishni tanlang. `practice_admin` parolini kiritib tekshiruvni boshlang. Tekshiruv bitta nazorat yozuvini yaratadi va miqdor o‘zgarishini tekshiradi.
-
-![Baholash sahifasida ulanish va ilovani tekshirish. O‘z kompyuteringizdan funksiya va huquqlarni tekshirish. Boshqaruv sahifasida sinov yozuvini qo‘shib, soni o‘zgarishini tekshirish.](../../assets/uz/p4-step-11.png)
+O‘z kompyuteringizda baholash sahifasidan **P4** ni oching va funksiya hamda huquqlarni tekshirishni tanlang.
 
 **Kutilgan natija va ma’nosi:**
 
-P4 ning 13 mezoni chiqadi. Nazorat jihozi boshqaruv sahifasida qoladi.
+Natijani topshiriq sahifasida ko‘ring.
 
 ## P5 Eng kam huquq va ochiq kirish chegarasi
 

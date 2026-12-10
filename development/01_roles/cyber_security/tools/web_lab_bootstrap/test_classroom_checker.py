@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
+import zlib
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
@@ -87,11 +88,11 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
-        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2'}), status({'status': 'ok', 'version': 'v1.2.1'})]
+        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.1'}), status({'status': 'ok', 'version': 'v1.2.2'})]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.1')
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.2')
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]
@@ -116,6 +117,9 @@ class CheckerSetupTests(unittest.TestCase):
             scope = {'__name__': 'fixture', '__file__': str(root/'offline_assets.py')}
             exec(compile(source, str(root/'offline_assets.py'), 'exec'), scope)
             catalog = ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog'
+            archive = (kit/'catalog-app.tar.gz').read_bytes()
+            registry = json.loads((kit/'assessment-registry.json').read_bytes())
+            manifest = scope['unpack'](archive, registry)['APP-MANIFEST.json']
             baseline = (catalog/'configuration.py').read_bytes()
             settings = 'jdu_catalog/settings.py'
             password_input = 'catalog/management/password_input.py'
@@ -126,6 +130,8 @@ class CheckerSetupTests(unittest.TestCase):
                 (directory/password_input).parent.mkdir(parents=True)
             for path, data in {
                 root/'offline_assets.py': source,
+                app/'APP-MANIFEST.json': manifest,
+                staged/'APP-MANIFEST.json': manifest,
                 root/'catalog-app.tar.gz': (kit/'catalog-app.tar.gz').read_bytes(),
                 root/'assessment-registry.json': (kit/'assessment-registry.json').read_bytes(),
                 app/'configuration.py': scope['previous_classroom_configuration'](baseline),
@@ -137,7 +143,7 @@ class CheckerSetupTests(unittest.TestCase):
             }.items():
                 path.write_bytes(data)
                 path.chmod(0o644)
-            request = dict(binding, helper=base64.b64encode(source).decode())
+            request = dict(binding, helper=base64.b64encode(zlib.compress(source)).decode())
             self.assertEqual(apply(request, root, bootstrap, app), {'updated': True, 'role': 'web'})
             self.assertEqual(apply(request, root, bootstrap, app), {'updated': True, 'role': 'web'})
             self.assertEqual((app/'configuration.py').read_bytes(), scope['classroom_configuration'](baseline))
@@ -145,6 +151,9 @@ class CheckerSetupTests(unittest.TestCase):
                 self.assertIn(b"required('DB_PASSWORD',4)", (directory/settings).read_bytes())
                 self.assertIn(b"'min_length':4", (directory/settings).read_bytes())
                 self.assertIn(b'4 or more characters', (directory/password_input).read_bytes())
+                self.assertTrue((directory/'locale/ru/LC_MESSAGES/django.mo').is_file())
+                self.assertTrue((directory/'locale/uz/LC_MESSAGES/django.mo').is_file())
+                self.assertTrue((directory/'templates/catalog/languages.html').is_file())
             (app/'configuration.py').write_bytes(b'other code')
             with self.assertRaisesRegex(ValueError, 'UPDATE_UNRECOGNIZED_CONFIGURATION'):
                 apply(request, root, bootstrap, app)

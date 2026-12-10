@@ -92,26 +92,22 @@ P4_STEP_DIAGRAMS = {
         flow(T('踏み台のFirefoxから管理画面で2件を登録する','Внести две записи в Firefox на бастионе','Bastiondagi Firefox orqali ikkita yozuv kiritish'),
              ((BASTION,'Firefox / practice_admin'), ('Nginx → Django / Web','admin.lab.test /admin/'), (DB,PRACTICE,'catalog_item')),
              ('HTTP / TCP 8080','PostgreSQL / TCP 5432')),
-        flow(T('公開一覧に出る備品を確認する','Проверить видимые записи в публичном списке','Ochiq ro‘yxatdagi jihozni tekshirish'),
-             ((T('ブラウザ','Браузер','Brauzer'),'HTTP'), ('Nginx → Django / Web','P5-PUBLIC-001')),
-             ('HTTP / TCP 80',)),
+        flow(T('公開備品の数量を変えて元に戻す','Изменить и восстановить количество','Ochiq jihoz miqdorini o‘zgartirib qaytarish'),
+             ((BASTION,'Firefox / practice_admin'), ('Nginx → Django / Web','P5-PUBLIC-001 / 4 → 5 → 4')),
+             ('HTTP / TCP 8080',)),
     )),
-    10: (T('登録した2件をSQLで確認する経路','Проверка двух записей через SQL','Ikkita yozuvni SQL bilan tekshirish'), (
+    10: (T('DBの2件と一般公開ページを照合する','Сравнить записи в БД с открытой страницей','DB yozuvlarini ochiq sahifa bilan solishtirish'), (
         flow(T('Web端末から通常用ロールで接続し、SELECTを送る','Подключиться с Web под рабочей ролью и выполнить SELECT','Web terminalidan odatiy rol bilan ulanib, SELECT yuborish'),
              ((WEB,PSQL,APP_ROLE), (DB,'db.lab.test / '+PRACTICE,'catalog_item')),
              ('PostgreSQL / TCP 5432',)),
         flow(T('結果がWeb端末へ返る','Результат возвращается в терминал Web','Natija Web terminaliga qaytadi'),
              (('PostgreSQL','P5-PUBLIC-001 / 4 / t','P5-PRIVATE-001 / 2 / f'), (WEB,'psql / SELECT')),
              ('PostgreSQL / TCP 5432',)),
+        flow(T('踏み台のFirefoxで一般公開の一覧を開く','Открыть общедоступный список с бастиона','Ochiq ro‘yxatni oraliq serverdan ochish'),
+             ((BASTION,'Firefox / web.lab.test'), ('Nginx → Django / Web','P5-PUBLIC-001 / 4'), (DB,PRACTICE,'is_public = true')),
+             ('HTTP / TCP 80','PostgreSQL / TCP 5432')),
     )),
-    11: (T('採点ページで接続とアプリの動作を確認','Проверка подключения и приложения на странице оценок','Baholash sahifasida ulanish va ilovani tekshirish'), (
-        flow(T('自分のPCから機能・権限を含めて確認する','Запустить проверку функций и прав со своего компьютера','O‘z kompyuteringizdan funksiya va huquqlarni tekshirish'),
-             ((PC,T('ブラウザ','Браузер','Brauzer')), (T('採点ページ','Страница оценок','Baholash sahifasi'),'P4 / practice_admin')),
-             ('HTTPS / TCP 443',)),
-        flow(T('管理画面で確認用の備品を追加し、数量の変更を確かめる','Добавить тестовую запись через админку и проверить изменение количества','Boshqaruv sahifasida sinov yozuvini qo‘shib, soni o‘zgarishini tekshirish'),
-             ((T('採点処理','Процесс проверки','Baholash jarayoni'), 'practice_admin'), ('Web / Django','/admin/'), (DB,PRACTICE,'catalog_item')),
-             (T('操作の確認','Проверка действий','Amallarni tekshirish'),'PostgreSQL / TCP 5432')),
-    )),
+
 }
 
 

@@ -127,15 +127,23 @@ def application(profile):
             p = root / relative
             raw = p.read_bytes() if p.is_file() else b''
             original = len(raw) == e['size_bytes'] and hashlib.sha256(raw).hexdigest() == e['sha256']
-            # Explicit current policy overlay; all other signed app files remain byte-exact.
-            password_policy = (e['path'], len(raw), hashlib.sha256(raw).hexdigest()) in {
+            # Approved classroom variants for files in the original signed manifest.
+            classroom_variant = (e['path'], len(raw), hashlib.sha256(raw).hexdigest()) in {
                 ('configuration.py', 9034, '6a08f46f2d69a847fcdb072d438a02bdcc3193323933993b1f7ac9e44f1494a0'),
                 ('configuration.py', 8982, '731e818a7490f56f954659fbe3eadd7a7aee945c286b27660c8ab86097f82877'),
                 ('jdu_catalog/settings.py', 3246, 'bd15cbc46b5179ff8999ecf1c585f0fcc4c2c479f7d8723be5430c2cb63bffd7'),
                 ('jdu_catalog/settings.py', 2995, '2fed94395ee663f58ac66c59ecd09ce51e6b2a0ef3aaf92ac72786b1cb1c72e1'),
                 ('catalog/management/password_input.py', 702, 'de6ecd013e82b052818ea6e786195e67e460eee82d20c52cd640af1e202b8091'),
+                ('catalog/admin.py', 996, '1a9d3548317fd0978f2e06c123eb7ffeab8ccac789ecf753a25847fce59428a2'),
+                ('catalog/apps.py', 232, 'bae7f1785b85521d29a36365851d906b4a692d1a8a765161d112d997900786ef'),
+                ('catalog/models.py', 1008, 'ef3e128892be60dd5ab54352cacea6dc0f3fa6b8b4e18b250c434ef004efadd1'),
+                ('catalog/views.py', 448, 'a20fc47eb9d7a886f517ee54b15242cb3ca41408add0ff68b26c5923a509b28b'),
+                ('jdu_catalog/middleware.py', 2172, '487b0b430de73e597f1b75e243748b537cae98eec2e6075a29d96e8e128e3bf4'),
+                ('jdu_catalog/settings.py', 3127, '5d506d495fefa769dfa915bc9b19eeecd57eec2e28035e065e1c6cd9fab13c42'),
+                ('templates/admin/base_site.html', 451, '038ee45bbfa66f8f9f9f4db0944416a53a5796a782526cb497c38e0a17eadb8e'),
+                ('templates/catalog/inventory.html', 1968, '15963d25bb9fe7d1aae6eb0a5d41d258e3d5c815a555c0fa80a8a10c714177c4'),
             }
-            valid &= p.is_file() and (original or password_policy)
+            valid &= p.is_file() and (original or classroom_variant)
         out['WEB06_ARTIFACTS'] = bool(valid)
     except (OSError, ValueError, KeyError):
         out['WEB06_ARTIFACTS'] = False
