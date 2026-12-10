@@ -619,7 +619,7 @@ class ClassroomTests(unittest.TestCase):
             literal = next(node for node in ast.walk(ast.parse(program))
                            if isinstance(node, ast.Constant) and isinstance(node.value, str)
                            and len(node.value) > 1000)
-            payload = json.loads(zlib.decompress(base64.b64decode(literal.value)))
+            payload = json.loads(zlib.decompress(base64.b85decode(literal.value)))
             staged = base64.b64decode(payload['request']['files']['database_secret.py'])
             self.assertEqual(staged, (ROOT/'development/01_roles/cyber_security/tools/web_lab_assessment/database_secret.py').read_bytes())
 

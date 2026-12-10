@@ -57,8 +57,8 @@ print(json.dumps(dict(public_resources_ready=True,role=b['role'],file_count=len(
 
 def packed_command(request):
     data=json.dumps(dict(source=GUEST,request=request)).encode()
-    packed=base64.b64encode(zlib.compress(data,9)).decode()
-    program=("import base64,zlib,json,io,sys;p=json.loads(zlib.decompress(base64.b64decode("
+    packed=base64.b85encode(zlib.compress(data,9)).decode()
+    program=("import base64,zlib,json,io,sys;p=json.loads(zlib.decompress(base64.b85decode("
              + repr(packed) + ")));sys.stdin=io.StringIO(json.dumps(p['request']));exec(p['source'])")
     command='python3 -B -c '+shlex.quote(program)
     if len(command.encode())>60000:
