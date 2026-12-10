@@ -1016,7 +1016,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>COMMIT</code> chiqadi. <code>catalog_item</code> jadvalida o‘qish, qo‘shish va o‘zgartirish mumkin.</p>
+<p><code>COMMIT</code> chiqadi. <code>catalog_item</code> jadvalida o‘qish, qo‘shish, o‘zgartirish va o‘chirish mumkin.</p>
 <h4>P4.7 Ilovani systemd xizmati sifatida ishga tushirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
@@ -1129,7 +1129,7 @@ curl -i http://127.0.0.1/practice.txt
 </tbody>
 </table>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p>Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning <code>P5-PUBLIC-001</code> kodini bosing, <strong>Miqdor</strong> ni <code>5</code> ga o‘zgartiring va <strong>Saqlash</strong> ni bosing. Ro‘yxatda <code>5</code> ko‘ringach, yozuvni qayta ochib, <code>4</code> ga qaytaring va saqlang.</p>
+<p>Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning <code>P5-PUBLIC-001</code> kodini bosing, <strong>Miqdor</strong> ni <code>5</code> ga o‘zgartiring va <strong>Saqlash</strong> ni bosing. Ro‘yxatda <code>5</code> ko‘ringach, yozuvni qayta ochib, <code>4</code> ga qaytaring va saqlang. O‘chirishni sinash uchun <code>P4-DELETE-TEST</code> kodi bilan alohida sinov jihozini qo‘shing. Uni tahrirlash uchun oching, <strong>O‘chirish</strong> ni bosing va tasdiqlash oynasida kodni tekshirgach, o‘chirishni tasdiqlang. Ro‘yxatda sinov yozuvi qolmaganini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da <code>http://</code> va <code>:8080/admin/</code> qismlari yozilganini hamda P4.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P4.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring.</p>
 <h4>P4.10 DB dagi ikki yozuvni ochiq sahifa bilan solishtirish</h4>
@@ -1183,7 +1183,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 \q
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>catalog_practice_app</code> jihozni o‘qishi, qo‘shishi va o‘zgartirishi mumkin. Jihozni o‘chirish huquqi berilmagan.</p>
+<p><code>catalog_practice_app</code> jihozni o‘qishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Jadval ushbu rolga tegishli emasligini va TRUNCATE ruxsati yo‘qligini tekshiring.</p>
 <h4>P5.2 Boshlang‘ich sozlama uchun DB roli kirishini yopish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>

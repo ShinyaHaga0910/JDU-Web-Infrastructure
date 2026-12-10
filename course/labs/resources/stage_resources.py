@@ -35,10 +35,11 @@ if root.exists():
    raise ValueError('Existing different resource retained')
   current=target.read_bytes()
   if current!=data:
-   if name!='offline_assets.py' or hashlib.sha256(data).hexdigest() != '00be31df38751f84700d9dd17d05af57a3713ec21585ceb4d091be4d6fbe3061' or hashlib.sha256(current).hexdigest() not in (
+   if name!='offline_assets.py' or hashlib.sha256(data).hexdigest() != 'f359f53bc0f6cff1a316bb79bdd8ae2518c2b2875f1053b00569181d312d6c78' or hashlib.sha256(current).hexdigest() not in (
        '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815',
        '17a811f6e35b9185d9b4c6010726871f8f07b03258abe1f5141c12fcd2a5ddba',
        '4b700e81946016ed21cd2488553baf6bfc023d801d4a63298489fc693fbd16f5',
+       '00be31df38751f84700d9dd17d05af57a3713ec21585ceb4d091be4d6fbe3061',
        '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e'):
     raise ValueError('Existing different resource retained')
    updates[target]=data

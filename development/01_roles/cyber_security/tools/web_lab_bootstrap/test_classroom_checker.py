@@ -88,11 +88,11 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
-        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.1'}), status({'status': 'ok', 'version': 'v1.2.2'})]
+        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.2'}), status({'status': 'ok', 'version': 'v1.2.3'})]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.2')
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.3')
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]
@@ -153,7 +153,10 @@ class CheckerSetupTests(unittest.TestCase):
                 self.assertIn(b'4 or more characters', (directory/password_input).read_bytes())
                 self.assertTrue((directory/'locale/ru/LC_MESSAGES/django.mo').is_file())
                 self.assertTrue((directory/'locale/uz/LC_MESSAGES/django.mo').is_file())
-                self.assertTrue((directory/'templates/catalog/languages.html').is_file())
+                self.assertIn(b'aria-current', (directory/'templates/catalog/languages.html').read_bytes())
+                self.assertIn(b'min-block-size: 44px', (directory/'templates/catalog/language_styles.html').read_bytes())
+                self.assertIn(b'GRANT DELETE ON TABLE public.catalog_item',
+                              (directory/'sql/05_enable_catalog_delete.sql').read_bytes())
             (app/'configuration.py').write_bytes(b'other code')
             with self.assertRaisesRegex(ValueError, 'UPDATE_UNRECOGNIZED_CONFIGURATION'):
                 apply(request, root, bootstrap, app)

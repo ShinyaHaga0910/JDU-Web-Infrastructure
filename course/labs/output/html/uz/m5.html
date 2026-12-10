@@ -23,7 +23,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <ol>
 <li><strong>DB server (P5.1-P5.2).</strong> <code>catalog_app</code> huquqlarini tekshiring. Sozlash roli <code>catalog_setup</code> uchun kirishni yoping, parolini olib tashlang va qolgan ulanishlarini yakunlang.</li>
 <li><strong>Web server (P5.3-P5.4).</strong> Vaqtinchalik sozlamalarni (<code>/etc/jdu-catalog/setup.env</code> va <code>/etc/jdu-catalog/profiles/mission.setup.env</code>) olib tashlang va ilovani oddiy ish uchun <code>mission</code> profili bilan ishga tushiring. Xizmat foydalanuvchisi kodni o‘zgartira olmasin. Maxfiy sozlamalar <code>root:root</code> ga tegishli bo‘lsin va <code>0600</code> ruxsatiga ega bo‘lsin.</li>
-<li><strong>Ochiq va boshqaruv sahifalari (P5.4-P5.5).</strong> 80-portda M4 dagi faqat ochiq yozuv ko‘rinsin. Bastion orqali 8080-portdagi boshqaruv sahifasini oching. <code>lab_admin</code> jihozlarni ko‘rishi, qo‘shishi va o‘zgartirishi mumkinligini tekshiring.</li>
+<li><strong>Ochiq va boshqaruv sahifalari (P5.4-P5.5).</strong> 80-portda M4 dagi faqat ochiq yozuv ko‘rinsin. Bastion orqali 8080-portdagi boshqaruv sahifasini oching. <code>lab_admin</code> jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkinligini tekshiring.</li>
 </ol>
 <h2 id="section-2">Topshiriq diagrammasi</h2>
 <p><img src="../../../assets/uz/m5.png" alt="Web va Bastion ochiq subnetda, DB yopiq subnetda joylashgan. Tashqaridan boshqaruv sahifasiga kirish rad etiladi; DB ni sozlash roli NOLOGIN qilinadi." width="1040" height="680" loading="lazy"></p>
@@ -59,7 +59,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>6</td>
-<td>catalog_item: faqat SELECT/INSERT/UPDATE; DELETE, TRUNCATE va huquq uzatish yo‘q.</td>
+<td>catalog_item: SELECT, INSERT, UPDATE va DELETE. Jadvalni butunlay tozalash va huquq uzatishga ruxsat yo‘q.</td>
 </tr>
 <tr>
 <td>7</td>
@@ -87,7 +87,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>13</td>
-<td>Faol staff, superuser emas: faqat jihoz view/add/change; delete/user management yo‘q.</td>
+<td>Faol ilova administratori jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Foydalanuvchilarni boshqarish huquqi yo‘q.</td>
 </tr>
 <tr>
 <td>14</td>

@@ -167,7 +167,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p><code>COMMIT</code> が表示される。備品テーブル <code>catalog_item</code> では読み取り・追加・変更が許可される。</p>
+<p><code>COMMIT</code> が表示される。備品テーブル <code>catalog_item</code> では読み取り・追加・変更・削除が許可される。</p>
 <h3>P4.7 アプリをsystemdサービスとして起動する</h3>
 <p><strong>実行環境:</strong></p>
 <p>WebサーバーのSSM端末：ssm-user</p>
@@ -280,7 +280,7 @@ curl -i http://127.0.0.1/practice.txt
 </tbody>
 </table>
 <p><strong>期待する結果と読み方:</strong></p>
-<p>保存後、備品一覧に2件のコードが表示される。公開備品のコード <code>P5-PUBLIC-001</code> をクリックし、<strong>数量</strong> を <code>5</code> に変えて <strong>保存</strong> を押す。一覧で <code>5</code> が表示されたら開き直し、<code>4</code> に戻してもう一度保存する。</p>
+<p>保存後、備品一覧に2件のコードが表示される。公開備品のコード <code>P5-PUBLIC-001</code> をクリックし、<strong>数量</strong> を <code>5</code> に変えて <strong>保存</strong> を押す。一覧で <code>5</code> が表示されたら開き直し、<code>4</code> に戻してもう一度保存する。削除を試すときは、同じ手順で確認用の備品を別のコード <code>P4-DELETE-TEST</code> で追加する。その備品の編集画面で <strong>削除</strong> を押し、確認画面のコードを見てから確定する。一覧から確認用の備品が消えることを確かめる。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>ログイン画面が開かないときは、踏み台のFirefoxで <code>http://</code> と <code>:8080/admin/</code> まで入力したかを確認し、P4.8 の Nginx 設定を見直す。画面は開くのにログインできないときは、P4.5 で管理者作成が完了したかと、そのとき設定したパスワードを確認する。</p>
 <h3>P4.10 DBの2件と一般公開ページを照合する</h3>

@@ -1407,7 +1407,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 
 **Kutilgan natija va ma’nosi:**
 
-`COMMIT` chiqadi. `catalog_item` jadvalida o‘qish, qo‘shish va o‘zgartirish mumkin.
+`COMMIT` chiqadi. `catalog_item` jadvalida o‘qish, qo‘shish, o‘zgartirish va o‘chirish mumkin.
 
 #### P4.7 Ilovani systemd xizmati sifatida ishga tushirish
 
@@ -1545,7 +1545,7 @@ Kirganingizdan keyin **Jihozlar** qatoridagi **Qo‘shish** ni bosing. Jadvalnin
 
 **Kutilgan natija va ma’nosi:**
 
-Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning `P5-PUBLIC-001` kodini bosing, **Miqdor** ni `5` ga o‘zgartiring va **Saqlash** ni bosing. Ro‘yxatda `5` ko‘ringach, yozuvni qayta ochib, `4` ga qaytaring va saqlang.
+Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning `P5-PUBLIC-001` kodini bosing, **Miqdor** ni `5` ga o‘zgartiring va **Saqlash** ni bosing. Ro‘yxatda `5` ko‘ringach, yozuvni qayta ochib, `4` ga qaytaring va saqlang. O‘chirishni sinash uchun `P4-DELETE-TEST` kodi bilan alohida sinov jihozini qo‘shing. Uni tahrirlash uchun oching, **O‘chirish** ni bosing va tasdiqlash oynasida kodni tekshirgach, o‘chirishni tasdiqlang. Ro‘yxatda sinov yozuvi qolmaganini tekshiring.
 
 **Ishlamasa:**
 
@@ -1636,7 +1636,7 @@ Bundan keyin psql ichida kiriting
 
 **Kutilgan natija va ma’nosi:**
 
-`catalog_practice_app` jihozni o‘qishi, qo‘shishi va o‘zgartirishi mumkin. Jihozni o‘chirish huquqi berilmagan.
+`catalog_practice_app` jihozni o‘qishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Jadval ushbu rolga tegishli emasligini va TRUNCATE ruxsati yo‘qligini tekshiring.
 
 #### P5.2 Boshlang‘ich sozlama uchun DB roli kirishini yopish
 

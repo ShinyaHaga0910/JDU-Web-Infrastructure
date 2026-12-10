@@ -7,7 +7,7 @@
     "release_tools.py": "0f4cb6d2c64f0db459dce30e8a2c8ca2de7a51e6b118b100cc54c142b6e73908"
   },
   "resource_pins": {
-    "offline_assets.py": "00be31df38751f84700d9dd17d05af57a3713ec21585ceb4d091be4d6fbe3061",
+    "offline_assets.py": "f359f53bc0f6cff1a316bb79bdd8ae2518c2b2875f1053b00569181d312d6c78",
     "database_secret.py": "9ceeb91c005c9b9b912048140a4b445d6013e9ecb78c70661fe7b97ec3e17f4f"
   }
 }

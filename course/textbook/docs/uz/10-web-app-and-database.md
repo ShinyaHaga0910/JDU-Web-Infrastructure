@@ -129,7 +129,7 @@ Kirgach, jihoz nomi, miqdori, saqlash joyi va ommaga ko‘rinishini kiritib saql
 
 Ochiq qilib saqlangan jihoz keyingi ommaviy ro‘yxatda ko‘rinadi. Yopiq qilib saqlangan jihoz boshqaruv sahifasida bor, ammo ommaviy ro‘yxatda yo‘q.
 
-Administrator ko‘rish, qo‘shish va o‘zgartirish huquqiga ega. Jihozlarni o‘chirish yoki foydalanuvchi va guruhlarni boshqarish berilmaydi. Bu amallar uchun OS root yoki DB administratori huquqlari kerak emas.
+Ilova administratori jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Foydalanuvchilar va guruhlar alohida boshqariladi. Bu amallar uchun OS root yoki DB administratori huquqlari kerak emas.
 
 ## 10.7 Ko‘ringan va saqlangan qiymatlarni solishtirish
 

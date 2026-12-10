@@ -140,7 +140,7 @@ def database_observations(profile, app=False):
             out[cid] = False
         out['WEB07_ADMIN_PERMISSIONS'] = False
         return out
-    out['WEB07_ITEM_PRIVILEGES'] = table_permissions(db, runtime, ['catalog_item'], {'SELECT', 'INSERT', 'UPDATE'})
+    out['WEB07_ITEM_PRIVILEGES'] = table_permissions(db, runtime, ['catalog_item'], {'SELECT', 'INSERT', 'UPDATE', 'DELETE'})
     out['WEB07_AUTH_USER_PRIVILEGES'] = table_permissions(db, runtime, ['auth_user'], {'SELECT'}, ('last_login', 'password'))
     out['WEB07_AUTH_LOOKUP_PRIVILEGES'] = table_permissions(db, runtime,
         ['auth_group', 'auth_permission', 'auth_group_permissions', 'auth_user_groups', 'auth_user_user_permissions', 'django_content_type'], {'SELECT'})
@@ -166,7 +166,7 @@ def database_observations(profile, app=False):
         "SELECT gp.permission_id FROM auth_group_permissions gp JOIN auth_user_groups ug ON ug.group_id=gp.group_id WHERE ug.user_id=u.id)),"
         "'[]'::json)) FROM auth_user u WHERE username=" + literal(p['app_admin']), db)
     out['WEB07_ADMIN_PERMISSIONS'] = bool(admin and admin['staff'] and admin['active'] and not admin['superuser']
-                                         and set(admin['permissions']) == {'catalog.view_item', 'catalog.add_item', 'catalog.change_item'})
+                                         and set(admin['permissions']) == {'catalog.view_item', 'catalog.add_item', 'catalog.change_item', 'catalog.delete_item'})
     return out
 
 

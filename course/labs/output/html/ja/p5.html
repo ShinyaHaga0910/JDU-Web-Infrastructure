@@ -39,7 +39,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 \q
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p><code>catalog_practice_app</code> に備品を読み取る・追加する・変更する権限がある。備品を削除する権限は付いていない。</p>
+<p><code>catalog_practice_app</code> に備品の読み取り・追加・変更・削除の権限がある。備品の表の所有権や一括消去（TRUNCATE）の権限も与えていないことを確認する。</p>
 <h3>P5.2 初期設定用のDBロールでログインできないようにする</h3>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>

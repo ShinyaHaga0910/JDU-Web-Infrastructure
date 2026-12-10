@@ -54,14 +54,14 @@ C('WEB07_SECRET_PERMISSIONS', 'Секреты — обычные root:root 0600 
 C('WEB07_CODE_PROTECTED', 'catalog без login/sudo не может менять код, venv и их управляющие каталоги.', 'Login/sudo siz catalog kod, venv va ularning boshqaruv kataloglarini o‘zgartira olmaydi.')
 C('WEB07_SECRET_HTTP_DENIED', 'Проверяемые env/секретные пути не доступны через HTTP или static.', 'Tekshiriladigan env/maxfiy path lar HTTP yoki static orqali ochilmaydi.')
 C('WEB07_SETUP_RETIRED', 'Setup-role NOLOGIN/password NULL, её сессии закрыты, временные setup.env удалены.', 'Setup role NOLOGIN/password NULL, session lari yopilgan, vaqtinchalik setup.env lar o‘chirilgan.')
-C('WEB07_ITEM_PRIVILEGES', 'catalog_item: только SELECT/INSERT/UPDATE, без DELETE, TRUNCATE и передачи прав.', 'catalog_item: faqat SELECT/INSERT/UPDATE; DELETE, TRUNCATE va huquq uzatish yo‘q.')
+C('WEB07_ITEM_PRIVILEGES', 'catalog_item: SELECT, INSERT, UPDATE и DELETE. Очистка таблицы и передача прав запрещены.', 'catalog_item: SELECT, INSERT, UPDATE va DELETE. Jadvalni butunlay tozalash va huquq uzatishga ruxsat yo‘q.')
 C('WEB07_AUTH_USER_PRIVILEGES', 'auth_user: SELECT и UPDATE только last_login/password, без создания/удаления пользователей.', 'auth_user: SELECT va faqat last_login/password UPDATE; user yaratish/o‘chirish yo‘q.')
 C('WEB07_AUTH_LOOKUP_PRIVILEGES', 'Таблицы групп, permissions, связей и content type доступны только для SELECT.', 'Guruh, permission, bog‘lanish va content type jadvallari faqat SELECT uchun.')
 C('WEB07_SESSION_PRIVILEGES', 'django_session: только необходимые SELECT/INSERT/UPDATE/DELETE, без лишних прав.', 'django_session: faqat kerakli SELECT/INSERT/UPDATE/DELETE; ortiqcha huquq yo‘q.')
 C('WEB07_AUDIT_PRIVILEGES', 'django_admin_log: только SELECT/INSERT.', 'django_admin_log: faqat SELECT/INSERT.')
 C('WEB07_MIGRATION_PRIVILEGES', 'У runtime нет прав на django_migrations, schema CREATE, владения объектами и незаданных дополнительных прав.', 'Runtime da django_migrations huquqi, schema CREATE, obyekt egaligi va belgilanmagan qo‘shimcha huquq yo‘q.')
 C('WEB07_SEQUENCE_PRIVILEGES', 'USAGE только sequence оборудования и admin-log; без лишних SELECT/UPDATE/GRANT.', 'USAGE faqat jihoz va admin-log sequence lariga; ortiqcha SELECT/UPDATE/GRANT yo‘q.')
-C('WEB07_ADMIN_PERMISSIONS', 'Активный staff, не superuser: только view/add/change оборудования, без delete/user management.', 'Faol staff, superuser emas: faqat jihoz view/add/change; delete/user management yo‘q.')
+C('WEB07_ADMIN_PERMISSIONS', 'Активный администратор приложения может просматривать, добавлять, изменять и удалять оборудование. Управление пользователями недоступно.', 'Faol ilova administratori jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Foydalanuvchilarni boshqarish huquqi yo‘q.')
 C('WEB07_ANONYMOUS_DENIED', 'Анонимные добавление/изменение отклонены без изменения БД при успешном контрольном login; одного CSRF-403 мало.', 'Nazorat login o‘tgan holda anonim add/change DB ni o‘zgartirmay rad etiladi; faqat CSRF-403 yetmaydi.')
 C('WEB07_BAD_PASSWORD_DENIED', 'Один неверный пароль приложения отклонён, при этом правильный login работает.', 'Bitta noto‘g‘ri app paroli rad etiladi, ayni paytda to‘g‘ri login ishlaydi.')
 C('WEB07_PRIVATE_DATA_HIDDEN', 'Все найденные непубличные коды скрыты на публичной странице при доступной БД.', 'DB ishlagan holda topilgan barcha yopiq kodlar ochiq sahifada ko‘rinmaydi.')
@@ -116,14 +116,14 @@ JA = {
     'WEB07_CODE_PROTECTED': 'アプリの実行ユーザーは、コード・Python環境・親ディレクトリを変更できず、ログインやsudoもできない。',
     'WEB07_SECRET_HTTP_DENIED': '公開ページから、秘密を含むファイルをHTTPで取得できない。',
     'WEB07_SETUP_RETIRED': '構築用ロールはログイン不可で、パスワード・既存の接続・一時設定が残っていない。',
-    'WEB07_ITEM_PRIVILEGES': '通常運用用ロールは備品を読める・追加できる・更新できる。削除と権限委譲は許可されていない。',
+    'WEB07_ITEM_PRIVILEGES': '通常運用用ロールは備品の読み取り・追加・更新・削除ができる。表の一括消去（TRUNCATE）や権限委譲はできない。',
     'WEB07_AUTH_USER_PRIVILEGES': 'アカウントの表は読み取りと、最終ログイン・パスワードの列の更新だけが許可されている。',
     'WEB07_AUTH_LOOKUP_PRIVILEGES': 'グループや権限などを参照する表は、読み取りだけが許可されている。',
     'WEB07_SESSION_PRIVILEGES': 'ログイン状態を管理する表は、読み取り・追加・更新・削除が許可されている。',
     'WEB07_AUDIT_PRIVILEGES': '管理操作を記録する表は、読み取りと追加だけが許可されている。',
     'WEB07_MIGRATION_PRIVILEGES': '通常運用用ロールには、構造の適用履歴の表への権限、スキーマ内にオブジェクトを作る権限、アプリのDBオブジェクトの所有権がない。',
     'WEB07_SEQUENCE_PRIVILEGES': '備品と管理ログの採番に必要なシーケンスに、使用権限（USAGE）だけがある。',
-    'WEB07_ADMIN_PERMISSIONS': 'アプリ管理者は備品を閲覧・追加・変更できる。備品の削除やユーザー・グループの管理はできない。',
+    'WEB07_ADMIN_PERMISSIONS': 'アプリ管理者は備品を閲覧・追加・変更・削除できる。ユーザーとグループの管理はできない。',
     'WEB07_ANONYMOUS_DENIED': 'ログインしていない利用者による備品の登録・編集が拒否される。',
     'WEB07_BAD_PASSWORD_DENIED': '正しいパスワードでログインでき、誤ったパスワードではログインできない。',
     'WEB07_PRIVATE_DATA_HIDDEN': '一般ページには公開備品が表示され、非公開備品は表示されない。',

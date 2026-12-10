@@ -51,6 +51,13 @@ def from_course(course,verified,assignment):
     if files['db_observer.py'].count(before) != 1:
         raise ValueError('Unrecognized legacy password reader')
     files['db_observer.py'] = files['db_observer.py'].replace(before, b"len(data['DB_PASSWORD']) >= 4")
+    for old, revised in (
+        (b"['catalog_item'], {'SELECT', 'INSERT', 'UPDATE'}", b"['catalog_item'], {'SELECT', 'INSERT', 'UPDATE', 'DELETE'}"),
+        (b"'catalog.add_item', 'catalog.change_item'}", b"'catalog.add_item', 'catalog.change_item', 'catalog.delete_item'}"),
+    ):
+        if files['db_observer.py'].count(old) != 1:
+            raise ValueError('Unrecognized legacy catalog permission check')
+        files['db_observer.py'] = files['db_observer.py'].replace(old, revised)
     before = b"            valid &= p.is_file() and len(p.read_bytes()) == e['size_bytes'] and hashlib.sha256(p.read_bytes()).hexdigest() == e['sha256']"
     after = b"""            raw = p.read_bytes() if p.is_file() else b''
             original = len(raw) == e['size_bytes'] and hashlib.sha256(raw).hexdigest() == e['sha256']
@@ -61,6 +68,11 @@ def from_course(course,verified,assignment):
                 ('jdu_catalog/settings.py', 2995, '2fed94395ee663f58ac66c59ecd09ce51e6b2a0ef3aaf92ac72786b1cb1c72e1'),
                 ('catalog/management/password_input.py', 702, 'de6ecd013e82b052818ea6e786195e67e460eee82d20c52cd640af1e202b8091'),
                 ('catalog/admin.py', 996, '1a9d3548317fd0978f2e06c123eb7ffeab8ccac789ecf753a25847fce59428a2'),
+                ('catalog/admin.py', 929, 'dba6ac43a1cb3f5a6a9c82d5e4ac89462854304297e4d9756a911a7ea66c9114'),
+                ('catalog/management/commands/create_lab_admin.py', 1479, '6cda4ea866728ed50523e8f2333faa1da05185a64cd60f749ccd72cfa1b340fe'),
+                ('sql/03_runtime_grants.sql', 2737, 'b04ba935e7d446f5acfec500df3ffad280de7edb6a8a10062f5aaff2df34627c'),
+                ('templates/admin/base_site.html', 549, '3d26e3da783e6df8e510b1d3d7c82c2f548f27a3dc94caa83a4c6a8d3234059a'),
+                ('templates/catalog/inventory.html', 2015, '7ef173df41efaec81318408c6836e07c114ca5883d3ead85e79cf259a09ade9e'),
                 ('catalog/apps.py', 232, 'bae7f1785b85521d29a36365851d906b4a692d1a8a765161d112d997900786ef'),
                 ('catalog/models.py', 1008, 'ef3e128892be60dd5ab54352cacea6dc0f3fa6b8b4e18b250c434ef004efadd1'),
                 ('catalog/views.py', 448, 'a20fc47eb9d7a886f517ee54b15242cb3ca41408add0ff68b26c5923a509b28b'),

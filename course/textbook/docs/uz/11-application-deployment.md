@@ -111,7 +111,7 @@ Dastlab jadval yaratish huquqi kerak. Kundalik ishlashda ro‘yxat uchun qatorla
 
 Miqdorni o‘zgartiradigan ilova jadvalni ham o‘chira olsa, nosozlik yoki noto‘g‘ri foydalanish ta’siri kattalashadi. Tuzilmani yaratadigan sozlash roli va odatiy o‘qish-yozish roli ajratiladi.
 
-Jadvallar tayyorlangach, odatiy rolga jihozlar uchun SELECT, INSERT va UPDATE, yordamchi jadvallar uchun kerakli amallar hamda zarur sequence’lar uchun USAGE beriladi. Muvaffaqiyatli autentifikatsiya ulanish imkonini beradi. Har bir amal uchun tegishli ruxsat ham kerak.
+Jadvallar tayyorlangach, odatiy rolga jihozlar uchun SELECT, INSERT, UPDATE va DELETE, yordamchi jadvallar uchun kerakli amallar hamda zarur sequence’lar uchun USAGE beriladi. Muvaffaqiyatli autentifikatsiya ulanish imkonini beradi. Har bir amal uchun tegishli ruxsat ham kerak.
 
 Xizmat ishga tushganda DB_USER orqali odatiy rolni oladi. Huquq yetishmasa, rolni owner yoki superuser qilish o‘rniga qaysi obyektda qaysi amal kerakligini aniqlang. Sozlash ulanishini tugatish 12-bobda ko‘rsatiladi.
 

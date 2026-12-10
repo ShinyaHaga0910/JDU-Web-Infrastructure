@@ -86,8 +86,8 @@
 <polyline points="1670,1520 1755,1520 1755,920 1690,920" fill="none" stroke="#7354a0" stroke-width="6" stroke-dasharray="13 9"/><polygon points="1690,920 1704.4071536376428,913.0405514542203 1704.4071536376428,926.9594485457797" fill="#7354a0"/>
 <rect x="1130" y="1520" width="620" height="235" rx="36" fill="#fff9e9" stroke="#16745b" stroke-width="2"/>
 <text x="1440.0" y="1543" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">アプリ：ログインと操作権限</text>
-<text x="1440.0" y="1608" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">認証した管理者に閲覧・追加・変更</text>
-<text x="1440.0" y="1664" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">備品削除・利用者管理は許可しない</text>
+<text x="1440.0" y="1608" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">備品の閲覧・追加・変更・削除</text>
+<text x="1440.0" y="1664" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">利用者管理の権限は与えない</text>
 <polyline points="2100,1400 2100,1230" fill="none" stroke="#7354a0" stroke-width="6" stroke-dasharray="13 9"/><polygon points="2100,1230 2106.9594485457797,1244.4071536376428 2093.0405514542203,1244.4071536376428" fill="#7354a0"/>
 <rect x="1830" y="1400" width="480" height="330" rx="36" fill="#fff9e9" stroke="#7354a0" stroke-width="2"/>
 <text x="2070.0" y="1423" fill="#7354a0" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">通信：SG-DB（AWS）</text>

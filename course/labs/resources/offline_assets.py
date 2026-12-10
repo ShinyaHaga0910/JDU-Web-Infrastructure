@@ -156,12 +156,68 @@ def catalog_languages(request):
         options.append((code, label, '?' + query.urlencode()))
     return {'catalog_languages': options}
 """
-LANGUAGE_NAV = """{% load i18n %}
+PREVIOUS_LANGUAGE_NAV = """{% load i18n %}
 <nav aria-label="{% translate '言語' %}">
   {% for code, label, href in catalog_languages %}
     <a href="{{ href }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == request.LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
+"""
+
+
+LANGUAGE_NAV = """{% load i18n %}
+<nav class="catalog-language" aria-labelledby="catalog-language-label">
+  <span id="catalog-language-label">{% if request.LANGUAGE_CODE == 'ja' %}表示言語{% else %}{% translate '言語' %}{% endif %}</span>
+  <div class="catalog-language-options">
+    {% for code, label, href in catalog_languages %}
+      <a href="{{ href }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == request.LANGUAGE_CODE %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+</nav>
+"""
+LANGUAGE_STYLE = """<style>
+#branding { flex-wrap: wrap; gap: .5rem 1rem; }
+nav.catalog-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .7rem;
+  max-inline-size: 100%;
+  padding: .4rem .65rem;
+  border: 1px solid #9aafbc;
+  border-radius: .6rem;
+  background: #eef5f8;
+  color: #183548;
+  font: 600 .875rem/1.45 system-ui, sans-serif;
+}
+.catalog-language-options { display: flex; flex-wrap: wrap; gap: .3rem; }
+nav.catalog-language a:any-link,
+#header nav.catalog-language a:any-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: .65rem;
+  border: 1px solid #657f8f;
+  border-radius: .4rem;
+  background: #fff;
+  color: #183548;
+  white-space: nowrap;
+}
+nav.catalog-language a[aria-current],
+#header nav.catalog-language a[aria-current] {
+  background: #183548;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+nav.catalog-language a:hover,
+#header nav.catalog-language a:hover { text-decoration: underline; }
+nav.catalog-language a:focus-visible { outline: 2px solid #913600; outline-offset: 2px; }
+@media (forced-colors: active) {
+  nav.catalog-language a[aria-current] { border-color: Highlight; }
+}
+</style>
 """
 
 
@@ -186,6 +242,73 @@ def message_catalog(language, column):
     translations, translation_data = table((value for _, value in pairs), strings_offset + len(source_data))
     header = struct.pack('<7I', 0x950412de, 0, count, source_offset, translation_offset, 0, 0)
     return bytes(header + source + translations + source_data + translation_data)
+
+
+CATALOG_DELETE_UPGRADE = r"""\set ON_ERROR_STOP on
+-- Add the two application-level permissions to existing, configured profiles.
+DO $upgrade$
+DECLARE
+ runtime_role name;
+ admin_name name;
+ admin_id bigint;
+ delete_permission integer;
+BEGIN
+ CASE current_database()
+   WHEN 'jdu_catalog_practice' THEN
+     runtime_role := 'catalog_practice_app';
+     admin_name := 'practice_admin';
+   WHEN 'jdu_catalog' THEN
+     runtime_role := 'catalog_app';
+     admin_name := 'lab_admin';
+   ELSE RAISE EXCEPTION 'Unrecognized catalog database';
+ END CASE;
+ IF to_regclass('public.catalog_item') IS NULL OR to_regclass('public.auth_user_user_permissions') IS NULL
+    OR to_regclass('public.auth_permission') IS NULL OR to_regclass('public.django_content_type') IS NULL
+    OR to_regrole(runtime_role) IS NULL THEN
+   RETURN;
+ END IF;
+ IF NOT (has_table_privilege(runtime_role, 'public.catalog_item', 'SELECT')
+     AND has_table_privilege(runtime_role, 'public.catalog_item', 'INSERT')
+     AND has_table_privilege(runtime_role, 'public.catalog_item', 'UPDATE')) THEN
+   RETURN;
+ END IF;
+ SELECT id INTO admin_id FROM public.auth_user
+ WHERE username = admin_name AND is_active AND is_staff AND NOT is_superuser;
+ IF admin_id IS NULL THEN RETURN; END IF;
+ SELECT p.id INTO STRICT delete_permission FROM public.auth_permission AS p
+ JOIN public.django_content_type AS ct ON ct.id = p.content_type_id
+ WHERE ct.app_label = 'catalog' AND ct.model = 'item' AND p.codename = 'delete_item';
+ EXECUTE format('GRANT DELETE ON TABLE public.catalog_item TO %I', runtime_role);
+ INSERT INTO public.auth_user_user_permissions (user_id, permission_id)
+ VALUES (admin_id, delete_permission) ON CONFLICT (user_id, permission_id) DO NOTHING;
+END;
+$upgrade$;
+"""
+
+
+def add_catalog_delete(files, overlays):
+    admin = 'catalog/admin.py'
+    original_admin = overlays[admin][0]
+    updated = original_admin.replace(b'\n    def has_delete_permission(self,request,obj=None):return False\n', b'')
+    overlays[admin] = updated, (files[admin], original_admin)
+
+    create = 'catalog/management/commands/create_lab_admin.py'
+    original_create = files[create]
+    updated = original_create.replace(
+        b"'view_item','add_item','change_item'", b"'view_item','add_item','change_item','delete_item'",
+    ).replace(b'permissions.count()!=3', b'permissions.count()!=4').replace(
+        b'view/add/change', b'view/add/change/delete',
+    ).replace(b'no delete or user-management rights', b'no user-management rights')
+    overlays[create] = updated, (original_create,)
+
+    grants = 'sql/03_runtime_grants.sql'
+    original_grants = files[grants]
+    updated = original_grants.replace(
+        b'GRANT SELECT,INSERT,UPDATE ON public.catalog_item',
+        b'GRANT SELECT,INSERT,UPDATE,DELETE ON public.catalog_item',
+    )
+    overlays[grants] = updated, (original_grants,)
+    overlays['sql/05_enable_catalog_delete.sql'] = CATALOG_DELETE_UPGRADE.encode(), ()
 
 
 def classroom_app_overlays(files):
@@ -232,7 +355,9 @@ def classroom_app_overlays(files):
     text = text.replace('JDU 備品管理', "{% translate 'JDU 備品管理' %}")
     text = text.replace(' | 備品管理', " | {% translate '備品管理' %}")
     text = text.replace('>ログアウト<', ">{% translate 'ログアウト' %}<")
-    original(admin, text.replace('</div>{% endblock %}', '</div>{% include "catalog/languages.html" %}{% endblock %}'))
+    text = text.replace('</div>{% endblock %}', '</div>{% include "catalog/languages.html" %}{% endblock %}')
+    overlays[admin] = (text + '{% block extrastyle %}{{ block.super }}'
+                      '{% include "catalog/language_styles.html" %}{% endblock %}\n').encode(), (files[admin], text.encode())
 
     inventory = 'templates/catalog/inventory.html'
     text = files[inventory].decode().replace('{% load static %}', '{% load static i18n %}')
@@ -245,10 +370,13 @@ def classroom_app_overlays(files):
         trans = "{% translate '" + label + "' %}"
         text = text.replace('>'+label+'<', '>'+trans+'<').replace(' — '+label+'<', ' — '+trans+'<')
         text = text.replace('aria-label="'+label+'"', 'aria-label="'+trans+'"')
-    original(inventory, text)
-    overlays['templates/catalog/languages.html'] = LANGUAGE_NAV.encode(), ()
+    styled = text.replace('</head>', '  {% include "catalog/language_styles.html" %}\n</head>')
+    overlays[inventory] = styled.encode(), (files[inventory], text.encode())
+    overlays['templates/catalog/languages.html'] = LANGUAGE_NAV.encode(), (PREVIOUS_LANGUAGE_NAV.encode(),)
+    overlays['templates/catalog/language_styles.html'] = LANGUAGE_STYLE.encode(), ()
     for column, language in enumerate(('ru', 'uz')):
         overlays[f'locale/{language}/LC_MESSAGES/django.mo'] = message_catalog(language, column), ()
+    add_catalog_delete(files, overlays)
     return overlays
 
 

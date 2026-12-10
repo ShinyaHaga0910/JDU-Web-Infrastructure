@@ -34,7 +34,7 @@
 </tr>
 <tr>
 <td>Jihozlar ilovasi</td>
-<td>Kim kirishi, jihozlarni ko‘rishi, qo‘shishi va o‘zgartirishi</td>
+<td>Kim kirishi, jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi</td>
 </tr>
 </tbody>
 </table>
@@ -43,8 +43,8 @@
 <p>SG EC2 ga keladigan va undan chiqadigan trafikni boshqaradi. Masalan, Web serverning 8080-portiga faqat bastiondan, DB serverning 5432-portiga faqat Web serverdan ruxsat beriladi. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security Group</a></p>
 <p>Trafik yetib kelgach Nginx kirish va URL ni, ilova foydalanuvchi va amal huquqini, PostgreSQL esa SQL shu DB roliga ruxsat etilganini tekshiradi. Ilova administratori avtomatik ravishda OS yoki DBMS administratori bo‘lmaydi.</p>
 <h2 id="section-3">12.2 Huquqlarni rejalash</h2>
-<p>Avval kim, nima uchun va qaysi amalni bajarishini belgilang. Oddiy foydalanuvchi ochiq ro‘yxatni ko‘radi. Administrator jihozlarni ko‘radi, qo‘shadi va o‘zgartiradi. Jihoz o‘chirish yoki boshqa foydalanuvchi ruxsatlarini o‘zgartirish berilmaydi.</p>
-<p>Ro‘yxat uchun SELECT, qo‘shish uchun INSERT, miqdor yoki joyni o‘zgartirish uchun UPDATE kerak. Faqat o‘qish huquqi ro‘yxatni chiqaradi, lekin qo‘shish va o‘zgartirish ishlamaydi.</p>
+<p>Avval kim, nima uchun va qaysi amalni bajarishini belgilang. Oddiy foydalanuvchi ochiq ro‘yxatni ko‘radi. Administrator jihozlarni ko‘radi, qo‘shadi, o‘zgartiradi va o‘chiradi. Boshqa foydalanuvchilarning ruxsatlari alohida boshqariladi.</p>
+<p>Ro‘yxat uchun SELECT, qo‘shish uchun INSERT, miqdor yoki joyni o‘zgartirish uchun UPDATE, yozuvni o‘chirish uchun DELETE kerak. Faqat o‘qish huquqi ro‘yxatni chiqaradi, lekin qo‘shish va o‘zgartirish ishlamaydi.</p>
 <p>Miqdorni yangilaydigan jarayonga butun jadvalni o‘chirish huquqi kerak emas. Ortiqcha huquqlar nosozlik yoki hujum vaqtida zarar doirasini oshiradi.</p>
 <p>Kerakli funksiyalar ishlashi uchun yetarli eng kam huquq berish <strong>eng kam huquq tamoyili</strong> deyiladi. Amal va undan ko‘zlangan maqsadni birga ko‘rib chiqing.</p>
 <h2 id="section-4">12.3 Web server va ilova xavfsizligi</h2>
@@ -75,7 +75,7 @@
 <p><strong>Qiymatni Web serverdagi Nginx qayta belgilaydi.</strong> Klient yuborgan qiymat o‘rniga haqiqiy kirish belgisi yoziladi. Bu jihoz nomi yoki miqdor kabi forma qiymatlarini o‘zgartirmaydi. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginx proxy_set_header</a></p>
 <p><strong>Ilova kirish belgisini tekshiradi.</strong> Boshqaruv so‘rovi shu Web serverdagi Nginx orqali va boshqaruv belgisi bilan kelishi kerak. Keyin ilova administratorning login holati va amal huquqini tekshiradi.</p>
 <p>11-bobdagi kabi ilova catalog nomidan ishlaydi, kod va venv ni root boshqaradi. Catalog kodni o‘zgartirmaydi. Root ga tegishli maxfiy fayl 0600 bilan himoyalanadi va HTTP uzatish katalogiga qo‘yilmaydi.</p>
-<p>Ilova administratoriga ko‘rish, qo‘shish va o‘zgartirish beriladi. O‘chirish va foydalanuvchi yoki guruh boshqaruvi berilmaydi. Odamga berilgan ilova huquqlari bilan DB roliga berilgan SQL huquqlari alohida sozlanadi.</p>
+<p>Ilova administratori jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Foydalanuvchilar va guruhlarni boshqarish uchun alohida ruxsatlar kerak. Odamga berilgan ilova huquqlari bilan DB roliga berilgan SQL huquqlari alohida sozlanadi.</p>
 <h2 id="section-5">12.4 PostgreSQL xavfsizligi</h2>
 <p>PostgreSQL manba, DB va rolni HBA qoidalari bilan solishtirib, belgilangan usulda autentifikatsiya qiladi. Ulanishdan keyin SQL faqat rolga ruxsat etilgan doirada bajariladi. Ulanish sozlamalari 9-bobda ko‘rilgan.</p>
 <p>DB da jihozlardan tashqari autentifikatsiya ma’lumotlari va boshqaruv amallari yozuvi ham bor. Har jadval uchun saqlangan ma’lumot maqsadiga mos amallar tanlanadi.</p>
@@ -90,8 +90,8 @@
 <tbody>
 <tr>
 <td>Jihozlar (catalog_item)</td>
-<td>SELECT, INSERT, UPDATE</td>
-<td>Ro‘yxat, qo‘shish va o‘zgartirish</td>
+<td>SELECT, INSERT, UPDATE, DELETE</td>
+<td>Ro‘yxat, qo‘shish, o‘zgartirish va o‘chirish</td>
 </tr>
 <tr>
 <td>Ilova foydalanuvchilari (auth_user)</td>
@@ -125,7 +125,7 @@
 </tr>
 </tbody>
 </table>
-<p>Muddati tugagan seans yozuvlari o‘chiriladi. Jihozlarni o‘chirish bu ilovaning vazifasi emas. DELETE kerakligi obyektga bog‘liq.</p>
+<p>DELETE muddati tugagan seans yozuvlarini yoki tanlangan jihoz yozuvlarini o‘chiradi. TRUNCATE bilan butun jadvalni bo‘shatish uchun alohida ruxsat kerak.</p>
 <p>Foydalanuvchi jadvalida faqat zarur ustunlar, masalan oxirgi kirish vaqti, yangilanadi. Butun jadvalga UPDATE berilsa administrator xususiyatlari va huquqlariga ta’sir qilishi mumkin. Migratsiya tarixi sozlash uchun ishlatiladi va odatiy jihoz amallarida yangilanmaydi.</p>
 <p><strong>Sequence</strong> yangi qatorlarga ketma-ket raqam beradi, masalan yangi jihoz ID sini. Odatiy rol kerakli raqamni olish uchun USAGE oladi. Raqam holatini erkin o‘zgartirish huquqi kerak emas. Tekshirishda raqamni o‘zgartirish o‘rniga ruxsat ma’lumotini o‘qing. <a href="https://www.postgresql.org/docs/16/sql-grant.html">PostgreSQL GRANT</a></p>
 <h3 id="db-dagi-amaldagi-huquqlar">DB dagi amaldagi huquqlar</h3>

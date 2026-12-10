@@ -22,7 +22,7 @@
 <rect x="1770" y="210" width="590" height="870" rx="18" fill="#edf7f0" stroke="#16745b" stroke-width="2"/>
 <text x="2065" y="240" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="43" dominant-baseline="text-before-edge" text-anchor="middle">通常運用時</text>
 <text x="2065" y="350" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="34" dominant-baseline="text-before-edge" text-anchor="middle">通常運用用ロールで接続</text>
-<text x="2065" y="440" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="34" dominant-baseline="text-before-edge" text-anchor="middle">備品の閲覧・追加・変更</text>
+<text x="2065" y="440" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="34" dominant-baseline="text-before-edge" text-anchor="middle">備品の閲覧・追加・変更・削除</text>
 <text x="2065" y="560" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="32" dominant-baseline="text-before-edge" text-anchor="middle">必要な権限だけを利用する</text>
 <text x="2065" y="730" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">構築用のDBロールでは</text>
 <text x="2065" y="800" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="middle">新しい直接ログインをしない</text>

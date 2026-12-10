@@ -23,7 +23,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <ol>
 <li><strong>DB-сервер (P5.1-P5.2).</strong> Проверьте права <code>catalog_app</code>. Запретите вход для роли настройки <code>catalog_setup</code>, удалите её пароль и завершите оставшиеся соединения.</li>
 <li><strong>Web-сервер (P5.3-P5.4).</strong> Уберите временные настройки (<code>/etc/jdu-catalog/setup.env</code> и <code>/etc/jdu-catalog/profiles/mission.setup.env</code>) и запустите приложение с рабочим профилем <code>mission</code>. Пользователь сервиса не должен менять код. Файлы с секретами принадлежат <code>root:root</code> и имеют права <code>0600</code>.</li>
-<li><strong>Открытая и административная страницы (P5.4-P5.5).</strong> На порту 80 должна отображаться только публичная запись из M4. Откройте панель управления с бастиона на порту 8080 и проверьте, что <code>lab_admin</code> может просматривать, добавлять и изменять предметы.</li>
+<li><strong>Открытая и административная страницы (P5.4-P5.5).</strong> На порту 80 должна отображаться только публичная запись из M4. Откройте панель управления с бастиона на порту 8080 и проверьте, что <code>lab_admin</code> может просматривать, добавлять, изменять и удалять предметы.</li>
 </ol>
 <h2 id="section-2">Схема задания</h2>
 <p><img src="../../../assets/ru/m5.png" alt="Web-сервер и бастион находятся в публичной подсети, БД - в приватной. Доступ к администрированию снаружи запрещён; роль настройки БД переведена в NOLOGIN." width="1040" height="680" loading="lazy"></p>
@@ -59,7 +59,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>6</td>
-<td>catalog_item: только SELECT/INSERT/UPDATE, без DELETE, TRUNCATE и передачи прав.</td>
+<td>catalog_item: SELECT, INSERT, UPDATE и DELETE. Очистка таблицы и передача прав запрещены.</td>
 </tr>
 <tr>
 <td>7</td>
@@ -87,7 +87,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>13</td>
-<td>Активный staff, не superuser: только view/add/change оборудования, без delete/user management.</td>
+<td>Активный администратор приложения может просматривать, добавлять, изменять и удалять оборудование. Управление пользователями недоступно.</td>
 </tr>
 <tr>
 <td>14</td>

@@ -16,7 +16,7 @@ Foydalanuvchi PC sidan DB yozuvigacha turli server va dasturlar qatnashadi. Har 
 | Nginx | Qaysi kirish va URL ni qabul qilish, qaysi so‘rovni ilovaga uzatish |
 | OS | Qaysi OS foydalanuvchisi jarayonni ishga tushirishi va fayllarni o‘qib yozishi |
 | DBMS (PostgreSQL) | Ulanishni autentifikatsiya qilish, DB rollari bo‘yicha jadval amallariga ruxsat berish |
-| Jihozlar ilovasi | Kim kirishi, jihozlarni ko‘rishi, qo‘shishi va o‘zgartirishi |
+| Jihozlar ilovasi | Kim kirishi, jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi |
 
 ![PC, AWS gateway va VPC, bastion, Web va DB serverlari hamda kirish nazorati chegaralari.](../../assets/figures/ch12-fig01-boundaries-uz.svg)
 
@@ -28,9 +28,9 @@ Trafik yetib kelgach Nginx kirish va URL ni, ilova foydalanuvchi va amal huquqin
 
 ## 12.2 Huquqlarni rejalash
 
-Avval kim, nima uchun va qaysi amalni bajarishini belgilang. Oddiy foydalanuvchi ochiq ro‘yxatni ko‘radi. Administrator jihozlarni ko‘radi, qo‘shadi va o‘zgartiradi. Jihoz o‘chirish yoki boshqa foydalanuvchi ruxsatlarini o‘zgartirish berilmaydi.
+Avval kim, nima uchun va qaysi amalni bajarishini belgilang. Oddiy foydalanuvchi ochiq ro‘yxatni ko‘radi. Administrator jihozlarni ko‘radi, qo‘shadi, o‘zgartiradi va o‘chiradi. Boshqa foydalanuvchilarning ruxsatlari alohida boshqariladi.
 
-Ro‘yxat uchun SELECT, qo‘shish uchun INSERT, miqdor yoki joyni o‘zgartirish uchun UPDATE kerak. Faqat o‘qish huquqi ro‘yxatni chiqaradi, lekin qo‘shish va o‘zgartirish ishlamaydi.
+Ro‘yxat uchun SELECT, qo‘shish uchun INSERT, miqdor yoki joyni o‘zgartirish uchun UPDATE, yozuvni o‘chirish uchun DELETE kerak. Faqat o‘qish huquqi ro‘yxatni chiqaradi, lekin qo‘shish va o‘zgartirish ishlamaydi.
 
 Miqdorni yangilaydigan jarayonga butun jadvalni o‘chirish huquqi kerak emas. Ortiqcha huquqlar nosozlik yoki hujum vaqtida zarar doirasini oshiradi.
 
@@ -55,7 +55,7 @@ Nginx ilovaga yuboradigan HTTP so‘roviga kirishni bildiruvchi **header** qo‘
 
 11-bobdagi kabi ilova catalog nomidan ishlaydi, kod va venv ni root boshqaradi. Catalog kodni o‘zgartirmaydi. Root ga tegishli maxfiy fayl 0600 bilan himoyalanadi va HTTP uzatish katalogiga qo‘yilmaydi.
 
-Ilova administratoriga ko‘rish, qo‘shish va o‘zgartirish beriladi. O‘chirish va foydalanuvchi yoki guruh boshqaruvi berilmaydi. Odamga berilgan ilova huquqlari bilan DB roliga berilgan SQL huquqlari alohida sozlanadi.
+Ilova administratori jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Foydalanuvchilar va guruhlarni boshqarish uchun alohida ruxsatlar kerak. Odamga berilgan ilova huquqlari bilan DB roliga berilgan SQL huquqlari alohida sozlanadi.
 
 ## 12.4 PostgreSQL xavfsizligi
 
@@ -65,7 +65,7 @@ DB da jihozlardan tashqari autentifikatsiya ma’lumotlari va boshqaruv amallari
 
 | Obyekt | Odatiy rol ruxsati | Nima uchun |
 | --- | --- | --- |
-| Jihozlar (catalog_item) | SELECT, INSERT, UPDATE | Ro‘yxat, qo‘shish va o‘zgartirish |
+| Jihozlar (catalog_item) | SELECT, INSERT, UPDATE, DELETE | Ro‘yxat, qo‘shish, o‘zgartirish va o‘chirish |
 | Ilova foydalanuvchilari (auth_user) | SELECT va faqat last_login, password ustunlariga UPDATE | Autentifikatsiya, oxirgi kirish va ruxsatli yordamchi amallar |
 | Huquqlar bog‘lanish jadvallari | SELECT | Ruxsat etilgan amallarni o‘qish |
 | Vaqtinchalik seans (django_session) | SELECT, INSERT, UPDATE, DELETE | Seans ma’lumotlarini yuritish va tozalash |
@@ -73,7 +73,7 @@ DB da jihozlardan tashqari autentifikatsiya ma’lumotlari va boshqaruv amallari
 | Migratsiya tarixi (django_migrations) | Ruxsat yo‘q | Tuzilma tayyorgarligi tarixini saqlash |
 | Sequence | Kerakli obyektlarga USAGE | Yangi jihoz va loglarga ID berish |
 
-Muddati tugagan seans yozuvlari o‘chiriladi. Jihozlarni o‘chirish bu ilovaning vazifasi emas. DELETE kerakligi obyektga bog‘liq.
+DELETE muddati tugagan seans yozuvlarini yoki tanlangan jihoz yozuvlarini o‘chiradi. TRUNCATE bilan butun jadvalni bo‘shatish uchun alohida ruxsat kerak.
 
 Foydalanuvchi jadvalida faqat zarur ustunlar, masalan oxirgi kirish vaqti, yangilanadi. Butun jadvalga UPDATE berilsa administrator xususiyatlari va huquqlariga ta’sir qilishi mumkin. Migratsiya tarixi sozlash uchun ishlatiladi va odatiy jihoz amallarida yangilanmaydi.
 
