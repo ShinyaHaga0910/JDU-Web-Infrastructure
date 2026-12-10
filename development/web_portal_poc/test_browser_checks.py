@@ -79,7 +79,7 @@ class BrowserChecksTest(unittest.TestCase):
         def read(client):
             return serve(event, self.pepper, self.bindings, self.grades, client)
 
-        self.assertEqual(read(self.client), {'status': 'ok', 'installed': 'v1.0', 'latest': 'v1.2'})
+        self.assertEqual(read(self.client), {'status': 'ok', 'installed': 'v1.0', 'latest': 'v1.2.1'})
         client = Mock()
         with patch('student_checker_handler.runtime', return_value=self.student):
             def invoke(**args):
@@ -87,7 +87,7 @@ class BrowserChecksTest(unittest.TestCase):
                 self.assertEqual(set(payload), {'operation', 'lab_id', 'deployment_id'})
                 return {'StatusCode': 200, 'Payload': io.BytesIO(json.dumps(handler(payload, None)).encode())}
             client.invoke.side_effect = invoke
-            self.assertEqual(read(client), {'status': 'ok', 'installed': 'v1.2', 'latest': 'v1.2'})
+            self.assertEqual(read(client), {'status': 'ok', 'installed': 'v1.2.1', 'latest': 'v1.2.1'})
         client.invoke.side_effect = OSError('temporary offline')
         self.assertEqual(read(client), {'status': 'unavailable'})
         client.reset_mock()

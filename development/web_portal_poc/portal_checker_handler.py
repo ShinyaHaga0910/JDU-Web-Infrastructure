@@ -10,7 +10,7 @@ from identity_grade import resolve_student
 from identity_keys import subject_key
 from assessment_command_jobs import checked_spec, JobDenied
 from registry import COURSE_TASKS as TASKS, CONTRACT_SHA256
-from classroom_version import BASELINE, CURRENT
+from classroom_version import BASELINE, CURRENT, VERSION_PATTERN
 
 
 def serve(event, pepper, bindings, grades, client, submissions=None):
@@ -111,7 +111,7 @@ def classroom_version(subject, pepper, bindings, grades, client):
         if body == {'status': 'unauthorized'}:
             return {'status': 'ok', 'installed': BASELINE, 'latest': CURRENT}
         version = body.get('version') if isinstance(body, dict) and body.get('status') == 'ok' else None
-        if isinstance(version, str) and re.fullmatch(r'v[0-9]{1,3}\.[0-9]{1,3}', version):
+        if isinstance(version, str) and re.fullmatch(VERSION_PATTERN, version):
             return {'status': 'ok', 'installed': version, 'latest': CURRENT}
     except legacy.ApiError:
         return {'status': 'unauthorized'}

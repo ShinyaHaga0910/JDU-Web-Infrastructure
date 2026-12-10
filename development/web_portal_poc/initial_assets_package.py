@@ -58,6 +58,8 @@ def from_course(course,verified,assignment):
                 ('configuration.py', 9034, '6a08f46f2d69a847fcdb072d438a02bdcc3193323933993b1f7ac9e44f1494a0'),
                 ('configuration.py', 8982, '731e818a7490f56f954659fbe3eadd7a7aee945c286b27660c8ab86097f82877'),
                 ('jdu_catalog/settings.py', 3246, 'bd15cbc46b5179ff8999ecf1c585f0fcc4c2c479f7d8723be5430c2cb63bffd7'),
+                ('jdu_catalog/settings.py', 2995, '2fed94395ee663f58ac66c59ecd09ce51e6b2a0ef3aaf92ac72786b1cb1c72e1'),
+                ('catalog/management/password_input.py', 702, 'de6ecd013e82b052818ea6e786195e67e460eee82d20c52cd640af1e202b8091'),
             }
             valid &= p.is_file() and (original or password_policy)"""
     if files['system_observer.py'].count(before) != 1:

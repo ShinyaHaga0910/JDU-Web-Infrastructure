@@ -16,6 +16,8 @@ APP_HASH = '212cc8faf7a37bf0b3227de69993f5e2c5fa4e403b9b815ce280bf408dd53d24'
 CONFIGURATION_BASE_SHA256 = '427db320d4e6d700e296d6614b3b69ac26ae980bd11aab82afeb3b5dcece42e3'
 DJANGO_SETTINGS_BASE_SHA256 = 'f8fc646989ba544d2c73d85643ad28638705a7c02c5a2e94301d598bc0ebc83b'
 
+ADMIN_PASSWORD_INPUT = 'catalog/management/password_input.py'
+
 
 def previous_classroom_configuration(raw):
     """Return the four-character classroom variant of the signed configuration."""
@@ -48,10 +50,22 @@ def classroom_app_overlays(files):
     before = b"required('DB_PASSWORD',16)"
     if hashlib.sha256(django_settings).hexdigest() != DJANGO_SETTINGS_BASE_SHA256 or django_settings.count(before) != 1:
         raise ValueError('Unrecognized Django DB password policy')
+    previous_settings = django_settings.replace(before, b"required('DB_PASSWORD',4)")
+    start = previous_settings.index(b'AUTH_PASSWORD_VALIDATORS=')
+    end = previous_settings.index(b'LANGUAGE_CODE=', start)
+    classroom_settings = previous_settings[:start] + (
+        b"AUTH_PASSWORD_VALIDATORS=[\n"
+        b"    {'NAME':'django.contrib.auth.password_validation.MinimumLengthValidator','OPTIONS':{'min_length':4}}]\n"
+    ) + previous_settings[end:]
+    password_input = files[ADMIN_PASSWORD_INPUT]
+    if hashlib.sha256(password_input).hexdigest() != 'b46f26c1a22ba4c5537652d45e6b125836c0235806e1d71310ea204862ff86bb':
+        raise ValueError('Unrecognized admin password input')
     return {
         'configuration.py': (classroom_configuration(configuration),
                              (configuration, previous_classroom_configuration(configuration))),
-        name: (django_settings.replace(before, b"required('DB_PASSWORD',4)"), (django_settings,)),
+        name: (classroom_settings, (django_settings, previous_settings)),
+        ADMIN_PASSWORD_INPUT: (password_input.replace(b'12 or more characters', b'4 or more characters'),
+                               (password_input,)),
     }
 
 

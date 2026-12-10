@@ -129,9 +129,15 @@ class DatabasePasswordPolicy(unittest.TestCase):
     def test_django_settings_use_the_same_four_character_db_minimum(self):
         app = ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog'
         name = 'jdu_catalog/settings.py'
-        files = {path: (app/path).read_bytes() for path in ('configuration.py', name)}
-        revised, previous = assets.classroom_app_overlays(files)[name]
-        self.assertEqual(previous, (files[name],))
+        names = ('configuration.py', name, assets.ADMIN_PASSWORD_INPUT)
+        files = {path: (app/path).read_bytes() for path in names}
+        overlays = assets.classroom_app_overlays(files)
+        revised, previous = overlays[name]
+        self.assertEqual(previous, (files[name], files[name].replace(b"required('DB_PASSWORD',16)",
+                                                                   b"required('DB_PASSWORD',4)")))
+        password_input, _ = overlays[assets.ADMIN_PASSWORD_INPUT]
+        self.assertIn(b'4 or more characters', password_input)
+        self.assertIn(hashlib.sha256(password_input).hexdigest(), Path(system_observer.__file__).read_text())
         self.assertIn(hashlib.sha256(revised).hexdigest(), Path(system_observer.__file__).read_text())
         with self.assertRaises(ValueError):
             assets.classroom_app_overlays({**files, name: files[name]+b'\n'})
@@ -144,7 +150,10 @@ class DatabasePasswordPolicy(unittest.TestCase):
                     settings = {'__file__': str(app/name)}
                     exec(compile(revised, str(app/name), 'exec'), settings)
                     self.assertEqual(settings['DATABASES']['default']['PASSWORD'], '1234')
-                    self.assertEqual(settings['AUTH_PASSWORD_VALIDATORS'][1]['OPTIONS']['min_length'], 12)
+                    self.assertEqual(settings['AUTH_PASSWORD_VALIDATORS'], [{
+                        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+                        'OPTIONS': {'min_length': 4},
+                    }])
                     with patch.dict(os.environ, {'DB_PASSWORD': '123'}), self.assertRaisesRegex(exception, 'DB_PASSWORD'):
                         exec(compile(revised, str(app/name), 'exec'), settings)
 

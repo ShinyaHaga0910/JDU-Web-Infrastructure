@@ -57,13 +57,13 @@ const versions={
 };
 
 function versionHtml(lang, result) {
-  const t=versions[lang], version=/^v[0-9]{1,3}\.[0-9]{1,3}$/;
+  const t=versions[lang], version=/^v[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}$/;
   const data=result?.status==='ok' && version.test(result.installed) && version.test(result.latest);
   let content=t.unknown;
   if (data) {
-    const [major,minor]=result.installed.slice(1).split('.').map(Number);
-    const [latestMajor,latestMinor]=result.latest.slice(1).split('.').map(Number);
-    const older=major<latestMajor || (major===latestMajor && minor<latestMinor);
+    const [major,minor,patch=0]=result.installed.slice(1).split('.').map(Number);
+    const [latestMajor,latestMinor,latestPatch=0]=result.latest.slice(1).split('.').map(Number);
+    const older=major<latestMajor || (major===latestMajor && (minor<latestMinor || (minor===latestMinor && patch<latestPatch)));
     content=`${t.installed} <strong>${escape(result.installed)}</strong> · ${t.latest} ${escape(result.latest)}`;
     if (older) content+=` · <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md${lang==='ja'?'':lang==='ru'?'#русский':'#ozbekcha'}">${t.update}</a>`;
     else if (result.installed===result.latest) content+=` · ${t.current}`;

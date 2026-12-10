@@ -5,7 +5,7 @@ import re
 import shlex
 
 from classroom_checker import checker_archive, install_code
-from classroom_version import CURRENT
+from classroom_version import CURRENT, VERSION_PATTERN
 from setup_internal_ssh import current_nodes
 
 BOOT = 'development/01_roles/cyber_security/tools/web_lab_bootstrap/'
@@ -42,7 +42,7 @@ def apply(session, account, lab, stack, deployment, source, command):
     current = installed_version()
     if current != {'status': 'unauthorized'}:
         version = current.get('version') if current.get('status') == 'ok' else None
-        if not isinstance(version, str) or not re.fullmatch(r'v[0-9]{1,3}\.[0-9]{1,3}', version):
+        if not isinstance(version, str) or not re.fullmatch(VERSION_PATTERN, version):
             raise ValueError('UPDATE_CHECKER_VERSION_UNKNOWN')
         if tuple(map(int, version[1:].split('.'))) > tuple(map(int, CURRENT[1:].split('.'))):
             raise ValueError('UPDATE_NEWER_VERSION_ALREADY_INSTALLED')

@@ -979,7 +979,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <h4>P4.5 Ilova jadvallari va administratorini tayyorlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
-<p>Vaqtinchalik sozlama yaratishda P3 dagi <code>catalog_practice_setup</code> parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida <code>practice_admin</code> parolini o‘zingiz tanlab kiriting. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
+<p>Vaqtinchalik sozlama yaratishda P3 dagi <code>catalog_practice_setup</code> parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida <code>practice_admin</code> uchun kamida to‘rt belgili parol tanlang va bir xil parolni ikki marta kiriting. Bu Labning DB paroli bilan bir xil bo‘lishi mumkin. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
 <p><img src="../../../assets/uz/p4-step-5.png" alt="Vaqtinchalik sozlama va DBni tayyorlash. Web terminalida sozlash roli parolini kiritib, vaqtinchalik fayl yaratish. Faylni root sifatida o‘qib, Django amallarini catalog sifatida bajarish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Sozlash roli va uning mavjud paroli bilan vaqtinchalik setup.env faylini tayyorlash.
@@ -1000,7 +1000,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>11 ta ilova jadvali va uchta namunaviy jihoz yaratiladi. Boshqaruv sahifasiga <code>practice_admin</code> bilan kirasiz.</p>
 <p><strong>Ishlamasa:</strong></p>
-<p><code>PasswordConfirmationMismatch</code> chiqsa, ikkala so‘rovda ham P3.6 da <code>catalog_practice_setup</code> roli uchun belgilangan parolni bir xil kiriting.</p>
+<p><code>PasswordConfirmationMismatch</code> chiqsa, ikkala so‘rovda ham P3.6 da <code>catalog_practice_setup</code> roli uchun belgilangan parolni bir xil kiriting. Parol kiritilgandan keyin <code>create_lab_admin</code> buyrug‘ida <code>CommandError</code> chiqsa, faqat shu buyruqni takrorlang va kamida to‘rt belgili bir xil parolni ikki marta kiriting.</p>
 <h4>P4.6 Ilovaning DB roliga kerakli huquqlarni berish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>

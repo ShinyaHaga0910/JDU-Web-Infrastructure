@@ -25,32 +25,32 @@
   "pdfs": {
     "web_lab_missions_ja.pdf": {
       "pages": 12,
-      "bytes": 1174079
+      "bytes": 1174281
     },
     "web_lab_missions_ru.pdf": {
       "pages": 13,
-      "bytes": 1134742
+      "bytes": 1134869
     },
     "web_lab_missions_uz.pdf": {
       "pages": 12,
-      "bytes": 1099531
+      "bytes": 1099606
     },
     "web_lab_practice_ja.pdf": {
       "pages": 57,
-      "bytes": 7001840
+      "bytes": 7002017
     },
     "web_lab_practice_ru.pdf": {
       "pages": 57,
-      "bytes": 6547377
+      "bytes": 6547658
     },
     "web_lab_practice_uz.pdf": {
       "pages": 55,
-      "bytes": 6460137
+      "bytes": 6460296
     }
   },
   "distribution_id": "web-course-class193548-20261103-r3",
   "registry_sha256": "3feeb3d8a9225e6e19e06f68367b07c6cb4a657f05818c146ccb22cfcd654c33",
-  "package_sha256": "f2a6f0964805b106744abc6844ac95352fff102b5153f90bfc0576a767bd8279",
+  "package_sha256": "42410301d369064afa0d5bf777ac1936d0a79fdd5da4b658b3bf0a539fd19bf3",
   "new_material_AWS_walkthrough": false,
   "native_language_review": false,
   "teacher_visual_review": false,

@@ -979,7 +979,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <h4>P4.5 備品管理アプリのテーブルと管理者を用意する</h4>
 <p><strong>実行環境:</strong></p>
 <p>WebサーバーのSSM端末：ssm-user</p>
-<p>一時設定の作成時に、P3の <code>catalog_practice_setup</code> のパスワードを入力する。コマンドを1行ずつ実行して、テーブルを作り、見本の備品を登録する。最後に <code>practice_admin</code> のパスワードを自分で決めて入力する。 入力した文字は画面に表示されない。</p>
+<p>一時設定の作成時に、P3の <code>catalog_practice_setup</code> のパスワードを入力する。コマンドを1行ずつ実行して、テーブルを作り、見本の備品を登録する。最後に <code>practice_admin</code> のパスワードを4文字以上で決め、同じ値を2回入力する。このLabのDBパスワードと同じ値でもよい。入力した文字は画面に表示されない。</p>
 <p><img src="../../../assets/ja/p4-step-5.png" alt="初期設定用ファイルとDBの準備。Web端末で構築用パスワードを入力して一時設定を作る。設定をrootで読み、catalogとしてDjangoの操作を実行する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 構築用ロールと、その既存パスワードを使う一時ファイル setup.env を用意する。
@@ -1000,7 +1000,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p><strong>期待する結果と読み方:</strong></p>
 <p>アプリ用テーブルが11個、見本の備品が3件作られる。管理画面では今回設定した <code>practice_admin</code> でログインする。</p>
 <p><strong>うまくいかないとき:</strong></p>
-<p><code>PasswordConfirmationMismatch</code> が表示されたら、P3.6で <code>catalog_practice_setup</code> に設定したパスワードを、たずねられる2回とも同じように入力する。</p>
+<p><code>PasswordConfirmationMismatch</code> が表示されたら、P3.6で <code>catalog_practice_setup</code> に設定したパスワードを、たずねられる2回とも同じように入力する。<code>create_lab_admin</code> のパスワード入力後に <code>CommandError</code> が出たら、4文字以上の同じ値を2回入力して、そのコマンドだけやり直す。</p>
 <h4>P4.6 アプリのDBロールに必要な権限を付ける</h4>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>

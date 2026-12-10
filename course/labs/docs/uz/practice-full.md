@@ -1352,7 +1352,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 
 Web serverning SSM terminali: ssm-user
 
-Vaqtinchalik sozlama yaratishda P3 dagi `catalog_practice_setup` parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida `practice_admin` parolini o‘zingiz tanlab kiriting. Kiritilgan belgilar ekranda ko‘rinmaydi.
+Vaqtinchalik sozlama yaratishda P3 dagi `catalog_practice_setup` parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida `practice_admin` uchun kamida to‘rt belgili parol tanlang va bir xil parolni ikki marta kiriting. Bu Labning DB paroli bilan bir xil bo‘lishi mumkin. Kiritilgan belgilar ekranda ko‘rinmaydi.
 
 ![Vaqtinchalik sozlama va DBni tayyorlash. Web terminalida sozlash roli parolini kiritib, vaqtinchalik fayl yaratish. Faylni root sifatida o‘qib, Django amallarini catalog sifatida bajarish.](../../assets/uz/p4-step-5.png)
 
@@ -1381,7 +1381,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 
 **Ishlamasa:**
 
-`PasswordConfirmationMismatch` chiqsa, ikkala so‘rovda ham P3.6 da `catalog_practice_setup` roli uchun belgilangan parolni bir xil kiriting.
+`PasswordConfirmationMismatch` chiqsa, ikkala so‘rovda ham P3.6 da `catalog_practice_setup` roli uchun belgilangan parolni bir xil kiriting. Parol kiritilgandan keyin `create_lab_admin` buyrug‘ida `CommandError` chiqsa, faqat shu buyruqni takrorlang va kamida to‘rt belgili bir xil parolni ikki marta kiriting.
 
 #### P4.6 Ilovaning DB roliga kerakli huquqlarni berish
 

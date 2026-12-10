@@ -7,7 +7,7 @@ from pathlib import Path
 import stat
 import sys
 
-APP_FILES = ('configuration.py', 'jdu_catalog/settings.py')
+APP_FILES = ('configuration.py', 'jdu_catalog/settings.py', 'catalog/management/password_input.py')
 
 
 def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
@@ -19,7 +19,7 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
         raise ValueError('UPDATE_WRONG_SERVER')
     source = base64.b64decode(request['helper'], validate=True)
     digest = hashlib.sha256
-    if digest(source).hexdigest() != '17a811f6e35b9185d9b4c6010726871f8f07b03258abe1f5141c12fcd2a5ddba':
+    if digest(source).hexdigest() != '4b700e81946016ed21cd2488553baf6bfc023d801d4a63298489fc693fbd16f5':
         raise ValueError('UPDATE_UNRECOGNIZED_HELPER')
     helper = root/'offline_assets.py'
     locations = (root/'app', app) if request['role'] == 'web' else (root/'app',)
@@ -35,6 +35,7 @@ def apply(request, root=Path('/var/lib/jdu-web/lesson-resources-r1'),
     if original_helper != source and digest(original_helper).hexdigest() not in {
         '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815',
         '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e',
+        '17a811f6e35b9185d9b4c6010726871f8f07b03258abe1f5141c12fcd2a5ddba',
     }:
         raise ValueError('UPDATE_UNRECOGNIZED_EXISTING_HELPER')
     module = {'__file__': str(helper), '__name__': 'approved_classroom_helper'}
