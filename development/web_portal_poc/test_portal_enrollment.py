@@ -115,6 +115,24 @@ class PortalEnrollmentTest(unittest.TestCase):
         self.assertTrue(self.service.status(self.subject, self.email, self.sid, self.token_hash)['registered'])
         self.unchanged()
 
+    def test_existing_binding_gets_email_only_from_its_verified_session(self):
+        from identity_keys import subject_key
+        self.service.complete(self.begin()['pair_id'], self.proof())
+        subject = subject_key(self.subject, self.pepper)
+        self.assertNotIn('student_email', self.read(subject, 'BINDING'))
+        for student, email in [('000', self.email), (self.subject, 'other@jdu.uz')]:
+            with self.assertRaises(EnrollmentDenied):
+                self.service.remember_email(student, email, self.sid, self.token_hash)
+        self.assertEqual(self.service.remember_email(self.subject, self.email.upper(), self.sid, self.token_hash),
+                         {'registered': True})
+        self.assertEqual(self.read(subject, 'BINDING')['student_email'], self.email)
+        self.assertEqual(self.service.remember_email(self.subject, self.email, self.sid, self.token_hash),
+                         {'registered': True})
+        self.revoke_session()
+        with self.assertRaises(EnrollmentDenied):
+            self.service.remember_email(self.subject, self.email, self.sid, self.token_hash)
+        self.unchanged()
+
     def test_same_browser_operation_and_completion_retries_are_idempotent(self):
         first, second = self.begin(), self.begin()
         self.assertEqual(first, second)

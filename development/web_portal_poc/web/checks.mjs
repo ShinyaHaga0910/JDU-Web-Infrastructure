@@ -48,8 +48,9 @@ export function createCheckerClient(env=process.env,client=new LambdaClient({reg
   const account=env.PORTAL_AWS_ACCOUNT_ID,arn=env.CHECKER_FUNCTION_ARN;
   if (!/^[0-9]{12}$/.test(account||'') || !new RegExp(`^arn:aws:lambda:us-east-1:${account}:function:[A-Za-z0-9_-]+$`).test(arn||'')) throw Error('Invalid checker');
   return async event=>{
-    if (!validOperation(event) || !/^[0-9]{1,128}$/.test(event.subject||'')) throw Error('Invalid check');
-    const result=await client.send(new InvokeCommand({FunctionName:arn,InvocationType:'RequestResponse',Payload:Buffer.from(JSON.stringify(event))}),{abortSignal:AbortSignal.timeout(38000)});
+    const version=event?.operation==='classroom-version' && Object.keys(event).length===2;
+    if ((!version && !validOperation(event)) || !/^[0-9]{1,128}$/.test(event?.subject||'')) throw Error('Invalid check');
+    const result=await client.send(new InvokeCommand({FunctionName:arn,InvocationType:'RequestResponse',Payload:Buffer.from(JSON.stringify(event))}),{abortSignal:AbortSignal.timeout(version?5000:38000)});
     if (result.FunctionError || result.StatusCode!==200 || !result.Payload || result.Payload.length>65536) throw Error('Unavailable');
     const value=JSON.parse(Buffer.from(result.Payload).toString('utf8'));
     if (!['ok','busy','unauthorized','unavailable'].includes(value?.status)) throw Error('Unavailable');

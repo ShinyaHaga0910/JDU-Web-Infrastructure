@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from runpy import run_path
 import subprocess
 import sys
 from zipfile import ZipFile
@@ -60,6 +61,7 @@ def build(output):
 
     manifest = {
         'commit': ref,
+        'classroom_version': run_path(str(PORTAL / 'classroom_version.py'))['CURRENT'],
         'sha256': {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(output.iterdir())},
     }
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')

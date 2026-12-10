@@ -3,6 +3,9 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import os
+import sys
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
@@ -55,3 +58,78 @@ class CheckerSetupTests(unittest.TestCase):
             FunctionName='jdu-web-check-lab-demo', ZipFile=archive, RevisionId='revision-1')
         cfn.create_stack.assert_called_once()
         self.assertNotIn('ArtifactBucket', json.loads(stack['Template'])['Parameters'])
+
+    def test_student_update_stamps_version_only_after_both_servers(self):
+        sys.path.insert(0, str(ROOT/'development/web_portal_poc'))
+        self.addCleanup(sys.path.remove, str(ROOT/'development/web_portal_poc'))
+        from classroom_update import apply
+        account, lab, deployment = '123456789012', 'lab-demo', 'deployment'
+        name = 'jdu-web-check-' + lab
+        cfn, ec2, ssm, functions = Mock(), Mock(), Mock(), Mock()
+        session = Mock()
+        session.client.side_effect = dict(cloudformation=cfn, ec2=ec2, ssm=ssm, **{'lambda': functions}).__getitem__
+        cfn.describe_stack_resource.return_value = {'StackResourceDetail': {
+            'PhysicalResourceId': name, 'ResourceType': 'AWS::Lambda::Function'}}
+        state = dict(account=account, lab_id=lab, deployment_id=deployment, stack_id='foundation', foundation='classroom')
+        functions.get_function_configuration.return_value = dict(
+            FunctionArn=f'arn:aws:lambda:us-east-1:{account}:function:{name}', State='Active',
+            Environment={'Variables': {'CHECK_CONFIG': json.dumps(dict(state=state, baseline={}))}})
+        nodes = {'web': {'instance_id': 'i-web'}, 'db': {'instance_id': 'i-db'}}
+        ssm.describe_instance_information.return_value = {'InstanceInformationList': [
+            {'InstanceId': n['instance_id'], 'PingStatus': 'Online'} for n in nodes.values()]}
+        events = []
+        source = lambda path: (ROOT/path).read_bytes()
+
+        def status(value):
+            return {'StatusCode': 200, 'Payload': BytesIO(json.dumps(value).encode())}
+
+        def command(client, instance, shell, *, seconds):
+            events.append(instance)
+            return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
+
+        functions.invoke.side_effect = [status({'status': 'unauthorized'}), status({'status': 'ok', 'version': 'v1.1'})]
+        with patch('classroom_update.current_nodes', return_value=nodes), \
+             patch('classroom_update.checker_archive', return_value=b'archive'), \
+             patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.1')
+            self.assertEqual(events, ['i-web', 'i-db', 'checker'])
+            events.clear()
+            functions.invoke.side_effect = [status({'status': 'unauthorized'})]
+            with self.assertRaisesRegex(ValueError, 'UPDATE_SERVER_VERIFICATION'):
+                apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, lambda *a, **k: '{}')
+            self.assertEqual(events, [])
+
+    @unittest.skipUnless(hasattr(os, 'geteuid') and os.geteuid() == 0, 'requires a Linux root fixture')
+    def test_guest_updates_only_known_app_copies_and_is_idempotent(self):
+        from classroom_update_guest import apply
+        materials = ROOT/'course/labs/resources'
+        kit = ROOT/'development/03_knowledge/aws_official/web_lab_packages_2026-10-15/web-course-class193548-20261103-r3/assessment'
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            app, staged = root/'installed', root/'app'
+            app.mkdir()
+            staged.mkdir()
+            bootstrap = root/'bootstrap.json'
+            binding = dict(lab_id='lab-example', deployment_id='deployment', instance_id='i-1', role='web')
+            bootstrap.write_text(json.dumps(binding))
+            source = (materials/'offline_assets.py').read_bytes()
+            scope = {'__name__': 'fixture', '__file__': str(root/'offline_assets.py')}
+            exec(compile(source, str(root/'offline_assets.py'), 'exec'), scope)
+            baseline = (ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog/configuration.py').read_bytes()
+            for path, data in {
+                root/'offline_assets.py': source,
+                root/'catalog-app.tar.gz': (kit/'catalog-app.tar.gz').read_bytes(),
+                root/'assessment-registry.json': (kit/'assessment-registry.json').read_bytes(),
+                app/'configuration.py': scope['previous_classroom_configuration'](baseline),
+                staged/'configuration.py': baseline,
+            }.items():
+                path.write_bytes(data)
+                path.chmod(0o644)
+            request = dict(binding, helper=base64.b64encode(source).decode())
+            self.assertEqual(apply(request, root, bootstrap, app), {'updated': True, 'role': 'web'})
+            self.assertEqual(apply(request, root, bootstrap, app), {'updated': True, 'role': 'web'})
+            self.assertEqual((app/'configuration.py').read_bytes(), scope['classroom_configuration'](baseline))
+            (app/'configuration.py').write_bytes(b'other code')
+            with self.assertRaisesRegex(ValueError, 'UPDATE_UNRECOGNIZED_CONFIGURATION'):
+                apply(request, root, bootstrap, app)
+            self.assertEqual((app/'configuration.py').read_bytes(), b'other code')

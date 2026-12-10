@@ -133,6 +133,14 @@ def runtime():
 def handler(event, context):
     try:
         checker = runtime()
+        if type(event) is dict and event.get('operation') == 'classroom-version':
+            from classroom_version import CURRENT
+            state = checker.config['state']
+            if (state.get('foundation') == 'classroom' and event == {
+                    'operation': 'classroom-version', 'lab_id': state['lab_id'],
+                    'deployment_id': state['deployment_id']}):
+                return {'status': 'ok', 'version': CURRENT}
+            return {'status': 'unavailable'}
         if event == {'operation': 'installation-check'}:
             state = checker.config['state']
             if state.get('foundation') != 'classroom':

@@ -50,6 +50,27 @@ const language = url => Object.hasOwn(text, url.searchParams.get('lang')) ? url.
 const response = (body, status=200, extras={}) => new Response(body, {status, headers:{...security, 'Content-Type':'text/html; charset=utf-8', ...extras}});
 const redirect = (location, values=[]) => { const h=new Headers(security); h.set('Location',location); for(const v of values) h.append('Set-Cookie',v); return new Response(null,{status:303,headers:h}); };
 
+const versions={
+  ja:{title:'Labのバージョン',installed:'現在',latest:'配布中の最新版',update:'更新手順を開く',current:'最新版です',unknown:'現在のバージョンを確認できません。'},
+  ru:{title:'Версия Lab',installed:'Установлена',latest:'Актуальная версия',update:'Инструкция по обновлению',current:'Установлена актуальная версия',unknown:'Не удалось определить установленную версию.'},
+  uz:{title:'Lab versiyasi',installed:'O‘rnatilgan',latest:'So‘nggi versiya',update:'Yangilash yo‘riqnomasini ochish',current:'So‘nggi versiya o‘rnatilgan',unknown:'O‘rnatilgan versiyani aniqlab bo‘lmadi.'},
+};
+
+function versionHtml(lang, result) {
+  const t=versions[lang], version=/^v[0-9]{1,3}\.[0-9]{1,3}$/;
+  const data=result?.status==='ok' && version.test(result.installed) && version.test(result.latest);
+  let content=t.unknown;
+  if (data) {
+    const [major,minor]=result.installed.slice(1).split('.').map(Number);
+    const [latestMajor,latestMinor]=result.latest.slice(1).split('.').map(Number);
+    const older=major<latestMajor || (major===latestMajor && minor<latestMinor);
+    content=`${t.installed} <strong>${escape(result.installed)}</strong> · ${t.latest} ${escape(result.latest)}`;
+    if (older) content+=` · <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md${lang==='ja'?'':lang==='ru'?'#русский':'#ozbekcha'}">${t.update}</a>`;
+    else if (result.installed===result.latest) content+=` · ${t.current}`;
+  }
+  return `<section><h2>${t.title}</h2><p>${content}</p></section>`;
+}
+
 function page(lang, title, content, selection) {
   const tail=selection?.teacher ? Object.entries(selection.params).map(([k,v])=>`&amp;${k}=${encodeURIComponent(v)}`).join('') : selection?.task?`&amp;task_id=${selection.task}`:selection?`&amp;task_id=${selection.task_id}&amp;job_id=${selection.job_id}${selection.check_mode?`&amp;check_mode=${selection.check_mode}`:''}`:'';
   const nav = ['ja','ru','uz'].map(k => `<a href="?lang=${k}${tail}"${k===lang?' aria-current="page"':''}>${k.toUpperCase()}</a>`).join(' ');
@@ -107,7 +128,7 @@ function statusHtml(lang, observation) {
   return `<section><p>${escape(t.observed)}: ${escape(timestamp)}</p><div class="table-wrap"><table><thead><tr><th scope="col">${escape(t.role)}</th><th scope="col">${escape(t.ec2)}</th><th scope="col">${escape(t.ssm)}</th><th scope="col">${escape(t.publicIp)}</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 
-export function createApp({env=process.env, verify=verifyGoogle, verifyTestStudent=verifyGoogleTest, exchange=fetch, getGrade, getStatus, sessions, getAcceptanceHealth, enroll, checker, getTeacher}={}) {
+export function createApp({env=process.env, verify=verifyGoogle, verifyTestStudent=verifyGoogleTest, exchange=fetch, getGrade, getStatus, sessions, getAcceptanceHealth, enroll, checker, getTeacher, getVersion}={}) {
   return async request => {
     const url=new URL(request.url), lang=language(url), t=text[lang];
     if (url.pathname === '/healthz') return new Response('ok',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
@@ -175,6 +196,10 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
         const token=result.sessionCookie.slice(prefix.length).split(';',1)[0];
         const identity=await verifyLogin(token,providerConfig);
         const access=await sessions.issue(token,identity.exp);
+        if (!testRoute && identity.email_verified===true && identity.hd==='jdu.uz' && typeof enroll==='function') {
+          try {await enroll({operation:'remember_email',subject:identity.sub,email:identity.email,
+            session_id:access.id,token_hash:tokenHash(token)});} catch {}
+        }
         return redirect(result.returnTo,[cookie(SESSION,token,access.ttl),cookie(ACCESS,access.id,access.ttl),result.clearFlow]);
       } catch {return response('Unavailable',503,{'Set-Cookie':cookie(FLOW,'',0)});}
     }
@@ -250,7 +275,7 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
           if(row.grade?.lab_id!==row.lab_id)throw Error('Wrong grade');
           const grade=checkedGrade(row.grade);
           const summary=task ? taskDetailHtml(lang,task,grade,(grade.raw_maximum===59?LEGACY_MAXIMA:MISSION_MAXIMA)[task]??CHECK_MAXIMA[task]) : gradeHtml(lang,grade);
-          return response(page(lang,tt.title,`<p class="detail-back"><a href="/teacher?lang=${lang}&amp;context=${row.context}">${escape(tt.back)}</a></p><p>${escape(row.lab_id)}</p>`
+          return response(page(lang,tt.title,`<p class="detail-back"><a href="/teacher?lang=${lang}&amp;context=${row.context}">${escape(tt.back)}</a></p><p>${escape(row.lab_id)}${row.student_email?` · ${escape(row.student_email)}`:''}</p>`
             +summary,{teacher:true,params:{lab_id:row.lab_id,...(task?{task_id:task}:{})}}));
         }
         for(const row of value.students)if(row.status==='ok' && row.grade?.lab_id!==row.lab_id)throw Error('Wrong grade');
@@ -321,7 +346,13 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
           return response(page(lang,ct.title,back+resumeCheckLink(lang)+notice+taskDetailHtml(lang,detailTask,grade,maxima[detailTask],actions)+progress,{task:detailTask}),200,extras);
         }
         const tasks=checkHtml(lang,{config,session,token,grade,maxima,blocked:unbound});
-        return response(page(lang,ct.title,bar+resumeCheckLink(lang)+notice+report+total+tasks+progress,selected),result?.status==='unauthorized'?403:result && result.status!=='ok'?503:200,extras);
+        let version='';
+        if (!selected && grade && typeof getVersion==='function') {
+          let status;
+          try {status=await getVersion(identity.sub);} catch {}
+          version=versionHtml(lang,status);
+        }
+        return response(page(lang,ct.title,bar+resumeCheckLink(lang)+notice+report+version+total+tasks+progress,selected),result?.status==='unauthorized'?403:result && result.status!=='ok'?503:200,extras);
       } catch {return fail(ct.unavailable);}
     }
     if (url.pathname==='/prepare') {

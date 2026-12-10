@@ -70,6 +70,32 @@ class BrowserChecksTest(unittest.TestCase):
             'task_id': self.spec['task_id'], 'job_id': self.spec['job_id'], **extra},
             self.pepper, self.bindings, self.grades, self.client)
 
+    def test_version_read_distinguishes_legacy_current_and_unreachable(self):
+        from unittest.mock import Mock
+        from student_checker_handler import handler
+        self.config['state']['foundation'] = 'classroom'
+        event = {'operation': 'classroom-version', 'subject': self.subject}
+
+        def read(client):
+            return serve(event, self.pepper, self.bindings, self.grades, client)
+
+        self.assertEqual(read(self.client), {'status': 'ok', 'installed': 'v1.0', 'latest': 'v1.1'})
+        client = Mock()
+        with patch('student_checker_handler.runtime', return_value=self.student):
+            def invoke(**args):
+                payload = json.loads(args['Payload'])
+                self.assertEqual(set(payload), {'operation', 'lab_id', 'deployment_id'})
+                return {'StatusCode': 200, 'Payload': io.BytesIO(json.dumps(handler(payload, None)).encode())}
+            client.invoke.side_effect = invoke
+            self.assertEqual(read(client), {'status': 'ok', 'installed': 'v1.1', 'latest': 'v1.1'})
+        client.invoke.side_effect = OSError('temporary offline')
+        self.assertEqual(read(client), {'status': 'unavailable'})
+        client.reset_mock()
+        event['subject'] = '1'
+        self.assertEqual(read(client), {'status': 'unauthorized'})
+        client.invoke.assert_not_called()
+        self.assertEqual(self.f.fixture.ssm.sends, [])
+
     def test_real_job_flow_owned_check_to_saved_result_without_grade_changes(self):
         original = copy.deepcopy(self.meta)
         self.f.fixture.ssm.output = json.dumps(self.f.legacy_http())

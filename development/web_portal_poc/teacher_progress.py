@@ -1,4 +1,4 @@
-"""Read-only teacher view of an operator-assigned set of anonymous Labs.
+"""Read-only teacher view of an operator-assigned set of Labs.
 
 Google claims come only from the trusted portal. A verified school domain alone
 never grants a teacher role. No table scan, student token, EC2 call or grade
@@ -11,7 +11,7 @@ import re
 import progress_api as legacy
 from grade_reader import project_student
 from registry import COURSE_TASKS
-from identity_keys import subject_key
+from identity_keys import email_key, subject_key
 
 CONTEXTS = {'course', 'verification'}
 PAGE_SIZE = 10
@@ -50,6 +50,28 @@ def classroom_assignment(scope, lab_id, grades):
         return None
     return {'lab_id': lab_id, 'deployment_id': meta['deployment_id'],
             'context': meta.get('assessment_context', 'course')}
+
+
+def linked_school_email(bindings, meta, pepper):
+    link = bindings.get('LAB#' + meta['lab_id'], 'SUBJECT') or {}
+    subject = link.get('subject_pk', '')
+    if not isinstance(subject, str) or not re.fullmatch(r'SUBJECT#[a-f0-9]{64}', subject):
+        return None
+    person = bindings.get(subject, 'BINDING') or {}
+    if (person.get('active') is not True or any(person.get(k) != meta.get(k)
+            for k in ('lab_id', 'deployment_id', 'token_hash'))):
+        return None
+    email = person.get('student_email')
+    if not isinstance(email, str) or not email.isascii() or not re.fullmatch(r'[^@\s]{1,64}@jdu\.uz', email, re.I):
+        return None
+    pk = email_key(email, pepper)
+    approval = bindings.get(pk, 'LAB') if person.get('approval_pk') == pk else None
+    grant = (approval or {}).get('grant') or {}
+    if (not approval or approval.get('active') is not True or approval.get('bound_subject') != subject
+            or any(grant.get(k) != meta.get(k) for k in ('lab_id', 'deployment_id', 'token_hash', 'instances'))
+            or grant.get('account') != person.get('account')):
+        return None
+    return email
 
 
 def valid(event):
@@ -125,7 +147,11 @@ def read_teacher(event, pepper, bindings, grades):
             if not current or current.get('active') is not True or any(current.get(k) != meta.get(k)
                     for k in ('lab_id', 'deployment_id', 'assessment_context', 'classroom_scope')):
                 return base
-            return {**base, 'status': 'ok', 'grade': grade}
+            try:
+                email = linked_school_email(bindings, current, pepper)
+            except Exception:
+                email = None  # Contact information must not hide a saved grade.
+            return {**base, 'status': 'ok', 'grade': grade, **({'student_email': email} if email else {})}
         except Exception:
             return base  # Unavailable is not an invented zero or missing submission.
 

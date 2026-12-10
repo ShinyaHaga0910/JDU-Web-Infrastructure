@@ -10,3 +10,11 @@ def subject_key(subject, pepper):
             or not isinstance(pepper, bytes) or len(pepper) < 32):
         raise ValueError('invalid verified identity or key')
     return 'SUBJECT#' + hmac.new(pepper, subject.encode('ascii'), hashlib.sha256).hexdigest()
+
+
+def email_key(email, pepper):
+    if (not isinstance(email, str) or not email.isascii()
+            or not re.fullmatch(r'[^@\s]{1,64}@jdu\.uz', email, re.I)
+            or not isinstance(pepper, bytes) or len(pepper) < 32):
+        raise ValueError('Invalid verified identity')
+    return 'APPROVAL#' + hmac.new(pepper, b'email-v1\0' + email.casefold().encode('ascii'), hashlib.sha256).hexdigest()

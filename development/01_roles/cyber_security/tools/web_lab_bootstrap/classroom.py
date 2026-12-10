@@ -1422,15 +1422,67 @@ def main():
         return 130
 
 
+def update_student(args):
+    import boto3
+
+    if not re.fullmatch('[a-f0-9]{40}', args.ref):
+        raise ValueError('SOURCE_REVISION')
+    session = boto3.Session(region_name=REGION)
+    account = session.client('sts').get_caller_identity()['Account']
+    if not ACCOUNT.fullmatch(account):
+        raise ValueError('AWS_ACCOUNT')
+    parent = Path.home()/'.local/share/jdu-web-classroom'/account/'student'
+    if (parent.is_symlink() or not parent.is_dir() or parent.stat().st_mode & 0o077
+            or parent.stat().st_uid != os.getuid()):
+        raise ValueError('NO_REGISTERED_STUDENT_LAB')
+    source = lambda path: remote_source(args.ref, path)
+    portal = 'development/web_portal_poc/'
+    with tempfile.TemporaryDirectory() as directory:
+        for repo_path in (TEACHER + '/install_teacher.py', portal + 'classroom_version.py',
+                *(BOOT + '/' + name for name in ('classroom_update.py', 'classroom_checker.py',
+                 'setup_internal_ssh.py', 'internal_ssh_guest.py'))):
+            Path(directory, Path(repo_path).name).write_bytes(source(repo_path))
+        sys.path.insert(0, directory)
+        from classroom_update import apply
+        with os.fdopen(os.open(parent/'install.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)) as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            choices = reset_labs(session.client('cloudformation'), account, parent)
+            if not choices:
+                raise ValueError('NO_REGISTERED_STUDENT_LAB')
+            lab = args.lab_id
+            if not lab and len(choices) == 1:
+                lab = next(iter(choices))
+            if not lab:
+                print('Select Lab ID / Lab IDを選択 / Выберите Lab ID / Lab IDni tanlang')
+                for index, name in enumerate(choices, 1):
+                    print(f'[{index}] {name}')
+                options = {str(i): name for i, name in enumerate(choices, 1)}
+                lab = options.get(input('> ').strip())
+            if lab not in choices:
+                raise ValueError('INVALID_STUDENT_LAB')
+            stack, deployment = choices[lab]
+            print(f'{lab} / {REGION}', flush=True)
+            version = apply(session, account, lab, stack, deployment, source, command)
+            print(f'Complete: {version}', flush=True)
+
+
 def run_cli():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('role', choices=(*STAGES, 'portal-url', 'portal-link-code'))
+    parser.add_argument('role', choices=(*STAGES, 'portal-url', 'portal-link-code', 'student-update'))
     parser.add_argument('--ref', required=True, help='Exact GitHub commit for the installer and accompanying source files.')
     parser.add_argument('--lang', choices=TEXT)
     parser.add_argument('--expires-on', help='Last day of the semester in Tashkent (teacher setup)')
     parser.add_argument('--challenge', help='Confirmation number shown on the assignment portal')
     parser.add_argument('--lab-id', help='Select an existing Lab for the portal link code')
     args = parser.parse_args()
+    if args.role == 'student-update':
+        try:
+            update_student(args)
+            return 0
+        except Exception as error:
+            code = str(error) if isinstance(error, ValueError) and re.fullmatch(r'[A-Z][A-Z0-9_]+', str(error)) else type(error).__name__
+            print(f'Student update incomplete: {code}', file=sys.stderr)
+            return 1
     if args.role == 'portal-link-code':
         try:
             student_link_code(args)

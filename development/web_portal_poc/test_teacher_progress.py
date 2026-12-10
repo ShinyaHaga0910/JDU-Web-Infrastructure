@@ -3,7 +3,7 @@ import unittest
 
 import test_grade_reader as fixture
 from teacher_progress import read_teacher, teacher_key
-from identity_keys import subject_key
+from identity_keys import email_key, subject_key
 from identity_grade_handler import serve
 
 
@@ -73,6 +73,25 @@ class TeacherProgressTest(unittest.TestCase):
         self.bindings.row['active'] = False
         self.assertEqual(serve(self.event(), self.pepper, self.bindings, self.grades), {'status': 'unauthorized'})
         self.assertEqual(self.grades.reads, [])
+
+    def test_teacher_sees_email_only_for_a_current_scoped_link(self):
+        student, email = subject_key('55555555', self.pepper), 'student@jdu.uz'
+        key = email_key(email, self.pepper)
+        meta = self.grades.rows['course-student']
+        meta['instances'] = {role: 'i-' + str(index)*17 for index, role in enumerate(
+            ('bastion', 'web', 'dns', 'db', 'repo'), 1)}
+        grant = {name: meta[name] for name in ('lab_id', 'deployment_id', 'token_hash', 'instances')}
+        grant['account'] = '123456789012'
+        records = {
+            ('LAB#course-student', 'SUBJECT'): {'subject_pk': student},
+            (student, 'BINDING'): {**grant, 'active': True, 'approval_pk': key, 'student_email': email},
+            (key, 'LAB'): {'active': True, 'grant': grant, 'bound_subject': student},
+        }
+        original = self.bindings.get
+        self.bindings.get = lambda pk, sk: original(pk, sk) or copy.deepcopy(records.get((pk, sk)))
+        self.assertEqual(self.call()['students'][0]['student_email'], email)
+        records[(key, 'LAB')]['active'] = False
+        self.assertNotIn('student_email', self.call()['students'][0])
 
     def test_every_active_task_has_an_authorized_teacher_detail_route(self):
         for task in fixture.registry.COURSE_TASKS:

@@ -7,7 +7,8 @@ from build_portal_services_package import FILES as SERVICES, HERE
 
 TOOLS = HERE.parent / '01_roles/cyber_security/tools'
 FILES = {**SERVICES, **{n: HERE / n for n in ('assessment_command_jobs.py', 'assessment_observation.py',
-    'student_checker_handler.py', 'portal_checker_handler.py', 'portal_submission.py','special_checks.py','browser_check_guest.py')}}
+    'student_checker_handler.py', 'portal_checker_handler.py', 'portal_submission.py','special_checks.py','browser_check_guest.py',
+    'classroom_version.py')}}
 FILES['index.py'] = HERE / 'student_checker_entry.py'
 for name in ('transport.py', 'network_checks.py', 'db_observer.py', 'system_observer.py',
              'app_probe.py', 'remote_guest.py', 'http_guest_v2.py', 'http_task_current.py', 'aws_readiness.py'):

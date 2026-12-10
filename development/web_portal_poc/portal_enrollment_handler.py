@@ -44,7 +44,7 @@ def valid(event, test_access=''):
                 and isinstance(event['pair_id'], str) and HEX.fullmatch(event['pair_id'])
                 and isinstance(event['proof_url'], str) and len(event['proof_url']) <= 8192)
     extra = {'request_id', 'code'} if operation == 'claim' else {'request_id'} if operation == 'begin' else {'plan_digest', 'password', 'confirmation'} if operation == 'create' else {'delivery'} if operation=='register' else set()
-    if (operation not in ('begin', 'status', 'claim', 'confirm', 'plan', 'create','advance','registration_context','register')
+    if (operation not in ('begin', 'status', 'claim', 'remember_email', 'confirm', 'plan', 'create','advance','registration_context','register')
             or operation in ('confirm', 'plan', 'create','advance','registration_context','register') and event['operation'] != 'prepare_' + operation
             or set(event) != IDENTITY | {'operation'} | extra):
         return False

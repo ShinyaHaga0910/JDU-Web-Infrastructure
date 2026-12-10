@@ -13,6 +13,19 @@ const headers={cookie,origin:env.PUBLIC_ORIGIN,'content-type':'application/x-www
 const credentials={env,verify:async t=>{if(t!==token)throw Error();return{sub:'1234567890'};},sessions:{check:async s=>s===session}};
 const request=(path,options={})=>new Request(env.PUBLIC_ORIGIN+path,{headers:{cookie},...options});
 
+test('shows the caller’s Lab version or an unknown status on the task list without starting a check',async()=>{
+  const grade={raw_earned:0,raw_maximum:123,selected:{},current_unresolved:[],missing_or_unresolved:[]};
+  for(const installed of ['v1.0','v1.1',null]) {
+    const lookedUp=[];
+    const app=createApp({...credentials,getGrade:async()=>({status:'ok',grade}),checker:async()=>{throw Error('unexpected check');},
+      getVersion:async subject=>{lookedUp.push(subject);return installed?{status:'ok',installed,latest:'v1.1'}:{status:'unavailable'};}});
+    const html=await (await app(request('/checks?lang=ja'))).text();
+    assert.deepEqual(lookedUp,['1234567890']);
+    if(installed)assert.match(html,/v1\.1/);else assert.match(html,/現在のバージョンを確認できません/);
+    assert.equal(html.includes('STUDENT-UPDATE.md'),installed==='v1.0');
+  }
+});
+
 test('DB criteria identify the exact database, role and connection instead of P/M shorthand',()=>{
   const labels=JSON.parse(readFileSync(new URL('./check-labels.json',import.meta.url),'utf8'));
   for(const lang of ['ja','ru','uz']) {

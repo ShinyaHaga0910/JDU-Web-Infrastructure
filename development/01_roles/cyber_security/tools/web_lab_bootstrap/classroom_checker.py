@@ -81,6 +81,10 @@ def provision(session, find_stack, source, state, instances, public_key, teacher
     resource = cfn.describe_stack_resource(StackName=stack_id, LogicalResourceId='Checker')['StackResourceDetail']
     if resource['ResourceType'] != 'AWS::Lambda::Function' or resource['PhysicalResourceId'] != name:
         raise ValueError('CHECKER_STACK_IDENTITY')
+    install_code(functions, name, archive)
+
+
+def install_code(functions, name, archive):
     digest = base64.b64encode(hashlib.sha256(archive).digest()).decode()
     functions.get_waiter('function_updated_v2').wait(FunctionName=name)
     info = functions.get_function_configuration(FunctionName=name)

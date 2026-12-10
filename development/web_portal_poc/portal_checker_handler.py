@@ -10,9 +10,12 @@ from identity_grade import resolve_student
 from identity_keys import subject_key
 from assessment_command_jobs import checked_spec, JobDenied
 from registry import COURSE_TASKS as TASKS, CONTRACT_SHA256
+from classroom_version import BASELINE, CURRENT
 
 
 def serve(event, pepper, bindings, grades, client, submissions=None):
+    if type(event) is dict and set(event) == {'subject', 'operation'} and event['operation'] == 'classroom-version':
+        return classroom_version(event['subject'], pepper, bindings, grades, client)
     base={'subject','operation','task_id','job_id'}
     if (type(event) is not dict or not base<=set(event)
             or set(event)-base-{'check_mode','sealed_password'}
@@ -88,6 +91,33 @@ def serve(event, pepper, bindings, grades, client, submissions=None):
         return {'status': 'unauthorized'}
     except Exception:
         return {'status': 'unavailable'}
+
+
+def classroom_version(subject, pepper, bindings, grades, client):
+    try:
+        context, meta = resolve_student(subject, pepper, bindings, grades)
+        person = bindings.get(subject_key(subject, pepper), 'BINDING')
+        if not person or not person.get('approval_pk'):
+            return {'status': 'unauthorized'}
+        arn = f"arn:aws:lambda:us-east-1:{context['account']}:function:jdu-web-check-{context['lab_id']}"
+        reply = client.invoke(FunctionName=arn, InvocationType='RequestResponse', Payload=json.dumps({
+            'operation': 'classroom-version', 'lab_id': context['lab_id'],
+            'deployment_id': meta['deployment_id']}).encode())
+        if reply.get('StatusCode') != 200 or reply.get('FunctionError'):
+            return {'status': 'unavailable'}
+        body = json.loads(reply['Payload'].read(256))
+        if resolve_student(subject, pepper, bindings, grades)[0] != context:
+            return {'status': 'unauthorized'}
+        if body == {'status': 'unauthorized'}:
+            return {'status': 'ok', 'installed': BASELINE, 'latest': CURRENT}
+        version = body.get('version') if isinstance(body, dict) and body.get('status') == 'ok' else None
+        if isinstance(version, str) and re.fullmatch(r'v[0-9]{1,3}\.[0-9]{1,3}', version):
+            return {'status': 'ok', 'installed': version, 'latest': CURRENT}
+    except legacy.ApiError:
+        return {'status': 'unauthorized'}
+    except Exception:
+        pass
+    return {'status': 'unavailable'}
 
 
 @lru_cache(maxsize=1)

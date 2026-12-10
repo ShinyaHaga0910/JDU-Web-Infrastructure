@@ -44,7 +44,8 @@ createServer(async (req,res) => {
     if (!expired && path==='/prepare' && env.PORTAL_PREPARATION_ENABLED==='true') {
       env={...env,PORTAL_PREPARATION_TEMPLATE_URL:(await getPreparationEnv()).PORTAL_PREPARATION_TEMPLATE_URL};
     }
-    const app=createApp({env,getGrade,getStatus,sessions,getAcceptanceHealth,enroll,checker,getTeacher});
+    const getVersion=checker && (subject=>checker({subject,operation:'classroom-version'}));
+    const app=createApp({env,getGrade,getStatus,sessions,getAcceptanceHealth,enroll,checker,getTeacher,getVersion});
     const result=await app(request);
     res.statusCode=result.status;
     for (const [key,value] of result.headers) if (key!=='set-cookie') res.setHeader(key,value);

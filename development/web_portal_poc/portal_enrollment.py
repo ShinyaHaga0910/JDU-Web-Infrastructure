@@ -17,7 +17,7 @@ import time
 
 from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
 import identity_proof
-from identity_keys import subject_key
+from identity_keys import email_key as approval_email_key, subject_key
 from lab_link_code import CODE, verify_code
 
 HEX = re.compile(r'[a-f0-9]{64}\Z')
@@ -36,11 +36,10 @@ def digest(text):
 
 
 def email_key(email, pepper):
-    if (not isinstance(email, str) or not email.isascii()
-            or not re.fullmatch(r'[^@\s]{1,64}@jdu\.uz', email, flags=re.I)
-            or not isinstance(pepper, bytes) or len(pepper) < 32):
-        raise EnrollmentDenied('Invalid verified identity')
-    return 'APPROVAL#' + hmac.new(pepper, b'email-v1\0' + email.casefold().encode('ascii'), hashlib.sha256).hexdigest()
+    try:
+        return approval_email_key(email, pepper)
+    except ValueError as error:
+        raise EnrollmentDenied(str(error)) from None
 
 
 def checked_grant(grant):
@@ -150,6 +149,8 @@ class PortalEnrollment:
                     'grant_digest': grant_digest(grant), 'enrollment_deadline': now + PAIR_SECONDS,
                     'created_at': now, 'bound_subject': subject_pk}
         bound = self.binding_records(subject_pk, grant, pk)
+        if test_lab is None:
+            bound[3]['student_email'] = email.casefold()
         session = {'session_pk': session_pk, 'session_token_hash': token_hash}
         try:
             self.client.transact_write_items(TransactItems=[
@@ -162,6 +163,36 @@ class PortalEnrollment:
             if not self.registered(subject_pk, grant, pk):
                 raise EnrollmentDenied('Lab is already linked or the registration changed') from None
         return {'registered': True, 'lab_id': lab}
+
+    def remember_email(self, subject, email, session_id, token_hash):
+        """Backfill the verified school address for an existing link."""
+        subject_pk, approval_pk = subject_key(subject, self.pepper), email_key(email, self.pepper)
+        session = {'session_pk': 'SESSION#' + digest(session_id), 'session_token_hash': token_hash}
+        self.session(session['session_pk'], token_hash)
+        approval, grant = self.approval(approval_pk)
+        if approval.get('bound_subject') != subject_pk or not self.registered(subject_pk, grant, approval_pk):
+            raise EnrollmentDenied('Lab is not linked to this identity')
+        normalized = email.casefold()
+        person = self.get(self.table, subject_pk, 'BINDING')
+        if person.get('student_email') == normalized:
+            return {'registered': True}
+        try:
+            self.client.transact_write_items(TransactItems=[
+                self.meta_condition(grant), self.session_condition(session, int(self.clock())),
+                {'ConditionCheck': {'TableName': self.table, 'Key': key(approval_pk, 'LAB'),
+                    'ConditionExpression': '#active=:yes AND bound_subject=:subject AND grant_digest=:digest',
+                    'ExpressionAttributeNames': {'#active': 'active'},
+                    'ExpressionAttributeValues': encoded({':yes': True, ':subject': subject_pk, ':digest': approval['grant_digest']})}},
+                {'Update': {'TableName': self.table, 'Key': key(subject_pk, 'BINDING'),
+                    'UpdateExpression': 'SET student_email=:email',
+                    'ConditionExpression': '#active=:yes AND approval_pk=:approval AND lab_id=:lab AND deployment_id=:deployment AND token_hash=:token AND (attribute_not_exists(student_email) OR student_email=:email)',
+                    'ExpressionAttributeNames': {'#active': 'active'},
+                    'ExpressionAttributeValues': encoded({':yes': True, ':approval': approval_pk, ':email': normalized,
+                        ':lab': grant['lab_id'], ':deployment': grant['deployment_id'], ':token': grant['token_hash']})}},
+            ])
+        except self.client.exceptions.TransactionCanceledException:
+            raise EnrollmentDenied('Lab or session changed') from None
+        return {'registered': True}
 
     def session(self, session_pk, token_hash):
         if (not isinstance(session_pk, str) or not re.fullmatch(r'SESSION#[a-f0-9]{64}', session_pk)
