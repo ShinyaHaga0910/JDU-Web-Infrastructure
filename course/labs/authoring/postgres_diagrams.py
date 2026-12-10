@@ -12,9 +12,9 @@ P3_STEP_DIAGRAMS={
  5:T('DBサーバーのpsqlでロールとDBを作る。練習用DBへ切り替え、ALTER SCHEMAでpublicスキーマの所有者を設定する。',
      'Создайте роли и БД в psql на DB-сервере. Переключитесь на учебную БД и назначьте владельца схемы public командой ALTER SCHEMA.',
      'DB serverdagi psql da rollar va DB ni yarating. Mashq DB siga o‘tib, ALTER SCHEMA bilan public sxemasi egasini belgilang.'),
- 6:T('DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。',
-     'В psql на DB-сервере каждой из двух ролей задаётся отдельный пароль. PostgreSQL хранит сведения о паролях в формате SCRAM; вводимые символы в терминале не отображаются.',
-     'DB serverdagi psql da ikkita DB roliga alohida parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi.'),
+ 6:T('DBサーバー内のpsqlで、各DBロールのパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。',
+     'В psql на DB-сервере задаются пароли для обеих ролей. PostgreSQL хранит сведения о паролях в формате SCRAM; вводимые символы в терминале не отображаются.',
+     'DB serverdagi psql da har bir DB roliga parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi.'),
  7:T('WebサーバーのpsqlからDBサーバーのTCP 5432番ポートへ接続する。名前で接続する場合は内部DNSから10.20.2.20を取得する。SQLの実行結果はWebのpsqlへ返る。',
      'psql на Web-сервере подключается к TCP-порту 5432 DB-сервера. При указании имени внутренний DNS возвращает 10.20.2.20. Результат SQL возвращается psql на Web.',
      'Web serverdagi psql DB serverning TCP 5432 portiga ulanadi. Nom ishlatilganda ichki DNS 10.20.2.20 ni qaytaradi. SQL natijasi Web dagi psql ga qaytadi.'),
@@ -94,7 +94,7 @@ def draw_postgres_step(s,step):
         box(s,135,365,420,400,'psql',('OS: postgres',role_label('postgres')),size=27)
         txt(s,345,535,r'\password catalog_practice_setup',20,center=True,width=395)
         txt(s,345,585,r'\password catalog_practice_app',20,center=True,width=395)
-        txt(s,345,685,T('別々のパスワードを入力','Ввести разные пароли','Alohida parollarni kiritish'),21,center=True,width=395)
+        txt(s,345,685,T('各ロールのパスワードを2回入力','Ввести пароль каждой роли дважды','Har bir rol parolini ikki marta kiritish'),21,center=True,width=395)
         s.rect(735,350,535,475,fill='#edf7f4',stroke=GREEN,width=2)
         txt(s,1002,370,'PostgreSQL',27,GREEN,True)
         box(s,765,450,475,135,role_label('catalog_practice_setup'),

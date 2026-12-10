@@ -141,7 +141,10 @@ def explanation(command, lang):
         if args[-1]=='/etc/jdu-web/bootstrap.json':return a('設置済みのファイルを表示し、role が web であることを確認する。','Вывести файл и проверить, что поле role имеет значение web.','Faylni ko‘ring va role qiymati web ekanini tekshiring.')
         if args[-1]=='/proc/sys/kernel/random/boot_id':return a('今回の起動を識別するboot IDを読み、停止前後の比較に使う。','Прочитать boot ID для сравнения загрузок до и после остановки.','To‘xtashdan oldin/keyin solishtirish uchun boot ID ni o‘qish.')
         return a(f'{args[-1]} の内容を変更せずに読む。',f'Прочитать {args[-1]} без изменения.',f'{args[-1]} mazmunini o‘zgartirmay o‘qish.')
-    if program=='ls':return a(f'{args[-1]} に配置されたサーバー構築用ファイルを一覧する。',f'Показать файлы для настройки серверов в {args[-1]}.',f'{args[-1]} dagi serverlarni sozlash fayllarini ro‘yxatlash.')
+    if program=='ls':
+        if '-la' in args and args[-1]=='/etc/jdu-catalog/app.env':
+            return a('app.env の権限・所有者・グループを表示する。','Показать права, владельца и группу файла app.env.','app.env faylining huquqlari, egasi va guruhini ko‘rsatish.')
+        return a(f'{args[-1]} に配置されたサーバー構築用ファイルを一覧する。',f'Показать файлы для настройки серверов в {args[-1]}.',f'{args[-1]} dagi serverlarni sozlash fayllarini ro‘yxatlash.')
     if program=='stat':return a('指定ファイルの所有者・グループ・権限・名前を読む。','Прочитать владельца, группу, права и имя указанных файлов.','Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.')
     if program=='cp' and args[-1]=='/var/www/html/practice.txt':
         return a('practice.txtをWebサーバーの公開ディレクトリへコピーする。','Скопировать practice.txt в каталог публикации Web-сервера.','practice.txt faylini Web serverning ochiq katalogiga nusxalash.')
@@ -165,8 +168,11 @@ def explanation(command, lang):
             actions={
               '01_create_roles.sql':T('練習用DB roleを作るSQL','SQL создания учебных ролей','Mashq DB role yaratish SQL i'),
               '02_prepare_schema.sql':T('作成済みのDBとpublicスキーマの権限を設定するSQL','SQL для настройки прав созданной БД и схемы public','Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL'),
-              '03_runtime_grants.sql':T('runtimeへ必要なSQL権限を与えるSQL','SQL необходимых прав runtime','Runtime uchun kerakli SQL huquqlari SQL i'),
               '04_disable_setup.sql':T('構築用roleのログインを無効にするSQL','SQL отключения входа setup','Setup role login ini o‘chirish SQL i')}
+            if stage=='03_runtime_grants.sql':
+                if '|' in args:
+                    return a('生成したSQLをパイプで psql に渡し、練習用DBに適用する。','Передать сформированный SQL через канал в psql и применить к учебной БД.','Hosil bo‘lgan SQLni pipe orqali psql ga uzatib, mashq DB siga qo‘llash.')
+                return a('DB名とロール名を practice 用にした権限設定SQLを表示する。','Показать SQL выдачи прав с именами БД и ролей профиля practice.','practice profilidagi DB va rol nomlari bilan huquq berish SQLini ko‘rsatish.')
             action=actions[stage][lang]
             return a(f'{action}を生成し、postgres経由で指定DBへ適用する。',f'Сформировать {action} и применить через postgres к нужной БД.',f'{action} ni yaratib postgres orqali kerakli DB ga qo‘llash.') if '|' in args else a(f'{action}を表示する。まだ適用しない。',f'Показать {action} без выполнения.',f'{action} ni ko‘rsatish; hali qo‘llamaslik.')
         if 'database_secret.py' in command:return a('既存の練習用DBパスワードを非表示入力し、Web内だけに保存する。','Скрыто ввести существующий пароль учебной БД и сохранить только на Web.','Mavjud mashq DB parolini yashirin kiritib, faqat Web da saqlash.')
@@ -175,10 +181,10 @@ def explanation(command, lang):
             if args[-1]=='check':return a('導入済みPython依存パッケージの整合を検査する。','Проверить совместимость установленных Python-зависимостей.','O‘rnatilgan Python bog‘liqliklari mosligini tekshirish.')
             return a('固定lock/hashと内部wheelだけでPython依存を導入する。','Установить зависимости только из локальных wheel с lock/hash.','Python bog‘liqliklarini faqat ichki wheel va lock/hash bilan o‘rnatish.')
         if 'configuration.py' in command:
-            if 'create-runtime' in args:return a('既存DBパスワードを非表示入力し、練習用runtime設定を作る。','Скрыто ввести существующий пароль БД и создать runtime practice.','Mavjud DB parolini yashirin kiritib, practice runtime config yaratish.')
-            if 'activate' in args:return a('保存済みの練習用設定を、アプリが次に起動するときに使う設定として選ぶ。','Выбрать сохранённый учебный профиль для следующего запуска приложения.','Keyingi ishga tushirish uchun saqlangan mashq profilini tanlash.')
-            if 'create-setup' in args:return a('既存構築用パスワードを非表示入力し、一時setup設定を作る。','Скрыто ввести существующий пароль setup и создать временную настройку.','Mavjud setup parolini yashirin kiritib, vaqtinchalik config yaratish.')
-            return a('秘密の値を表示せずruntime設定の妥当性を検査する。','Проверить runtime-конфигурацию без вывода секретов.','Maxfiy qiymatlarni chiqarmay runtime config ni tekshirish.')
+            if 'create-runtime' in args:return a('練習用DBと通常用ロールを選び、非表示入力したパスワードと秘密鍵を設定に保存する。','Выбрать учебную БД и рабочую роль, сохранить скрыто введённый пароль и секретный ключ.','Mashq DB si va odatiy ish rolini tanlab, yashirin kiritilgan parol va maxfiy kalitni sozlamaga yozish.')
+            if 'activate' in args:return a('保存した練習用設定を、次回起動で使う app.env に反映する。','Поместить сохранённые учебные настройки в app.env для следующего запуска.','Saqlangan mashq sozlamasini keyingi start uchun app.env fayliga yozish.')
+            if 'create-setup' in args:return a('構築用ロールと、その既存パスワードを使う一時ファイル setup.env を用意する。','Подготовить временный setup.env с ролью настройки и её действующим паролем.','Sozlash roli va uning mavjud paroli bilan vaqtinchalik setup.env faylini tayyorlash.')
+            return a('app.env の形式・接続先設定・権限を、秘密の値を表示せずに検査する。','Проверить формат, параметры подключения и права app.env без вывода секретов.','Maxfiy qiymatlarni chiqarmay, app.env formati, ulanish sozlamalari va huquqlarini tekshirish.')
         if 'manage_secure.py' in command:
             return {
              'check':a('構築用設定でアプリの設定エラーを検査する。','Проверить ошибки приложения в режиме setup.','Setup rejimida app sozlama xatolarini tekshirish.'),

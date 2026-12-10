@@ -1089,9 +1089,9 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 
 DBサーバーのSSM端末：ssm-user
 
-DBサーバーの端末で `psql` を開く。`\password` を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP4でも使う。 それぞれ4文字以上で異なるものを設定する。
+DBサーバーの端末で `psql` を開く。`\password` を1行ずつ実行し、ロールごとに4文字以上のパスワードを設定する。確認のため、各ロールのパスワードを2回入力する。入力した文字は画面に表示されない。ここで設定したパスワードはP4でも使う。
 
-![DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。](../../assets/ja/p3-step-6.png)
+![DBサーバー内のpsqlで、各DBロールのパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。](../../assets/ja/p3-step-6.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1195,6 +1195,12 @@ Webサーバーで備品管理アプリを起動し、DBサーバーにつなぐ
 
 ![公開サブネットのWebサーバーへ一般利用者が接続し、管理者は同じ公開サブネットの踏み台を経由する。Webサーバーは非公開サブネットのDBへ接続する。](../../assets/ja/p4.png)
 
+**操作を始める前に、3つの補助プログラムの役割を確認する**
+
+- **`configuration.py`（P4.4〜P4.5、Webサーバー）**　練習用DBの名前とロールを選び、P3で設定したパスワードを非表示で受け取る。Djangoの秘密鍵も用意して、通常用と初期設定用の接続設定を `root` 専用のファイルに保存する。
+- **`manage_secure.py`（P4.5、P4.7、Webサーバー）**　`root` の権限で設定ファイルを読み、OSユーザー `catalog` に切り替えてから、指定されたDjangoの操作を実行する。
+- **`profile_sql.py`（P4.6、DBサーバー）**　配布済みの `03_runtime_grants.sql` を、選んだプロファイルのDB名とロール名に合わせて出力する。SQLを適用するのは、次にその出力を受け取る `psql`。
+
 ### 解答例（操作手順）
 
 #### P4.1 アプリに必要な名前解決とPythonパッケージを準備する
@@ -1204,6 +1210,8 @@ Webサーバーで備品管理アプリを起動し、DBサーバーにつなぐ
 WebサーバーのSSM端末：ssm-user
 
 初めにWebサーバーからDBと管理画面の名前を解決する。続けて、配布サーバーからPython環境を作るためのツールをインストールし、備品管理アプリとPythonパッケージを展開する。
+
+![名前解決とパッケージの準備。端末で接続先の名前を調べる。配布サーバーからPython用のツールを入れる。提供されたアプリとwheelを確認して展開する。](../../assets/ja/p4-step-1.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1224,7 +1232,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 
 **期待する結果と読み方:**
 
-`db.lab.test` は `10.20.2.20`、`admin.lab.test` は `10.20.1.20`。端末に `PUBLIC_APP_RESOURCES_VERIFIED` と `SIGNED_OFFLINE_WHEELS_READY=7` が表示される。
+`db.lab.test` は `10.20.2.20`、`admin.lab.test` は `10.20.1.20`。端末に `PUBLIC_APP_RESOURCES_VERIFIED` と、wheel 7個の準備完了を示す `OFFLINE_WHEELS_READY=7` または `SIGNED_OFFLINE_WHEELS_READY=7` が表示される。
 
 #### P4.2 アプリのファイルを配置して専用のPython環境を作る
 
@@ -1233,6 +1241,8 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 WebサーバーのSSM端末：ssm-user
 
 アプリのファイルを `/opt/jdu-catalog/app` にコピーする。`venv` で専用のPython環境を作り、展開済みのパッケージを入れる。`pip` は外部サイトに接続せず、ファイルが指定のハッシュ値と一致することを確認してからインストールする。
+
+![アプリの配置と専用Python環境。Web端末でアプリファイルをコピー。専用venvを作り、取得済みwheelから依存パッケージを入れる。](../../assets/ja/p4-step-2.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1267,6 +1277,8 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 WebサーバーのSSM端末：ssm-user
 
 Webサーバーでアプリを動かすOSユーザー `catalog` を作る。続けて、CSSなどのファイルを集めるディレクトリを作り、`catalog` がその中に書き込めるように設定する。
+
+![実行ユーザーと静的ファイルの置き場。Web端末で専用OSユーザーを作る。静的ファイルの置き場を作り、catalogが書き込めるようにする。](../../assets/ja/p4-step-3.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1308,25 +1320,27 @@ WebサーバーのSSM端末：ssm-user
 
 AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、`YOUR-CURRENT-WEB-PUBLIC-IP` と置き換える。設定コマンドで入力を求められたら、DBサーバーのP3.6で `catalog_practice_app` に設定したパスワードを入力する。これはP3.7で練習用DBへの接続に使ったパスワードと同じ。作成した練習用の設定をアプリで使うように選ぶ。入力した文字は画面に表示されない。
 
+![通常運用で使うDB接続設定。P3で設定した通常用ロールのパスワードをWeb端末から入力。次回起動で使う設定を選び、所有者と権限を表示する。](../../assets/ja/p4-step-4.png)
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
 # 1. AWS画面で確認した現在のWeb公開IPv4を変数へ入れる。
 PUBLIC_WEB_IPV4='YOUR-CURRENT-WEB-PUBLIC-IP'
-# 2. 既存DBパスワードを非表示入力し、練習用runtime設定を作る。
+# 2. 練習用DBと通常用ロールを選び、非表示入力したパスワードと秘密鍵を設定に保存する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py create-runtime --profile \
   practice --public-web-ipv4 "$PUBLIC_WEB_IPV4"
-# 3. 保存済みの練習用設定を、アプリが次に起動するときに使う設定として選ぶ。
+# 3. 保存した練習用設定を、次回起動で使う app.env に反映する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 4. 秘密の値を表示せずruntime設定の妥当性を検査する。
+# 4. app.env の形式・接続先設定・権限を、秘密の値を表示せずに検査する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
-# 5. 指定ファイルの所有者・グループ・権限・名前を読む。
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
+# 5. app.env の権限・所有者・グループを表示する。
+sudo ls -la /etc/jdu-catalog/app.env
 ```
 
 **期待する結果と読み方:**
 
-`CATALOG_ENV_CREATED=practice`、`CATALOG_PROFILE_ACTIVATED=practice`、`VALID` が表示される。`app.env` の所有者は `root:root`、権限は `600`。
+`CATALOG_ENV_CREATED=practice`、`CATALOG_PROFILE_ACTIVATED=practice`、`CATALOG_ENV_VALID` が表示される。`ls -la` の行で、先頭が `-rw-------`（権限 `600`）、所有者とグループが `root root` になっていることを確かめる。
 
 **うまくいかないとき:**
 
@@ -1340,10 +1354,12 @@ WebサーバーのSSM端末：ssm-user
 
 一時設定の作成時に、P3の `catalog_practice_setup` のパスワードを入力する。コマンドを1行ずつ実行して、テーブルを作り、見本の備品を登録する。最後に `practice_admin` のパスワードを自分で決めて入力する。 入力した文字は画面に表示されない。
 
+![初期設定用ファイルとDBの準備。Web端末で構築用パスワードを入力して一時設定を作る。設定をrootで読み、catalogとしてDjangoの操作を実行する。](../../assets/ja/p4-step-5.png)
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
-# 1. 既存構築用パスワードを非表示入力し、一時setup設定を作る。
+# 1. 構築用ロールと、その既存パスワードを使う一時ファイル setup.env を用意する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py create-setup --profile practice
 # 2. 構築用設定でアプリの設定エラーを検査する。
 sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
@@ -1363,6 +1379,10 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 
 アプリ用テーブルが11個、見本の備品が3件作られる。管理画面では今回設定した `practice_admin` でログインする。
 
+**うまくいかないとき:**
+
+`PasswordConfirmationMismatch` が表示されたら、P3.6で `catalog_practice_setup` に設定したパスワードを、たずねられる2回とも同じように入力する。
+
 #### P4.6 アプリのDBロールに必要な権限を付ける
 
 **実行環境:**
@@ -1371,14 +1391,16 @@ DBサーバーのSSM端末：ssm-user
 
 DBサーバーのSession Managerを開く。通常の備品管理で使う `catalog_practice_app` に、作成済みのテーブルを読み書きするための権限を付ける。先にSQLを表示し、次のコマンドで適用する。
 
+![通常用DBロールへテーブル権限を付与。DB端末で練習用の権限設定SQLを表示する。同じSQLをpsqlへ渡し、PostgreSQLに適用する。](../../assets/ja/p4-step-6.png)
+
 入力するコマンド（番号はこの手順内の順番）
 
 ```bash
 # 1. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 2. runtimeへ必要なSQL権限を与えるSQLを表示する。まだ適用しない。
+# 2. DB名とロール名を practice 用にした権限設定SQLを表示する。
 python3 -B profile_sql.py --profile practice 03_runtime_grants.sql
-# 3. runtimeへ必要なSQL権限を与えるSQLを生成し、postgres経由で指定DBへ適用する。
+# 3. 生成したSQLをパイプで psql に渡し、練習用DBに適用する。
 python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 ```
@@ -1394,6 +1416,8 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 WebサーバーのSSM端末：ssm-user
 
 WebサーバーでCSSなどをNginxが配信するディレクトリに集める。サービス定義を `/etc/systemd/system` にコピーし、systemdに読み込ませる。`enable --now` で現在の起動と、次回のOS起動時の自動起動を設定する。
+
+![CSSなどの収集とサービス起動。Web端末で配信用ディレクトリに静的ファイルを集める。systemdへサービス定義を読み込ませ、アプリを起動。](../../assets/ja/p4-step-7.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1437,6 +1461,8 @@ WebサーバーのSSM端末：ssm-user
 設定ファイルをコピーして、`sites-enabled` からシンボリックリンクを作る。設定を反映すると、80番ポートで公開一覧、踏み台サーバーからの8080番ポートで管理画面を開ける。Nginxはアプリ宛てのリクエストをGunicornへ転送する。
 
 コピーした設定の `/practice.txt` と `/mission.txt` の2つのlocationを、下の内容へ置き換える。P1・M1の配信ディレクトリを引き継ぐための変更である。他の設定は保持する。
+
+![Nginxの公開入口と管理入口。Web端末で設定を有効にして読み込ませる。一般利用者向けの入口。踏み台から使う管理入口。](../../assets/ja/p4-step-8.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1490,6 +1516,8 @@ RDP内のFirefox（踏み台）
 
 踏み台サーバーへRDP接続し、その中のFirefoxで `http://admin.lab.test:8080/admin/` を開く。P4.5で設定した `practice_admin` でログインする。「備品管理」の「備品」から追加画面を開き、下の表に従って1件ずつ保存する。登録後は公開備品を開いて数量を変更して保存し、表の数量4に戻す。
 
+![管理画面から備品を追加する経路。踏み台のFirefoxから管理画面で2件を登録する。公開一覧に出る備品を確認する。](../../assets/ja/p4-step-9.png)
+
 | コード | 名前 | 数量 | 保管場所 | 公開する |
 | --- | --- | --- | --- | --- |
 | P5-PUBLIC-001 | Practice keyboard | 4 | Training shelf A | チェックを入れる |
@@ -1506,6 +1534,8 @@ RDP内のFirefox（踏み台）
 WebサーバーのSSM端末：ssm-user
 
 Webサーバーの端末で `psql` を使い、管理画面から登録した2件をDBから読み出す。パスワードを聞かれたらP3.6で設定した `catalog_practice_app` のものを使う。
+
+![登録した2件をSQLで確認する経路。Web端末から通常用ロールで接続し、SELECTを送る。結果がWeb端末へ返る。](../../assets/ja/p4-step-10.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1530,6 +1560,8 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c "$Q
 自分のPCのブラウザ：Web Portal
 
 自分のPCの採点ページでP4を開き、**機能・権限を含めて確認する** を選ぶ。`practice_admin` のパスワードを入力し、**このパスワードで確認する** を押す。採点では管理画面から確認用の備品を1件登録し、数量の変更も確かめる。
+
+![採点ページで接続とアプリの動作を確認。自分のPCから機能・権限を含めて確認する。管理画面で確認用の備品を追加し、数量の変更を確かめる。](../../assets/ja/p4-step-11.png)
 
 **期待する結果と読み方:**
 
@@ -1622,9 +1654,9 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
   /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
 # 4. jdu-catalog を停止してから使用する設定を選ぶ。
 sudo systemctl stop jdu-catalog
-# 5. 保存済みの練習用設定を、アプリが次に起動するときに使う設定として選ぶ。
+# 5. 保存した練習用設定を、次回起動で使う app.env に反映する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 6. 秘密の値を表示せずruntime設定の妥当性を検査する。
+# 6. app.env の形式・接続先設定・権限を、秘密の値を表示せずに検査する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
 # 7. 選んだ設定で jdu-catalog を起動する。
 sudo systemctl start jdu-catalog

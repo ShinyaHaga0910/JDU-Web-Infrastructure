@@ -70,9 +70,9 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
   /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
 # 4. jdu-catalog を停止してから使用する設定を選ぶ。
 sudo systemctl stop jdu-catalog
-# 5. 保存済みの練習用設定を、アプリが次に起動するときに使う設定として選ぶ。
+# 5. 保存した練習用設定を、次回起動で使う app.env に反映する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 6. 秘密の値を表示せずruntime設定の妥当性を検査する。
+# 6. app.env の形式・接続先設定・権限を、秘密の値を表示せずに検査する。
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
 # 7. 選んだ設定で jdu-catalog を起動する。
 sudo systemctl start jdu-catalog

@@ -170,8 +170,8 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <h3>P3.6 Har bir DB roliga parol belgilash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
-<p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajaring va har rol uchun tanlagan parolni ikki marta kiriting. Belgilar ko‘rinmaydi. Ikkala parol P4 da ham kerak. Kamida 4 belgili turli parollarni tanlang.</p>
-<p><img src="../../../assets/uz/p3-step-6.png" alt="DB serverdagi psql da ikkita DB roliga alohida parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi." width="1040" height="680" loading="lazy"></p>
+<p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajarib, har bir rolga kamida 4 belgili parol belgilang. Tasdiqlash uchun har bir rolning parolini ikki marta kiriting. Belgilar ekranda ko‘rinmaydi. Bu parollar P4 da ham kerak bo‘ladi.</p>
+<p><img src="../../../assets/uz/p3-step-6.png" alt="DB serverdagi psql da har bir DB roliga parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
 sudo -u postgres psql -X -d postgres

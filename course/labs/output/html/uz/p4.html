@@ -21,11 +21,18 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Web serverda jihozlar ilovasini ishga tushirib DB ga ulang. Ochiq ro‘yxat va Bastiondan boshqaruvni sozlang.</p>
 <h2 id="section-1">Topshiriq diagrammasi</h2>
 <p><img src="../../../assets/uz/p4.png" alt="Foydalanuvchi ochiq subnetdagi Web serverga, administrator esa shu subnetdagi Bastion orqali ulanadi. Web server yopiq subnetdagi DB ga ulanadi." width="1040" height="680" loading="lazy"></p>
+<p><strong>Ishni boshlashdan oldin uchta yordamchi dastur vazifasini ko‘rib chiqing</strong></p>
+<ul>
+<li><strong><code>configuration.py</code> (P4.4-P4.5, Web server)</strong> mashq DB nomi va rolini tanlaydi, P3 da belgilangan parolni yashirin kiritishni so‘raydi. Django uchun maxfiy kalit yaratadi va odatiy ish hamda dastlabki sozlash uchun ulanish sozlamalarini faqat <code>root</code> o‘qiy oladigan fayllarga yozadi.</li>
+<li><strong><code>manage_secure.py</code> (P4.5, P4.7, Web server)</strong> sozlama faylini <code>root</code> huquqi bilan o‘qiydi, so‘ng <code>catalog</code> OS foydalanuvchisiga o‘tib, ko‘rsatilgan Django amalini bajaradi.</li>
+<li><strong><code>profile_sql.py</code> (P4.6, DB server)</strong> tayyor <code>03_runtime_grants.sql</code> faylini tanlangan profilning DB va rol nomlariga moslab chiqaradi. Chiqarilgan SQLni <code>psql</code> qabul qilib, DBga qo‘llaydi.</li>
+</ul>
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P4.1 DNS ni tekshirish va Python paketlarini tayyorlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Avval Web serverdan DB va boshqaruv sahifasi nomlarini yeching. So‘ng paketlar serveridan Python vositalarini o‘rnating, ilova va Python paketlarini oching.</p>
+<p><img src="../../../assets/uz/p4-step-1.png" alt="DNS va paketlarni tayyorlash. Server nomlarini tekshirish. Python vositalarini paket serveridan o‘rnatish. Berilgan ilova va wheel fayllarini tekshirib ochish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Odatiy resolver orqali db.lab.test IPv4 sini olish.
 getent ahostsv4 db.lab.test
@@ -41,11 +48,12 @@ ls /var/lib/jdu-web/lesson-resources-r1/app
 ls /var/lib/jdu-web/lesson-resources-r1/wheels
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>db.lab.test</code> uchun <code>10.20.2.20</code>, <code>admin.lab.test</code> uchun <code>10.20.1.20</code> chiqadi. Terminalda <code>PUBLIC_APP_RESOURCES_VERIFIED</code> va <code>SIGNED_OFFLINE_WHEELS_READY=7</code> ko‘rinadi.</p>
+<p><code>db.lab.test</code> uchun <code>10.20.2.20</code>, <code>admin.lab.test</code> uchun <code>10.20.1.20</code> chiqadi. Terminalda <code>PUBLIC_APP_RESOURCES_VERIFIED</code> hamda 7 ta wheel fayli tayyorligini bildiruvchi <code>OFFLINE_WHEELS_READY=7</code> yoki <code>SIGNED_OFFLINE_WHEELS_READY=7</code> ko‘rinadi.</p>
 <h3>P4.2 Ilovani joylab unga alohida Python muhiti yaratish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Fayllarni <code>/opt/jdu-catalog/app</code> ga nusxalang. <code>venv</code> orqali ilova muhitini yaratib, tayyor paketlarni o‘rnating. <code>pip</code> tashqi saytga murojaat qilmasdan fayllar xeshlarini tekshiradi.</p>
+<p><img src="../../../assets/uz/p4-step-2.png" alt="Ilovani joylash va Python muhiti. Web terminalida ilova fayllarini nusxalash. venv yaratib, tayyor wheel fayllaridan paketlarni o‘rnatish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. /opt/jdu-catalog/app katalogini yaratish.
 sudo mkdir -p /opt/jdu-catalog/app
@@ -71,6 +79,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Web serverda ilovani ishlatuvchi <code>catalog</code> OS foydalanuvchisini yarating. CSS va boshqa fayllar katalogini yaratib, <code>catalog</code> ga yozish huquqini bering.</p>
+<p><img src="../../../assets/uz/p4-step-3.png" alt="Xizmat foydalanuvchisi va statik fayllar katalogi. Web terminalida alohida OS foydalanuvchisini yaratish. Statik fayllar katalogini yaratib, catalog ga yozish huquqini berish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. App uchun login shell va home siz catalog tizim user ini yaratish.
 sudo useradd --system --user-group --home-dir /nonexistent --no-create-home --shell \
@@ -100,29 +109,31 @@ getent passwd catalog
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p><code>YOUR-CURRENT-WEB-PUBLIC-IP</code> o‘rniga AWS Console dagi Web serverning joriy ochiq IPv4 manzilini yozing. So‘ralganda DB serverda P3.6 da <code>catalog_practice_app</code> roliga belgilagan parolni kiriting. Bu P3.7 da mashq DB siga ulanish uchun ishlatgan parolingiz. Yaratilgan mashq sozlamasini ilova uchun tanlang. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
+<p><img src="../../../assets/uz/p4-step-4.png" alt="Odatiy ish uchun DB ulanish sozlamalari. P3 da belgilangan odatiy rol parolini Web terminalida kiritish. Start uchun sozlamani tanlab, egasi va huquqlarini ko‘rsatish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. AWS Console dagi joriy Web public IPv4 ni belgilash.
 PUBLIC_WEB_IPV4='YOUR-CURRENT-WEB-PUBLIC-IP'
-# 2. Mavjud DB parolini yashirin kiritib, practice runtime config yaratish.
+# 2. Mashq DB si va odatiy ish rolini tanlab, yashirin kiritilgan parol va maxfiy kalitni sozlamaga yozish.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py create-runtime --profile \
   practice --public-web-ipv4 &quot;$PUBLIC_WEB_IPV4&quot;
-# 3. Keyingi ishga tushirish uchun saqlangan mashq profilini tanlash.
+# 3. Saqlangan mashq sozlamasini keyingi start uchun app.env fayliga yozish.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 4. Maxfiy qiymatlarni chiqarmay runtime config ni tekshirish.
+# 4. Maxfiy qiymatlarni chiqarmay, app.env formati, ulanish sozlamalari va huquqlarini tekshirish.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
-# 5. Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
+# 5. app.env faylining huquqlari, egasi va guruhini ko‘rsatish.
+sudo ls -la /etc/jdu-catalog/app.env
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>CATALOG_ENV_CREATED=practice</code>, <code>CATALOG_PROFILE_ACTIVATED=practice</code> va <code>VALID</code> chiqadi. <code>app.env</code> egasi va guruhi <code>root:root</code>, huquqi <code>600</code>.</p>
+<p><code>CATALOG_ENV_CREATED=practice</code>, <code>CATALOG_PROFILE_ACTIVATED=practice</code> va <code>CATALOG_ENV_VALID</code> chiqadi. <code>ls -la</code> satri <code>-rw-------</code> (<code>600</code> huquqi) bilan boshlanishini hamda egasi va guruhi <code>root root</code> ekanini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p><strong>Parolni unutgan bo‘lsangiz</strong>, P3.6 da <code>catalog_practice_app</code> roli uchun belgilab, saqlab qo‘ygan parolingizni tekshiring. Uni topa olmasangiz, DB serverdagi <code>psql</code> da P3.6 dagi <code>\password catalog_practice_app</code> buyrug‘i bilan yangi parol belgilang va P3.7 bo‘yicha ulanishni tekshiring. P3.8 da baholash uchun saqlangan parolni ham yangilash kerak. Saqlash buyrug‘i mavjud fayl ustiga yozmaydi. Yangilash usulini o‘qituvchidan so‘rang.</p>
 <h3>P4.5 Ilova jadvallari va administratorini tayyorlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Vaqtinchalik sozlama yaratishda P3 dagi <code>catalog_practice_setup</code> parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida <code>practice_admin</code> parolini o‘zingiz tanlab kiriting. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
+<p><img src="../../../assets/uz/p4-step-5.png" alt="Vaqtinchalik sozlama va DBni tayyorlash. Web terminalida sozlash roli parolini kiritib, vaqtinchalik fayl yaratish. Faylni root sifatida o‘qib, Django amallarini catalog sifatida bajarish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
-<pre><code class="language-bash"># 1. Mavjud setup parolini yashirin kiritib, vaqtinchalik config yaratish.
+<pre><code class="language-bash"># 1. Sozlash roli va uning mavjud paroli bilan vaqtinchalik setup.env faylini tayyorlash.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py create-setup --profile practice
 # 2. Setup rejimida app sozlama xatolarini tekshirish.
 sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
@@ -139,16 +150,19 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>11 ta ilova jadvali va uchta namunaviy jihoz yaratiladi. Boshqaruv sahifasiga <code>practice_admin</code> bilan kirasiz.</p>
+<p><strong>Ishlamasa:</strong></p>
+<p><code>PasswordConfirmationMismatch</code> chiqsa, ikkala so‘rovda ham P3.6 da <code>catalog_practice_setup</code> roli uchun belgilangan parolni bir xil kiriting.</p>
 <h3>P4.6 Ilovaning DB roliga kerakli huquqlarni berish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>DB serverning SSM terminali: ssm-user</p>
 <p>DB server uchun Session Manager ni oching. <code>catalog_practice_app</code> roliga mavjud jadvallar bilan ishlash huquqlarini bering. Avval SQL ni ko‘ring, keyingi buyruq bilan uni qo‘llang.</p>
+<p><img src="../../../assets/uz/p4-step-6.png" alt="Odatiy DB roliga jadval huquqlarini berish. Huquq berish SQLini DB terminalida ko‘rsatish. Shu SQLni psql orqali PostgreSQLga qo‘llash." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 2. Runtime uchun kerakli SQL huquqlari SQL i ni ko‘rsatish; hali qo‘llamaslik.
+# 2. practice profilidagi DB va rol nomlari bilan huquq berish SQLini ko‘rsatish.
 python3 -B profile_sql.py --profile practice 03_runtime_grants.sql
-# 3. Runtime uchun kerakli SQL huquqlari SQL i ni yaratib postgres orqali kerakli DB ga qo‘llash.
+# 3. Hosil bo‘lgan SQLni pipe orqali psql ga uzatib, mashq DB siga qo‘llash.
 python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>
@@ -158,6 +172,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Web serverda CSS va boshqa fayllarni Nginx katalogiga yig‘ing. Xizmat ta’rifini <code>/etc/systemd/system</code> ga nusxalab, systemd ga yuklang. <code>enable --now</code> xizmatni hozir ishga tushiradi va OS yuklanganda avtomatik startni sozlaydi.</p>
+<p><img src="../../../assets/uz/p4-step-7.png" alt="Statik fayllarni yig‘ish va xizmatni ishga tushirish. Web terminalida statik fayllarni tarqatish katalogiga yig‘ish. Xizmat ta’rifini systemd ga yuklab, ilovani ishga tushirish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Runtime config bilan CSS va static fayllarni tarqatish katalogiga yig‘ish.
 sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
@@ -189,6 +204,7 @@ sudo ss -lntp
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Sozlamani nusxalang va <code>sites-enabled</code> ichida ramziy havola yarating. Sozlamadan so‘ng 80-port ro‘yxatni, Bastiondan 8080-port boshqaruv sahifasini ochadi. Nginx ilova so‘rovlarini Gunicorn ga yuboradi.</p>
 <p>Nusxalangan sozlamada <code>/practice.txt</code> va <code>/mission.txt</code> uchun ikkita location ni quyidagi bloklarga almashtiring. Bu P1 va M1 kataloglarini saqlaydi. Qolgan sozlamalar o‘zgarmasin.</p>
+<p><img src="../../../assets/uz/p4-step-8.png" alt="Nginx ochiq va boshqaruv kirishlari. Web terminalida sozlamani yoqib yuklash. Oddiy foydalanuvchilar kirishi. Bastiondan boshqaruv kirishi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Administrator huquqi bilan /opt/jdu-catalog/app/config/jdu-catalog.nginx.conf mazmunini o‘qish.
 cat /opt/jdu-catalog/app/config/jdu-catalog.nginx.conf
@@ -225,6 +241,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><strong>Bajarish muhiti:</strong></p>
 <p>RDP orqali bastiondagi Firefox</p>
 <p>Bastion serveriga RDP orqali ulanib, Firefox da <code>http://admin.lab.test:8080/admin/</code> ni oching. P4.5 dagi parol bilan <code>practice_admin</code> sifatida kiring. «備品» (jihozlar) bo‘limida jadvaldagi ikki yozuvni bittadan qo‘shing. Ochiq yozuv miqdorini o‘zgartirib saqlang, so‘ng 4 ga qaytaring.</p>
+<p><img src="../../../assets/uz/p4-step-9.png" alt="Boshqaruv sahifasidan jihoz qo‘shish. Bastiondagi Firefox orqali ikkita yozuv kiritish. Ochiq ro‘yxatdagi jihozni tekshirish." width="1040" height="680" loading="lazy"></p>
 <table>
 <thead>
 <tr>
@@ -258,6 +275,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Web serverning SSM terminali: ssm-user</p>
 <p>Web terminalida <code>psql</code> orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
+<p><img src="../../../assets/uz/p4-step-10.png" alt="Ikkita yozuvni SQL bilan tekshirish. Web terminalidan odatiy rol bilan ulanib, SELECT yuborish. Natija Web terminaliga qaytadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Belgilangan ikki yozuv uchun SELECT ni saqlash; hali DB ga yubormaslik.
 QUERY=&quot;SELECT code,name,quantity,location,is_public
@@ -273,6 +291,7 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &qu
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>
 <p>O‘z kompyuteringizdan baholash sahifasida P4 ni ochib, funksiya va huquqlarni tekshirishni tanlang. <code>practice_admin</code> parolini kiritib tekshiruvni boshlang. Tekshiruv bitta nazorat yozuvini yaratadi va miqdor o‘zgarishini tekshiradi.</p>
+<p><img src="../../../assets/uz/p4-step-11.png" alt="Baholash sahifasida ulanish va ilovani tekshirish. O‘z kompyuteringizdan funksiya va huquqlarni tekshirish. Boshqaruv sahifasida sinov yozuvini qo‘shib, soni o‘zgarishini tekshirish." width="1040" height="680" loading="lazy"></p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>P4 ning 13 mezoni chiqadi. Nazorat jihozi boshqaruv sahifasida qoladi.</p>
 <hr />

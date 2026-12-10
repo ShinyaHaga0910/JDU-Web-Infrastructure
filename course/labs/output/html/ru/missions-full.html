@@ -351,10 +351,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-6">M4 Соединить предоставленное приложение с Web и DB (13)</h2>
 <h3>Требуемый результат</h3>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m2.html">M2</a>, <a href="m3.html">M3</a> получен полный балл.</p>
-<p>Подключите приложение инвентаризации из P4 к основной БД из M3. Перед переключением завершите настройку тренировочного профиля в P5.</p>
+<p>Подключите приложение инвентаризации из P4 к БД задания из M3. Перед переключением завершите настройку учебного профиля в P5. В операциях, где в P4 указывали <code>--profile practice</code>, теперь используйте <code>--profile mission</code>. Параметр <code>--phase</code> выбирает назначение настроек подключения. Для начальной настройки используйте <code>setup</code>, для обычной работы - <code>runtime</code>.</p>
 <ol>
-<li><strong>Web-сервер (P5.3, P4.4-P4.5).</strong> Остановите приложение и выберите профиль <code>mission</code>. Используйте уже развёрнутое приложение. Создайте таблицы, исходные данные и учётную запись администратора в основной БД.</li>
-<li><strong>DB- и Web-серверы (P4.6-P4.8).</strong> Назначьте права рабочей роли и запустите приложение. Откройте публичную и административную страницы. Убедитесь, что <code>/practice.txt</code> и <code>/mission.txt</code> всё ещё доступны.</li>
+<li><strong>Web-сервер (P5.3, P4.4-P4.5).</strong> Остановите приложение. Для операций <code>create-runtime</code>, <code>activate</code> и <code>create-setup</code> программы <code>configuration.py</code> укажите <code>--profile mission</code>. Для обычной работы используйте пароль роли <code>catalog_app</code> из M3, для начальной настройки - пароль роли <code>catalog_setup</code>. С параметром <code>--phase setup</code> программа <code>manage_secure.py</code> читает созданные временные настройки. Используйте её для создания таблиц, начальных данных и администратора <code>lab_admin</code> в БД задания.</li>
+<li><strong>DB- и Web-серверы (P4.6-P4.8).</strong> На DB-сервере для просмотра и применения <code>03_runtime_grants.sql</code> укажите <code>--profile mission</code> в <code>profile_sql.py</code> и <code>-d jdu_catalog</code> в <code>psql</code> при применении. Вернитесь на Web-сервер, выполните <code>collectstatic</code> через <code>manage_secure.py</code> с параметром <code>--phase runtime</code> и запустите приложение. Проверьте публичную страницу, панель управления, <code>/practice.txt</code> и <code>/mission.txt</code>.</li>
 <li><strong>Бастион (P4.9).</strong> Войдите в <code>http://admin.lab.test:8080/admin/</code> как <code>lab_admin</code> и внесите две записи из таблицы. На публичной странице проверьте опубликованную запись.</li>
 </ol>
 <h3>Схема задания</h3>

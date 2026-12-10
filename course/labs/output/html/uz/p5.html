@@ -70,9 +70,9 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
   /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
 # 4. Sozlamani tanlashdan oldin jdu-catalog ni to‘xtatish.
 sudo systemctl stop jdu-catalog
-# 5. Keyingi ishga tushirish uchun saqlangan mashq profilini tanlash.
+# 5. Saqlangan mashq sozlamasini keyingi start uchun app.env fayliga yozish.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 6. Maxfiy qiymatlarni chiqarmay runtime config ni tekshirish.
+# 6. Maxfiy qiymatlarni chiqarmay, app.env formati, ulanish sozlamalari va huquqlarini tekshirish.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
 # 7. jdu-catalog ni tanlangan sozlama bilan ishga tushirish.
 sudo systemctl start jdu-catalog

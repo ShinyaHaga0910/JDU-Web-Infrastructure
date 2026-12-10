@@ -200,10 +200,10 @@ Har bir mezon 1 ball.
 
 Boshlashdan oldin baholash sahifasida [M2](m2.md), [M3](m3.md) uchun to‘liq ball olinganini tekshiring.
 
-P4 dagi jihozlar ilovasini M3 da tayyorlangan topshiriq bazasiga ulang. Profilni almashtirishdan oldin P5 da mashq sozlamasini yakunlang.
+P4 dagi jihozlar ilovasini M3 da tayyorlangan topshiriq bazasiga ulang. Profilni almashtirishdan oldin P5 da mashq sozlamasini yakunlang. P4 da `--profile practice` ko‘rsatilgan amallarda endi `--profile mission` ni ishlating. `--phase` ulanish sozlamasining vazifasini tanlaydi. Dastlabki sozlash uchun `setup`, odatiy ish uchun `runtime` ni ishlating.
 
-1. **Web server (P5.3, P4.4-P4.5).** Ilovani to‘xtating va `mission` profilini tanlang. Mavjud ilovadan foydalanib, topshiriq bazasida jadvallar, boshlang‘ich ma’lumotlar va administratorni yarating.
-2. **DB va Web serverlari (P4.6-P4.8).** Oddiy ish rejimi roliga huquqlarni bering va ilovani ishga tushiring. Ochiq sahifa hamda boshqaruv sahifasini oching. `/practice.txt` va `/mission.txt` ham ochilishini tekshiring.
+1. **Web server (P5.3, P4.4-P4.5).** Ilovani to‘xtating. `configuration.py` dasturining `create-runtime`, `activate` va `create-setup` amallarida `--profile mission` ni ko‘rsating. Odatiy ish uchun M3 da belgilangan `catalog_app` parolidan, dastlabki sozlash uchun `catalog_setup` parolidan foydalaning. `manage_secure.py` dasturi `--phase setup` bilan yaratilgan vaqtinchalik sozlamani o‘qiydi. Shu dastur yordamida topshiriq DB sida jadvallar, boshlang‘ich ma’lumotlar va `lab_admin` administratorini yarating.
+2. **DB va Web serverlari (P4.6-P4.8).** DB serverda `03_runtime_grants.sql` ni ko‘rish va qo‘llash uchun `profile_sql.py` da `--profile mission` ni, SQLni qo‘llaydigan `psql` da esa `-d jdu_catalog` ni ko‘rsating. Web serverga qayting, `manage_secure.py` orqali `collectstatic` amalini `--phase runtime` bilan bajaring va ilovani ishga tushiring. Ochiq sahifa, boshqaruv sahifasi, `/practice.txt` va `/mission.txt` ni tekshiring.
 3. **Bastion serveri (P4.9).** `http://admin.lab.test:8080/admin/` manziliga `lab_admin` bilan kiring va jadvaldagi ikki yozuvni kiriting. Ochiq sahifada e’lon qilingan yozuvni tekshiring.
 
 ### Topshiriq diagrammasi

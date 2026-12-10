@@ -64,7 +64,22 @@ MODULE_NOTES = {
   question=T('起動後に同じ本文が読めれば、別のWebを作っても合格と言えるか？', 'Достаточно ли одинакового текста на новом Web для выполнения задания?', 'Yangi Web da bir xil matn chiqishi topshiriq uchun yetarlimi?'),
   answer=T('同じ元instanceとvolumeの保持も条件なので言えない。本文だけでなく、対象の連続性と停止状態の観測が必要。', 'Нет: нужны исходные instance и volume, а также наблюдение остановленного состояния.', 'Yo‘q: asl instance va volume saqlanishi hamda stopped holati kuzatilishi kerak.')),
  'P4': dict(after=T("DBサーバーにPostgreSQLを設定し、Webサーバーから練習用DBへパスワードで接続する。", "Настройте PostgreSQL на DB-сервере и подключитесь к учебной БД с Web по паролю.", "DB serverda PostgreSQL ni sozlab, Web serverdan mashq DB siga parol bilan ulaning.")),
- 'P5': dict(after=T("Webサーバーで備品管理アプリを起動し、DBサーバーにつなぐ。公開の一覧と、踏み台サーバーから使う管理画面を用意する。", "Запустите приложение на Web и подключите его к DB. Настройте публичный список и управление с бастиона.", "Web serverda jihozlar ilovasini ishga tushirib DB ga ulang. Ochiq ro‘yxat va Bastiondan boshqaruvni sozlang.")),
+ 'P5': dict(after=T("Webサーバーで備品管理アプリを起動し、DBサーバーにつなぐ。公開の一覧と、踏み台サーバーから使う管理画面を用意する。", "Запустите приложение на Web и подключите его к DB. Настройте публичный список и управление с бастиона.", "Web serverda jihozlar ilovasini ishga tushirib DB ga ulang. Ochiq ro‘yxat va Bastiondan boshqaruvni sozlang."), mechanism=T(
+  '''**操作を始める前に、3つの補助プログラムの役割を確認する**
+
+- **`configuration.py`（P5.4〜P5.5、Webサーバー）**　練習用DBの名前とロールを選び、P4で設定したパスワードを非表示で受け取る。Djangoの秘密鍵も用意して、通常用と初期設定用の接続設定を `root` 専用のファイルに保存する。
+- **`manage_secure.py`（P5.5、P5.7、Webサーバー）**　`root` の権限で設定ファイルを読み、OSユーザー `catalog` に切り替えてから、指定されたDjangoの操作を実行する。
+- **`profile_sql.py`（P5.6、DBサーバー）**　配布済みの `03_runtime_grants.sql` を、選んだプロファイルのDB名とロール名に合わせて出力する。SQLを適用するのは、次にその出力を受け取る `psql`。''',
+  '''**Перед началом разберитесь, для чего нужны три вспомогательные программы**
+
+- **`configuration.py` (P5.4–P5.5, Web-сервер)** выбирает имя и роль учебной БД и запрашивает скрытый ввод пароля, заданного в P4. Программа также создаёт секретный ключ Django и сохраняет рабочие и временные настройки подключения в файлах, доступных только `root`.
+- **`manage_secure.py` (P5.5, P5.7, Web-сервер)** читает файл настроек от имени `root`, затем переключается на системного пользователя `catalog` и выполняет указанную операцию Django.
+- **`profile_sql.py` (P5.6, DB-сервер)** выводит готовый `03_runtime_grants.sql` с именами БД и ролей выбранного профиля. SQL применяет `psql`, получая этот вывод.''',
+  '''**Ishni boshlashdan oldin uchta yordamchi dastur vazifasini ko‘rib chiqing**
+
+- **`configuration.py` (P5.4–P5.5, Web server)** mashq DB nomi va rolini tanlaydi, P4 da belgilangan parolni yashirin kiritishni so‘raydi. Django uchun maxfiy kalit yaratadi va odatiy ish hamda dastlabki sozlash uchun ulanish sozlamalarini faqat `root` o‘qiy oladigan fayllarga yozadi.
+- **`manage_secure.py` (P5.5, P5.7, Web server)** sozlama faylini `root` huquqi bilan o‘qiydi, so‘ng `catalog` OS foydalanuvchisiga o‘tib, ko‘rsatilgan Django amalini bajaradi.
+- **`profile_sql.py` (P5.6, DB server)** tayyor `03_runtime_grants.sql` faylini tanlangan profilning DB va rol nomlariga moslab chiqaradi. Chiqarilgan SQLni `psql` qabul qilib, DBga qo‘llaydi.''')),
  'P6': dict(after=T("DBの初期設定用ロールのログインを止める。アプリが通常の権限で動き、公開側から管理画面や内部設定を開けないことを確かめる。", "Отключите вход роли настройки БД. Проверьте работу приложения с обычными правами и закрытие админки и настроек с публичного входа.", "DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va ochiq tomondan boshqaruv hamda sozlamalar yopilganini tekshiring.")),
 }
 

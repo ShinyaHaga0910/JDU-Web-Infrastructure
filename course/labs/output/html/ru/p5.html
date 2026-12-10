@@ -70,9 +70,9 @@ sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
   /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
 # 4. Остановить jdu-catalog перед выбором настроек.
 sudo systemctl stop jdu-catalog
-# 5. Выбрать сохранённый учебный профиль для следующего запуска приложения.
+# 5. Поместить сохранённые учебные настройки в app.env для следующего запуска.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 6. Проверить runtime-конфигурацию без вывода секретов.
+# 6. Проверить формат, параметры подключения и права app.env без вывода секретов.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
 # 7. Запустить jdu-catalog с выбранными настройками.
 sudo systemctl start jdu-catalog

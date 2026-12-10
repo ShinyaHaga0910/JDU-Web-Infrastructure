@@ -351,10 +351,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-6">M4 教員アプリをWeb・DBへ接続する (13)</h2>
 <h3>完成要件</h3>
 <p>始める前に、採点ページで <a href="m2.html">M2</a>、<a href="m3.html">M3</a> が満点になっていることを確認する。</p>
-<p>P4で動かした備品管理アプリを、M3で構築した課題用DBにつなぐ。P5で練習用の設定を仕上げてから始める。</p>
+<p>P4で動かした備品管理アプリを、M3で構築した課題用DBにつなぐ。P5で練習用の設定を仕上げてから始める。P4で <code>--profile practice</code> を指定した操作を、今回は <code>--profile mission</code> で行う。<code>--phase</code> は接続設定の用途を選ぶ引数で、初期設定には <code>setup</code>、通常運用には <code>runtime</code> を使う。</p>
 <ol>
-<li><strong>Webサーバー（P5.3、P4.4〜P4.5）</strong>　アプリを停止し、使用する設定を <code>mission</code> に切り替える。配備済みのアプリを使い、課題用DBにテーブルと初期データを用意し、アプリ管理者を作る。</li>
-<li><strong>DBサーバーとWebサーバー（P4.6〜P4.8）</strong>　通常運用用ロールに権限を付け、アプリを起動する。公開ページと管理画面の両方を開き、<code>/practice.txt</code> と <code>/mission.txt</code> も引き続き開けることを確かめる。</li>
+<li><strong>Webサーバー（P5.3、P4.4〜P4.5）</strong>　アプリを停止する。<code>configuration.py</code> の <code>create-runtime</code>、<code>activate</code>、<code>create-setup</code> では、それぞれ <code>--profile mission</code> を指定する。通常用にはM3で設定した <code>catalog_app</code> のパスワード、初期設定用には <code>catalog_setup</code> のパスワードを使う。<code>manage_secure.py</code> は <code>--phase setup</code> で作成済みの一時設定を読み、課題用DBにテーブルと初期データを用意し、<code>lab_admin</code> を作る。</li>
+<li><strong>DBサーバーとWebサーバー（P4.6〜P4.8）</strong>　DBサーバーで <code>03_runtime_grants.sql</code> を表示・適用するときは <code>profile_sql.py</code> に <code>--profile mission</code>、適用する <code>psql</code> に <code>-d jdu_catalog</code> を指定する。Webサーバーに戻り、<code>manage_secure.py</code> の <code>collectstatic</code> は <code>--phase runtime</code> で実行して、アプリを起動する。公開ページと管理画面の両方を開き、<code>/practice.txt</code> と <code>/mission.txt</code> も確かめる。</li>
 <li><strong>踏み台サーバー（P4.9）</strong>　<code>http://admin.lab.test:8080/admin/</code> に <code>lab_admin</code> で入り、下の2件を登録する。一般ページでは公開にした備品を確認する。</li>
 </ol>
 <h3>今回の見取り図</h3>

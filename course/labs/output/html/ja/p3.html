@@ -170,8 +170,8 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <h3>P3.6 それぞれのDBロールにパスワードを設定する</h3>
 <p><strong>実行環境:</strong></p>
 <p>DBサーバーのSSM端末：ssm-user</p>
-<p>DBサーバーの端末で <code>psql</code> を開く。<code>\password</code> を1行ずつ実行し、ロールごとに決めたパスワードを確認のため2回入力する。入力した文字は画面に表示されない。2つのパスワードはP4でも使う。 それぞれ4文字以上で異なるものを設定する。</p>
-<p><img src="../../../assets/ja/p3-step-6.png" alt="DBサーバー内のpsqlで、二つのDBロールへ別々のパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。" width="1040" height="680" loading="lazy"></p>
+<p>DBサーバーの端末で <code>psql</code> を開く。<code>\password</code> を1行ずつ実行し、ロールごとに4文字以上のパスワードを設定する。確認のため、各ロールのパスワードを2回入力する。入力した文字は画面に表示されない。ここで設定したパスワードはP4でも使う。</p>
+<p><img src="../../../assets/ja/p3-step-6.png" alt="DBサーバー内のpsqlで、各DBロールのパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
 sudo -u postgres psql -X -d postgres

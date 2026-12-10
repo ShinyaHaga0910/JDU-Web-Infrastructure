@@ -21,11 +21,18 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Запустите приложение на Web и подключите его к DB. Настройте публичный список и управление с бастиона.</p>
 <h2 id="section-1">Схема задания</h2>
 <p><img src="../../../assets/ru/p4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор - через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
+<p><strong>Перед началом разберитесь, для чего нужны три вспомогательные программы</strong></p>
+<ul>
+<li><strong><code>configuration.py</code> (P4.4-P4.5, Web-сервер)</strong> выбирает имя и роль учебной БД и запрашивает скрытый ввод пароля, заданного в P3. Программа также создаёт секретный ключ Django и сохраняет рабочие и временные настройки подключения в файлах, доступных только <code>root</code>.</li>
+<li><strong><code>manage_secure.py</code> (P4.5, P4.7, Web-сервер)</strong> читает файл настроек от имени <code>root</code>, затем переключается на системного пользователя <code>catalog</code> и выполняет указанную операцию Django.</li>
+<li><strong><code>profile_sql.py</code> (P4.6, DB-сервер)</strong> выводит готовый <code>03_runtime_grants.sql</code> с именами БД и ролей выбранного профиля. SQL применяет <code>psql</code>, получая этот вывод.</li>
+</ul>
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P4.1 Проверить DNS и подготовить пакеты Python</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>Сначала разрешите имена БД и админки с Web-сервера. Затем установите инструменты Python с сервера пакетов и распакуйте приложение и пакеты Python.</p>
+<p><img src="../../../assets/ru/p4-step-1.png" alt="Проверка DNS и подготовка пакетов. Проверить имена серверов. Установить инструменты Python с сервера пакетов. Проверить и распаковать приложение и wheel." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Получить IPv4 db.lab.test через системный resolver.
 getent ahostsv4 db.lab.test
@@ -41,11 +48,12 @@ ls /var/lib/jdu-web/lesson-resources-r1/app
 ls /var/lib/jdu-web/lesson-resources-r1/wheels
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p><code>db.lab.test</code> даёт <code>10.20.2.20</code>, <code>admin.lab.test</code> - <code>10.20.1.20</code>. В терминале появляются <code>PUBLIC_APP_RESOURCES_VERIFIED</code> и <code>SIGNED_OFFLINE_WHEELS_READY=7</code>.</p>
+<p><code>db.lab.test</code> даёт <code>10.20.2.20</code>, <code>admin.lab.test</code> - <code>10.20.1.20</code>. В терминале будут <code>PUBLIC_APP_RESOURCES_VERIFIED</code> и сообщение о готовности семи wheel-файлов - <code>OFFLINE_WHEELS_READY=7</code> или <code>SIGNED_OFFLINE_WHEELS_READY=7</code>.</p>
 <h3>P4.2 Разместить приложение и создать его окружение Python</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>Скопируйте файлы в <code>/opt/jdu-catalog/app</code>. Создайте окружение приложения через <code>venv</code> и установите подготовленные пакеты. <code>pip</code> проверяет хеши файлов и работает без обращения к внешнему сайту.</p>
+<p><img src="../../../assets/ru/p4-step-2.png" alt="Размещение приложения и окружение Python. Скопировать файлы из терминала Web. Создать venv и установить зависимости из готовых wheel." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Создать каталог /opt/jdu-catalog/app.
 sudo mkdir -p /opt/jdu-catalog/app
@@ -71,6 +79,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>Создайте на Web системного пользователя <code>catalog</code> для запуска приложения. Подготовьте каталог для CSS и других файлов и дайте <code>catalog</code> право записи в него.</p>
+<p><img src="../../../assets/ru/p4-step-3.png" alt="Пользователь службы и каталог статических файлов. Создать пользователя ОС в терминале Web. Создать каталог статики и разрешить запись пользователю catalog." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Создать системного catalog для приложения без login shell и home.
 sudo useradd --system --user-group --home-dir /nonexistent --no-create-home --shell \
@@ -100,29 +109,31 @@ getent passwd catalog
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>Замените <code>YOUR-CURRENT-WEB-PUBLIC-IP</code> на текущий публичный IPv4 Web из AWS Console. При запросе введите пароль роли <code>catalog_practice_app</code>, заданный на сервере БД в P3.6. Это тот же пароль, с которым вы подключались к учебной БД в P3.7. Выберите созданные учебные настройки для приложения. Вводимые символы скрыты.</p>
+<p><img src="../../../assets/ru/p4-step-4.png" alt="Настройки подключения для обычной работы. Ввести с Web пароль рабочей роли, заданный в P3. Выбрать настройки для запуска и вывести владельца и права." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Указать текущий public IPv4 Web из AWS Console.
 PUBLIC_WEB_IPV4='YOUR-CURRENT-WEB-PUBLIC-IP'
-# 2. Скрыто ввести существующий пароль БД и создать runtime practice.
+# 2. Выбрать учебную БД и рабочую роль, сохранить скрыто введённый пароль и секретный ключ.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py create-runtime --profile \
   practice --public-web-ipv4 &quot;$PUBLIC_WEB_IPV4&quot;
-# 3. Выбрать сохранённый учебный профиль для следующего запуска приложения.
+# 3. Поместить сохранённые учебные настройки в app.env для следующего запуска.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
-# 4. Проверить runtime-конфигурацию без вывода секретов.
+# 4. Проверить формат, параметры подключения и права app.env без вывода секретов.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
-# 5. Прочитать владельца, группу, права и имя указанных файлов.
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env
+# 5. Показать права, владельца и группу файла app.env.
+sudo ls -la /etc/jdu-catalog/app.env
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p>Вывод содержит <code>CATALOG_ENV_CREATED=practice</code>, <code>CATALOG_PROFILE_ACTIVATED=practice</code> и <code>VALID</code>. Для <code>app.env</code> ожидаются <code>root:root</code> и <code>600</code>.</p>
+<p>Появятся <code>CATALOG_ENV_CREATED=practice</code>, <code>CATALOG_PROFILE_ACTIVATED=practice</code> и <code>CATALOG_ENV_VALID</code>. Убедитесь, что строка <code>ls -la</code> начинается с <code>-rw-------</code> (права <code>600</code>), а владелец и группа указаны как <code>root root</code>.</p>
 <p><strong>Если не получилось:</strong></p>
 <p><strong>Если забыли пароль</strong>, проверьте, где вы сохранили пароль роли <code>catalog_practice_app</code> из P3.6. Если найти его не удалось, задайте новый пароль в <code>psql</code> на сервере БД командой <code>\password catalog_practice_app</code>, как в P3.6, и проверьте подключение по P3.7. Пароль для проверки, уже сохранённый в P3.8, тоже нужно обновить. Команда сохранения не перезаписывает файл. Уточните способ обновления у преподавателя.</p>
 <h3>P4.5 Подготовить таблицы и администратора приложения</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>При создании временных настроек введите пароль <code>catalog_practice_setup</code> из P3. Выполняйте команды по одной, чтобы создать таблицы и примеры оборудования. В конце выберите и введите пароль <code>practice_admin</code>. Вводимые символы скрыты.</p>
+<p><img src="../../../assets/ru/p4-step-5.png" alt="Временные настройки и подготовка базы данных. Ввести в Web пароль роли настройки и создать временный файл. Прочитать файл от root и выполнить операции Django от catalog." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
-<pre><code class="language-bash"># 1. Скрыто ввести существующий пароль setup и создать временную настройку.
+<pre><code class="language-bash"># 1. Подготовить временный setup.env с ролью настройки и её действующим паролем.
 sudo python3 -B /opt/jdu-catalog/app/configuration.py create-setup --profile practice
 # 2. Проверить ошибки приложения в режиме setup.
 sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
@@ -139,16 +150,19 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>Создаются 11 таблиц приложения и три примера. Для входа в админку используется <code>practice_admin</code>.</p>
+<p><strong>Если не получилось:</strong></p>
+<p>Если выводится <code>PasswordConfirmationMismatch</code>, на оба запроса одинаково введите пароль, заданный для роли <code>catalog_practice_setup</code> в P3.6.</p>
 <h3>P4.6 Выдать роли приложения необходимые права в БД</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал DB-сервера: ssm-user</p>
 <p>Откройте Session Manager на DB-сервере. Выдайте <code>catalog_practice_app</code> права для работы с уже созданными таблицами. Сначала просмотрите SQL, затем примените его следующей командой.</p>
+<p><img src="../../../assets/ru/p4-step-6.png" alt="Права рабочей роли на таблицы. Вывести SQL выдачи прав в терминале сервера БД. Передать тот же SQL в psql для применения в PostgreSQL." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 2. Показать SQL необходимых прав runtime без выполнения.
+# 2. Показать SQL выдачи прав с именами БД и ролей профиля practice.
 python3 -B profile_sql.py --profile practice 03_runtime_grants.sql
-# 3. Сформировать SQL необходимых прав runtime и применить через postgres к нужной БД.
+# 3. Передать сформированный SQL через канал в psql и применить к учебной БД.
 python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>
@@ -158,6 +172,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>На Web соберите CSS и другие файлы в каталог для Nginx. Скопируйте описание службы в <code>/etc/systemd/system</code> и загрузите его в systemd. <code>enable --now</code> запускает службу сейчас и настраивает запуск при загрузке ОС.</p>
+<p><img src="../../../assets/ru/p4-step-7.png" alt="Сбор статических файлов и запуск службы. Собрать статику из терминала Web. Загрузить описание службы в systemd и запустить приложение." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Собрать CSS и другую статику в каталог выдачи с runtime-настройкой.
 sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
@@ -189,6 +204,7 @@ sudo ss -lntp
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>Скопируйте конфигурацию и добавьте символическую ссылку в <code>sites-enabled</code>. После применения порт 80 открывает список, а порт 8080 с бастиона - админку. Nginx передаёт запросы приложения в Gunicorn.</p>
 <p>В скопированной конфигурации замените два location для <code>/practice.txt</code> и <code>/mission.txt</code> на блоки ниже. Так сохраняются каталоги P1 и M1. Остальные настройки оставьте.</p>
+<p><img src="../../../assets/ru/p4-step-8.png" alt="Публичный и административный входы Nginx. Включить и загрузить настройки из терминала Web. Вход для обычных посетителей. Административный вход с бастиона." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Прочитать /opt/jdu-catalog/app/config/jdu-catalog.nginx.conf с правами администратора.
 cat /opt/jdu-catalog/app/config/jdu-catalog.nginx.conf
@@ -225,6 +241,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><strong>Среда выполнения:</strong></p>
 <p>Firefox на рабочем столе бастиона через RDP</p>
 <p>Подключитесь к бастиону по RDP и откройте в его Firefox <code>http://admin.lab.test:8080/admin/</code>. Войдите как <code>practice_admin</code> с паролем из P4.5. Откройте «備品» (оборудование) и сохраните две записи по таблице. У опубликованной записи измените количество, сохраните и верните его к 4.</p>
+<p><img src="../../../assets/ru/p4-step-9.png" alt="Добавление записей из панели управления. Внести две записи в Firefox на бастионе. Проверить видимые записи в публичном списке." width="1040" height="680" loading="lazy"></p>
 <table>
 <thead>
 <tr>
@@ -258,6 +275,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><strong>Среда выполнения:</strong></p>
 <p>SSM-терминал Web-сервера: ssm-user</p>
 <p>В терминале Web прочитайте через <code>psql</code> две записи, добавленные в админке. Используйте пароль <code>catalog_practice_app</code> из P3.6.</p>
+<p><img src="../../../assets/ru/p4-step-10.png" alt="Проверка двух записей через SQL. Подключиться с Web под рабочей ролью и выполнить SELECT. Результат возвращается в терминал Web." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Сохранить SELECT двух заданных записей; пока не отправлять в БД.
 QUERY=&quot;SELECT code,name,quantity,location,is_public
@@ -273,6 +291,7 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &qu
 <p><strong>Среда выполнения:</strong></p>
 <p>Браузер на своём PC: Web Portal</p>
 <p>На своём компьютере откройте P4 на странице оценок и выберите проверку функций и прав. Введите пароль <code>practice_admin</code> и запустите проверку. Она создаёт одну контрольную запись и проверяет изменение количества.</p>
+<p><img src="../../../assets/ru/p4-step-11.png" alt="Проверка подключения и приложения на странице оценок. Запустить проверку функций и прав со своего компьютера. Добавить тестовую запись через админку и проверить изменение количества." width="1040" height="680" loading="lazy"></p>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>Появятся результаты 13 критериев P4. Контрольная запись остаётся в админке.</p>
 <hr />

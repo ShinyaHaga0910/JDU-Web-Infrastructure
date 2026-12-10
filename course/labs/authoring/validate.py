@@ -31,6 +31,7 @@ from build import KIT,EXPECTED_REGISTRY,MATERIAL_REVISION,L
 from dns_steps import P2_STEP_DIAGRAMS
 from postgres_steps import SCREENSHOTS
 from postgres_diagrams import P3_STEP_DIAGRAMS
+from catalog_diagrams import P4_STEP_DIAGRAMS, WIDTH as CATALOG_WIDTH, diagram_height as catalog_diagram_height
 from checks import CHECKS
 from diagrams import diagram_stem
 from command_notes import annotated_blocks,command_groups,executable_only,explanation,CONFIG_STEPS
@@ -101,7 +102,7 @@ def main():
             ok(f'{lang}_{kind}_pdf_A4',all(abs(float(p.mediabox.width)-595.276)<1 and abs(float(p.mediabox.height)-841.890)<1 for p in pdf.pages))
             ok(f'{lang}_{kind}_pdf_text',len(text)>5000 and all(display_task(prefix+str(n)) in text for n in ACTIVE_NUMBERS) and '\ufffd' not in text and '\x00' not in text)
             images=sum(sum(obj.get_object().get('/Subtype')=='/Image' for obj in p.get('/Resources',{}).get('/XObject',{}).values()) for p in pdf.pages)
-            ok(f'{lang}_{kind}_pdf_figures',images==(19+len(P2_STEP_DIAGRAMS)+1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS) if kind=='practice' else 9))
+            ok(f'{lang}_{kind}_pdf_figures',images==(19+len(P2_STEP_DIAGRAMS)+1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS)+len(P4_STEP_DIAGRAMS) if kind=='practice' else 9))
             if kind=='practice':
                 expected=sum(sum(active for active,_ in command_groups(s['code'])) for m in MODULES for i,s in enumerate(m['steps'],1) if s['code'] and (m['id'],i) not in CONFIG_STEPS)
                 # P2.3 has four editor operations; P3.2/P3.3 add two each.
@@ -166,7 +167,8 @@ def main():
                 task=prefix+str(number)
                 md=(ROOT/'docs'/lang/task_page(task)).read_text(encoding='utf-8')
                 images=[c for t in parser.parse(md) for c in t.children or [] if c.type=='image']
-                expected_images={'P0': 10, 'M0': 3, 'P1': 5, 'P2': 7, 'P4': 1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS), 'M4': 2}.get(task, 1)
+                expected_images={'P0': 10, 'M0': 3, 'P1': 5, 'P2': 7, 'P4': 1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS),
+                                 'P5': 1+len(P4_STEP_DIAGRAMS), 'M4': 2}.get(task, 1)
                 diagram_link=f'../../assets/{lang}/{diagram_stem(task)}.png'
                 ok(f'{lang}_{task}_diagram_in_page',len(images)==expected_images
                    and images[0].attrGet('src')==diagram_link and bool(images[0].content.strip()))
@@ -208,6 +210,15 @@ def main():
                     expected=next(t for t in reg['tasks'] if t['id']=='M2')['expected']['records']
                     ok(f'{lang}_M2_records_match_grader',records==expected)
                     ok(f'{lang}_M2_query_destination',set(re.findall(r'dig @(\d+\.\d+\.\d+\.\d+)',md))=={'10.20.2.10'})
+                if task=='P5':
+                    for step in range(1,len(MODULES_BY_NUMBER[5]['steps'])+1):
+                        source=f'../../assets/{lang}/p4-step-{step}.png'
+                        section=re.search(rf'^### P4\.{step} .*?(?=^### |^## |\Z)',md,re.M|re.S)
+                        ok(f'{lang}_P4_{step}_component_diagram',section and source in section[0]
+                           and sum(c.attrGet('src')==source for c in images)==1)
+                        step_path=ROOT/'assets'/lang/f'p4-step-{step}.png'
+                        with Image.open(step_path) as img:
+                            ok(f'{lang}_P4_{step}_component_diagram_size',img.size==(CATALOG_WIDTH*2,catalog_diagram_height(step)*2))
                 image_path=ROOT/'assets'/lang/(diagram_stem(task)+'.png')
                 with Image.open(image_path) as img:ok(f'{lang}_{task}_diagram_size',img.size==(2080,1360))
                 svg=ET.parse(image_path.with_suffix('.svg')).getroot()

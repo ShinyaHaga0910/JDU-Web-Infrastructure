@@ -200,10 +200,10 @@ M3での変更後。課題用DBの許可2行を、練習用DBの許可行の下�
 
 始める前に、採点ページで [M2](m2.md)、[M3](m3.md) が満点になっていることを確認する。
 
-P4で動かした備品管理アプリを、M3で構築した課題用DBにつなぐ。P5で練習用の設定を仕上げてから始める。
+P4で動かした備品管理アプリを、M3で構築した課題用DBにつなぐ。P5で練習用の設定を仕上げてから始める。P4で `--profile practice` を指定した操作を、今回は `--profile mission` で行う。`--phase` は接続設定の用途を選ぶ引数で、初期設定には `setup`、通常運用には `runtime` を使う。
 
-1. **Webサーバー（P5.3、P4.4〜P4.5）**　アプリを停止し、使用する設定を `mission` に切り替える。配備済みのアプリを使い、課題用DBにテーブルと初期データを用意し、アプリ管理者を作る。
-2. **DBサーバーとWebサーバー（P4.6〜P4.8）**　通常運用用ロールに権限を付け、アプリを起動する。公開ページと管理画面の両方を開き、`/practice.txt` と `/mission.txt` も引き続き開けることを確かめる。
+1. **Webサーバー（P5.3、P4.4〜P4.5）**　アプリを停止する。`configuration.py` の `create-runtime`、`activate`、`create-setup` では、それぞれ `--profile mission` を指定する。通常用にはM3で設定した `catalog_app` のパスワード、初期設定用には `catalog_setup` のパスワードを使う。`manage_secure.py` は `--phase setup` で作成済みの一時設定を読み、課題用DBにテーブルと初期データを用意し、`lab_admin` を作る。
+2. **DBサーバーとWebサーバー（P4.6〜P4.8）**　DBサーバーで `03_runtime_grants.sql` を表示・適用するときは `profile_sql.py` に `--profile mission`、適用する `psql` に `-d jdu_catalog` を指定する。Webサーバーに戻り、`manage_secure.py` の `collectstatic` は `--phase runtime` で実行して、アプリを起動する。公開ページと管理画面の両方を開き、`/practice.txt` と `/mission.txt` も確かめる。
 3. **踏み台サーバー（P4.9）**　`http://admin.lab.test:8080/admin/` に `lab_admin` で入り、下の2件を登録する。一般ページでは公開にした備品を確認する。
 
 ### 今回の見取り図
