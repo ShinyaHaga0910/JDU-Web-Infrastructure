@@ -16,14 +16,27 @@ APP_HASH = '212cc8faf7a37bf0b3227de69993f5e2c5fa4e403b9b815ce280bf408dd53d24'
 CONFIGURATION_BASE_SHA256 = '427db320d4e6d700e296d6614b3b69ac26ae980bd11aab82afeb3b5dcece42e3'
 
 
-def classroom_configuration(raw):
-    """Apply only the approved four-character DB password policy to the verified app."""
+def previous_classroom_configuration(raw):
+    """Return the four-character classroom variant of the signed configuration."""
     if hashlib.sha256(raw).hexdigest() != CONFIGURATION_BASE_SHA256:
         raise ValueError('Unrecognized base configuration; no policy change applied')
     before = b"len(config['DB_PASSWORD']) < 16"
     if raw.count(before) != 1:
         raise ValueError('Unrecognized password policy')
     return raw.replace(before, b"len(config['DB_PASSWORD']) < 4")
+
+
+def classroom_configuration(raw):
+    """Allow reuse between DB roles while still confirming each password entry."""
+    previous = previous_classroom_configuration(raw)
+    before = (b"    if first != second or (phase == 'setup' and first == config['DB_PASSWORD']):\n"
+              b"        raise ValueError('Password confirmation differs or setup/runtime passwords are identical')")
+    if previous.count(before) != 1:
+        raise ValueError('Unrecognized password confirmation')
+    after = (b"    if first != second:\n"
+             b"        print('CATALOG_CONFIGURATION_STOPPED=PasswordConfirmationMismatch')\n"
+             b"        raise SystemExit(2)")
+    return previous.replace(before, after)
 
 
 def unpack(raw, registry):
@@ -49,14 +62,14 @@ def unpack(raw, registry):
     return files
 
 
-def retain(path, raw, *, previous=None):
+def retain(path, raw, *, previous=()):
     if any(parent.is_symlink() for parent in (path, *path.parents)):
         raise ValueError('Linked resources refused')
     if path.exists():
         if not path.is_file() or path.read_bytes() != raw:
             s = path.lstat()
-            if (previous is None or path.read_bytes() != previous or s.st_uid != 0
-                    or not stat.S_ISREG(s.st_mode) or stat.S_IMODE(s.st_mode) != 0o644 or s.st_nlink != 1):
+            if (not stat.S_ISREG(s.st_mode) or s.st_uid != 0 or stat.S_IMODE(s.st_mode) != 0o644
+                    or s.st_nlink != 1 or path.read_bytes() not in previous):
                 raise ValueError('Different existing resource retained')
             staged = path.with_name(path.name + '.policy-new')
             with os.fdopen(os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644), 'wb') as f:
@@ -82,7 +95,8 @@ def main():
     registry = json.loads((ROOT / 'assessment-registry.json').read_text())
     for name, raw in unpack((ROOT / 'catalog-app.tar.gz').read_bytes(), registry).items():
         if name == 'configuration.py':
-            retain(ROOT / 'app' / name, classroom_configuration(raw), previous=raw)
+            retain(ROOT / 'app' / name, classroom_configuration(raw),
+                   previous=(raw, previous_classroom_configuration(raw)))
         else:
             retain(ROOT / 'app' / name, raw)
     print('Complete: Application and SQL files are ready.')

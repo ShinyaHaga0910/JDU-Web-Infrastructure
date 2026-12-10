@@ -71,8 +71,10 @@ class DatabasePasswordPolicy(unittest.TestCase):
 
     def test_verified_app_overlay_accepts_four_rejects_three_and_is_hash_pinned(self):
         original = (ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog/configuration.py').read_bytes()
+        previous = assets.previous_classroom_configuration(original)
         revised = assets.classroom_configuration(original)
         self.assertIn(hashlib.sha256(revised).hexdigest(), Path(system_observer.__file__).read_text())
+        self.assertIn(hashlib.sha256(previous).hexdigest(), Path(system_observer.__file__).read_text())
         with self.assertRaises(ValueError):
             assets.classroom_configuration(original + b'\n')
         module = {}
@@ -84,14 +86,44 @@ class DatabasePasswordPolicy(unittest.TestCase):
         with self.assertRaises(ValueError):
             module['encode'](dict(config, DB_PASSWORD='123'), 'runtime')
         path = self.root/'configuration.py'
-        path.write_bytes(original)
-        path.chmod(0o644)
-        assets.retain(path, revised, previous=original)
-        assets.retain(path, revised, previous=original)
-        self.assertEqual(path.read_bytes(), revised)
+        for old in (original, previous, revised):
+            path.write_bytes(old)
+            path.chmod(0o644)
+            assets.retain(path, revised, previous=(original, previous))
+            self.assertEqual(path.read_bytes(), revised)
         path.write_bytes(b'user changes')
         with self.assertRaises(ValueError):
-            assets.retain(path, revised, previous=original)
+            assets.retain(path, revised, previous=(original, previous))
+        self.assertEqual(path.read_bytes(), b'user changes')
+
+    def test_setup_accepts_runtime_password_and_rejects_confirmation_mismatch(self):
+        original = (ROOT/'development/01_roles/cyber_security/tools/web_lab_catalog/configuration.py').read_bytes()
+        revised = assets.classroom_configuration(original)
+        module = {}
+        exec(compile(revised.replace(b"Path('/etc/jdu-catalog')", f"Path({str(self.root)!r})".encode()),
+                     '<fixture-configuration>', 'exec'), module)
+        profiles = self.root/'profiles'
+        profiles.mkdir(mode=0o700)
+        runtime = dict(DJANGO_SECRET_KEY='x'*50, DJANGO_ALLOWED_HOSTS='web.lab.test,admin.lab.test,10.20.1.20',
+            DB_HOST='db.lab.test', DB_PORT='5432', DB_NAME='jdu_catalog_practice', DB_USER='catalog_practice_app',
+            DB_PASSWORD='1234', DJANGO_STATIC_ROOT='/var/lib/jdu-catalog/static', CATALOG_SITE_NAME='Fixture')
+        for path in (self.root/'app.env', profiles/'practice.app.env'):
+            module['private_create'](path, runtime, 'runtime')
+        with patch('sys.argv', ['configuration.py', 'create-setup', '--profile', 'practice']), \
+             patch('sys.stdin.isatty', return_value=True), contextlib.redirect_stdout(io.StringIO()) as output:
+            with patch('getpass.getpass', side_effect=['1234', '5678']), self.assertRaises(SystemExit) as caught:
+                module['main']()
+            self.assertEqual(caught.exception.code, 2)
+            self.assertIn('PasswordConfirmationMismatch', output.getvalue())
+            self.assertFalse((self.root/'setup.env').exists())
+            self.assertFalse((profiles/'practice.setup.env').exists())
+            with patch('getpass.getpass', side_effect=['1234', '1234']):
+                module['main']()
+        setup = module['private_read'](self.root/'setup.env', 'setup')
+        self.assertEqual((setup['DB_USER'], setup['DB_PASSWORD']), ('catalog_practice_setup', '1234'))
+        self.assertEqual(module['private_read'](self.root/'app.env', 'runtime'), runtime)
+        self.assertNotIn('1234', output.getvalue())
+        self.assertNotIn('5678', output.getvalue())
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@ import time
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 
-GUEST = '''import base64,hashlib,json,os,stat
+GUEST = '''import base64,hashlib,json,os,stat,tempfile
 from pathlib import Path
 p=json.load(__import__('sys').stdin)
 b=json.loads(Path('/etc/jdu-web/bootstrap.json').read_text())
@@ -26,11 +26,26 @@ for parent in (root,*root.parents):
 files={name:base64.b64decode(value,validate=True) for name,value in p['files'].items()}
 if any(Path(name).name!=name for name in files): raise ValueError('Invalid name')
 if root.exists():
+ updates={}
  for name,data in files.items():
   target=root/name
   s=target.lstat()
-  if not stat.S_ISREG(s.st_mode) or s.st_uid!=0 or stat.S_IMODE(s.st_mode)!=0o644 or s.st_nlink!=1 or target.read_bytes()!=data:
+  if not stat.S_ISREG(s.st_mode) or s.st_uid!=0 or stat.S_IMODE(s.st_mode)!=0o644 or s.st_nlink!=1:
    raise ValueError('Existing different resource retained')
+  current=target.read_bytes()
+  if current!=data:
+   if name!='offline_assets.py' or (hashlib.sha256(current).hexdigest(),hashlib.sha256(data).hexdigest()) != (
+       '1d4738b785d8e4d885e40dd6138bef8cfe4bb4a771e8245b07f796e491dd6815',
+       '8df98f2156b9759322434e25155fbff3f2d551a7cfbc024b0cc1ae723ec8bb0e'):
+    raise ValueError('Existing different resource retained')
+   updates[target]=data
+ for target,data in updates.items():
+  fd,staged=tempfile.mkstemp(prefix='.lesson-update-',dir=root)
+  try:
+   with os.fdopen(fd,'wb') as f: os.fchmod(f.fileno(),0o644);f.write(data)
+   os.replace(staged,target)
+  finally:
+   Path(staged).unlink(missing_ok=True)
 else:
  root.mkdir(mode=0o755)
  for name,data in files.items():
