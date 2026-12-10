@@ -406,7 +406,13 @@ AWSコンソールで **EC2 → Instances** を開く。自分のLabで名前が
 
 「JDU 備品管理」が表示されたら、必要に応じて上部の言語リンクを選ぶ。**ユーザー名** に `practice_admin`、**パスワード** に P5.5 の `create_lab_admin` で設定した管理画面用パスワードを入力し、**ログイン** を押す。
 
+![備品管理のログイン画面。ユーザー名欄、パスワード欄、ログインボタンがある。](../../assets/shared/catalog-admin-login.png)
+
+日本語表示の例。画面上部のIPアドレスは演習環境ごとに異なる。
+
 **3. 公開と非公開の備品を1件ずつ登録する**
+
+![ログイン後の備品管理画面。上部に言語切り替え、備品の行の右側に追加と変更がある。](../../assets/shared/catalog-admin-items.png)
 
 ログイン後、**備品** の行にある **追加** を押す。下の表の1行目をフォームに入力し、**説明** は空欄のまま **保存** を押す。備品一覧に戻ったら、もう一度追加画面を開いて2行目も保存する。""",
  """**1. Подключитесь к бастиону со своего компьютера**
@@ -421,7 +427,13 @@ AWSコンソールで **EC2 → Instances** を開く。自分のLabで名前が
 
 На странице «JDU 備品管理» выберите **Русский** вверху. Введите имя `practice_admin` и пароль администратора, который задали командой `create_lab_admin` в P5.5. Нажмите **Войти**.
 
+![Экран входа в панель управления. На нём видны поля имени пользователя и пароля, а также кнопка входа.](../../assets/shared/catalog-admin-login.png)
+
+Пример на японском языке. IP-адрес в заголовке окна зависит от учебной среды.
+
 **3. Добавьте одну открытую и одну скрытую запись**
+
+![Панель управления после входа. Вверху можно выбрать язык, справа от строки оборудования находятся кнопки добавления и изменения.](../../assets/shared/catalog-admin-items.png)
 
 После входа нажмите **Добавить** напротив **Оборудование**. Заполните форму по первой строке таблицы. Оставьте поле **Описание** пустым и нажмите **Сохранить**. Вернувшись к списку, откройте форму добавления ещё раз и сохраните вторую запись.""",
  """**1. O‘z kompyuteringizdan oraliq serverga ulaning**
@@ -436,7 +448,13 @@ Masofaviy ish stolining yuqori chapida **Applications → Internet → FireFox**
 
 «JDU 備品管理» sahifasi ochilgach, yuqoridan **O‘zbekcha** ni tanlang. Foydalanuvchi nomiga `practice_admin` ni va P5.5 da `create_lab_admin` bilan belgilagan boshqaruv sahifasi parolini kiriting. **Kirish** ni bosing.
 
+![Boshqaruv sahifasiga kirish oynasi. Unda foydalanuvchi nomi, parol maydonlari va kirish tugmasi ko‘rinadi.](../../assets/shared/catalog-admin-login.png)
+
+Yapon tilidagi misol. Oyna sarlavhasidagi IP manzil har bir Lab uchun farq qiladi.
+
 **3. Bittadan ochiq va yopiq yozuv qo‘shing**
+
+![Kirishdan keyingi boshqaruv sahifasi. Til havolalari yuqorida, qo‘shish va o‘zgartirish tugmalari jihozlar qatorining o‘ng tomonida.](../../assets/shared/catalog-admin-items.png)
 
 Kirganingizdan keyin **Jihozlar** qatoridagi **Qo‘shish** ni bosing. Jadvalning birinchi qatoriga qarab shaklni to‘ldiring. **Tavsif** maydonini bo‘sh qoldiring va **Saqlash** ni bosing. Ro‘yxatga qaytgach, qo‘shish shaklini yana oching va ikkinchi yozuvni saqlang."""),
  'P5-PUBLIC-001 | Practice keyboard | 4 | Training shelf A | is_public=true\nP5-PRIVATE-001 | Practice mouse | 2 | Training shelf B | is_public=false',
