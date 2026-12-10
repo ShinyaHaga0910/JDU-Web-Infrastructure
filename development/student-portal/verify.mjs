@@ -99,6 +99,24 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
   }
 });
 
+test('P4 keeps each inventory record and its checkbox instruction in one group', () => {
+  const expected = [
+    ['P5-PUBLIC-001', 'Practice keyboard', '4', 'Training shelf A'],
+    ['P5-PRIVATE-001', 'Practice mouse', '2', 'Training shelf B'],
+  ];
+  for (const language of languages) {
+    const page = read(language + '-p4.html');
+    const records = [...page.matchAll(/<div class="inventory-record">([\s\S]*?)<\/div>/g)];
+    const values = records.map(([, record]) => {
+      assert.match(record, /^<h5\b[^>]*>[^<]+<\/h5>/);
+      assert.match(record, /<p><strong>[^<]+<\/strong> · [^<]+<\/p>$/);
+      return [...record.matchAll(/<code class="language-copy-value">([^\r\n]+)\r?\n/g)]
+        .map(([, value]) => value);
+    });
+    assert.deepEqual(values, expected, language);
+  }
+});
+
 test('GFM is readable and all local links and figures resolve in a portable static site', () => {
   const files = fs.readdirSync(site).filter((file) => file.endsWith('.html'));
   assert.equal(files.length, 81);

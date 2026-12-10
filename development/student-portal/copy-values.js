@@ -22,11 +22,14 @@ for (const value of document.querySelectorAll('pre > code.language-copy-value'))
   button.setAttribute('aria-label', copyLabel + ' ' + text);
   const status = document.createElement('span');
   status.setAttribute('role', 'status');
+  let confirmationTimer;
   button.addEventListener('click', async () => {
+    clearTimeout(confirmationTimer);
     status.textContent = '';
     try {
       await navigator.clipboard.writeText(text);
       status.textContent = copied;
+      confirmationTimer = setTimeout(() => { status.textContent = ''; }, 2000);
     } catch {
       status.textContent = failed;
     }

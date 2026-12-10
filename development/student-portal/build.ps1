@@ -224,6 +224,11 @@ function RenderMarkdown($entry, [string]$language) {
     }
   }
   $html = [Markdig.Markdown]::ToHtml($document, $pipeline)
+  if ($html.Contains('class="language-copy-value"')) {
+    # Each P4 inventory record is a heading, four labelled values, and a checkbox instruction.
+    $recordPattern = '(?m)^<h5\b[^>]*>[^<]+</h5>\r?\n(?:<p><strong>[^<]+</strong></p>\r?\n<pre><code class="language-copy-value">[^<]+</code></pre>\r?\n){4}<p><strong>[^<]+</strong> · [^<]+</p>'
+    $html = $html -creplace $recordPattern, '<div class="inventory-record">$0</div>'
+  }
   return $html.Replace('<table>', '<div class="table-scroll" tabindex="0"><table>').Replace('</table>', '</table></div>')
 }
 
@@ -262,7 +267,7 @@ function Shell([string]$language, [string]$title, [string]$body, [string]$active
   $readingStyle = if ($ForGitHubPages) { '<link rel="stylesheet" href="assets/reading.css">' }
   $portalStylesheet = if ($ForGitHubPages) { "portal.css?v=$revision" } else { 'portal.css' }
   $copyPolicy = if ($ForGitHubPages -and $active -eq 'p4') { "; script-src 'self'" } else { '' }
-  $copyScript = if ($copyPolicy) { '<script src="copy-values.js" defer></script>' }
+  $copyScript = if ($copyPolicy) { "<script src=""copy-values.js?v=$revision"" defer></script>" }
   $brandName = if ($ForGitHubPages) { '' } else { $portalName }
   $indexCurrent = if (!$active) { ' aria-current="page"' } else { '' }
   $setupCurrent = if ($active -eq 'setup') { ' aria-current="page"' } else { '' }
