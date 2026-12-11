@@ -24,7 +24,15 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Завершите тренировочные настройки в P5. Затем в M4 подключите то же приложение к основной базе.</p>
 <h2 id="section-2">M0 Своя среда и место выполнения команд (4)</h2>
 <h3>Требуемый результат</h3>
-<p>Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите <strong>Instance ID</strong> нужного сервера, затем стрелку справа от <strong>Connect</strong> и <strong>Connect with SSM Session Manager</strong>. На каждом сервере войдите как <code>ssm-user</code> и создайте в своём домашнем каталоге файл <code>m0-connection.txt</code> с одной строкой из таблицы.</p>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
+<li>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</li>
+<li>«Сервер пакетов» (jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>)</li>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+</ul>
+<p>В списке EC2 выбирайте сервер по окончанию имени, выделенному жирным. Вместо <code>xxxxx</code> в имени будет ID вашего Lab.</p>
+<p>Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите <strong>Instance ID</strong> нужного сервера, затем стрелку справа от <strong>Connect</strong> и <strong>Connect with SSM Session Manager</strong>. После подключения к каждому серверу создайте в своём домашнем каталоге файл <code>m0-connection.txt</code> с одной строкой из таблицы.</p>
 <table>
 <thead>
 <tr>
@@ -72,6 +80,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-3">M1 Выдача статического файла по HTTP (8)</h2>
 <h3>Требуемый результат</h3>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+</ul>
 <p>На том же Web-сервере выдавайте <code>/var/www/jdu-mission/mission.txt</code> по TCP-порту 80 как <code>/mission.txt</code>. Сохраните файл и настройки P1: <code>/practice.txt</code> должен оставаться доступным.</p>
 <ol>
 <li><strong>Файл (P1.2).</strong> Создайте <code>/var/www/jdu-mission</code> и разместите <code>mission.txt</code> с текстом ниже. Владелец - <code>root</code>, группа - <code>www-data</code>, права - <code>0640</code>.</li>
@@ -138,6 +151,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-4">M2 Внутренний DNS и системное разрешение имён (13)</h2>
 <h3>Требуемый результат</h3>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</li>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+</ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m1.html">M1</a> получен полный балл.</p>
 <p>Настройте внутренний DNS из P2 так, чтобы в нём были зарегистрированы все шесть имён из таблицы. С бастиона должен открываться адрес <code>http://web.lab.test/mission.txt</code>.</p>
 <ol>
@@ -260,6 +279,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-5">M3 Подключение к PostgreSQL с аутентификацией (9)</h2>
 <h3>Требуемый результат</h3>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+</ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m2.html">M2</a> получен полный балл.</p>
 <ol>
 <li><strong>Создайте роли, БД и назначьте владельца схемы (DB-сервер)</strong> По примеру P3.5 создайте в <code>psql</code> роли <code>catalog_setup</code> и <code>catalog_app</code>, затем БД <code>jdu_catalog</code> с владельцем <code>catalog_setup</code>. Переключитесь на БД задания, введите <code>ALTER SCHEMA</code> и назначьте <code>catalog_setup</code> владельцем схемы <code>public</code>. Проверьте владельца командой <code>\dn public</code>.</li>
@@ -350,6 +374,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-6">M4 Соединить предоставленное приложение с Web и DB (13)</h2>
 <h3>Требуемый результат</h3>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
+<li>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</li>
+</ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m2.html">M2</a>, <a href="m3.html">M3</a> получен полный балл.</p>
 <p>Подключите приложение инвентаризации из P4 к БД задания из M3. Перед переключением завершите настройку учебного профиля в P5. В операциях, где в P4 указывали <code>--profile practice</code>, теперь используйте <code>--profile mission</code>. Параметр <code>--phase</code> выбирает назначение настроек подключения. Для начальной настройки используйте <code>setup</code>, для обычной работы - <code>runtime</code>.</p>
 <ol>
@@ -458,6 +488,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-7">M5 Минимальные права и границы публикации (16)</h2>
 <h3>Требуемый результат</h3>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</li>
+</ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m4.html">M4</a> получен полный балл.</p>
 <p>Переведите приложение M4 в обычный режим работы способом из P5. Закройте доступ, нужный только при настройке, и сохраните необходимые права приложения и администратора.</p>
 <ol>

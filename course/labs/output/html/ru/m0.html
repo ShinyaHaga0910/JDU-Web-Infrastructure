@@ -18,7 +18,15 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><a href="../ja/m0.html">日本語</a> · <a href="../ru/m0.html">Русский</a> · <a href="../uz/m0.html">O‘zbekcha</a></p>
 <p>Связанное задание: <a href="p0.html">P0</a>.</p>
 <h2 id="section-1">Требуемый результат</h2>
-<p>Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите <strong>Instance ID</strong> нужного сервера, затем стрелку справа от <strong>Connect</strong> и <strong>Connect with SSM Session Manager</strong>. На каждом сервере войдите как <code>ssm-user</code> и создайте в своём домашнем каталоге файл <code>m0-connection.txt</code> с одной строкой из таблицы.</p>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
+<li>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</li>
+<li>«Сервер пакетов» (jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>)</li>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+</ul>
+<p>В списке EC2 выбирайте сервер по окончанию имени, выделенному жирным. Вместо <code>xxxxx</code> в имени будет ID вашего Lab.</p>
+<p>Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите <strong>Instance ID</strong> нужного сервера, затем стрелку справа от <strong>Connect</strong> и <strong>Connect with SSM Session Manager</strong>. После подключения к каждому серверу создайте в своём домашнем каталоге файл <code>m0-connection.txt</code> с одной строкой из таблицы.</p>
 <table>
 <thead>
 <tr>

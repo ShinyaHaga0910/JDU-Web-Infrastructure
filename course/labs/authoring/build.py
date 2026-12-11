@@ -22,7 +22,7 @@ from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTE
 from postgres_steps import mission_hba_example, postgres_editor
 from postgres_diagrams import P3_STEP_DIAGRAMS
 from catalog_diagrams import P4_STEP_DIAGRAMS, diagram_alt as catalog_diagram_alt
-from content import LANGS, T, PLACES, MODULES, MISSION_GUIDANCE, RDP_STEPS
+from content import LANGS, T, PLACES, INSTANCE_NAME_EXAMPLE_PREFIX, INSTANCE_NAME_NOTE, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
 from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, active_registry, display_task, display_task_references, task_page
 from explanations import LABELS, READING, ROUTES, MODULE_NOTES, STEP_NOTES, OUTPUT_EXAMPLES
@@ -57,6 +57,23 @@ L = {
  'draft': T('教材初版・教師確認用。学生の最初からの通し試読は未実施。', 'Первая редакция для проверки преподавателем. Полное прохождение по пособию студентом ещё не проверено.', 'O‘qituvchi tekshiruvi uchun birinchi nashr. Talabaning qo‘llanma bo‘yicha boshidan oxirigacha o‘tishi hali tekshirilmagan.'),
  'translation': T('ロシア語・ウズベク語は日本語原稿と同じ手順・条件の翻訳初稿。母語話者校閲は未実施。', 'Русский и узбекский тексты синхронизированы с японским оригиналом. Редактура носителями языка ещё не выполнена.', 'Ruscha va o‘zbekcha matn yaponcha asl nusxa bilan bir xil qadam va shartlarga ega. Ona tili mutaxassisi tahriri hali bajarilmagan.'),
 }
+
+MISSION_PLACES = {
+    'M0': ('db', 'dns', 'repo', 'bst'),
+    'M1': ('web', 'bst'),
+    'M2': ('dns', 'bst', 'web'),
+    'M4': ('db', 'web'),
+    'M5': ('web', 'db', 'gui'),
+    'M6': ('db', 'web', 'gui'),
+}
+
+
+def execution_environment(places, lang):
+    locations = [PLACES[place][lang] for place in places]
+    if len(locations) > 1:
+        locations = [f'- {location}' for location in locations]
+    return [f'**{L["place"][lang]}:**', '', *locations, '']
+
 
 def emit_intro(lang, kind):
     out = [f'# {L[kind][lang]}', '', L['draft'][lang], '', L['translation'][lang], '']
@@ -327,10 +344,12 @@ def make_markdown(reg, lang, kind):
             out += ['### ' + L['solution'][lang], '']
             for i, s in enumerate(m['steps'], 1):
                 step_id=f"{m['id']}.{i}"
-                out += [f"#### {step_id} {s['title'][lang]}", '', '**' + L['place'][lang] + ':** ' + PLACES[s['place']][lang], '']
+                places = ('bst', 'web') if s['place'] == 'dns_clients' else (s['place'],)
+                out += [f"#### {step_id} {s['title'][lang]}", '', *execution_environment(places, lang)]
                 out += (['**' + L['why'][lang] + ':** ' + s['why'][lang], ''] if m['id'] in ('P0', 'P1')
                         else [s['why'][lang], ''])
                 if step_id=='P0.1':
+                    out += [INSTANCE_NAME_NOTE[lang], '']
                     out += instance_id_guide(lang)
                     continue
                 if step_id=='P0.2':
@@ -402,6 +421,9 @@ def make_markdown(reg, lang, kind):
             title = MODULES_BY_NUMBER[number]['title'][lang]
             points = f" ({task['raw_points_max']})"
             out += [f"## {task['id']} {title}{points}", '', '### ' + L['requirements'][lang], '']
+            out += execution_environment(MISSION_PLACES[task['id']], lang)
+            if number == 0:
+                out += [INSTANCE_NAME_NOTE[lang], '']
             if task['requires_current']:
                 separator = '、' if lang=='ja' else ', '
                 dependencies = separator.join(f'[{mid}]({task_page(mid)})' for mid in task['requires_current'])
@@ -487,7 +509,8 @@ def make_pdf(md, lang, target):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, XPreformatted, Table, TableStyle, CondPageBreak, Image, KeepTogether
-    for name, path in [('JP','msgothic.ttc'), ('Body','arial.ttf'), ('Mono','consola.ttf')]:
+    for name, path in [('JP','msgothic.ttc'), ('Body','arial.ttf'), ('Mono','consola.ttf'),
+                       ('InstanceSuffix','arialbd.ttf')]:
         if name not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(name, 'C:/Windows/Fonts/' + path, subfontIndex=0))
     body_font = 'JP' if lang == 'ja' else 'Body'
@@ -510,6 +533,8 @@ def make_pdf(md, lang, target):
                 value=html.escape(c.content)
                 if lang!='ja':
                     value=re.sub(r'[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]+',lambda m:'<font name="JP">'+m[0]+'</font>',value)
+                if len(result) >= 2 and result[-1] == '<b>' and result[-2].endswith(INSTANCE_NAME_EXAMPLE_PREFIX + '-'):
+                    value = f'<font name="InstanceSuffix">{value}</font>'
                 result.append(value)
             elif c.type=='code_inline': result.append('<font name="Mono">'+html.escape(c.content)+'</font>')
             elif c.type in ('softbreak','hardbreak'): result.append('<br/>')

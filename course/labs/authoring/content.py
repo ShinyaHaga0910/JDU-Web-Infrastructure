@@ -5,19 +5,37 @@ LANGS = ('ja', 'ru', 'uz')
 def T(ja, ru, uz):
     return dict(zip(LANGS, (ja, ru, uz)))
 
+INSTANCE_NAME_EXAMPLE_PREFIX = 'jdu-web-infrastructure-student-xxxxx'
+
+
+def server_place(suffix, ja, ru, uz):
+    name = f'{INSTANCE_NAME_EXAMPLE_PREFIX}-**{suffix}**'
+    return T(f'「{ja}」（{name}）', f'«{ru}» ({name})', f'«{uz}» ({name})')
+
+
+BASTION = server_place('bastion', '踏み台サーバー', 'Сервер Bastion', 'Bastion server')
+
 PLACES = {
  'portal': T('自分のPCのブラウザ：Web Portal', 'Браузер на своём PC: Web Portal', 'Shaxsiy PC brauzeri: Web Portal'),
  'pc': T('学生のWindows PC（共有アカウント）', 'Windows PC студента (общая учётная запись)', 'Talabaning Windows PC si (umumiy hisob)'),
  'cloud': T('CloudShell（学生本人のAWS）', 'CloudShell в личном AWS-аккаунте студента', 'Talabaning shaxsiy AWS hisobidagi CloudShell'),
- 'web': T('WebサーバーのSSM端末：ssm-user', 'SSM-терминал Web-сервера: ssm-user', 'Web serverning SSM terminali: ssm-user'),
- 'dns': T('DNSサーバーのSSM端末：ssm-user', 'SSM-терминал DNS-сервера: ssm-user', 'DNS serverning SSM terminali: ssm-user'),
- 'db': T('DBサーバーのSSM端末：ssm-user', 'SSM-терминал DB-сервера: ssm-user', 'DB serverning SSM terminali: ssm-user'),
- 'dns_clients': T('踏み台サーバーとWebサーバーのSSM端末', 'SSM-терминалы бастиона и Web-сервера', 'Bastion va Web serverlarining SSM terminallari'),
- 'bst': T('踏み台のSSM端末：ssm-user', 'SSM-терминал бастиона: ssm-user', 'Bastionning SSM terminali: ssm-user'),
- 'gui': T('RDP内のFirefox（踏み台）', 'Firefox на рабочем столе бастиона через RDP', 'RDP orqali bastiondagi Firefox'),
+ 'web': server_place('web', 'Webサーバー', 'Web-сервер', 'Web server'),
+ 'dns': server_place('dns', 'DNSサーバー', 'DNS-сервер', 'DNS server'),
+ 'db': server_place('db', 'DBサーバー', 'Сервер БД', 'DB server'),
+ 'repo': server_place('repo', '配布サーバー', 'Сервер пакетов', 'Repo server'),
+ 'bst': BASTION,
+ 'gui': T(f'{BASTION["ja"]}のFirefox（RDP）',
+          f'Firefox на сервере {BASTION["ru"]} (через RDP)',
+          f'{BASTION["uz"]}dagi Firefox (RDP orqali)'),
  'console': T('学生本人のAWSコンソール', 'AWS Console своего студенческого аккаунта', 'Talabaning shaxsiy AWS Console oynasi'),
  'dbsql': T('DBサーバーのpsql：OS postgres', 'psql на DB-сервере от имени системного postgres', 'DB serverda OS postgres nomidan psql'),
 }
+
+INSTANCE_NAME_NOTE = T(
+    'EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。`xxxxx` の部分には自分のLab IDが入ります。',
+    'В списке EC2 выбирайте сервер по окончанию имени, выделенному жирным. Вместо `xxxxx` в имени будет ID вашего Lab.',
+    'EC2 ro‘yxatida serverni nomining qalin yozilgan oxirgi qismiga qarab tanlang. `xxxxx` o‘rnida o‘z Lab ID ingiz bo‘ladi.',
+)
 
 MODULES = []
 def module(id, title, goals, problem):
@@ -524,7 +542,7 @@ step(m, T("採点ページでアクセス制御を確かめる", "Провери
 # M requirements and pass-condition tables are generated from the accepted frozen registry.
 MISSION_GUIDANCE = {
  'M0': T(
-    '''P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の **Instance ID** をクリックし、**Connect** の右にある矢印から **Connect with SSM Session Manager** を選びます。各サーバーで `ssm-user` として接続し、自分のホームディレクトリに `m0-connection.txt` を作って、下の表にある文字だけを1行で保存してください。
+    '''P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の **Instance ID** をクリックし、**Connect** の右にある矢印から **Connect with SSM Session Manager** を選びます。接続した各サーバーで、自分のホームディレクトリに `m0-connection.txt` を作って、下の表にある文字だけを1行で保存してください。
 
 | サーバー | EC2の名前の末尾 | ファイルに書く内容 |
 | --- | --- | --- |
@@ -534,7 +552,7 @@ MISSION_GUIDANCE = {
 | 踏み台サーバー | `-bastion` | `bastion` |
 
 課題画面で **M0** を選ぶと、4台のファイルを個別に確認できます。ファイル1つにつき1点で、満点は4点です。''',
-    '''Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите **Instance ID** нужного сервера, затем стрелку справа от **Connect** и **Connect with SSM Session Manager**. На каждом сервере войдите как `ssm-user` и создайте в своём домашнем каталоге файл `m0-connection.txt` с одной строкой из таблицы.
+    '''Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите **Instance ID** нужного сервера, затем стрелку справа от **Connect** и **Connect with SSM Session Manager**. После подключения к каждому серверу создайте в своём домашнем каталоге файл `m0-connection.txt` с одной строкой из таблицы.
 
 | Сервер | Окончание имени в EC2 | Содержимое файла |
 | --- | --- | --- |
@@ -544,7 +562,7 @@ MISSION_GUIDANCE = {
 | Сервер Bastion | `-bastion` | `bastion` |
 
 Выберите **M0** на странице заданий. За каждый верный файл начисляется 1 балл, всего можно получить 4 балла.''',
-    '''P0 dagi ulanish tartibini qo‘llab, to‘rtta server uchun Session Manager’ni oching. EC2 ro‘yxatida kerakli serverning **Instance ID** sini, so‘ng **Connect** yonidagi strelkani va **Connect with SSM Session Manager** bandini bosing. Har bir serverga `ssm-user` sifatida ulanib, uy katalogingizda `m0-connection.txt` faylini yarating va jadvaldagi qiymatni bitta qatorga yozing.
+    '''P0 dagi ulanish tartibini qo‘llab, to‘rtta server uchun Session Manager’ni oching. EC2 ro‘yxatida kerakli serverning **Instance ID** sini, so‘ng **Connect** yonidagi strelkani va **Connect with SSM Session Manager** bandini bosing. Har bir serverga ulangach, uy katalogingizda `m0-connection.txt` faylini yarating va jadvaldagi qiymatni bitta qatorga yozing.
 
 | Server | EC2 dagi nomining oxiri | Fayl mazmuni |
 | --- | --- | --- |

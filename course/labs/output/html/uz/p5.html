@@ -24,7 +24,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P5.1 Ilova DB da bajara oladigan amallarni ko‘rish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>DB serverning SSM terminali: ssm-user</p>
+<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>DB terminalida <code>psql</code> ni oching. <code>\du</code> mashq rollari atributlarini, <code>\dp</code> jadval huquqlarini ko‘rsatadi.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
@@ -42,7 +42,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><code>catalog_practice_app</code> jihozni o‘qishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Jadval ushbu rolga tegishli emasligini va TRUNCATE ruxsati yo‘qligini tekshiring.</p>
 <h3>P5.2 Boshlang‘ich sozlama uchun DB roli kirishini yopish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>DB serverning SSM terminali: ssm-user</p>
+<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p><code>catalog_practice_setup</code> ochiq qolsa, uning parolini bilgan kishi yuqori huquqlarni ishlatishi mumkin. SQL da <code>NOLOGIN</code> ni topib, uni <code>psql</code> orqali qo‘llang.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
@@ -57,7 +57,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 <p><code>ALTER ROLE</code> chiqadi. <code>catalog_practice_setup</code> kirishi yopiladi, ilova esa <code>catalog_practice_app</code> bilan ulana oladi.</p>
 <h3>P5.3 Web serverdagi vaqtinchalik sozlama fayllarini olib tashlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>Web serverning SSM terminali: ssm-user</p>
+<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
 <p>Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi <code>practice</code> sozlamasini tanlang va ilovani ishga tushiring. <code>catalog</code> OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.
@@ -87,7 +87,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirmang. To‘xtatish, profilni tanlash yoki tekshirishda xato bo‘lsa, ilovani ishga tushirishdan oldin sababini aniqlang.</p>
 <h3>P5.4 Ochiq 80-portdan nimalar ko‘rinishini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>Bastionning SSM terminali: ssm-user</p>
+<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
 <p>Bastion terminalidan Web ning 80-portiga HTTP so‘rovlarini yuboring. Ro‘yxat ochilishini, boshqaruv sahifasi va ichki sozlamalar yopiq ekanini tekshiring. Boshqaruv sahifasini RDP orqali Bastion Firefox brauzerida <code>http://admin.lab.test:8080/admin/</code> bilan oching.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. http://web.lab.test/ ga HTTP yuborib status, header va matnni ko‘rsatish.

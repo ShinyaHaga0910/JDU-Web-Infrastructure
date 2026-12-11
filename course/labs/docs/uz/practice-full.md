@@ -92,6 +92,8 @@ Talabaning shaxsiy AWS Console oynasi
 
 AWS Console tepasidagi Search maydoniga EC2 deb yozib, boshqaruv oynasini oching. EC2 → Instances ro‘yxatida Name ustunidan o‘z muhitingizdagi beshta serverni tekshiring. Shu qatordagi Instance ID ustunidan i- bilan boshlangan to‘liq ID ni ko‘ring.
 
+EC2 ro‘yxatida serverni nomining qalin yozilgan oxirgi qismiga qarab tanlang. `xxxxx` o‘rnida o‘z Lab ID ingiz bo‘ladi.
+
 ![EC2 dagi Instances ro‘yxati. P0 uchun nomi `-web`, M0 uchun `-db`, `-dns`, `-repo` va `-bastion` bilan tugaydigan qatorlarni navbat bilan tanlang.](../../assets/shared/ec2-session-manager-instances.png)
 
 EC2 dagi Instances ro‘yxati. P0 uchun nomi `-web`, M0 uchun `-db`, `-dns`, `-repo` va `-bastion` bilan tugaydigan qatorlarni navbat bilan tanlang.
@@ -100,7 +102,7 @@ EC2 dagi Instances ro‘yxati. P0 uchun nomi `-web`, M0 uchun `-db`, `-dns`, `-r
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Maqsad va amallar:**
 
@@ -237,7 +239,7 @@ Nginx da HTTP uchun TCP 80 portini oching va `/practice.txt` so‘roviga fayl ma
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Maqsad va amallar:**
 
@@ -270,7 +272,7 @@ Paketlar ro‘yxatini olib bo‘lmasa, ichki paket serverining holati va IP manz
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Maqsad va amallar:**
 
@@ -332,7 +334,7 @@ Nano hali ochiq bo‘lsa, keyingi buyruqdan oldin faylni saqlab chiqing.
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Maqsad va amallar:**
 
@@ -410,7 +412,7 @@ Sintaksis xatosida `nginx -t` ko‘rsatgan fayl va qatorni tuzating.
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Maqsad va amallar:**
 
@@ -441,7 +443,7 @@ HTTP 200 va practice.txt ichidagi `JDU WEB-02 practice: HTTP response verified.`
 
 **Bajarish muhiti:**
 
-Bastionning SSM terminali: ssm-user
+«Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 **Maqsad va amallar:**
 
@@ -468,7 +470,7 @@ HTTP 200 va `JDU WEB-02 practice: HTTP response verified.` qatori chiqadi.
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Maqsad va amallar:**
 
@@ -529,7 +531,7 @@ Ichki DNS ga Web va DB nomlarini yozing. Bastion va Web ni shu DNS ga sozlab, P1
 
 **Bajarish muhiti:**
 
-DNS serverning SSM terminali: ssm-user
+«DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 DNS serverda paketlar ro‘yxatini yangilang, BIND va tekshiruv vositalarini o‘rnating. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun tahrirlanadigan ikkita faylning backup nusxasini yarating.
 
@@ -556,7 +558,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 
 **Bajarish muhiti:**
 
-DNS serverning SSM terminali: ssm-user
+«DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 DNS serverning o‘z sozlamalarini o‘zgartiring. So‘rov yuboruvchining IP manzili, DNS server so‘rov qabul qiladigan manzil va tashqi nomlar uchun DNS manzili turli vazifalarni bajaradi.
 
@@ -601,7 +603,7 @@ options {
 
 **Bajarish muhiti:**
 
-DNS serverning SSM terminali: ssm-user
+«DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 `named.conf.local` da BIND ga `lab.test` zona fayli yo‘lini ko‘rsating. `db.lab.test` da nomni IPv4 manzili bilan bog‘lovchi A yozuvlarini yozing.
 
@@ -668,7 +670,7 @@ Faylga `lab.test` zonasining boshqaruv ma’lumotlari va nomlarga mos IP manzill
 
 **Bajarish muhiti:**
 
-DNS serverning SSM terminali: ssm-user
+«DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 Sozlama va zona faylini tekshirib BIND ni ishga tushiring. `dig` DNS so‘rovini yuborib javobni ko‘rsatadi. `127.0.0.1` DNS serverning o‘zini bildiradi.
 
@@ -703,7 +705,8 @@ Xatoda sudo journalctl -u named -n 30 --no-pager ni o‘qing, sozlamani tuzatib 
 
 **Bajarish muhiti:**
 
-Bastion va Web serverlarining SSM terminallari
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Buyruqlarni ikkala serverda bajaring. `dig` dagi `@10.20.2.10` faqat shu so‘rov uchun DNS serverni tanlaydi. `AXFR` zona yozuvlarini to‘liq ko‘chirishni so‘raydi. Unga ruxsat berilmaganini tekshiring.
 
@@ -734,7 +737,8 @@ dig @10.20.2.10 lab.test AXFR
 
 **Bajarish muhiti:**
 
-Bastion va Web serverlarining SSM terminallari
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Bastion va Web serverlarini bittadan sozlang. Brauzer va ilovalar nomni qidirganda Ubuntu ishlatadigan DNS sifatida Netplan da `10.20.2.10` ni belgilang.
 
@@ -786,7 +790,8 @@ Bir interface bir necha YAML da bo‘lsa, qiymatlar birlashadi. resolvectl dns d
 
 **Bajarish muhiti:**
 
-Bastion va Web serverlarining SSM terminallari
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Netplan sozlamasini qo‘llang. `resolvectl dns` da DNS serverni, `getent` orqali Ubuntu nomni qanday yechishini tekshiring. So‘ng P1 faylini nom bilan oling.
 
@@ -825,7 +830,7 @@ dig o‘tib getent o‘tmasa, client resolver ini tekshiring. Firefox dagi DoH o
 
 **Bajarish muhiti:**
 
-RDP orqali bastiondagi Firefox
+«Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
 
 P0 dagidek Bastion serveriga RDP orqali ulanib, desktop ni oching. Ushbu mashqda **Firefox** ishlating.
 
@@ -867,7 +872,7 @@ DB serverda PostgreSQL ni sozlab, Web serverdan mashq DB siga parol bilan ulanin
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 DB serverda PostgreSQL 16 ni o‘rnating. So‘ng DB huquqlarini sozlash va keyingi ilova mashqlari uchun kerakli fayllarni arxivdan chiqaring.
 
@@ -896,7 +901,7 @@ Fayllar ochilgach `Complete: Application and SQL files are ready.` va `PUBLIC_AP
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 `postgresql.conf` da DB serverning ichki IP manzili `10.20.2.20` va 5432-portni belgilang. Parollar uchun SCRAM-SHA-256 ni tanlang.
 
@@ -953,7 +958,7 @@ Uchta parametrni bitta faylga saqlang. Qayta ishga tushirish kirish sozlangach P
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 `pg_hba.conf` da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning `10.20.1.20` ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering.
 
@@ -1009,7 +1014,7 @@ PostgreSQL yuqoridan birinchi mos qatorni ishlatadi. Avval ruxsat qatorlari, oxi
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Saqlangan parametr va kirish qoidalarini qo‘llash uchun PostgreSQL ni qayta ishga tushiring.
 
@@ -1037,7 +1042,7 @@ Xizmat `active`, manzil va port `10.20.2.20:5432`, parol saqlash usuli `scram-sh
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 DB server terminalida `psql` ni oching. `postgres=#` chiqqach `catalog_practice_setup` va `catalog_practice_app` rollarini yarating. `catalog_practice_setup` egasi bilan `jdu_catalog_practice` mashq DB sini yarating. `\connect` bilan mashq DB siga o‘ting. Taklif satri `jdu_catalog_practice=#` ga o‘zgargach, `ALTER SCHEMA` ni kiritib, `public` sxemasi egasi sifatida ham `catalog_practice_setup` ni belgilang. Egasini `\dn public` bilan tekshiring, `\q` bilan terminalga qayting va qolgan huquqlarni tayyor SQL bilan sozlang.
 
@@ -1087,7 +1092,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 DB serverda `psql` ni oching. `\password` ni bittadan bajarib, har bir rolga kamida 4 belgili parol belgilang. Tasdiqlash uchun har bir rolning parolini ikki marta kiriting. Belgilar ekranda ko‘rinmaydi. Bu parollar P4 da ham kerak bo‘ladi.
 
@@ -1121,7 +1126,7 @@ Bundan keyin psql ichida kiriting
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 P0 dagidek Web server uchun Session Manager ni oching. `psql` da avval DB ichki IP manzilini, keyin P2 dagi `practice-db.lab.test` nomini kiriting. Har ikki ulanishda P3.6 dagi `catalog_practice_app` parolini ishlating.
 
@@ -1154,7 +1159,7 @@ IP orqali ulanish ishlasa, nom orqali esa ishlamasa, P2 dagi tizim DNS i va mash
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 P3.7 da ulanish muvaffaqiyatli bo‘lgach, o‘sha Web server terminalida quyidagi saqlash buyrug‘ini bajaring. Ikkala so‘rovga ham P3.7 da ishlatgan `catalog_practice_app` parolini kiriting. Kiritilgan belgilar ko‘rinmaydi. Baholash avval saqlangan parol bilan ulanishni, keyin noto‘g‘ri parol, ruxsat berilmagan rol yoki DB bilan ulanish rad etilishini tekshiradi. Saqlash tugagani haqida xabar chiqqach, kompyuteringizda baholash sahifasini ochib P3 ni tekshiring.
 
@@ -1207,7 +1212,7 @@ Web serverda jihozlar ilovasini ishga tushirib DB ga ulang. Ochiq ro‘yxat va B
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Avval Web serverdan DB va boshqaruv sahifasi nomlarini yeching. So‘ng paketlar serveridan Python vositalarini o‘rnating, ilova va Python paketlarini oching.
 
@@ -1238,7 +1243,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Fayllarni `/opt/jdu-catalog/app` ga nusxalang. `venv` orqali ilova muhitini yaratib, tayyor paketlarni o‘rnating. `pip` tashqi saytga murojaat qilmasdan fayllar xeshlarini tekshiradi.
 
@@ -1274,7 +1279,7 @@ Oxirgi `pip check` natijasida `No broken requirements found.` chiqadi.
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Web serverda ilovani ishlatuvchi `catalog` OS foydalanuvchisini yarating. CSS va boshqa fayllar katalogini yaratib, `catalog` ga yozish huquqini bering.
 
@@ -1316,7 +1321,7 @@ Ruxsat xatosini chmod -R 777 yoki catalog ga sudo berish bilan hal qilmang. Aniq
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 `YOUR-CURRENT-WEB-PUBLIC-IP` o‘rniga AWS Console dagi Web serverning joriy ochiq IPv4 manzilini yozing. So‘ralganda DB serverda P3.6 da `catalog_practice_app` roliga belgilagan parolni kiriting. Bu P3.7 da mashq DB siga ulanish uchun ishlatgan parolingiz. Yaratilgan mashq sozlamasini ilova uchun tanlang. Kiritilgan belgilar ekranda ko‘rinmaydi.
 
@@ -1350,7 +1355,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Vaqtinchalik sozlama yaratishda P3 dagi `catalog_practice_setup` parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida `practice_admin` uchun kamida to‘rt belgili parol tanlang va bir xil parolni ikki marta kiriting. Bu Labning DB paroli bilan bir xil bo‘lishi mumkin. Kiritilgan belgilar ekranda ko‘rinmaydi.
 
@@ -1387,7 +1392,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 DB server uchun Session Manager ni oching. `catalog_practice_app` roliga mavjud jadvallar bilan ishlash huquqlarini bering. Avval SQL ni ko‘ring, keyingi buyruq bilan uni qo‘llang.
 
@@ -1413,7 +1418,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Web serverda CSS va boshqa fayllarni Nginx katalogiga yig‘ing. Xizmat ta’rifini `/etc/systemd/system` ga nusxalab, systemd ga yuklang. `enable --now` xizmatni hozir ishga tushiradi va OS yuklanganda avtomatik startni sozlaydi.
 
@@ -1456,7 +1461,7 @@ Xatoda journalctl -u jdu-catalog ni o‘qing. Env mazmunini log ga qo‘ymang; f
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Sozlamani nusxalang va `sites-enabled` ichida ramziy havola yarating. Sozlamadan so‘ng 80-port ro‘yxatni, Bastiondan 8080-port boshqaruv sahifasini ochadi. Nginx ilova so‘rovlarini Gunicorn ga yuboradi.
 
@@ -1512,7 +1517,7 @@ curl -i http://127.0.0.1/practice.txt
 
 **Bajarish muhiti:**
 
-RDP orqali bastiondagi Firefox
+«Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
 
 **1. O‘z kompyuteringizdan oraliq serverga ulaning**
 
@@ -1606,7 +1611,7 @@ Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da `http://` va `:8080/admi
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Web terminalida `psql` orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P3.6 dagi `catalog_practice_app` parolini ishlating.
 
@@ -1663,7 +1668,7 @@ DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 DB terminalida `psql` ni oching. `\du` mashq rollari atributlarini, `\dp` jadval huquqlarini ko‘rsatadi.
 
@@ -1693,7 +1698,7 @@ Bundan keyin psql ichida kiriting
 
 **Bajarish muhiti:**
 
-DB serverning SSM terminali: ssm-user
+«DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
 
 `catalog_practice_setup` ochiq qolsa, uning parolini bilgan kishi yuqori huquqlarni ishlatishi mumkin. SQL da `NOLOGIN` ni topib, uni `psql` orqali qo‘llang.
 
@@ -1717,7 +1722,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 
 **Bajarish muhiti:**
 
-Web serverning SSM terminali: ssm-user
+«Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi `practice` sozlamasini tanlang va ilovani ishga tushiring. `catalog` OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.
 
@@ -1758,7 +1763,7 @@ Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirm
 
 **Bajarish muhiti:**
 
-Bastionning SSM terminali: ssm-user
+«Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 Bastion terminalidan Web ning 80-portiga HTTP so‘rovlarini yuboring. Ro‘yxat ochilishini, boshqaruv sahifasi va ichki sozlamalar yopiq ekanini tekshiring. Boshqaruv sahifasini RDP orqali Bastion Firefox brauzerida `http://admin.lab.test:8080/admin/` bilan oching.
 

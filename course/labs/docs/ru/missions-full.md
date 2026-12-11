@@ -20,7 +20,16 @@ P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5
 
 ### Требуемый результат
 
-Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите **Instance ID** нужного сервера, затем стрелку справа от **Connect** и **Connect with SSM Session Manager**. На каждом сервере войдите как `ssm-user` и создайте в своём домашнем каталоге файл `m0-connection.txt` с одной строкой из таблицы.
+**Среда выполнения:**
+
+- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
+- «Сервер пакетов» (jdu-web-infrastructure-student-xxxxx-**repo**)
+- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+
+В списке EC2 выбирайте сервер по окончанию имени, выделенному жирным. Вместо `xxxxx` в имени будет ID вашего Lab.
+
+Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите **Instance ID** нужного сервера, затем стрелку справа от **Connect** и **Connect with SSM Session Manager**. После подключения к каждому серверу создайте в своём домашнем каталоге файл `m0-connection.txt` с одной строкой из таблицы.
 
 | Сервер | Окончание имени в EC2 | Содержимое файла |
 | --- | --- | --- |
@@ -54,6 +63,11 @@ P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5
 ## M1 Выдача статического файла по HTTP (8)
 
 ### Требуемый результат
+
+**Среда выполнения:**
+
+- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 На том же Web-сервере выдавайте `/var/www/jdu-mission/mission.txt` по TCP-порту 80 как `/mission.txt`. Сохраните файл и настройки P1: `/practice.txt` должен оставаться доступным.
 
@@ -96,6 +110,12 @@ JDU WEB-02 mission: independent HTTP delivery.
 ## M2 Внутренний DNS и системное разрешение имён (13)
 
 ### Требуемый результат
+
+**Среда выполнения:**
+
+- «DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
+- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Перед началом убедитесь на странице оценок, что за [M1](m1.md) получен полный балл.
 
@@ -149,6 +169,11 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 ### Требуемый результат
 
+**Среда выполнения:**
+
+- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+
 Перед началом убедитесь на странице оценок, что за [M2](m2.md) получен полный балл.
 
 1. **Создайте роли, БД и назначьте владельца схемы (DB-сервер)** По примеру P3.5 создайте в `psql` роли `catalog_setup` и `catalog_app`, затем БД `jdu_catalog` с владельцем `catalog_setup`. Переключитесь на БД задания, введите `ALTER SCHEMA` и назначьте `catalog_setup` владельцем схемы `public`. Проверьте владельца командой `\dn public`.
@@ -198,6 +223,12 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 ### Требуемый результат
 
+**Среда выполнения:**
+
+- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+- Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
+
 Перед началом убедитесь на странице оценок, что за [M2](m2.md), [M3](m3.md) получен полный балл.
 
 Подключите приложение инвентаризации из P4 к БД задания из M3. Перед переключением завершите настройку учебного профиля в P5. В операциях, где в P4 указывали `--profile practice`, теперь используйте `--profile mission`. Параметр `--phase` выбирает назначение настроек подключения. Для начальной настройки используйте `setup`, для обычной работы - `runtime`.
@@ -244,6 +275,12 @@ JDU WEB-02 mission: independent HTTP delivery.
 ## M5 Минимальные права и границы публикации (16)
 
 ### Требуемый результат
+
+**Среда выполнения:**
+
+- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
 
 Перед началом убедитесь на странице оценок, что за [M4](m4.md) получен полный балл.
 

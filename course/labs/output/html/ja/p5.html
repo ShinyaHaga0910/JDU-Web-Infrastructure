@@ -24,7 +24,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">解答例（操作手順）</h2>
 <h3>P5.1 アプリがDBでできる操作を調べる</h3>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>\du</code> で練習用ロールの属性、<code>\dp</code> でテーブルごとのアクセス権限を確認する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
@@ -42,7 +42,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><code>catalog_practice_app</code> に備品の読み取り・追加・変更・削除の権限がある。備品の表の所有権や一括消去（TRUNCATE）の権限も与えていないことを確認する。</p>
 <h3>P5.2 初期設定用のDBロールでログインできないようにする</h3>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>テーブル作成に使った <code>catalog_practice_setup</code> でログインできる状態を残すと、そのパスワードを知られたときに高い権限を使われるおそれがある。SQLを表示して <code>NOLOGIN</code> の指定を確認し、<code>psql</code> で適用する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
@@ -57,7 +57,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 <p><code>ALTER ROLE</code> が表示される。<code>catalog_practice_setup</code> のログインが無効になり、アプリは通常用の <code>catalog_practice_app</code> で引き続き接続できる。</p>
 <h3>P5.3 Webサーバーの初期設定用ファイルを片付ける</h3>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>練習用の初期設定ファイル2つを削除する。次にアプリを停止し、P4で作った通常用の設定 <code>practice</code> を選んでから起動する。最後に、アプリのOSユーザー <code>catalog</code> がコードを書き換えられないことを確かめる。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 指定ファイルの所有者・グループ・権限・名前を読む。
@@ -87,7 +87,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>練習用以外の設定が有効なら、ここで止める。既に削除済みのファイルは削除し直さない。停止・設定の選択・設定チェックが失敗したら、原因を確認してからアプリを起動する。</p>
 <h3>P5.4 公開用の80番ポートから見える範囲を確かめる</h3>
 <p><strong>実行環境:</strong></p>
-<p>踏み台のSSM端末：ssm-user</p>
+<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</p>
 <p>踏み台サーバーの端末からWebサーバーの80番ポートへHTTPリクエストを送る。備品一覧が表示され、管理画面や内部設定ファイルが公開されていないことを確かめる。管理画面は、RDPで開いた踏み台サーバーのFirefoxから <code>http://admin.lab.test:8080/admin/</code> で確認する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. http://web.lab.test/ へHTTP要求し、status・header・本文を表示する。

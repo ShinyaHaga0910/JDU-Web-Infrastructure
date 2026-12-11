@@ -24,7 +24,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P3.1 Установить PostgreSQL с сервера пакетов</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы для настройки прав БД и следующих занятий по развёртыванию приложения.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Обновить список пакетов с внутреннего сервера.
@@ -43,7 +43,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p>В <code>pg_lsclusters</code> видны версия <code>16</code> и кластер <code>main</code>. Каталог данных - <code>/var/lib/postgresql/16/main</code>.</p>
 <h3>P3.2 Настроить адрес и порт PostgreSQL</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>В <code>postgresql.conf</code> укажите внутренний IP DB <code>10.20.2.20</code> и порт 5432. Для паролей задайте SCRAM-SHA-256.</p>
 <p><img src="../../../assets/ru/p3-step-2.png" alt="В nano на DB-сервере изменяется postgresql.conf: адрес и порт самого DB-сервера и способ хранения паролей. PostgreSQL читает настройки при перезапуске в P3.4." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Создать резервную копию для возврата при ошибке; существующую копию не перезаписывать.
@@ -74,7 +74,7 @@ password_encryption = 'scram-sha-256'
 <p>Сохраните три параметра в одном файле. Перезапуск выполняется в P3.4 после настройки доступа.</p>
 <h3>P3.3 Разрешить соединения с БД от Web-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>В <code>pg_hba.conf</code> задаются источники соединений, БД и роли. В P3 разрешите подключение к учебной БД двум учебным ролям с внутреннего IP Web-сервера <code>10.20.1.20</code>.</p>
 <p><strong>Оставьте шесть действующих правил из этого шага. Удалите три начальные строки для <code>replication</code>. Комментарии, начинающиеся с <code>#</code>, можно оставить.</strong></p>
 <p><img src="../../../assets/ru/p3-step-3.png" alt="В pg_hba.conf на DB-сервере задаются IP источника Web, БД, роли и методы аутентификации. Само соединение от Web проверяется позже, в P3.7." width="1040" height="680" loading="lazy"></p>
@@ -116,7 +116,7 @@ host all all ::/0 reject
 <p>PostgreSQL применяет первую совпавшую строку сверху. Сначала расположены разрешения, затем строки <code>reject</code> для остальных соединений.</p>
 <h3>P3.4 Перезапустить PostgreSQL и проверить настройки</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>Перезапустите PostgreSQL, чтобы применить сохранённые параметры и правила доступа.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Перезапустить postgresql@16-main с обновлённой настройкой.
@@ -135,7 +135,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p>Служба - <code>active</code>, адрес и порт - <code>10.20.2.20:5432</code>, способ хранения пароля - <code>scram-sha-256</code>, ошибки правил доступа - <code>(0 rows)</code>.</p>
 <h3>P3.5 Создать учебную БД и роли, назначить владельца схемы public</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>Откройте <code>psql</code> в терминале DB-сервера. При приглашении <code>postgres=#</code> создайте роли <code>catalog_practice_setup</code> и <code>catalog_practice_app</code>, затем учебную БД <code>jdu_catalog_practice</code> с владельцем <code>catalog_practice_setup</code>. Переключитесь на учебную БД командой <code>\connect</code>. Когда приглашение сменится на <code>jdu_catalog_practice=#</code>, введите <code>ALTER SCHEMA</code>, чтобы владельцем схемы <code>public</code> также стала роль <code>catalog_practice_setup</code>. Проверьте владельца командой <code>\dn public</code>, выйдите в терминал через <code>\q</code> и настройте остальные права готовым SQL.</p>
 <p><img src="../../../assets/ru/p3-step-5.png" alt="Создайте роли и БД в psql на DB-сервере. Переключитесь на учебную БД и назначьте владельца схемы public командой ALTER SCHEMA." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -169,7 +169,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p>Появится <code>ALTER SCHEMA</code>. В выводе <code>\dn public</code> в столбце <code>Owner</code> будет <code>catalog_practice_setup</code>. После применения готового SQL последние две строки - <code>ALTER ROLE</code>.</p>
 <h3>P3.6 Задать пароль каждой роли БД</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>Откройте <code>psql</code> на DB-сервере. Выполняйте <code>\password</code> по одной строке и задайте пароль длиной не менее 4 символов для каждой роли. Для подтверждения введите пароль каждой роли дважды. Символы не отображаются. Эти пароли понадобятся в P4.</p>
 <p><img src="../../../assets/ru/p3-step-6.png" alt="В psql на DB-сервере задаются пароли для обеих ролей. PostgreSQL хранит сведения о паролях в формате SCRAM; вводимые символы в терминале не отображаются." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -190,7 +190,7 @@ sudo -u postgres psql -X -d postgres
 <p>В выводе <code>\du</code> есть <code>catalog_practice_setup</code> и <code>catalog_practice_app</code>.</p>
 <h3>P3.7 Подключиться к учебной БД с Web-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал Web-сервера: ssm-user</p>
+<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
 <p>Откройте Session Manager для Web-сервера как в P0. В <code>psql</code> сначала укажите внутренний IP DB, затем имя <code>practice-db.lab.test</code> из P2. В обоих случаях используйте пароль <code>catalog_practice_app</code> из P3.6.</p>
 <p><img src="../../../assets/ru/p3-step-7.png" alt="psql на Web-сервере подключается к TCP-порту 5432 DB-сервера. При указании имени внутренний DNS возвращает 10.20.2.20. Результат SQL возвращается psql на Web." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -211,7 +211,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p>Если по IP подключение работает, а по имени нет, проверьте системный DNS и учебное имя DB из P2. При отказе аутентификации проверьте источник, БД, роль и пароль. Не публикуйте DB в Internet для диагностики.</p>
 <h3>P3.8 Сохранить пароль БД для проверки на Web-сервере</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал Web-сервера: ssm-user</p>
+<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
 <p>После успешного подключения в P3.7 выполните приведённую ниже команду сохранения в том же терминале Web-сервера. На оба запроса введите тот же пароль роли <code>catalog_practice_app</code>, с которым подключились в P3.7. Символы не отображаются. При проверке сначала используется сохранённый пароль, а затем проверяется отказ при неверном пароле или попытке подключения к неразрешённой БД либо под неразрешённой ролью. После сообщения о сохранении откройте на своём компьютере страницу оценок и проверьте P3.</p>
 <p><img src="../../../assets/ru/p3-step-8.png" alt="В терминале Web вводится пароль, уже заданный в P3.6. database_secret.py сохраняет его в файле Web, доступном только root. Пароль роли на стороне DB задаётся в P3.6." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>

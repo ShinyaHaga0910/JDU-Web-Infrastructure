@@ -24,7 +24,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P2.1 Установить BIND с сервера пакетов</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DNS-сервера: ssm-user</p>
+<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
 <p>На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Создайте резервные копии двух файлов, чтобы восстановить исходные настройки при ошибке.</p>
 <p><img src="../../../assets/ru/p2-step-1.png" alt="На DNS-сервере устанавливают BIND и подготавливают три файла конфигурации." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -41,7 +41,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p>Установлены <code>bind9</code> и <code>bind9-utils</code>, появились две копии <code>.before-p2</code>.</p>
 <h3>P2.2 Настроить адрес DNS и источники запросов</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DNS-сервера: ssm-user</p>
+<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
 <p>Измените настройки самого DNS-сервера. IP источника запроса, адрес DNS-сервера для приёма запросов и адрес DNS для внешних имён выполняют разные роли.</p>
 <table>
 <thead>
@@ -93,7 +93,7 @@ options {
 <p>В <code>listen-on</code> указан внутренний IP DNS-сервера <code>10.20.2.10</code>, в <code>forwarders</code> - DNS AWS <code>10.20.0.2</code>.</p>
 <h3>P2.3 Записать имена и адреса IPv4</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DNS-сервера: ssm-user</p>
+<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
 <p>В <code>named.conf.local</code> укажите BIND путь к файлу зоны <code>lab.test</code>. В <code>db.lab.test</code> запишите A-записи, связывающие имена с адресами IPv4.</p>
 <p>Добавьте этот блок в конец <code>named.conf.local</code>. Если блок <code>lab.test</code> уже есть, отредактируйте его.</p>
 <pre><code class="language-bash"># 1. Открыть named.conf.local, чтобы указать путь к файлу зоны.
@@ -168,7 +168,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> указывает на Web <code>10.20.1.20</code>, а <code>practice-db.lab.test</code> - на DB <code>10.20.2.20</code>.</p>
 <h3>P2.4 Запустить BIND и сделать запрос с DNS-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DNS-сервера: ssm-user</p>
+<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
 <p>Проверьте конфигурацию и файл зоны, затем запустите BIND. Команда <code>dig</code> отправляет DNS-запрос и выводит ответ. Адрес <code>127.0.0.1</code> указывает на сам DNS-сервер.</p>
 <p><img src="../../../assets/ru/p2-step-4.png" alt="Из оболочки DNS-сервера обращаются к 127.0.0.1 и проверяют ответ BIND." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -191,7 +191,10 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p>При ошибке изучите sudo journalctl -u named -n 30 --no-pager, исправьте конфигурацию и проверьте снова.</p>
 <h3>P2.5 Проверить BIND с бастиона и Web-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминалы бастиона и Web-сервера</p>
+<ul>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+</ul>
 <p>Выполните команды на обоих серверах. <code>@10.20.2.10</code> в <code>dig</code> задаёт DNS только для данного запроса. <code>AXFR</code> запрашивает передачу записей зоны целиком. Проверьте, что передача запрещена.</p>
 <p><code>@10.20.2.10</code> - адрес DNS-сервера, которому отправляют запрос. IP Web-сервера <code>10.20.1.20</code> и БД <code>10.20.2.20</code> возвращаются в ответах и выполняют другую роль. Строка <code>SERVER</code> показывает адрес DNS, а A-запись в <code>ANSWER SECTION</code> - IP запрошенного имени.</p>
 <p><img src="../../../assets/ru/p2-step-5.png" alt="dig на бастионе и Web-сервере отправляет запросы внутреннему DNS и получает ответы." width="1040" height="680" loading="lazy"></p>
@@ -211,7 +214,10 @@ dig @10.20.2.10 lab.test AXFR
 <p><code>guide.lab.test</code> даёт <code>10.20.1.20</code>, <code>practice-db.lab.test</code> - <code>10.20.2.20</code>. Незарегистрированное имя даёт <code>NXDOMAIN</code>, <code>aws.amazon.com</code> возвращает IP, передача зоны отклоняется.</p>
 <h3>P2.6 Задать DNS по умолчанию в Ubuntu</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминалы бастиона и Web-сервера</p>
+<ul>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+</ul>
 <p>Настройте бастион и Web-сервер по одному. В Netplan укажите <code>10.20.2.10</code> как DNS, которым Ubuntu пользуется для браузера и приложений.</p>
 <p><img src="../../../assets/ru/p2-step-6.png" alt="В Netplan бастиона и Web-сервера задают DNS для соответствующей Ubuntu OS." width="1040" height="680" loading="lazy"></p>
 <p>Сначала найдите имя сетевого интерфейса и имя файла Netplan.</p>
@@ -242,7 +248,10 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p>Несколько YAML одного интерфейса объединяются. Если resolvectl dns показывает ещё AWS DNS, проверьте все соответствующие YAML и действующую конфигурацию.</p>
 <h3>P2.7 Применить DNS и открыть страницу по имени</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминалы бастиона и Web-сервера</p>
+<ul>
+<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+</ul>
 <p>Примените Netplan. В <code>resolvectl dns</code> проверьте DNS, а через <code>getent</code> - разрешение имён в Ubuntu. Затем получите файл P1 по имени.</p>
 <p><img src="../../../assets/ru/p2-step-7.png" alt="curl и Firefox на бастионе сначала получают IP через DNS, затем отправляют HTTP-запрос Web-серверу." width="1040" height="680" loading="lazy"></p>
 <p>Синий маршрут относится к curl, зелёный - к Firefox. На этапе 1 оба получают IP через DNS, на этапе 2 отправляют HTTP-запрос Web-серверу по этому IP. На рисунке показан бастион; команды P2.7 выполните также на Web-сервере.</p>
@@ -268,7 +277,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>Если dig успешен, а getent нет, проверяйте resolver клиента. Сохраняйте настройку Firefox с отключённым DoH.</p>
 <h3>P2.8 Проверить страницу в браузере бастиона</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>Firefox на рабочем столе бастиона через RDP</p>
+<p>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</p>
 <p>Подключитесь к бастиону по RDP как в P0 и откройте рабочий стол. В этой работе используйте <strong>Firefox</strong>.</p>
 <ol>
 <li>Нажмите <strong>Applications</strong> в левом верхнем углу рабочего стола.</li>

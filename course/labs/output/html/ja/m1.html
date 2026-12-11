@@ -18,6 +18,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><a href="../ja/m1.html">日本語</a> · <a href="../ru/m1.html">Русский</a> · <a href="../uz/m1.html">O‘zbekcha</a></p>
 <p>対応する詳しい練習は<a href="p1.html">P1</a>。</p>
 <h2 id="section-1">完成要件</h2>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+</ul>
 <p>P1と同じWebサーバーで、<code>/var/www/jdu-mission/mission.txt</code> をTCPの80番ポートから <code>/mission.txt</code> として配信する。P1のファイルと設定も残し、<code>/practice.txt</code> を引き続き開けるようにする。</p>
 <ol>
 <li><strong>配信ファイル（P1.2）</strong>　<code>/var/www/jdu-mission</code> を作り、下の本文で <code>mission.txt</code> を配置する。所有者を <code>root</code>、所有グループを <code>www-data</code>、権限を <code>0640</code> にする。</li>

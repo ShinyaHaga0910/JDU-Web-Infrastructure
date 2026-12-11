@@ -24,7 +24,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P5.1 Посмотреть, что приложение может делать в БД</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>Откройте <code>psql</code> в терминале DB. <code>\du</code> показывает атрибуты учебных ролей, <code>\dp</code> - права по таблицам.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.
@@ -42,7 +42,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p>У <code>catalog_practice_app</code> разрешены чтение, добавление, изменение и удаление оборудования. Убедитесь, что роль не владеет таблицей и не имеет права TRUNCATE.</p>
 <h3>P5.2 Запретить вход роли, созданной для настройки</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал DB-сервера: ssm-user</p>
+<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
 <p>Если оставить вход для <code>catalog_practice_setup</code>, утечка его пароля даёт повышенные права. Просмотрите SQL, найдите <code>NOLOGIN</code> и примените его через <code>psql</code>.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
@@ -57,7 +57,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 <p>Появляется <code>ALTER ROLE</code>. Вход <code>catalog_practice_setup</code> отключён, а приложение продолжает подключаться как <code>catalog_practice_app</code>.</p>
 <h3>P5.3 Убрать временные файлы настройки на Web</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал Web-сервера: ssm-user</p>
+<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
 <p>Удалите два временных файла настройки. Остановите приложение, выберите профиль <code>practice</code> из P4 и запустите приложение. Проверьте, что пользователь ОС <code>catalog</code> не может записывать в каталог кода.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Прочитать владельца, группу, права и имя указанных файлов.
@@ -87,7 +87,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Если активен другой профиль, остановитесь. Не повторяйте удаление отсутствующих файлов. При ошибке остановки, выбора профиля или проверки выясните причину до запуска приложения.</p>
 <h3>P5.4 Проверить, что видно через публичный порт 80</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>SSM-терминал бастиона: ssm-user</p>
+<p>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
 <p>Из терминала бастиона отправьте запросы на порт 80 Web. Проверьте доступ к списку и отсутствие публичного доступа к админке и внутренним настройкам. Админку откройте на бастионе через RDP в Firefox по <code>http://admin.lab.test:8080/admin/</code>.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Отправить HTTP к http://web.lab.test/; показать статус, заголовки и тело.

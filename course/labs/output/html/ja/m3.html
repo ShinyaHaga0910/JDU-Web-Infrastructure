@@ -18,6 +18,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><a href="../ja/m3.html">日本語</a> · <a href="../ru/m3.html">Русский</a> · <a href="../uz/m3.html">O‘zbekcha</a></p>
 <p>対応する詳しい練習は<a href="p3.html">P3</a>。</p>
 <h2 id="section-1">完成要件</h2>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>始める前に、採点ページで <a href="m2.html">M2</a> が満点になっていることを確認する。</p>
 <ol>
 <li><strong>ロール・DBを作り、スキーマの所有者を設定する（DBサーバー）</strong> P3.5を参考に、<code>psql</code> で2つのロール <code>catalog_setup</code> と <code>catalog_app</code> を作り、<code>catalog_setup</code> を所有者にして <code>jdu_catalog</code> を作る。課題用DBに切り替え、<code>ALTER SCHEMA</code> を直接入力して <code>public</code> の所有者も <code>catalog_setup</code> にする。<code>\dn public</code> で所有者を確認する。</li>

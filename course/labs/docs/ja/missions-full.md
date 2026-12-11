@@ -20,7 +20,16 @@ P5で練習用アプリの設定を仕上げてから、M4で同じアプリを�
 
 ### 完成要件
 
-P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の **Instance ID** をクリックし、**Connect** の右にある矢印から **Connect with SSM Session Manager** を選びます。各サーバーで `ssm-user` として接続し、自分のホームディレクトリに `m0-connection.txt` を作って、下の表にある文字だけを1行で保存してください。
+**実行環境:**
+
+- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
+- 「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-**dns**）
+- 「配布サーバー」（jdu-web-infrastructure-student-xxxxx-**repo**）
+- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）
+
+EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。`xxxxx` の部分には自分のLab IDが入ります。
+
+P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の **Instance ID** をクリックし、**Connect** の右にある矢印から **Connect with SSM Session Manager** を選びます。接続した各サーバーで、自分のホームディレクトリに `m0-connection.txt` を作って、下の表にある文字だけを1行で保存してください。
 
 | サーバー | EC2の名前の末尾 | ファイルに書く内容 |
 | --- | --- | --- |
@@ -54,6 +63,11 @@ EC2の詳細画面。Connectの右の矢印からConnect with SSM Session Manage
 ## M1 HTTPで静的ファイルを返す (8)
 
 ### 完成要件
+
+**実行環境:**
+
+- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
+- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）
 
 P1と同じWebサーバーで、`/var/www/jdu-mission/mission.txt` をTCPの80番ポートから `/mission.txt` として配信する。P1のファイルと設定も残し、`/practice.txt` を引き続き開けるようにする。
 
@@ -96,6 +110,12 @@ JDU WEB-02 mission: independent HTTP delivery.
 ## M2 内部DNSと通常の名前解決 (13)
 
 ### 完成要件
+
+**実行環境:**
+
+- 「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-**dns**）
+- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）
+- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
 
 始める前に、採点ページで [M1](m1.md) が満点になっていることを確認する。
 
@@ -149,6 +169,11 @@ P2で構築した内部DNSに、下の6件の名前が登録されている状�
 
 ### 完成要件
 
+**実行環境:**
+
+- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
+- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
+
 始める前に、採点ページで [M2](m2.md) が満点になっていることを確認する。
 
 1. **ロール・DBを作り、スキーマの所有者を設定する（DBサーバー）** P3.5を参考に、`psql` で2つのロール `catalog_setup` と `catalog_app` を作り、`catalog_setup` を所有者にして `jdu_catalog` を作る。課題用DBに切り替え、`ALTER SCHEMA` を直接入力して `public` の所有者も `catalog_setup` にする。`\dn public` で所有者を確認する。
@@ -198,6 +223,12 @@ M3での変更後。課題用DBの許可2行を、練習用DBの許可行の下�
 
 ### 完成要件
 
+**実行環境:**
+
+- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
+- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
+- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
+
 始める前に、採点ページで [M2](m2.md)、[M3](m3.md) が満点になっていることを確認する。
 
 P4で動かした備品管理アプリを、M3で構築した課題用DBにつなぐ。P5で練習用の設定を仕上げてから始める。P4で `--profile practice` を指定した操作を、今回は `--profile mission` で行う。`--phase` は接続設定の用途を選ぶ引数で、初期設定には `setup`、通常運用には `runtime` を使う。
@@ -244,6 +275,12 @@ P4で動かした備品管理アプリを、M3で構築した課題用DBにつ�
 ## M5 最小権限と公開範囲 (16)
 
 ### 完成要件
+
+**実行環境:**
+
+- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
+- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
+- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
 
 始める前に、採点ページで [M4](m4.md) が満点になっていることを確認する。
 

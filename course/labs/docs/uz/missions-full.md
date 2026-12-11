@@ -20,7 +20,16 @@ P5 da mashq sozlamalarini yakunlang. Keyin M4 da ayni ilovani topshiriq bazasiga
 
 ### Tayyor holat talablari
 
-P0 dagi ulanish tartibini qo‘llab, to‘rtta server uchun Session Manager’ni oching. EC2 ro‘yxatida kerakli serverning **Instance ID** sini, so‘ng **Connect** yonidagi strelkani va **Connect with SSM Session Manager** bandini bosing. Har bir serverga `ssm-user` sifatida ulanib, uy katalogingizda `m0-connection.txt` faylini yarating va jadvaldagi qiymatni bitta qatorga yozing.
+**Bajarish muhiti:**
+
+- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
+- «Repo server» (jdu-web-infrastructure-student-xxxxx-**repo**)
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+
+EC2 ro‘yxatida serverni nomining qalin yozilgan oxirgi qismiga qarab tanlang. `xxxxx` o‘rnida o‘z Lab ID ingiz bo‘ladi.
+
+P0 dagi ulanish tartibini qo‘llab, to‘rtta server uchun Session Manager’ni oching. EC2 ro‘yxatida kerakli serverning **Instance ID** sini, so‘ng **Connect** yonidagi strelkani va **Connect with SSM Session Manager** bandini bosing. Har bir serverga ulangach, uy katalogingizda `m0-connection.txt` faylini yarating va jadvaldagi qiymatni bitta qatorga yozing.
 
 | Server | EC2 dagi nomining oxiri | Fayl mazmuni |
 | --- | --- | --- |
@@ -54,6 +63,11 @@ EC2 tafsilot oynasi. Connect yonidagi o‘ng strelkadan Connect with SSM Session
 ## M1 HTTP orqali statik faylni qaytarish (8)
 
 ### Tayyor holat talablari
+
+**Bajarish muhiti:**
+
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 P1 dagi Web serverda `/var/www/jdu-mission/mission.txt` ni TCP 80 orqali `/mission.txt` sifatida tarqating. P1 fayli va sozlamasini saqlang: `/practice.txt` ham ochilsin.
 
@@ -96,6 +110,12 @@ Har bir mezon 1 ball.
 ## M2 Ichki DNS va odatiy nom yechimi (13)
 
 ### Tayyor holat talablari
+
+**Bajarish muhiti:**
+
+- «DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Boshlashdan oldin baholash sahifasida [M1](m1.md) uchun to‘liq ball olinganini tekshiring.
 
@@ -149,6 +169,11 @@ Har bir mezon 1 ball.
 
 ### Tayyor holat talablari
 
+**Bajarish muhiti:**
+
+- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
+
 Boshlashdan oldin baholash sahifasida [M2](m2.md) uchun to‘liq ball olinganini tekshiring.
 
 1. **Rollar va DB ni yarating, sxema egasini belgilang (DB server)** P3.5 dagi misol asosida `psql` da `catalog_setup` va `catalog_app` rollarini yarating. `jdu_catalog` DB sini yaratib, egasi sifatida `catalog_setup` ni belgilang. Topshiriq DB siga o‘ting va `ALTER SCHEMA` ni kiritib, `public` sxemasining egasini ham `catalog_setup` ga o‘zgartiring. Egasini `\dn public` bilan tekshiring.
@@ -198,6 +223,12 @@ Har bir mezon 1 ball.
 
 ### Tayyor holat talablari
 
+**Bajarish muhiti:**
+
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
+- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
+
 Boshlashdan oldin baholash sahifasida [M2](m2.md), [M3](m3.md) uchun to‘liq ball olinganini tekshiring.
 
 P4 dagi jihozlar ilovasini M3 da tayyorlangan topshiriq bazasiga ulang. Profilni almashtirishdan oldin P5 da mashq sozlamasini yakunlang. P4 da `--profile practice` ko‘rsatilgan amallarda endi `--profile mission` ni ishlating. `--phase` ulanish sozlamasining vazifasini tanlaydi. Dastlabki sozlash uchun `setup`, odatiy ish uchun `runtime` ni ishlating.
@@ -244,6 +275,12 @@ Har bir mezon 1 ball.
 ## M5 Eng kam huquq va ochiq kirish chegarasi (16)
 
 ### Tayyor holat talablari
+
+**Bajarish muhiti:**
+
+- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
+- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
+- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
 
 Boshlashdan oldin baholash sahifasida [M4](m4.md) uchun to‘liq ball olinganini tekshiring.
 

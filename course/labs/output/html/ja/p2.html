@@ -24,7 +24,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">解答例（操作手順）</h2>
 <h3>P2.1 配布サーバーからBINDをインストールする</h3>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p>DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。設定に失敗したときに元へ戻せるよう、編集する設定ファイル2つのバックアップを作る。</p>
 <p><img src="../../../assets/ja/p2-step-1.png" alt="DNSサーバーにBINDを導入し、3つの設定ファイルを用意する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -41,7 +41,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p><code>bind9</code> と <code>bind9-utils</code> がインストールされ、2つの <code>.before-p2</code> ファイルができる。</p>
 <h3>P2.2 DNSサーバーの待受と問い合わせ元を設定する</h3>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p>DNSサーバー自身の設定を変更する。問い合わせを送る側、問い合わせを受けるDNSサーバー、外部名の転送先では、指定するIPアドレスの役割が異なる。</p>
 <table>
 <thead>
@@ -93,7 +93,7 @@ options {
 <p><code>listen-on</code> にDNSサーバー自身の内部IP <code>10.20.2.10</code>、<code>forwarders</code> にAWSのDNS <code>10.20.0.2</code> が入る。</p>
 <h3>P2.3 名前とIPv4アドレスを登録する</h3>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p><code>named.conf.local</code> で、<code>lab.test</code> のゾーンファイルがどこにあるかをBINDに指定する。<code>db.lab.test</code> に、一つの名前とIPv4アドレスを一組にしてAレコードを書く。</p>
 <p>既存の <code>named.conf.local</code> の末尾に次のブロックを追加する。<code>lab.test</code> のブロックが既にあれば、そのブロックを編集する。</p>
 <pre><code class="language-bash"># 1. ゾーンファイルの保存先を指定するため、named.conf.localを開く。
@@ -168,7 +168,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> はWebサーバーの <code>10.20.1.20</code>、<code>practice-db.lab.test</code> はDBサーバーの <code>10.20.2.20</code> に対応する。</p>
 <h3>P2.4 BINDを起動してDNSサーバー自身から問い合わせる</h3>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p>設定とゾーンファイルにエラーがないことを確かめてからBINDを起動する。<code>dig</code> はDNSに問い合わせてレスポンスを表示するコマンド。ここでは自分自身を指す <code>127.0.0.1</code> を問い合わせ先にする。</p>
 <p><img src="../../../assets/ja/p2-step-4.png" alt="DNSサーバー内のシェルから127.0.0.1へ問い合わせ、BINDの回答を確認する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -191,7 +191,10 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p>失敗ならsudo journalctl -u named -n 30 --no-pagerで対象行を調べ、設定を直して再検査する。</p>
 <h3>P2.5 踏み台サーバーとWebサーバーからBINDを試す</h3>
 <p><strong>実行環境:</strong></p>
-<p>踏み台サーバーとWebサーバーのSSM端末</p>
+<ul>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>両方のサーバーで実行する。<code>dig</code> の <code>@10.20.2.10</code> は、その1回の問い合わせ先を指定する。<code>AXFR</code> はゾーンのレコードをまとめて転送するための指定で、この演習では拒否されることを確かめる。</p>
 <p><code>@10.20.2.10</code> は問い合わせを受けるDNSサーバーのアドレスである。回答されるWebサーバーのIP <code>10.20.1.20</code>、DBサーバーのIP <code>10.20.2.20</code> とは役割が異なる。<code>dig</code> の <code>SERVER</code> 行で問い合わせ先、<code>ANSWER SECTION</code> のAレコードで名前に対応するIPを確認する。</p>
 <p><img src="../../../assets/ja/p2-step-5.png" alt="踏み台・Webサーバーのdigから内部DNSへ問い合わせ、回答を受け取る。" width="1040" height="680" loading="lazy"></p>
@@ -211,7 +214,10 @@ dig @10.20.2.10 lab.test AXFR
 <p><code>guide.lab.test</code> は <code>10.20.1.20</code>、<code>practice-db.lab.test</code> は <code>10.20.2.20</code>。未登録の名前は <code>NXDOMAIN</code>、外部名 <code>aws.amazon.com</code> にはIPアドレスが返り、ゾーン転送は拒否される。</p>
 <h3>P2.6 Ubuntu OSが普段使うDNSを設定する</h3>
 <p><strong>実行環境:</strong></p>
-<p>踏み台サーバーとWebサーバーのSSM端末</p>
+<ul>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>踏み台サーバーとWebサーバーを1台ずつ設定する。ブラウザやアプリが名前を調べるときに使うDNSを、Ubuntu OSのNetplanで <code>10.20.2.10</code> に指定する。</p>
 <p><img src="../../../assets/ja/p2-step-6.png" alt="踏み台・WebサーバーのNetplan設定で、それぞれのUbuntu OSが使うDNSを指定する。" width="1040" height="680" loading="lazy"></p>
 <p>まずネットワークインターフェース名とNetplanのファイル名を調べる。</p>
@@ -242,7 +248,10 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p>同じinterfaceが複数YAMLにあると値がmergeされる。resolvectl dnsにAWS DNSが残る場合は、対応する全YAMLとruntimeの設定を確認する。</p>
 <h3>P2.7 DNSの設定を反映して名前でページを開く</h3>
 <p><strong>実行環境:</strong></p>
-<p>踏み台サーバーとWebサーバーのSSM端末</p>
+<ul>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>Netplanの設定を反映する。<code>resolvectl dns</code> で実際に使うDNSサーバーを確かめ、<code>getent</code> でUbuntu OSが名前をどう解決するかを見る。その名前を使ってP1のファイルを取得する。</p>
 <p><img src="../../../assets/ja/p2-step-7.png" alt="踏み台のcurlとFirefoxは、それぞれDNSでIPを得てからWebサーバーへHTTPリクエストを送る。" width="1040" height="680" loading="lazy"></p>
 <p>青はcurl、緑はFirefoxの経路である。どちらも図の1でDNSからIPを得て、2でそのIPのWebサーバーへHTTPリクエストを送る。図は踏み台側の例であり、P2.7のコマンドはWebサーバーでも実行する。</p>
@@ -268,7 +277,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>dig成功/getent失敗ならclient resolverを調べる。FirefoxはDoH無効の教師設定を維持する。</p>
 <h3>P2.8 踏み台サーバーのブラウザで表示を確かめる</h3>
 <p><strong>実行環境:</strong></p>
-<p>RDP内のFirefox（踏み台）</p>
+<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</p>
 <p>P0の手順で踏み台サーバーへRDP接続し、デスクトップを開く。この演習では <strong>Firefox</strong> を使う。</p>
 <ol>
 <li>デスクトップ左上の <strong>Applications</strong> をクリックする。</li>

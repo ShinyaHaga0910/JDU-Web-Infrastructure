@@ -18,7 +18,15 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><a href="../ja/m0.html">日本語</a> · <a href="../ru/m0.html">Русский</a> · <a href="../uz/m0.html">O‘zbekcha</a></p>
 <p>対応する詳しい練習は<a href="p0.html">P0</a>。</p>
 <h2 id="section-1">完成要件</h2>
-<p>P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の <strong>Instance ID</strong> をクリックし、<strong>Connect</strong> の右にある矢印から <strong>Connect with SSM Session Manager</strong> を選びます。各サーバーで <code>ssm-user</code> として接続し、自分のホームディレクトリに <code>m0-connection.txt</code> を作って、下の表にある文字だけを1行で保存してください。</p>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
+<li>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</li>
+<li>「配布サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+</ul>
+<p>EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。<code>xxxxx</code> の部分には自分のLab IDが入ります。</p>
+<p>P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の <strong>Instance ID</strong> をクリックし、<strong>Connect</strong> の右にある矢印から <strong>Connect with SSM Session Manager</strong> を選びます。接続した各サーバーで、自分のホームディレクトリに <code>m0-connection.txt</code> を作って、下の表にある文字だけを1行で保存してください。</p>
 <table>
 <thead>
 <tr>

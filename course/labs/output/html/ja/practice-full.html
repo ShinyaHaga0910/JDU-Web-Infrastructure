@@ -142,11 +142,12 @@ pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 <p>学生本人のAWSコンソール</p>
 <p><strong>目的と操作:</strong></p>
 <p>AWSマネジメントコンソール上部のSearch欄にEC2と入力し、EC2の管理画面を開く。EC2 → Instancesを開き、Name列で自分の演習環境の5台のサーバーを確認する。同じ行のInstance ID列からi-を含めてIDを確認する。</p>
+<p>EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。<code>xxxxx</code> の部分には自分のLab IDが入ります。</p>
 <p><img src="../../../assets/shared/ec2-session-manager-instances.png" alt="EC2のInstances一覧。P0は名前の末尾が  の行、M0は ・・・ の行を順に選ぶ。" width="1393" height="382" loading="lazy"></p>
 <p>EC2のInstances一覧。P0は名前の末尾が <code>-web</code> の行、M0は <code>-db</code>・<code>-dns</code>・<code>-repo</code>・<code>-bastion</code> の行を順に選ぶ。</p>
 <h4>P0.2 Session ManagerでWebサーバーに接続する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>P0.1で確認したWebサーバーの <strong>Instance ID</strong> をクリックする。詳細画面で <strong>Connect</strong> の右にある矢印を押し、<strong>Connect with SSM Session Manager</strong> を選ぶ。新しいタブのターミナルで、下のコマンドを上から1行ずつ実行する。初期構築時に置かれた <code>/etc/jdu-web/bootstrap.json</code> を <code>cat</code> で表示し、<code>&quot;role&quot;: &quot;web&quot;</code> を探す。Webサーバーだと確認できたら、ホームディレクトリで <code>nano</code> を使って確認用ファイルを作る。</p>
 <p><img src="../../../assets/shared/ec2-session-manager-connect.png" alt="EC2の詳細画面。Connectの右の矢印からConnect with SSM Session Managerを選ぶ。Webサーバーの画面を例に示す。" width="1245" height="319" loading="lazy"></p>
@@ -223,7 +224,7 @@ mstsc /prompt
 <h3>解答例（操作手順）</h3>
 <h4>P1.1 内部APTからNginxを導入する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>P0と同じ方法でWebサーバーへSSMで接続する。内部の配布サーバー（<code>10.20.2.30</code>）からNginxのパッケージをダウンロードし、Webサーバーにインストールする。</p>
 <p><img src="../../../assets/ja/p1-step-1.png" alt="配布サーバーからWebサーバーへNginxのパッケージをダウンロードする。" width="1040" height="680" loading="lazy"></p>
@@ -241,7 +242,7 @@ sudo apt-get install nginx
 <p>パッケージ一覧の取得に失敗した場合は、配布サーバーの稼働状態とIPアドレスを確認する。</p>
 <h4>P1.2 正しい本文を作り、所有者と権限を揃える</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>作業用のファイルに本文を書き、Nginxが配信するディレクトリへコピーする。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -282,7 +283,7 @@ sudo cat /var/www/jdu-practice/practice.txt
 <p>nanoが開いている場合は、保存して終了してから次のコマンドを実行する。</p>
 <h4>P1.3 Nginxに配信先を設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p><code>sudo nano /etc/nginx/sites-available/default</code> で設定を開く。<code>listen 80</code> がある既存の <code>server { ... }</code> の中へ、下の設定を追加する。別の <code>location</code> の中には入れない。<code>/practice.txt</code> をリクエストされたとき、Nginxは指定したrootにパスをつなげて <code>/var/www/jdu-practice/practice.txt</code> を読む。保存後、構文検査に成功したら設定を再読み込みする。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -331,7 +332,7 @@ sudo ss -lntp
 <p>構文検査に失敗した場合は、<code>nginx -t</code> に表示されたファイル名と行番号を確認して修正する。</p>
 <h4>P1.4 Web自身から応答を見る</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>Webサーバーの端末で <code>curl</code> を使い、HTTPリクエストを送る。宛先の <code>127.0.0.1</code> は、コマンドを実行しているWebサーバー自身を指す。</p>
 <p><img src="../../../assets/ja/p1-step-4.png" alt="同じWebサーバー内でcurlから127.0.0.1のNginxへリクエストを送る。" width="1040" height="680" loading="lazy"></p>
@@ -347,7 +348,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>「Welcome to nginx」が表示されたら、curlで <code>/practice.txt</code> を指定したか確認する。<code>http://127.0.0.1/</code> を開くとNginxの初期ページが返ることがある。</p>
 <h4>P1.5 踏み台サーバーから同じファイルを見る</h4>
 <p><strong>実行環境:</strong></p>
-<p>踏み台のSSM端末：ssm-user</p>
+<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>踏み台サーバーへSSMで接続し、<code>curl</code> でWebサーバーにHTTPリクエストを送る。イントラネット（内部ネットワーク）から接続するので、宛先にはWebサーバーの内部IPアドレス <code>10.20.1.20</code> を指定する。</p>
 <p><img src="../../../assets/ja/p1-step-5.png" alt="踏み台サーバーのcurlがWebサーバーの内部IPアドレスへリクエストを送る。" width="1040" height="680" loading="lazy"></p>
@@ -361,7 +362,7 @@ curl -i http://10.20.1.20/practice.txt
 <p>HTTP 200と、<code>JDU WEB-02 practice: HTTP response verified.</code> が表示される。</p>
 <h4>P1.6 要求とlogを結び付けて提出する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>Webへ戻り、access logの時刻・client IP・path・statusを見る。logは実際に要求を処理した証拠で、fileがある証拠とは別。exitでCloudShellへ戻ったら、PCのWeb PortalでP1を選び「この課題を確認する」を押す。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -394,7 +395,7 @@ JDU WEB-02 practice: HTTP response verified.
 <h3>解答例（操作手順）</h3>
 <h4>P2.1 配布サーバーからBINDをインストールする</h4>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p>DNSサーバーで配布サーバーのパッケージ一覧を更新し、BINDと設定を確認するためのツールをインストールする。設定に失敗したときに元へ戻せるよう、編集する設定ファイル2つのバックアップを作る。</p>
 <p><img src="../../../assets/ja/p2-step-1.png" alt="DNSサーバーにBINDを導入し、3つの設定ファイルを用意する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -411,7 +412,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p><code>bind9</code> と <code>bind9-utils</code> がインストールされ、2つの <code>.before-p2</code> ファイルができる。</p>
 <h4>P2.2 DNSサーバーの待受と問い合わせ元を設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p>DNSサーバー自身の設定を変更する。問い合わせを送る側、問い合わせを受けるDNSサーバー、外部名の転送先では、指定するIPアドレスの役割が異なる。</p>
 <table>
 <thead>
@@ -463,7 +464,7 @@ options {
 <p><code>listen-on</code> にDNSサーバー自身の内部IP <code>10.20.2.10</code>、<code>forwarders</code> にAWSのDNS <code>10.20.0.2</code> が入る。</p>
 <h4>P2.3 名前とIPv4アドレスを登録する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p><code>named.conf.local</code> で、<code>lab.test</code> のゾーンファイルがどこにあるかをBINDに指定する。<code>db.lab.test</code> に、一つの名前とIPv4アドレスを一組にしてAレコードを書く。</p>
 <p>既存の <code>named.conf.local</code> の末尾に次のブロックを追加する。<code>lab.test</code> のブロックが既にあれば、そのブロックを編集する。</p>
 <pre><code class="language-bash"># 1. ゾーンファイルの保存先を指定するため、named.conf.localを開く。
@@ -538,7 +539,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> はWebサーバーの <code>10.20.1.20</code>、<code>practice-db.lab.test</code> はDBサーバーの <code>10.20.2.20</code> に対応する。</p>
 <h4>P2.4 BINDを起動してDNSサーバー自身から問い合わせる</h4>
 <p><strong>実行環境:</strong></p>
-<p>DNSサーバーのSSM端末：ssm-user</p>
+<p>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</p>
 <p>設定とゾーンファイルにエラーがないことを確かめてからBINDを起動する。<code>dig</code> はDNSに問い合わせてレスポンスを表示するコマンド。ここでは自分自身を指す <code>127.0.0.1</code> を問い合わせ先にする。</p>
 <p><img src="../../../assets/ja/p2-step-4.png" alt="DNSサーバー内のシェルから127.0.0.1へ問い合わせ、BINDの回答を確認する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -561,7 +562,10 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <p>失敗ならsudo journalctl -u named -n 30 --no-pagerで対象行を調べ、設定を直して再検査する。</p>
 <h4>P2.5 踏み台サーバーとWebサーバーからBINDを試す</h4>
 <p><strong>実行環境:</strong></p>
-<p>踏み台サーバーとWebサーバーのSSM端末</p>
+<ul>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>両方のサーバーで実行する。<code>dig</code> の <code>@10.20.2.10</code> は、その1回の問い合わせ先を指定する。<code>AXFR</code> はゾーンのレコードをまとめて転送するための指定で、この演習では拒否されることを確かめる。</p>
 <p><code>@10.20.2.10</code> は問い合わせを受けるDNSサーバーのアドレスである。回答されるWebサーバーのIP <code>10.20.1.20</code>、DBサーバーのIP <code>10.20.2.20</code> とは役割が異なる。<code>dig</code> の <code>SERVER</code> 行で問い合わせ先、<code>ANSWER SECTION</code> のAレコードで名前に対応するIPを確認する。</p>
 <p><img src="../../../assets/ja/p2-step-5.png" alt="踏み台・Webサーバーのdigから内部DNSへ問い合わせ、回答を受け取る。" width="1040" height="680" loading="lazy"></p>
@@ -581,7 +585,10 @@ dig @10.20.2.10 lab.test AXFR
 <p><code>guide.lab.test</code> は <code>10.20.1.20</code>、<code>practice-db.lab.test</code> は <code>10.20.2.20</code>。未登録の名前は <code>NXDOMAIN</code>、外部名 <code>aws.amazon.com</code> にはIPアドレスが返り、ゾーン転送は拒否される。</p>
 <h4>P2.6 Ubuntu OSが普段使うDNSを設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>踏み台サーバーとWebサーバーのSSM端末</p>
+<ul>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>踏み台サーバーとWebサーバーを1台ずつ設定する。ブラウザやアプリが名前を調べるときに使うDNSを、Ubuntu OSのNetplanで <code>10.20.2.10</code> に指定する。</p>
 <p><img src="../../../assets/ja/p2-step-6.png" alt="踏み台・WebサーバーのNetplan設定で、それぞれのUbuntu OSが使うDNSを指定する。" width="1040" height="680" loading="lazy"></p>
 <p>まずネットワークインターフェース名とNetplanのファイル名を調べる。</p>
@@ -612,7 +619,10 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <p>同じinterfaceが複数YAMLにあると値がmergeされる。resolvectl dnsにAWS DNSが残る場合は、対応する全YAMLとruntimeの設定を確認する。</p>
 <h4>P2.7 DNSの設定を反映して名前でページを開く</h4>
 <p><strong>実行環境:</strong></p>
-<p>踏み台サーバーとWebサーバーのSSM端末</p>
+<ul>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>Netplanの設定を反映する。<code>resolvectl dns</code> で実際に使うDNSサーバーを確かめ、<code>getent</code> でUbuntu OSが名前をどう解決するかを見る。その名前を使ってP1のファイルを取得する。</p>
 <p><img src="../../../assets/ja/p2-step-7.png" alt="踏み台のcurlとFirefoxは、それぞれDNSでIPを得てからWebサーバーへHTTPリクエストを送る。" width="1040" height="680" loading="lazy"></p>
 <p>青はcurl、緑はFirefoxの経路である。どちらも図の1でDNSからIPを得て、2でそのIPのWebサーバーへHTTPリクエストを送る。図は踏み台側の例であり、P2.7のコマンドはWebサーバーでも実行する。</p>
@@ -638,7 +648,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>dig成功/getent失敗ならclient resolverを調べる。FirefoxはDoH無効の教師設定を維持する。</p>
 <h4>P2.8 踏み台サーバーのブラウザで表示を確かめる</h4>
 <p><strong>実行環境:</strong></p>
-<p>RDP内のFirefox（踏み台）</p>
+<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</p>
 <p>P0の手順で踏み台サーバーへRDP接続し、デスクトップを開く。この演習では <strong>Firefox</strong> を使う。</p>
 <ol>
 <li>デスクトップ左上の <strong>Applications</strong> をクリックする。</li>
@@ -662,7 +672,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <h3>解答例（操作手順）</h3>
 <h4>P3.1 配布サーバーからPostgreSQLをインストールする</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>DBサーバーにPostgreSQL 16をインストールする。続けて、DBの権限設定や後のアプリ演習で使うファイルを展開する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 配布サーバーのパッケージ一覧を更新する。
@@ -681,7 +691,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p><code>pg_lsclusters</code> にバージョン <code>16</code> とクラスタ名 <code>main</code> が表示される。データの保存先は <code>/var/lib/postgresql/16/main</code>。</p>
 <h4>P3.2 PostgreSQLの待受アドレス・ポートを設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p><code>postgresql.conf</code> で、DBサーバーの内部IP <code>10.20.2.20</code> の5432番ポートで受け付けるようにする。パスワード認証にはSCRAM-SHA-256を使う。</p>
 <p><img src="../../../assets/ja/p3-step-2.png" alt="DBサーバーのnanoでpostgresql.confを編集する。DB自身の待受IP・ポートとパスワード情報の保存方式を指定し、P3.4の再起動でPostgreSQLに読み込ませる。" width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. 設定を間違えたときに戻せるよう、元ファイルのバックアップを作る。既存のバックアップは上書きしない。
@@ -712,7 +722,7 @@ password_encryption = 'scram-sha-256'
 <p>変更した3項目を同じ設定ファイルに保存する。再起動は接続許可を設定した後のP3.4で行う。</p>
 <h4>P3.3 WebサーバーからのDB接続を許可する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p><code>pg_hba.conf</code> では、どのサーバーから、どのDBに、どのロールで接続できるかを指定する。P3では、Webサーバーの内部IP <code>10.20.1.20</code> から練習用DBへの接続を、練習用の2つのロールに許可する。</p>
 <p><strong>有効な接続ルールは、この手順に掲載した6行にそろえる。初期設定の <code>replication</code> 用の3行も削除する。<code>#</code> で始まる説明のコメントは残してよい。</strong></p>
 <p><img src="../../../assets/ja/p3-step-3.png" alt="DBサーバーのpg_hba.confへ、接続元WebサーバーのIP、接続先DB、DBロールと認証方式を記載する。Webからの接続確認は後のP3.7で行う。" width="1040" height="680" loading="lazy"></p>
@@ -754,7 +764,7 @@ host all all ::/0 reject
 <p>PostgreSQLは上から読んで最初に一致した行を使う。許可する行を先に置き、その他の接続は末尾の <code>reject</code> で拒否する。</p>
 <h4>P3.4 PostgreSQLを再起動して設定を確認する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>再起動して、保存した待受設定と接続許可を反映する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. postgresql@16-main を再起動して設定を読み直す。
@@ -773,7 +783,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p>サービスは <code>active</code>。待受は <code>10.20.2.20:5432</code>、パスワードの保存方式は <code>scram-sha-256</code>、接続許可ファイルのエラーは <code>(0 rows)</code>。</p>
 <h4>P3.5 練習用DBとロールを作り、publicスキーマの所有者を設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>postgres=#</code> が表示されたら、<code>catalog_practice_setup</code> と <code>catalog_practice_app</code> を作り、<code>catalog_practice_setup</code> を所有者にして練習用DB <code>jdu_catalog_practice</code> を作る。続けて <code>\connect</code> で練習用DBに切り替える。表示が <code>jdu_catalog_practice=#</code> に変わったら、<code>ALTER SCHEMA</code> を入力して <code>public</code> スキーマの所有者も <code>catalog_practice_setup</code> にする。<code>\dn public</code> で所有者を確認し、<code>\q</code> で端末に戻って残りの権限を配布済みのSQLで設定する。</p>
 <p><img src="../../../assets/ja/p3-step-5.png" alt="DBサーバーのpsqlでロールとDBを作る。練習用DBへ切り替え、ALTER SCHEMAでpublicスキーマの所有者を設定する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -807,7 +817,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p><code>ALTER SCHEMA</code> が表示され、<code>\dn public</code> の <code>Owner</code> 欄は <code>catalog_practice_setup</code> になる。配布済みのSQLを適用すると、最後に <code>ALTER ROLE</code> が2回表示される。</p>
 <h4>P3.6 それぞれのDBロールにパスワードを設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>\password</code> を1行ずつ実行し、ロールごとに4文字以上のパスワードを設定する。確認のため、各ロールのパスワードを2回入力する。入力した文字は画面に表示されない。ここで設定したパスワードはP4でも使う。</p>
 <p><img src="../../../assets/ja/p3-step-6.png" alt="DBサーバー内のpsqlで、各DBロールのパスワードを設定する。PostgreSQLはSCRAM方式のパスワード情報を保持し、入力した文字は端末に表示しない。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -828,7 +838,7 @@ sudo -u postgres psql -X -d postgres
 <p><code>\du</code> に <code>catalog_practice_setup</code> と <code>catalog_practice_app</code> が表示される。</p>
 <h4>P3.7 Webサーバーから練習用DBに接続する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>P0と同じ方法でWebサーバーのSession Managerを開く。<code>psql</code> で最初はDBサーバーの内部IP、次はP2で登録した <code>practice-db.lab.test</code> を指定する。パスワードを聞かれたら、P3.6で <code>catalog_practice_app</code> に設定したものを入力する。</p>
 <p><img src="../../../assets/ja/p3-step-7.png" alt="WebサーバーのpsqlからDBサーバーのTCP 5432番ポートへ接続する。名前で接続する場合は内部DNSから10.20.2.20を取得する。SQLの実行結果はWebのpsqlへ返る。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -849,7 +859,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p>内部IPで成功し、名前で失敗する場合は、P2で設定した通常の名前解決と練習用のDB名を確認する。認証が拒否される場合は接続元・DB・ロール・パスワードを確認する。DBをInternetへ公開して試さない。</p>
 <h4>P3.8 採点に使うDBパスワードをWebサーバーに保存する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>P3.7で接続に成功したら、同じWebサーバーの端末で下の保存コマンドを実行する。P3.7で使った <code>catalog_practice_app</code> のパスワードを、表示される2つの入力欄に同じように入力する。入力した文字は表示されない。採点では、保存したパスワードで接続できることを確認してから、誤ったパスワードや許可していないロール・DBへの接続が拒否されるかを確認する。保存完了のメッセージが出たら、自分のPCの採点ページでP3を確認する。</p>
 <p><img src="../../../assets/ja/p3-step-8.png" alt="Webサーバーの端末でP3.6の既存パスワードを入力し、database_secret.pyがWeb内のroot専用ファイルへ保存する。DB側のパスワードを設定する作業はP3.6で行っている。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -880,7 +890,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 <h3>解答例（操作手順）</h3>
 <h4>P4.1 アプリに必要な名前解決とPythonパッケージを準備する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>初めにWebサーバーからDBと管理画面の名前を解決する。続けて、配布サーバーからPython環境を作るためのツールをインストールし、備品管理アプリとPythonパッケージを展開する。</p>
 <p><img src="../../../assets/ja/p4-step-1.png" alt="名前解決とパッケージの準備。端末で接続先の名前を調べる。配布サーバーからPython用のツールを入れる。提供されたアプリとwheelを確認して展開する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -901,7 +911,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 <p><code>db.lab.test</code> は <code>10.20.2.20</code>、<code>admin.lab.test</code> は <code>10.20.1.20</code>。端末に <code>PUBLIC_APP_RESOURCES_VERIFIED</code> と、wheel 7個の準備完了を示す <code>OFFLINE_WHEELS_READY=7</code> または <code>SIGNED_OFFLINE_WHEELS_READY=7</code> が表示される。</p>
 <h4>P4.2 アプリのファイルを配置して専用のPython環境を作る</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>アプリのファイルを <code>/opt/jdu-catalog/app</code> にコピーする。<code>venv</code> で専用のPython環境を作り、展開済みのパッケージを入れる。<code>pip</code> は外部サイトに接続せず、ファイルが指定のハッシュ値と一致することを確認してからインストールする。</p>
 <p><img src="../../../assets/ja/p4-step-2.png" alt="アプリの配置と専用Python環境。Web端末でアプリファイルをコピー。専用venvを作り、取得済みwheelから依存パッケージを入れる。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -927,7 +937,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p>最後の <code>pip check</code> で <code>No broken requirements found.</code> と表示される。</p>
 <h4>P4.3 アプリを実行するOSユーザーを作る</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>Webサーバーでアプリを動かすOSユーザー <code>catalog</code> を作る。続けて、CSSなどのファイルを集めるディレクトリを作り、<code>catalog</code> がその中に書き込めるように設定する。</p>
 <p><img src="../../../assets/ja/p4-step-3.png" alt="実行ユーザーと静的ファイルの置き場。Web端末で専用OSユーザーを作る。静的ファイルの置き場を作り、catalogが書き込めるようにする。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -957,7 +967,7 @@ getent passwd catalog
 <p>権限errorをchmod -R 777やcatalogのsudo追加で解決しない。対象directoryとownerを照合する。</p>
 <h4>P4.4 アプリの通常のDB接続を設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、<code>YOUR-CURRENT-WEB-PUBLIC-IP</code> と置き換える。設定コマンドで入力を求められたら、DBサーバーのP3.6で <code>catalog_practice_app</code> に設定したパスワードを入力する。これはP3.7で練習用DBへの接続に使ったパスワードと同じ。作成した練習用の設定をアプリで使うように選ぶ。入力した文字は画面に表示されない。</p>
 <p><img src="../../../assets/ja/p4-step-4.png" alt="通常運用で使うDB接続設定。P3で設定した通常用ロールのパスワードをWeb端末から入力。次回起動で使う設定を選び、所有者と権限を表示する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -979,7 +989,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <p><strong>パスワードを忘れた場合</strong>は、P3.6で設定した <code>catalog_practice_app</code> のパスワードの控えを確認する。控えがなければ、DBサーバーの <code>psql</code> でP3.6と同じ <code>\password catalog_practice_app</code> を実行して再設定し、P3.7で接続を確認する。P3.8で保存済みの採点用パスワードも更新が必要になる。保存コマンドは既存ファイルを上書きしないので、更新方法は教員に確認する。</p>
 <h4>P4.5 備品管理アプリのテーブルと管理者を用意する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>一時設定の作成時に、P3の <code>catalog_practice_setup</code> のパスワードを入力する。コマンドを1行ずつ実行して、テーブルを作り、見本の備品を登録する。最後に <code>practice_admin</code> のパスワードを4文字以上で決め、同じ値を2回入力する。このLabのDBパスワードと同じ値でもよい。入力した文字は画面に表示されない。</p>
 <p><img src="../../../assets/ja/p4-step-5.png" alt="初期設定用ファイルとDBの準備。Web端末で構築用パスワードを入力して一時設定を作る。設定をrootで読み、catalogとしてDjangoの操作を実行する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -1004,7 +1014,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p><code>PasswordConfirmationMismatch</code> が表示されたら、P3.6で <code>catalog_practice_setup</code> に設定したパスワードを、たずねられる2回とも同じように入力する。<code>create_lab_admin</code> のパスワード入力後に <code>CommandError</code> が出たら、4文字以上の同じ値を2回入力して、そのコマンドだけやり直す。</p>
 <h4>P4.6 アプリのDBロールに必要な権限を付ける</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>DBサーバーのSession Managerを開く。通常の備品管理で使う <code>catalog_practice_app</code> に、作成済みのテーブルを読み書きするための権限を付ける。先にSQLを表示し、次のコマンドで適用する。</p>
 <p><img src="../../../assets/ja/p4-step-6.png" alt="通常用DBロールへテーブル権限を付与。DB端末で練習用の権限設定SQLを表示する。同じSQLをpsqlへ渡し、PostgreSQLに適用する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -1020,7 +1030,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p><code>COMMIT</code> が表示される。備品テーブル <code>catalog_item</code> では読み取り・追加・変更・削除が許可される。</p>
 <h4>P4.7 アプリをsystemdサービスとして起動する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>WebサーバーでCSSなどをNginxが配信するディレクトリに集める。サービス定義を <code>/etc/systemd/system</code> にコピーし、systemdに読み込ませる。<code>enable --now</code> で現在の起動と、次回のOS起動時の自動起動を設定する。</p>
 <p><img src="../../../assets/ja/p4-step-7.png" alt="CSSなどの収集とサービス起動。Web端末で配信用ディレクトリに静的ファイルを集める。systemdへサービス定義を読み込ませ、アプリを起動。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -1051,7 +1061,7 @@ sudo ss -lntp
 <p>起動errorはjournalctl -u jdu-catalogを見る。秘密設定本文をlogへ貼らず、configuration.py checkで形式を確認する。</p>
 <h4>P4.8 Nginxに公開用と管理用の入口を設定する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>設定ファイルをコピーして、<code>sites-enabled</code> からシンボリックリンクを作る。設定を反映すると、80番ポートで公開一覧、踏み台サーバーからの8080番ポートで管理画面を開ける。Nginxはアプリ宛てのリクエストをGunicornへ転送する。</p>
 <p>コピーした設定の <code>/practice.txt</code> と <code>/mission.txt</code> の2つのlocationを、下の内容へ置き換える。P1・M1の配信ディレクトリを引き継ぐための変更である。他の設定は保持する。</p>
 <p><img src="../../../assets/ja/p4-step-8.png" alt="Nginxの公開入口と管理入口。Web端末で設定を有効にして読み込ませる。一般利用者向けの入口。踏み台から使う管理入口。" width="1040" height="680" loading="lazy"></p>
@@ -1089,7 +1099,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><code>nginx -t</code> が成功する。 <code>/practice.txt</code> にはHTTP <code>200</code> と <code>JDU WEB-02 practice: HTTP response verified.</code> が返る。同じ方法で <code>http://127.0.0.1/mission.txt</code> を開き、M1の本文も返ることを確かめる。</p>
 <h4>P4.9 管理画面から公開・非公開の備品を1件ずつ登録する</h4>
 <p><strong>実行環境:</strong></p>
-<p>RDP内のFirefox（踏み台）</p>
+<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</p>
 <p><strong>1. 自分のPCから踏み台へ接続する</strong></p>
 <p>AWSコンソールで <strong>EC2 → Instances</strong> を開く。自分のLabで名前が <code>-bastion</code> で終わるインスタンスを選び、詳細画面の <strong>Public IPv4 address</strong> をコピーする。Windowsで <strong>Windowsキー＋R</strong> を押し、<code>mstsc /prompt</code> を実行する。<strong>コンピューター</strong> 欄にコピーしたアドレスを貼り付け、<strong>接続</strong> を押す。xrdpの画面で <strong>Session</strong> を <code>Xorg</code> にし、<strong>username</strong> に <code>labuser</code>、<strong>password</strong> に初回セットアップで決めたRDPパスワードを入力する。<strong>OK</strong> を押す。左上に <strong>Applications</strong> があるデスクトップが開けば接続できている。すでに開いていれば次へ進む。接続画面の例は <a href="p0.html">P0の手順3</a> を参照。</p>
 <p><strong>2. 踏み台のFirefoxで管理画面にログインする</strong></p>
@@ -1136,7 +1146,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>ログイン画面が開かないときは、踏み台のFirefoxで <code>http://</code> と <code>:8080/admin/</code> まで入力したかを確認し、P4.8 の Nginx 設定を見直す。画面は開くのにログインできないときは、P4.5 で管理者作成が完了したかと、そのとき設定したパスワードを確認する。</p>
 <h4>P4.10 DBの2件と一般公開ページを照合する</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>Webサーバーの端末で <code>psql</code> を使い、管理画面から登録した2件をDBから読み出す。パスワードを聞かれたらP3.6で設定した <code>catalog_practice_app</code> のものを使う。</p>
 <p><img src="../../../assets/ja/p4-step-10.png" alt="DBの2件と一般公開ページを照合する。Web端末から通常用ロールで接続し、SELECTを送る。結果がWeb端末へ返る。踏み台のFirefoxで一般公開の一覧を開く。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -1170,7 +1180,7 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &qu
 <h3>解答例（操作手順）</h3>
 <h4>P5.1 アプリがDBでできる操作を調べる</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>\du</code> で練習用ロールの属性、<code>\dp</code> でテーブルごとのアクセス権限を確認する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
@@ -1188,7 +1198,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><code>catalog_practice_app</code> に備品の読み取り・追加・変更・削除の権限がある。備品の表の所有権や一括消去（TRUNCATE）の権限も与えていないことを確認する。</p>
 <h4>P5.2 初期設定用のDBロールでログインできないようにする</h4>
 <p><strong>実行環境:</strong></p>
-<p>DBサーバーのSSM端末：ssm-user</p>
+<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
 <p>テーブル作成に使った <code>catalog_practice_setup</code> でログインできる状態を残すと、そのパスワードを知られたときに高い権限を使われるおそれがある。SQLを表示して <code>NOLOGIN</code> の指定を確認し、<code>psql</code> で適用する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
@@ -1203,7 +1213,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 <p><code>ALTER ROLE</code> が表示される。<code>catalog_practice_setup</code> のログインが無効になり、アプリは通常用の <code>catalog_practice_app</code> で引き続き接続できる。</p>
 <h4>P5.3 Webサーバーの初期設定用ファイルを片付ける</h4>
 <p><strong>実行環境:</strong></p>
-<p>WebサーバーのSSM端末：ssm-user</p>
+<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
 <p>練習用の初期設定ファイル2つを削除する。次にアプリを停止し、P4で作った通常用の設定 <code>practice</code> を選んでから起動する。最後に、アプリのOSユーザー <code>catalog</code> がコードを書き換えられないことを確かめる。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 指定ファイルの所有者・グループ・権限・名前を読む。
@@ -1233,7 +1243,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>練習用以外の設定が有効なら、ここで止める。既に削除済みのファイルは削除し直さない。停止・設定の選択・設定チェックが失敗したら、原因を確認してからアプリを起動する。</p>
 <h4>P5.4 公開用の80番ポートから見える範囲を確かめる</h4>
 <p><strong>実行環境:</strong></p>
-<p>踏み台のSSM端末：ssm-user</p>
+<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</p>
 <p>踏み台サーバーの端末からWebサーバーの80番ポートへHTTPリクエストを送る。備品一覧が表示され、管理画面や内部設定ファイルが公開されていないことを確かめる。管理画面は、RDPで開いた踏み台サーバーのFirefoxから <code>http://admin.lab.test:8080/admin/</code> で確認する。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. http://web.lab.test/ へHTTP要求し、status・header・本文を表示する。

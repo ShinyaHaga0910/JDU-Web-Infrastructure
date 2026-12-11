@@ -24,7 +24,15 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>P5で練習用アプリの設定を仕上げてから、M4で同じアプリを課題用DBに切り替えます。</p>
 <h2 id="section-2">M0 サーバーの確認と接続 (4)</h2>
 <h3>完成要件</h3>
-<p>P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の <strong>Instance ID</strong> をクリックし、<strong>Connect</strong> の右にある矢印から <strong>Connect with SSM Session Manager</strong> を選びます。各サーバーで <code>ssm-user</code> として接続し、自分のホームディレクトリに <code>m0-connection.txt</code> を作って、下の表にある文字だけを1行で保存してください。</p>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
+<li>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</li>
+<li>「配布サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+</ul>
+<p>EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。<code>xxxxx</code> の部分には自分のLab IDが入ります。</p>
+<p>P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の <strong>Instance ID</strong> をクリックし、<strong>Connect</strong> の右にある矢印から <strong>Connect with SSM Session Manager</strong> を選びます。接続した各サーバーで、自分のホームディレクトリに <code>m0-connection.txt</code> を作って、下の表にある文字だけを1行で保存してください。</p>
 <table>
 <thead>
 <tr>
@@ -72,6 +80,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-3">M1 HTTPで静的ファイルを返す (8)</h2>
 <h3>完成要件</h3>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+</ul>
 <p>P1と同じWebサーバーで、<code>/var/www/jdu-mission/mission.txt</code> をTCPの80番ポートから <code>/mission.txt</code> として配信する。P1のファイルと設定も残し、<code>/practice.txt</code> を引き続き開けるようにする。</p>
 <ol>
 <li><strong>配信ファイル（P1.2）</strong>　<code>/var/www/jdu-mission</code> を作り、下の本文で <code>mission.txt</code> を配置する。所有者を <code>root</code>、所有グループを <code>www-data</code>、権限を <code>0640</code> にする。</li>
@@ -138,6 +151,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-4">M2 内部DNSと通常の名前解決 (13)</h2>
 <h3>完成要件</h3>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>始める前に、採点ページで <a href="m1.html">M1</a> が満点になっていることを確認する。</p>
 <p>P2で構築した内部DNSに、下の6件の名前が登録されている状態にする。踏み台サーバーから <code>http://web.lab.test/mission.txt</code> が開けるようにする。</p>
 <ol>
@@ -260,6 +279,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-5">M3 PostgreSQLへの認証接続 (9)</h2>
 <h3>完成要件</h3>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+</ul>
 <p>始める前に、採点ページで <a href="m2.html">M2</a> が満点になっていることを確認する。</p>
 <ol>
 <li><strong>ロール・DBを作り、スキーマの所有者を設定する（DBサーバー）</strong> P3.5を参考に、<code>psql</code> で2つのロール <code>catalog_setup</code> と <code>catalog_app</code> を作り、<code>catalog_setup</code> を所有者にして <code>jdu_catalog</code> を作る。課題用DBに切り替え、<code>ALTER SCHEMA</code> を直接入力して <code>public</code> の所有者も <code>catalog_setup</code> にする。<code>\dn public</code> で所有者を確認する。</li>
@@ -350,6 +374,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-6">M4 教員アプリをWeb・DBへ接続する (13)</h2>
 <h3>完成要件</h3>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</li>
+</ul>
 <p>始める前に、採点ページで <a href="m2.html">M2</a>、<a href="m3.html">M3</a> が満点になっていることを確認する。</p>
 <p>P4で動かした備品管理アプリを、M3で構築した課題用DBにつなぐ。P5で練習用の設定を仕上げてから始める。P4で <code>--profile practice</code> を指定した操作を、今回は <code>--profile mission</code> で行う。<code>--phase</code> は接続設定の用途を選ぶ引数で、初期設定には <code>setup</code>、通常運用には <code>runtime</code> を使う。</p>
 <ol>
@@ -458,6 +488,12 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </ol>
 <h2 id="section-7">M5 最小権限と公開範囲 (16)</h2>
 <h3>完成要件</h3>
+<p><strong>実行環境:</strong></p>
+<ul>
+<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
+<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
+<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</li>
+</ul>
 <p>始める前に、採点ページで <a href="m4.html">M4</a> が満点になっていることを確認する。</p>
 <p>P5で練習した方法で、M4の備品管理アプリを通常運用に切り替える。構築時だけ使った接続を閉じ、アプリと管理者に必要な権限を残す。</p>
 <ol>
