@@ -22,10 +22,14 @@
 <polyline points="278,293 350,293" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="350,293 335.5928463623572,299.9594485457797 335.5928463623572,286.0405514542203" fill="#2165a7"/>
 <polyline points="757,293 833,293" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="833,293 818.5928463623571,299.9594485457797 818.5928463623571,286.0405514542203" fill="#16745b"/>
 <text x="307" y="160" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="26" dominant-baseline="text-before-edge" text-anchor="middle">TCP 5432</text>
-<rect x="350" y="432" width="407" height="133" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
-<text x="553.5" y="443" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="middle">Boshqa ulanishlar rad etiladi</text>
-<text x="553.5" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Masalan: boshqa DB nomi</text>
-<rect x="833" y="432" width="399" height="133" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
-<text x="1032.5" y="443" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ruxsatsiz SQL rad etiladi</text>
-<text x="1032.5" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">TRUNCATE catalog_item</text>
+<polyline points="553,444 553,396" fill="none" stroke="#9d651a" stroke-width="4" stroke-dasharray="13 9"/><polygon points="553,396 559.9594485457797,410.4071536376428 546.0405514542203,410.4071536376428" fill="#9d651a"/>
+<rect x="350" y="444" width="407" height="122" rx="26" fill="#fff9e9" stroke="#9d651a" stroke-width="2"/>
+<text x="553.5" y="456" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Ulanish qoidasi</text>
+<text x="553.5" y="493" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Boshqa ulanishlar rad etiladi</text>
+<text x="553.5" y="530" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Masalan: boshqa DB nomi</text>
+<polyline points="1032,444 1032,396" fill="none" stroke="#9d651a" stroke-width="4" stroke-dasharray="13 9"/><polygon points="1032,396 1038.9594485457797,410.4071536376428 1025.0405514542203,410.4071536376428" fill="#9d651a"/>
+<rect x="833" y="444" width="399" height="122" rx="26" fill="#fff9e9" stroke="#9d651a" stroke-width="2"/>
+<text x="1032.5" y="456" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">SQL bajarish qoidasi</text>
+<text x="1032.5" y="493" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Ruxsatsiz SQL rad etiladi</text>
+<text x="1032.5" y="530" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">TRUNCATE catalog_item</text>
 </svg>

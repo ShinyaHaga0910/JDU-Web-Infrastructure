@@ -134,9 +134,14 @@ def postgres(lang):
     s.flow([(278, 293), (350, 293)])
     s.flow([(757, 293), (833, 293)], GREEN)
     s.label(307, 160, 'TCP 5432', width=135, size=26, center=True)
-    s.component(350, 432, 407, 133, ('条件外の接続を拒否', 'Прочие подключения отклоняются', 'Boshqa ulanishlar rad etiladi'),
-                ('例：別のDB名を指定', 'Например: указана другая БД', 'Masalan: boshqa DB nomi'), color=AMBER)
-    s.component(833, 432, 399, 133, ('未許可のSQLを拒否', 'Неразрешённый SQL отклоняется', 'Ruxsatsiz SQL rad etiladi'), 'TRUNCATE catalog_item', color=AMBER)
+    callout(s, 350, 444, 407, 122, [(553, 444), (553, 396)],
+            ('接続ルール', 'Правило подключения', 'Ulanish qoidasi'),
+            ('条件外の接続を拒否', 'Прочие подключения отклоняются', 'Boshqa ulanishlar rad etiladi'),
+            ('例：別のDB名を指定', 'Например: указана другая БД', 'Masalan: boshqa DB nomi'), color=AMBER)
+    callout(s, 833, 444, 399, 122, [(1032, 444), (1032, 396)],
+            ('SQL実行ルール', 'Правило выполнения SQL', 'SQL bajarish qoidasi'),
+            ('未許可のSQLを拒否', 'Неразрешённый SQL отклоняется', 'Ruxsatsiz SQL rad etiladi'),
+            'TRUNCATE catalog_item', color=AMBER)
     s.save_edition()
 
 

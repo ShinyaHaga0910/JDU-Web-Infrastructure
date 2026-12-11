@@ -397,7 +397,7 @@
       "source": "docs/ja/12-access-and-least-privilege.md",
       "source_sha256": "4fe98b8f87167560914e7a28bebfa9a9fbdd1e0b66bc6af0216c0f0fb473b67a",
       "pdf": "output/pdf/web_textbook_ch12_ja.pdf",
-      "pdf_sha256": "f4cad378c17e4568c4d9a474d4d42e40c7043c8b0db6b9a336ffa5dabd7a265b",
+      "pdf_sha256": "43f6ee450a517ec493ee488eb0542eb3bfda72538fefe223cb1d19c26ab7cd3e",
       "pages": 13,
       "start_page": 152,
       "end_page": 164,
@@ -420,7 +420,7 @@
         },
         {
           "path": "assets/figures/ch12-fig05-postgresql.png",
-          "sha256": "d39b26a7ef7d393f2047914d7d3c61e2301711fdd58a6ca6e1f85d2d7abc65bb"
+          "sha256": "c1651fa1d9d13f9cc4cfbe8df41d5d796667f932ffb35b522b1909b8a1b63751"
         }
       ],
       "text_blocks": 223
@@ -459,7 +459,7 @@
     "build\\build_chapter13.py": "4ee8642e0cca71017f3dabe87a2a3ef9c00ad3b60b64987b4d6a44f5459e13a5",
     "build\\build_textbook.py": "b75904a5cc997702901330475c6592884043447f6ef5a4fbfcfdeff8ff95ef06",
     "build\\chapter11_figures.py": "0a13fb358630afaaad1f1773339afb7871df62d5f1ddd316cccce135220ff246",
-    "build\\chapter12_figures.py": "d1b74366e66b9495022561499d1fbbd563e221e6823a2e187573c7e53d8badf2",
+    "build\\chapter12_figures.py": "30c2c4f20ccbec7480f708bfe49600b3fb5b8942af277665939d42deee5f8330",
     "build\\chapter_figures_07_13.py": "0c2336e2bcf95db419c397ce83f08bbd6791c60e09cba6f4fe3674a7f4c75fdd",
     "docs\\ja\\01-web-system.md": "18a5631811aeb3a58de42bf222d1c0d55085f959eaa09cea2a57ab94d00d63b9",
     "docs\\ja\\02-network-paths.md": "007762641e6bf3cc307796bb23ce190de9cf591788e494c04a4e76b7ee8ea3de",
@@ -479,7 +479,7 @@
     "C:\\Windows\\Fonts\\NotoSansJP-VF.ttf": "5113756f8a3b5d01b2211025e267c50121e3b36f465b7bbaf3cdaf4c3430bfd0",
     "C:\\Windows\\Fonts\\NotoSerifJP-VF.ttf": "b7e0d299a21bd2009eff27aca5e9508c75ab494de222f96bd0bbe355a8d8ced5"
   },
-  "sha256": "b14255eb0bd9fdff8f041d78e0a0f4056af64ef729901a1386c8d9e8fbc86f48",
+  "sha256": "e62fe5fbb2e4792f8d99209e55043d370f383dfb1ef4b4314e6a2871586b26a6",
   "all_chapters_rebuilt": true,
   "source_inputs_unchanged_during_build": true,
   "chapter_text_preserved": true,
