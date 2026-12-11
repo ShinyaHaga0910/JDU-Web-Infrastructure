@@ -6,7 +6,6 @@ DB = T('DBサーバー','Сервер БД','DB server')
 PC = T('自分のPC','Ваш компьютер','O‘z kompyuteringiz')
 BASTION = T('踏み台サーバー','Бастион','Bastion server')
 LOCAL = T('サーバー内','На том же сервере','Shu server ichida')
-PSQL = 'psql / ssm-user'
 PRACTICE = 'jdu_catalog_practice'
 APP_ROLE = 'catalog_practice_app'
 SETUP_ROLE = 'catalog_practice_setup'
@@ -96,16 +95,18 @@ P4_STEP_DIAGRAMS = {
              ((BASTION,'Firefox / practice_admin'), ('Nginx → Django / Web','P5-PUBLIC-001 / 4 → 5 → 4')),
              ('HTTP / TCP 8080',)),
     )),
-    10: (T('DBの2件と一般公開ページを照合する','Сравнить записи в БД с открытой страницей','DB yozuvlarini ochiq sahifa bilan solishtirish'), (
-        flow(T('Web端末から通常用ロールで接続し、SELECTを送る','Подключиться с Web под рабочей ролью и выполнить SELECT','Web terminalidan odatiy rol bilan ulanib, SELECT yuborish'),
-             ((WEB,PSQL,APP_ROLE), (DB,'db.lab.test / '+PRACTICE,'catalog_item')),
-             ('PostgreSQL / TCP 5432',)),
-        flow(T('結果がWeb端末へ返る','Результат возвращается в терминал Web','Natija Web terminaliga qaytadi'),
-             (('PostgreSQL','P5-PUBLIC-001 / 4 / t','P5-PRIVATE-001 / 2 / f'), (WEB,'psql / SELECT')),
-             ('PostgreSQL / TCP 5432',)),
-        flow(T('踏み台のFirefoxで一般公開の一覧を開く','Открыть общедоступный список с бастиона','Ochiq ro‘yxatni oraliq serverdan ochish'),
-             ((BASTION,'Firefox / web.lab.test'), ('Nginx → Django / Web','P5-PUBLIC-001 / 4'), (DB,PRACTICE,'is_public = true')),
-             ('HTTP / TCP 80','PostgreSQL / TCP 5432')),
+    10: (T('同じ公開ページを開く2つの経路','Два пути к одной открытой странице','Bitta ochiq sahifaga olib boradigan ikki yo‘l'), (
+        flow(T('① 踏み台から内部DNSで名前を引く','1. Бастион узнаёт адрес у внутреннего DNS','1. Bastion ichki DNS orqali manzilni topadi'),
+             ((BASTION,'web.lab.test'), (T('内部DNSサーバー','Внутренний DNS-сервер','Ichki DNS server'),'web.lab.test → 10.20.1.20')),
+             ('DNS / UDP・TCP 53',)),
+        flow(T('① 得られた内部IPv4で公開ページを開く','1. Бастион открывает страницу по внутреннему IPv4','1. Bastion ichki IPv4 orqali ochiq sahifani ochadi'),
+             ((BASTION,'Firefox / web.lab.test'), (WEB,'10.20.1.20','P5-PUBLIC-001 / 4')),
+             ('HTTP / TCP 80',)),
+        flow(T('② 自分のPCから公開IPv4へアクセスする','2. Откройте страницу с компьютера по публичному IPv4','2. O‘z kompyuteringizdan ommaviy IPv4 orqali oching'),
+             ((PC,T('ウズベキスタンの回線','Сеть в Узбекистане','O‘zbekistondagi tarmoq')),
+              (T('インターネット','Интернет','Internet'),'Internet Gateway'),
+              (WEB,T('現在の公開IPv4','Текущий публичный IPv4','Joriy ommaviy IPv4'),'P5-PUBLIC-001 / 4')),
+             ('HTTP / TCP 80','HTTP / TCP 80')),
     )),
 
 }

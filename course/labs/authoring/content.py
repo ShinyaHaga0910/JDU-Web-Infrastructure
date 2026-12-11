@@ -27,6 +27,7 @@ PLACES = {
  'gui': T(f'{BASTION["ja"]}のFirefox（RDP）',
           f'Firefox на сервере {BASTION["ru"]} (через RDP)',
           f'{BASTION["uz"]}dagi Firefox (RDP orqali)'),
+ 'student_browser': T('自分のPCのブラウザー', 'Браузер на своём компьютере', 'O‘z kompyuteringizdagi brauzer'),
  'console': T('学生本人のAWSコンソール', 'AWS Console своего студенческого аккаунта', 'Talabaning shaxsiy AWS Console oynasi'),
  'dbsql': T('DBサーバーのpsql：OS postgres', 'psql на DB-сервере от имени системного postgres', 'DB serverda OS postgres nomidan psql'),
 }
@@ -478,15 +479,53 @@ Kirganingizdan keyin **Jihozlar** qatoridagi **Qo‘shish** ni bosing. «Ochiq y
  'P5-PUBLIC-001 | Practice keyboard | 4 | Training shelf A | is_public=true\nP5-PRIVATE-001 | Practice mouse | 2 | Training shelf B | is_public=false',
  T("保存後、備品一覧に2件のコードが表示される。公開備品のコード `P5-PUBLIC-001` をクリックし、**数量** を `5` に変えて **保存** を押す。一覧で `5` が表示されたら開き直し、`4` に戻してもう一度保存する。削除を試すときは、同じ手順で確認用の備品を別のコード `P4-DELETE-TEST` で追加する。その備品の編集画面で **削除** を押し、確認画面のコードを見てから確定する。一覧から確認用の備品が消えることを確かめる。", "После сохранения в списке видны оба кода. Нажмите код открытой записи `P5-PUBLIC-001`, задайте **Количество** `5` и нажмите **Сохранить**. Когда в списке появится `5`, снова откройте запись, верните `4` и сохраните. Чтобы проверить удаление, добавьте отдельную пробную запись с кодом `P4-DELETE-TEST`. Откройте её для изменения, нажмите **Удалить**, сверьте код на экране подтверждения и подтвердите удаление. Проверьте, что пробной записи больше нет в списке.", "Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning `P5-PUBLIC-001` kodini bosing, **Miqdor** ni `5` ga o‘zgartiring va **Saqlash** ni bosing. Ro‘yxatda `5` ko‘ringach, yozuvni qayta ochib, `4` ga qaytaring va saqlang. O‘chirishni sinash uchun `P4-DELETE-TEST` kodi bilan alohida sinov jihozini qo‘shing. Uni tahrirlash uchun oching, **O‘chirish** ni bosing va tasdiqlash oynasida kodni tekshirgach, o‘chirishni tasdiqlang. Ro‘yxatda sinov yozuvi qolmaganini tekshiring."),
  T("ログイン画面が開かないときは、踏み台のFirefoxで `http://` と `:8080/admin/` まで入力したかを確認し、P5.8 の Nginx 設定を見直す。画面は開くのにログインできないときは、P5.5 で管理者作成が完了したかと、そのとき設定したパスワードを確認する。", "Если страница входа не открывается, проверьте адрес в Firefox на бастионе, включая `http://` и `:8080/admin/`, и настройки Nginx из P5.8. Если страница открылась, но войти не удаётся, проверьте, был ли создан администратор в P5.5, и используйте заданный там пароль.", "Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da `http://` va `:8080/admin/` qismlari yozilganini hamda P5.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P5.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring."))
-step(m, T("DBの2件と一般公開ページを照合する", "Сравнить две записи в БД с открытой страницей", "DB dagi ikki yozuvni ochiq sahifa bilan solishtirish"), 'web',
- T("Webサーバーの端末で `psql` を使い、管理画面から登録した2件をDBから読み出す。パスワードを聞かれたらP4.6で設定した `catalog_practice_app` のものを使う。", "В терминале Web прочитайте через `psql` две записи, добавленные в админке. Используйте пароль `catalog_practice_app` из P4.6.", "Web terminalida `psql` orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P4.6 dagi `catalog_practice_app` parolini ishlating."),
- '''QUERY="SELECT code,name,quantity,location,is_public
-FROM catalog_item
-WHERE code IN ('P5-PUBLIC-001','P5-PRIVATE-001')
-ORDER BY code;"
-psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c "$QUERY" ''',
- T("`P5-PUBLIC-001` の数量は `4`、公開設定は `t`。`P5-PRIVATE-001` の数量は `2`、公開設定は `f`。名前と保管場所もP5.9の各入力欄の値と照合する。\n\n**続いて、踏み台のFirefoxで一般公開ページを確認する**\n\n1. 踏み台のリモートデスクトップに戻り、Firefoxで新しいタブを開く。アドレス欄に `http://web.lab.test/` と入力して Enter を押す。備品一覧がログインなしで開く。\n2. `P5-PUBLIC-001` の名前、数量 `4`、保管場所がSQLの結果と同じか確かめる。`P5-PRIVATE-001` は一覧に表示されない。\n\nWebアプリは、DBに保存された備品のうち、公開設定が `t` の行を読み出して一覧に表示する。", "У `P5-PUBLIC-001` количество `4` и признак `t`, у `P5-PRIVATE-001` — `2` и `f`. Сверьте также название и место хранения со значениями в P5.9.\n\n**Затем откройте общедоступную страницу в Firefox на бастионе**\n\n1. Вернитесь на удалённый рабочий стол и откройте новую вкладку Firefox. Введите `http://web.lab.test/` в адресной строке и нажмите Enter. Список оборудования откроется без входа.\n2. Сверьте название, количество `4` и место хранения записи `P5-PUBLIC-001` с результатом SQL. Убедитесь, что `P5-PRIVATE-001` в списке отсутствует.\n\nWeb-приложение читает из БД записи с признаком публикации `t` и показывает их в открытом списке.", "`P5-PUBLIC-001` miqdori `4`, ochiqligi `t`. `P5-PRIVATE-001` miqdori `2`, ochiqligi `f`. Nom va saqlash joyini ham P5.9 dagi qiymatlar bilan solishtiring.\n\n**So‘ng oraliq serverdagi Firefox da ochiq sahifani tekshiring**\n\n1. Masofaviy ish stoliga qayting va Firefox da yangi varaq oching. Manzil satriga `http://web.lab.test/` ni yozib, Enter tugmasini bosing. Jihozlar ro‘yxati tizimga kirmasdan ochiladi.\n2. `P5-PUBLIC-001` yozuvining nomi, `4` miqdori va saqlash joyini SQL natijasi bilan solishtiring. `P5-PRIVATE-001` ro‘yxatda ko‘rinmasligini tekshiring.\n\nWeb ilova DB dan ochiqlik belgisi `t` bo‘lgan yozuvlarni o‘qib, ularni ochiq ro‘yxatda ko‘rsatadi."),
- None)
+step(m, T('内部名と公開IPv4で同じ公開ページを開く',
+          'Открыть одну страницу по внутреннему имени и публичному IPv4',
+          'Bitta ochiq sahifani ichki nom va ommaviy IPv4 orqali ochish'), 'public_browsers',
+ T(
+ '''**① 踏み台のFirefoxから内部の完全修飾ドメイン名（FQDN）で開く**
+
+踏み台のリモートデスクトップでFirefoxの新しいタブを開き、アドレス欄に `http://web.lab.test/` と入力して Enter を押す。踏み台が使う内部DNSは、`web.lab.test` に対してWebサーバーの内部IPv4 `10.20.1.20` を返す。
+
+**② 自分のPCのブラウザーから公開IPv4で開く**
+
+1. 自分のPCでAWSコンソールの **EC2 → Instances** を開く。自分のLabで名前の末尾が **`-web`** のインスタンスを選び、詳細欄の **Public IPv4 address** をコピーする。
+2. 自分のPCのブラウザーで新しいタブを開く。アドレス欄に `http://`、貼り付けたIPv4、最後に `/` を入力して Enter を押す。ウズベキスタンの回線からインターネット経由で、自分が構築したWebサーバーに届くことを確かめる。
+
+**考えてみよう**　②でも `http://web.lab.test/` で開けないのはなぜだろう？
+
+**答え**　`web.lab.test` のレコードは演習環境の内部DNSに登録してあり、公開DNSには登録していない。`.test` はテスト用に予約されたドメインなので、一般公開用には別のドメインを使う。インターネットから独自ドメインで開けるようにするには、ドメインを取得して公開DNSにレコードを設定する。独自ドメインの登録・更新には通常、年ごとに料金がかかる。''',
+ '''**1. Откройте страницу в Firefox на бастионе по внутреннему полному доменному имени (FQDN)**
+
+На удалённом рабочем столе бастиона откройте новую вкладку Firefox. Введите `http://web.lab.test/` в адресной строке и нажмите Enter. Внутренний DNS, которым пользуется бастион, возвращает для `web.lab.test` внутренний IPv4 Web-сервера `10.20.1.20`.
+
+**2. Откройте страницу в браузере своего компьютера по публичному IPv4**
+
+1. На своём компьютере откройте **EC2 → Instances** в консоли AWS. Найдите экземпляр своего Lab с именем, оканчивающимся на **`-web`**, и скопируйте **Public IPv4 address** из его сведений.
+2. Откройте новую вкладку в браузере своего компьютера. Введите `http://`, вставьте скопированный IPv4, добавьте `/` и нажмите Enter. Убедитесь, что из сети в Узбекистане через Интернет открывается страница настроенного вами Web-сервера.
+
+**Подумайте**　Почему во втором случае нельзя открыть `http://web.lab.test/`?
+
+**Ответ**　Запись `web.lab.test` есть во внутреннем DNS учебной среды, а в публичном DNS такой записи нет. Зона `.test` зарезервирована для тестирования. Чтобы сайт открывался из Интернета по собственному имени, зарегистрируйте другое доменное имя и создайте запись в публичном DNS. Регистрация и продление собственного домена обычно оплачиваются ежегодно.''',
+ '''**1. Bastiondagi Firefox orqali ichki to‘liq domen nomi (FQDN) bilan oching**
+
+Bastionning masofaviy ish stolida Firefox brauzerining yangi varag‘ini oching. Manzil satriga `http://web.lab.test/` ni kiriting va Enter tugmasini bosing. Bastion ishlatadigan ichki DNS `web.lab.test` uchun Web serverning ichki IPv4 manzili `10.20.1.20` ni qaytaradi.
+
+**2. O‘z kompyuteringizdagi brauzerda ommaviy IPv4 orqali oching**
+
+1. O‘z kompyuteringizda AWS Console ichidan **EC2 → Instances** ni oching. Lab muhitingizda nomi **`-web`** bilan tugaydigan instansni tanlang va tafsilotlaridan **Public IPv4 address** qiymatini nusxalang.
+2. O‘z kompyuteringizdagi brauzerda yangi varaq oching. Manzil satriga `http://` ni yozing, nusxalangan IPv4 manzilini qo‘ying, oxiriga `/` ni qo‘shing va Enter tugmasini bosing. O‘zbekistondagi tarmoqdan Internet orqali o‘zingiz sozlagan Web server sahifasi ochilishini tekshiring.
+
+**O‘ylab ko‘ring**　Nega ikkinchi holatda `http://web.lab.test/` ni ochib bo‘lmaydi?
+
+**Javob**　`web.lab.test` yozuvi mashq muhitining ichki DNS ida bor, ommaviy DNS da esa yo‘q. `.test` sinov uchun ajratilgan. Saytni Internet orqali o‘z domen nomingiz bilan ochish uchun boshqa domenni ro‘yxatdan o‘tkazib, ommaviy DNS da yozuv qo‘shasiz. Domenni ro‘yxatdan o‘tkazish va yangilash uchun odatda har yili to‘lov olinadi.'''),
+ '',
+ T('どちらの経路でもログインせずに同じ備品一覧が開く。`P5-PUBLIC-001` は数量 `4` で表示され、`P5-PRIVATE-001` は表示されない。',
+   'В обоих случаях без входа открывается один и тот же список. `P5-PUBLIC-001` виден с количеством `4`, а `P5-PRIVATE-001` в списке отсутствует.',
+   'Ikkala yo‘l orqali ham tizimga kirmasdan bir xil jihozlar ro‘yxati ochiladi. `P5-PUBLIC-001` miqdori `4` bilan ko‘rinadi. `P5-PRIVATE-001` ro‘yxatda chiqmaydi.'),
+ T('②で開けないときは、`http://` とWebサーバーの現在の公開IPv4を使っているか確認する。②だけHTTP 400が出る場合は、P5.4で設定した公開IPv4が現在の値と同じか教員と確認する。',
+   'Если страница во втором случае не открывается, проверьте `http://` и текущий публичный IPv4 Web-сервера. Если только во втором случае выходит HTTP 400, проверьте с преподавателем, совпадает ли текущий адрес с адресом из настройки P5.4.',
+   'Ikkinchi holatda sahifa ochilmasa, `http://` va Web serverning joriy ommaviy IPv4 manzilini tekshiring. Agar HTTP 400 faqat ikkinchi holatda chiqsa, P5.4 da sozlangan IPv4 manzili joriy manzil bilan bir xil ekanini o‘qituvchi bilan tekshiring.'))
 step(m, T("採点ページでP5を採点する", "Проверить P5 на странице оценок", "P5 ni baholash sahifasida tekshirish"), 'portal',
  T("自分のPCで採点ページの **P5** を開き、**機能・権限を含めて確認する** を選ぶ。",
    "На своём компьютере откройте **P5** на странице оценок и запустите проверку функций и прав.",

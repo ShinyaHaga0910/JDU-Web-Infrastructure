@@ -290,28 +290,26 @@ curl -i http://127.0.0.1/practice.txt
 <p>Saqlagach, ro‘yxatda ikkala kod ham chiqadi. Ochiq yozuvning <code>P5-PUBLIC-001</code> kodini bosing, <strong>Miqdor</strong> ni <code>5</code> ga o‘zgartiring va <strong>Saqlash</strong> ni bosing. Ro‘yxatda <code>5</code> ko‘ringach, yozuvni qayta ochib, <code>4</code> ga qaytaring va saqlang. O‘chirishni sinash uchun <code>P4-DELETE-TEST</code> kodi bilan alohida sinov jihozini qo‘shing. Uni tahrirlash uchun oching, <strong>O‘chirish</strong> ni bosing va tasdiqlash oynasida kodni tekshirgach, o‘chirishni tasdiqlang. Ro‘yxatda sinov yozuvi qolmaganini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da <code>http://</code> va <code>:8080/admin/</code> qismlari yozilganini hamda P4.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P4.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring.</p>
-<h3>P4.10 DB dagi ikki yozuvni ochiq sahifa bilan solishtirish</h3>
+<h3>P4.10 Bitta ochiq sahifani ichki nom va ommaviy IPv4 orqali ochish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
-<p>Web terminalida <code>psql</code> orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
-<p><img src="../../../assets/uz/p4-step-10.png" alt="DB yozuvlarini ochiq sahifa bilan solishtirish. Web terminalidan odatiy rol bilan ulanib, SELECT yuborish. Natija Web terminaliga qaytadi. Ochiq ro‘yxatni oraliq serverdan ochish." width="1040" height="680" loading="lazy"></p>
-<p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
-<pre><code class="language-bash"># 1. Belgilangan ikki yozuv uchun SELECT ni saqlash; hali DB ga yubormaslik.
-QUERY=&quot;SELECT code,name,quantity,location,is_public
-FROM catalog_item
-WHERE code IN ('P5-PUBLIC-001','P5-PRIVATE-001')
-ORDER BY code;&quot;
-# 2. Web dan kerakli DB ga mavjud parol bilan ulanib SELECT natijasini o‘qish.
-psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &quot;$QUERY&quot;
-</code></pre>
-<p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>P5-PUBLIC-001</code> miqdori <code>4</code>, ochiqligi <code>t</code>. <code>P5-PRIVATE-001</code> miqdori <code>2</code>, ochiqligi <code>f</code>. Nom va saqlash joyini ham P4.9 dagi qiymatlar bilan solishtiring.</p>
-<p><strong>So‘ng oraliq serverdagi Firefox da ochiq sahifani tekshiring</strong></p>
+<ul>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</li>
+<li>O‘z kompyuteringizdagi brauzer</li>
+</ul>
+<p><strong>1. Bastiondagi Firefox orqali ichki to‘liq domen nomi (FQDN) bilan oching</strong></p>
+<p>Bastionning masofaviy ish stolida Firefox brauzerining yangi varag‘ini oching. Manzil satriga <code>http://web.lab.test/</code> ni kiriting va Enter tugmasini bosing. Bastion ishlatadigan ichki DNS <code>web.lab.test</code> uchun Web serverning ichki IPv4 manzili <code>10.20.1.20</code> ni qaytaradi.</p>
+<p><strong>2. O‘z kompyuteringizdagi brauzerda ommaviy IPv4 orqali oching</strong></p>
 <ol>
-<li>Masofaviy ish stoliga qayting va Firefox da yangi varaq oching. Manzil satriga <code>http://web.lab.test/</code> ni yozib, Enter tugmasini bosing. Jihozlar ro‘yxati tizimga kirmasdan ochiladi.</li>
-<li><code>P5-PUBLIC-001</code> yozuvining nomi, <code>4</code> miqdori va saqlash joyini SQL natijasi bilan solishtiring. <code>P5-PRIVATE-001</code> ro‘yxatda ko‘rinmasligini tekshiring.</li>
+<li>O‘z kompyuteringizda AWS Console ichidan <strong>EC2 → Instances</strong> ni oching. Lab muhitingizda nomi <strong><code>-web</code></strong> bilan tugaydigan instansni tanlang va tafsilotlaridan <strong>Public IPv4 address</strong> qiymatini nusxalang.</li>
+<li>O‘z kompyuteringizdagi brauzerda yangi varaq oching. Manzil satriga <code>http://</code> ni yozing, nusxalangan IPv4 manzilini qo‘ying, oxiriga <code>/</code> ni qo‘shing va Enter tugmasini bosing. O‘zbekistondagi tarmoqdan Internet orqali o‘zingiz sozlagan Web server sahifasi ochilishini tekshiring.</li>
 </ol>
-<p>Web ilova DB dan ochiqlik belgisi <code>t</code> bo‘lgan yozuvlarni o‘qib, ularni ochiq ro‘yxatda ko‘rsatadi.</p>
+<p><strong>O‘ylab ko‘ring</strong>　Nega ikkinchi holatda <code>http://web.lab.test/</code> ni ochib bo‘lmaydi?</p>
+<p><strong>Javob</strong>　<code>web.lab.test</code> yozuvi mashq muhitining ichki DNS ida bor, ommaviy DNS da esa yo‘q. <code>.test</code> sinov uchun ajratilgan. Saytni Internet orqali o‘z domen nomingiz bilan ochish uchun boshqa domenni ro‘yxatdan o‘tkazib, ommaviy DNS da yozuv qo‘shasiz. Domenni ro‘yxatdan o‘tkazish va yangilash uchun odatda har yili to‘lov olinadi.</p>
+<p><img src="../../../assets/uz/p4-step-10.png" alt="Bitta ochiq sahifaga olib boradigan ikki yo‘l. 1. Bastion ichki DNS orqali manzilni topadi. 1. Bastion ichki IPv4 orqali ochiq sahifani ochadi. 2. O‘z kompyuteringizdan ommaviy IPv4 orqali oching." width="1040" height="680" loading="lazy"></p>
+<p><strong>Kutilgan natija va ma’nosi:</strong></p>
+<p>Ikkala yo‘l orqali ham tizimga kirmasdan bir xil jihozlar ro‘yxati ochiladi. <code>P5-PUBLIC-001</code> miqdori <code>4</code> bilan ko‘rinadi. <code>P5-PRIVATE-001</code> ro‘yxatda chiqmaydi.</p>
+<p><strong>Ishlamasa:</strong></p>
+<p>Ikkinchi holatda sahifa ochilmasa, <code>http://</code> va Web serverning joriy ommaviy IPv4 manzilini tekshiring. Agar HTTP 400 faqat ikkinchi holatda chiqsa, P4.4 da sozlangan IPv4 manzili joriy manzil bilan bir xil ekanini o‘qituvchi bilan tekshiring.</p>
 <h3>P4.11 P4 ni baholash sahifasida tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>

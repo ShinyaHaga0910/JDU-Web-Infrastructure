@@ -1149,28 +1149,26 @@ curl -i http://127.0.0.1/practice.txt
 <p>保存後、備品一覧に2件のコードが表示される。公開備品のコード <code>P5-PUBLIC-001</code> をクリックし、<strong>数量</strong> を <code>5</code> に変えて <strong>保存</strong> を押す。一覧で <code>5</code> が表示されたら開き直し、<code>4</code> に戻してもう一度保存する。削除を試すときは、同じ手順で確認用の備品を別のコード <code>P4-DELETE-TEST</code> で追加する。その備品の編集画面で <strong>削除</strong> を押し、確認画面のコードを見てから確定する。一覧から確認用の備品が消えることを確かめる。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>ログイン画面が開かないときは、踏み台のFirefoxで <code>http://</code> と <code>:8080/admin/</code> まで入力したかを確認し、P4.8 の Nginx 設定を見直す。画面は開くのにログインできないときは、P4.5 で管理者作成が完了したかと、そのとき設定したパスワードを確認する。</p>
-<h4>P4.10 DBの2件と一般公開ページを照合する</h4>
+<h4>P4.10 内部名と公開IPv4で同じ公開ページを開く</h4>
 <p><strong>実行環境:</strong></p>
-<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
-<p>Webサーバーの端末で <code>psql</code> を使い、管理画面から登録した2件をDBから読み出す。パスワードを聞かれたらP3.6で設定した <code>catalog_practice_app</code> のものを使う。</p>
-<p><img src="../../../assets/ja/p4-step-10.png" alt="DBの2件と一般公開ページを照合する。Web端末から通常用ロールで接続し、SELECTを送る。結果がWeb端末へ返る。踏み台のFirefoxで一般公開の一覧を開く。" width="1040" height="680" loading="lazy"></p>
-<p>入力するコマンド（番号はこの手順内の順番）</p>
-<pre><code class="language-bash"># 1. 指定した2件を読むSQLを変数へ保存する。まだDBへ送らない。
-QUERY=&quot;SELECT code,name,quantity,location,is_public
-FROM catalog_item
-WHERE code IN ('P5-PUBLIC-001','P5-PRIVATE-001')
-ORDER BY code;&quot;
-# 2. Webから指定DBへ既存パスワードで接続し、SELECT結果を読む。
-psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &quot;$QUERY&quot;
-</code></pre>
-<p><strong>期待する結果と読み方:</strong></p>
-<p><code>P5-PUBLIC-001</code> の数量は <code>4</code>、公開設定は <code>t</code>。<code>P5-PRIVATE-001</code> の数量は <code>2</code>、公開設定は <code>f</code>。名前と保管場所もP4.9の各入力欄の値と照合する。</p>
-<p><strong>続いて、踏み台のFirefoxで一般公開ページを確認する</strong></p>
+<ul>
+<li><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</li>
+<li>自分のPCのブラウザー</li>
+</ul>
+<p><strong>① 踏み台のFirefoxから内部の完全修飾ドメイン名（FQDN）で開く</strong></p>
+<p>踏み台のリモートデスクトップでFirefoxの新しいタブを開き、アドレス欄に <code>http://web.lab.test/</code> と入力して Enter を押す。踏み台が使う内部DNSは、<code>web.lab.test</code> に対してWebサーバーの内部IPv4 <code>10.20.1.20</code> を返す。</p>
+<p><strong>② 自分のPCのブラウザーから公開IPv4で開く</strong></p>
 <ol>
-<li>踏み台のリモートデスクトップに戻り、Firefoxで新しいタブを開く。アドレス欄に <code>http://web.lab.test/</code> と入力して Enter を押す。備品一覧がログインなしで開く。</li>
-<li><code>P5-PUBLIC-001</code> の名前、数量 <code>4</code>、保管場所がSQLの結果と同じか確かめる。<code>P5-PRIVATE-001</code> は一覧に表示されない。</li>
+<li>自分のPCでAWSコンソールの <strong>EC2 → Instances</strong> を開く。自分のLabで名前の末尾が <strong><code>-web</code></strong> のインスタンスを選び、詳細欄の <strong>Public IPv4 address</strong> をコピーする。</li>
+<li>自分のPCのブラウザーで新しいタブを開く。アドレス欄に <code>http://</code>、貼り付けたIPv4、最後に <code>/</code> を入力して Enter を押す。ウズベキスタンの回線からインターネット経由で、自分が構築したWebサーバーに届くことを確かめる。</li>
 </ol>
-<p>Webアプリは、DBに保存された備品のうち、公開設定が <code>t</code> の行を読み出して一覧に表示する。</p>
+<p><strong>考えてみよう</strong>　②でも <code>http://web.lab.test/</code> で開けないのはなぜだろう？</p>
+<p><strong>答え</strong>　<code>web.lab.test</code> のレコードは演習環境の内部DNSに登録してあり、公開DNSには登録していない。<code>.test</code> はテスト用に予約されたドメインなので、一般公開用には別のドメインを使う。インターネットから独自ドメインで開けるようにするには、ドメインを取得して公開DNSにレコードを設定する。独自ドメインの登録・更新には通常、年ごとに料金がかかる。</p>
+<p><img src="../../../assets/ja/p4-step-10.png" alt="同じ公開ページを開く2つの経路。① 踏み台から内部DNSで名前を引く。① 得られた内部IPv4で公開ページを開く。② 自分のPCから公開IPv4へアクセスする。" width="1040" height="680" loading="lazy"></p>
+<p><strong>期待する結果と読み方:</strong></p>
+<p>どちらの経路でもログインせずに同じ備品一覧が開く。<code>P5-PUBLIC-001</code> は数量 <code>4</code> で表示され、<code>P5-PRIVATE-001</code> は表示されない。</p>
+<p><strong>うまくいかないとき:</strong></p>
+<p>②で開けないときは、<code>http://</code> とWebサーバーの現在の公開IPv4を使っているか確認する。②だけHTTP 400が出る場合は、P4.4で設定した公開IPv4が現在の値と同じか教員と確認する。</p>
 <h4>P4.11 採点ページでP4を採点する</h4>
 <p><strong>実行環境:</strong></p>
 <p>自分のPCのブラウザ：Web Portal</p>

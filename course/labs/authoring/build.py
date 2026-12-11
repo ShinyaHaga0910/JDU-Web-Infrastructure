@@ -344,7 +344,10 @@ def make_markdown(reg, lang, kind):
             out += ['### ' + L['solution'][lang], '']
             for i, s in enumerate(m['steps'], 1):
                 step_id=f"{m['id']}.{i}"
-                places = ('bst', 'web') if s['place'] == 'dns_clients' else (s['place'],)
+                places = {
+                    'dns_clients': ('bst', 'web'),
+                    'public_browsers': ('gui', 'student_browser'),
+                }.get(s['place'], (s['place'],))
                 out += [f"#### {step_id} {s['title'][lang]}", '', *execution_environment(places, lang)]
                 out += (['**' + L['why'][lang] + ':** ' + s['why'][lang], ''] if m['id'] in ('P0', 'P1')
                         else [s['why'][lang], ''])
