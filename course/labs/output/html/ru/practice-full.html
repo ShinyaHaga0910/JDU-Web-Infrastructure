@@ -14,6 +14,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Как пользоваться пособием</a> · <a href="#section-2">Среда и подготовка</a> · <a href="#section-3">Как читать шаги</a> · <a href="#section-4">Система и пути соединений</a> · <a href="#section-5">P0 Своя среда и место выполнения команд</a> · <a href="#section-6">P1 Выдача статического файла по HTTP</a> · <a href="#section-7">P2 Внутренний DNS и системное разрешение имён</a> · <a href="#section-8">P3 Подключение к PostgreSQL с аутентификацией</a> · <a href="#section-9">P4 Соединить предоставленное приложение с Web и DB</a> · <a href="#section-10">P5 Минимальные права и границы публикации</a> · <a href="#section-11">Продолжение и результаты</a> · <a href="#section-12">Справочные материалы</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: практика P0-P5 с подробными шагами</h1>
 <p>Первая редакция для проверки преподавателем. Полное прохождение по пособию студентом ещё не проверено.</p>
 <p>Русский и узбекский тексты синхронизированы с японским оригиналом. Редактура носителями языка ещё не выполнена.</p>
@@ -147,7 +152,7 @@ pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 <p>Список Instances в EC2. Для P0 выберите строку с окончанием имени <code>-web</code>, для M0 - <code>-db</code>, <code>-dns</code>, <code>-repo</code> и <code>-bastion</code> по очереди.</p>
 <h4>P0.2 Подключиться к Web-серверу через Session Manager</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Нажмите <strong>Instance ID</strong> Web-сервера, найденного в P0.1. На странице сведений нажмите стрелку справа от <strong>Connect</strong> и выберите <strong>Connect with SSM Session Manager</strong>. В терминале новой вкладки выполняйте команды по одной. Выведите файл <code>/etc/jdu-web/bootstrap.json</code>, созданный при начальной настройке, командой <code>cat</code> и найдите <code>&quot;role&quot;: &quot;web&quot;</code>. Убедившись, что это Web-сервер, создайте проверочный файл в домашнем каталоге через <code>nano</code>.</p>
 <p><img src="../../../assets/shared/ec2-session-manager-connect.png" alt="Страница EC2. Нажмите стрелку справа от Connect и выберите Connect with SSM Session Manager. На снимке показан Web-сервер." width="1245" height="319" loading="lazy"></p>
@@ -224,7 +229,7 @@ mstsc /prompt
 <h3>Пример решения (порядок действий)</h3>
 <h4>P1.1 Установить Nginx из внутреннего APT</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Подключитесь к Web-серверу через SSM, как в P0. Скачайте пакет Nginx с внутреннего Repo-сервера (<code>10.20.2.30</code>) и установите его на Web-сервере.</p>
 <p><img src="../../../assets/ru/p1-step-1.png" alt="Пакет Nginx загружается с Repo-сервера на Web-сервер." width="1040" height="680" loading="lazy"></p>
@@ -242,7 +247,7 @@ sudo apt-get install nginx
 <p>Если не удалось получить список пакетов, проверьте состояние и IP-адрес внутреннего сервера пакетов.</p>
 <h4>P1.2 Создать точный текст и права файла</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Запишите текст в рабочий файл, затем скопируйте его в каталог, из которого Nginx выдаёт файлы.</p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -283,7 +288,7 @@ sudo cat /var/www/jdu-practice/practice.txt
 <p>Если nano ещё открыт, сохраните файл и выйдите перед следующей командой.</p>
 <h4>P1.3 Настроить каталог выдачи в Nginx</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Откройте настройки командой <code>sudo nano /etc/nginx/sites-available/default</code>. Добавьте блок ниже внутрь существующего <code>server { ... }</code> с <code>listen 80</code>, вне других блоков <code>location</code>. Для запроса <code>/practice.txt</code> Nginx добавляет путь к root и читает <code>/var/www/jdu-practice/practice.txt</code>. Сохраните файл, проверьте синтаксис и перечитайте настройки.</p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -332,7 +337,7 @@ sudo ss -lntp
 <p>При ошибке синтаксиса исправьте файл и строку, указанные в выводе <code>nginx -t</code>.</p>
 <h4>P1.4 Посмотреть ответ на самом Web</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Отправьте HTTP-запрос командой <code>curl</code> в терминале Web-сервера. Адрес <code>127.0.0.1</code> указывает на этот же сервер.</p>
 <p><img src="../../../assets/ru/p1-step-4.png" alt="Внутри одного Web-сервера curl отправляет запрос в Nginx по адресу 127.0.0.1." width="1040" height="680" loading="lazy"></p>
@@ -348,7 +353,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>Если показано «Welcome to nginx», проверьте путь <code>/practice.txt</code> в команде curl. По адресу <code>http://127.0.0.1/</code> может открыться начальная страница Nginx.</p>
 <h4>P1.5 Проверить тот же файл с бастиона</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
+<p><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Подключитесь к бастиону через SSM и отправьте HTTP-запрос к Web-серверу командой <code>curl</code>. Из внутренней сети используйте внутренний IP Web-сервера <code>10.20.1.20</code>.</p>
 <p><img src="../../../assets/ru/p1-step-5.png" alt="Curl на бастионе посылает запрос на внутренний IP Web-сервера." width="1040" height="680" loading="lazy"></p>
@@ -362,7 +367,7 @@ curl -i http://10.20.1.20/practice.txt
 <p>Отображаются HTTP 200 и строка <code>JDU WEB-02 practice: HTTP response verified.</code></p>
 <h4>P1.6 Связать запрос с журналом и отправить</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Вернитесь на Web. В access log найдите время, IP клиента, путь и статус. Это доказательство обработки запроса, не только наличия файла. После exit в CloudShell выберите P1 в Web Portal на PC и запустите проверку.</p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -395,7 +400,7 @@ JDU WEB-02 practice: HTTP response verified.
 <h3>Пример решения (порядок действий)</h3>
 <h4>P2.1 Установить BIND с сервера пакетов</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Создайте резервные копии двух файлов, чтобы восстановить исходные настройки при ошибке.</p>
 <p><img src="../../../assets/ru/p2-step-1.png" alt="На DNS-сервере устанавливают BIND и подготавливают три файла конфигурации." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -412,7 +417,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p>Установлены <code>bind9</code> и <code>bind9-utils</code>, появились две копии <code>.before-p2</code>.</p>
 <h4>P2.2 Настроить адрес DNS и источники запросов</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>Измените настройки самого DNS-сервера. IP источника запроса, адрес DNS-сервера для приёма запросов и адрес DNS для внешних имён выполняют разные роли.</p>
 <table>
 <thead>
@@ -464,7 +469,7 @@ options {
 <p>В <code>listen-on</code> указан внутренний IP DNS-сервера <code>10.20.2.10</code>, в <code>forwarders</code> - DNS AWS <code>10.20.0.2</code>.</p>
 <h4>P2.3 Записать имена и адреса IPv4</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>В <code>named.conf.local</code> укажите BIND путь к файлу зоны <code>lab.test</code>. В <code>db.lab.test</code> запишите A-записи, связывающие имена с адресами IPv4.</p>
 <p>Добавьте этот блок в конец <code>named.conf.local</code>. Если блок <code>lab.test</code> уже есть, отредактируйте его.</p>
 <pre><code class="language-bash"># 1. Открыть named.conf.local, чтобы указать путь к файлу зоны.
@@ -539,7 +544,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> указывает на Web <code>10.20.1.20</code>, а <code>practice-db.lab.test</code> - на DB <code>10.20.2.20</code>.</p>
 <h4>P2.4 Запустить BIND и сделать запрос с DNS-сервера</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>Проверьте конфигурацию и файл зоны, затем запустите BIND. Команда <code>dig</code> отправляет DNS-запрос и выводит ответ. Адрес <code>127.0.0.1</code> указывает на сам DNS-сервер.</p>
 <p><img src="../../../assets/ru/p2-step-4.png" alt="Из оболочки DNS-сервера обращаются к 127.0.0.1 и проверяют ответ BIND." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -563,8 +568,8 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <h4>P2.5 Проверить BIND с бастиона и Web-сервера</h4>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Выполните команды на обоих серверах. <code>@10.20.2.10</code> в <code>dig</code> задаёт DNS только для данного запроса. <code>AXFR</code> запрашивает передачу записей зоны целиком. Проверьте, что передача запрещена.</p>
 <p><code>@10.20.2.10</code> - адрес DNS-сервера, которому отправляют запрос. IP Web-сервера <code>10.20.1.20</code> и БД <code>10.20.2.20</code> возвращаются в ответах и выполняют другую роль. Строка <code>SERVER</code> показывает адрес DNS, а A-запись в <code>ANSWER SECTION</code> - IP запрошенного имени.</p>
@@ -586,8 +591,8 @@ dig @10.20.2.10 lab.test AXFR
 <h4>P2.6 Задать DNS по умолчанию в Ubuntu</h4>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Настройте бастион и Web-сервер по одному. В Netplan укажите <code>10.20.2.10</code> как DNS, которым Ubuntu пользуется для браузера и приложений.</p>
 <p><img src="../../../assets/ru/p2-step-6.png" alt="В Netplan бастиона и Web-сервера задают DNS для соответствующей Ubuntu OS." width="1040" height="680" loading="lazy"></p>
@@ -620,8 +625,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <h4>P2.7 Применить DNS и открыть страницу по имени</h4>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Примените Netplan. В <code>resolvectl dns</code> проверьте DNS, а через <code>getent</code> - разрешение имён в Ubuntu. Затем получите файл P1 по имени.</p>
 <p><img src="../../../assets/ru/p2-step-7.png" alt="curl и Firefox на бастионе сначала получают IP через DNS, затем отправляют HTTP-запрос Web-серверу." width="1040" height="680" loading="lazy"></p>
@@ -648,7 +653,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>Если dig успешен, а getent нет, проверяйте resolver клиента. Сохраняйте настройку Firefox с отключённым DoH.</p>
 <h4>P2.8 Проверить страницу в браузере бастиона</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</p>
+<p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
 <p>Подключитесь к бастиону по RDP как в P0 и откройте рабочий стол. В этой работе используйте <strong>Firefox</strong>.</p>
 <ol>
 <li>Нажмите <strong>Applications</strong> в левом верхнем углу рабочего стола.</li>
@@ -672,7 +677,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <h3>Пример решения (порядок действий)</h3>
 <h4>P3.1 Установить PostgreSQL с сервера пакетов</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы для настройки прав БД и следующих занятий по развёртыванию приложения.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Обновить список пакетов с внутреннего сервера.
@@ -691,7 +696,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p>В <code>pg_lsclusters</code> видны версия <code>16</code> и кластер <code>main</code>. Каталог данных - <code>/var/lib/postgresql/16/main</code>.</p>
 <h4>P3.2 Настроить адрес и порт PostgreSQL</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>В <code>postgresql.conf</code> укажите внутренний IP DB <code>10.20.2.20</code> и порт 5432. Для паролей задайте SCRAM-SHA-256.</p>
 <p><img src="../../../assets/ru/p3-step-2.png" alt="В nano на DB-сервере изменяется postgresql.conf: адрес и порт самого DB-сервера и способ хранения паролей. PostgreSQL читает настройки при перезапуске в P3.4." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Создать резервную копию для возврата при ошибке; существующую копию не перезаписывать.
@@ -722,7 +727,7 @@ password_encryption = 'scram-sha-256'
 <p>Сохраните три параметра в одном файле. Перезапуск выполняется в P3.4 после настройки доступа.</p>
 <h4>P3.3 Разрешить соединения с БД от Web-сервера</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>В <code>pg_hba.conf</code> задаются источники соединений, БД и роли. В P3 разрешите подключение к учебной БД двум учебным ролям с внутреннего IP Web-сервера <code>10.20.1.20</code>.</p>
 <p><strong>Оставьте шесть действующих правил из этого шага. Удалите три начальные строки для <code>replication</code>. Комментарии, начинающиеся с <code>#</code>, можно оставить.</strong></p>
 <p><img src="../../../assets/ru/p3-step-3.png" alt="В pg_hba.conf на DB-сервере задаются IP источника Web, БД, роли и методы аутентификации. Само соединение от Web проверяется позже, в P3.7." width="1040" height="680" loading="lazy"></p>
@@ -764,7 +769,7 @@ host all all ::/0 reject
 <p>PostgreSQL применяет первую совпавшую строку сверху. Сначала расположены разрешения, затем строки <code>reject</code> для остальных соединений.</p>
 <h4>P3.4 Перезапустить PostgreSQL и проверить настройки</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Перезапустите PostgreSQL, чтобы применить сохранённые параметры и правила доступа.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Перезапустить postgresql@16-main с обновлённой настройкой.
@@ -783,7 +788,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p>Служба - <code>active</code>, адрес и порт - <code>10.20.2.20:5432</code>, способ хранения пароля - <code>scram-sha-256</code>, ошибки правил доступа - <code>(0 rows)</code>.</p>
 <h4>P3.5 Создать учебную БД и роли, назначить владельца схемы public</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Откройте <code>psql</code> в терминале DB-сервера. При приглашении <code>postgres=#</code> создайте роли <code>catalog_practice_setup</code> и <code>catalog_practice_app</code>, затем учебную БД <code>jdu_catalog_practice</code> с владельцем <code>catalog_practice_setup</code>. Переключитесь на учебную БД командой <code>\connect</code>. Когда приглашение сменится на <code>jdu_catalog_practice=#</code>, введите <code>ALTER SCHEMA</code>, чтобы владельцем схемы <code>public</code> также стала роль <code>catalog_practice_setup</code>. Проверьте владельца командой <code>\dn public</code>, выйдите в терминал через <code>\q</code> и настройте остальные права готовым SQL.</p>
 <p><img src="../../../assets/ru/p3-step-5.png" alt="Создайте роли и БД в psql на DB-сервере. Переключитесь на учебную БД и назначьте владельца схемы public командой ALTER SCHEMA." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -817,7 +822,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p>Появится <code>ALTER SCHEMA</code>. В выводе <code>\dn public</code> в столбце <code>Owner</code> будет <code>catalog_practice_setup</code>. После применения готового SQL последние две строки - <code>ALTER ROLE</code>.</p>
 <h4>P3.6 Задать пароль каждой роли БД</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Откройте <code>psql</code> на DB-сервере. Выполняйте <code>\password</code> по одной строке и задайте пароль длиной не менее 4 символов для каждой роли. Для подтверждения введите пароль каждой роли дважды. Символы не отображаются. Эти пароли понадобятся в P4.</p>
 <p><img src="../../../assets/ru/p3-step-6.png" alt="В psql на DB-сервере задаются пароли для обеих ролей. PostgreSQL хранит сведения о паролях в формате SCRAM; вводимые символы в терминале не отображаются." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -838,7 +843,7 @@ sudo -u postgres psql -X -d postgres
 <p>В выводе <code>\du</code> есть <code>catalog_practice_setup</code> и <code>catalog_practice_app</code>.</p>
 <h4>P3.7 Подключиться к учебной БД с Web-сервера</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Откройте Session Manager для Web-сервера как в P0. В <code>psql</code> сначала укажите внутренний IP DB, затем имя <code>practice-db.lab.test</code> из P2. В обоих случаях используйте пароль <code>catalog_practice_app</code> из P3.6.</p>
 <p><img src="../../../assets/ru/p3-step-7.png" alt="psql на Web-сервере подключается к TCP-порту 5432 DB-сервера. При указании имени внутренний DNS возвращает 10.20.2.20. Результат SQL возвращается psql на Web." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -859,7 +864,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p>Если по IP подключение работает, а по имени нет, проверьте системный DNS и учебное имя DB из P2. При отказе аутентификации проверьте источник, БД, роль и пароль. Не публикуйте DB в Internet для диагностики.</p>
 <h4>P3.8 Сохранить пароль БД для проверки на Web-сервере</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>После успешного подключения в P3.7 выполните приведённую ниже команду сохранения в том же терминале Web-сервера. На оба запроса введите тот же пароль роли <code>catalog_practice_app</code>, с которым подключились в P3.7. Символы не отображаются. При проверке сначала используется сохранённый пароль, а затем проверяется отказ при неверном пароле или попытке подключения к неразрешённой БД либо под неразрешённой ролью. После сообщения о сохранении откройте на своём компьютере страницу оценок и проверьте P3.</p>
 <p><img src="../../../assets/ru/p3-step-8.png" alt="В терминале Web вводится пароль, уже заданный в P3.6. database_secret.py сохраняет его в файле Web, доступном только root. Пароль роли на стороне DB задаётся в P3.6." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -890,7 +895,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 <h3>Пример решения (порядок действий)</h3>
 <h4>P4.1 Проверить DNS и подготовить пакеты Python</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Сначала разрешите имена БД и админки с Web-сервера. Затем установите инструменты Python с сервера пакетов и распакуйте приложение и пакеты Python.</p>
 <p><img src="../../../assets/ru/p4-step-1.png" alt="Проверка DNS и подготовка пакетов. Проверить имена серверов. Установить инструменты Python с сервера пакетов. Проверить и распаковать приложение и wheel." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -911,7 +916,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 <p><code>db.lab.test</code> даёт <code>10.20.2.20</code>, <code>admin.lab.test</code> - <code>10.20.1.20</code>. В терминале будут <code>PUBLIC_APP_RESOURCES_VERIFIED</code> и сообщение о готовности семи wheel-файлов - <code>OFFLINE_WHEELS_READY=7</code> или <code>SIGNED_OFFLINE_WHEELS_READY=7</code>.</p>
 <h4>P4.2 Разместить приложение и создать его окружение Python</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Скопируйте файлы в <code>/opt/jdu-catalog/app</code>. Создайте окружение приложения через <code>venv</code> и установите подготовленные пакеты. <code>pip</code> проверяет хеши файлов и работает без обращения к внешнему сайту.</p>
 <p><img src="../../../assets/ru/p4-step-2.png" alt="Размещение приложения и окружение Python. Скопировать файлы из терминала Web. Создать venv и установить зависимости из готовых wheel." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -937,7 +942,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p>Последний <code>pip check</code> выводит <code>No broken requirements found.</code>.</p>
 <h4>P4.3 Создать системного пользователя приложения</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Создайте на Web системного пользователя <code>catalog</code> для запуска приложения. Подготовьте каталог для CSS и других файлов и дайте <code>catalog</code> право записи в него.</p>
 <p><img src="../../../assets/ru/p4-step-3.png" alt="Пользователь службы и каталог статических файлов. Создать пользователя ОС в терминале Web. Создать каталог статики и разрешить запись пользователю catalog." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -967,7 +972,7 @@ getent passwd catalog
 <p>Не исправляйте права через chmod -R 777 или добавление catalog в sudo. Проверьте конкретный каталог и владельца.</p>
 <h4>P4.4 Настроить обычное подключение приложения к БД</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Замените <code>YOUR-CURRENT-WEB-PUBLIC-IP</code> на текущий публичный IPv4 Web из AWS Console. При запросе введите пароль роли <code>catalog_practice_app</code>, заданный на сервере БД в P3.6. Это тот же пароль, с которым вы подключались к учебной БД в P3.7. Выберите созданные учебные настройки для приложения. Вводимые символы скрыты.</p>
 <p><img src="../../../assets/ru/p4-step-4.png" alt="Настройки подключения для обычной работы. Ввести с Web пароль рабочей роли, заданный в P3. Выбрать настройки для запуска и вывести владельца и права." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -989,7 +994,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <p><strong>Если забыли пароль</strong>, проверьте, где вы сохранили пароль роли <code>catalog_practice_app</code> из P3.6. Если найти его не удалось, задайте новый пароль в <code>psql</code> на сервере БД командой <code>\password catalog_practice_app</code>, как в P3.6, и проверьте подключение по P3.7. Пароль для проверки, уже сохранённый в P3.8, тоже нужно обновить. Команда сохранения не перезаписывает файл. Уточните способ обновления у преподавателя.</p>
 <h4>P4.5 Подготовить таблицы и администратора приложения</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>При создании временных настроек введите пароль <code>catalog_practice_setup</code> из P3. Выполняйте команды по одной, чтобы создать таблицы и примеры оборудования. В конце дважды введите один и тот же пароль для <code>practice_admin</code> длиной от четырёх символов. Он может совпадать с паролем БД этого Lab. Вводимые символы скрыты.</p>
 <p><img src="../../../assets/ru/p4-step-5.png" alt="Временные настройки и подготовка базы данных. Ввести в Web пароль роли настройки и создать временный файл. Прочитать файл от root и выполнить операции Django от catalog." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -1014,7 +1019,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p>Если выводится <code>PasswordConfirmationMismatch</code>, на оба запроса одинаково введите пароль, заданный для роли <code>catalog_practice_setup</code> в P3.6. Если после ввода пароля команда <code>create_lab_admin</code> выдаёт <code>CommandError</code>, повторите только эту команду и дважды введите один и тот же пароль длиной от четырёх символов.</p>
 <h4>P4.6 Выдать роли приложения необходимые права в БД</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Откройте Session Manager на DB-сервере. Выдайте <code>catalog_practice_app</code> права для работы с уже созданными таблицами. Сначала просмотрите SQL, затем примените его следующей командой.</p>
 <p><img src="../../../assets/ru/p4-step-6.png" alt="Права рабочей роли на таблицы. Вывести SQL выдачи прав в терминале сервера БД. Передать тот же SQL в psql для применения в PostgreSQL." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -1030,7 +1035,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p>Вывод заканчивается <code>COMMIT</code>. Для <code>catalog_item</code> разрешены чтение, добавление, изменение и удаление.</p>
 <h4>P4.7 Запустить приложение как службу systemd</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>На Web соберите CSS и другие файлы в каталог для Nginx. Скопируйте описание службы в <code>/etc/systemd/system</code> и загрузите его в systemd. <code>enable --now</code> запускает службу сейчас и настраивает запуск при загрузке ОС.</p>
 <p><img src="../../../assets/ru/p4-step-7.png" alt="Сбор статических файлов и запуск службы. Собрать статику из терминала Web. Загрузить описание службы в systemd и запустить приложение." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -1061,7 +1066,7 @@ sudo ss -lntp
 <p>При ошибке смотрите journalctl -u jdu-catalog. Не копируйте env в журнал; формат проверяется configuration.py check.</p>
 <h4>P4.8 Настроить публичный и административный входы Nginx</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Скопируйте конфигурацию и добавьте символическую ссылку в <code>sites-enabled</code>. После применения порт 80 открывает список, а порт 8080 с бастиона - админку. Nginx передаёт запросы приложения в Gunicorn.</p>
 <p>В скопированной конфигурации замените два location для <code>/practice.txt</code> и <code>/mission.txt</code> на блоки ниже. Так сохраняются каталоги P1 и M1. Остальные настройки оставьте.</p>
 <p><img src="../../../assets/ru/p4-step-8.png" alt="Публичный и административный входы Nginx. Включить и загрузить настройки из терминала Web. Вход для обычных посетителей. Административный вход с бастиона." width="1040" height="680" loading="lazy"></p>
@@ -1099,7 +1104,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><code>nginx -t</code> проходит. <code>/practice.txt</code> возвращает HTTP <code>200</code> и <code>JDU WEB-02 practice: HTTP response verified.</code> Тем же способом откройте <code>http://127.0.0.1/mission.txt</code> и проверьте текст M1.</p>
 <h4>P4.9 Добавить через админку открытую и скрытую записи</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</p>
+<p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
 <p><strong>1. Подключитесь к бастиону со своего компьютера</strong></p>
 <p>В консоли AWS откройте <strong>EC2 → Instances</strong>, найдите экземпляр своего Lab с именем, оканчивающимся на <code>-bastion</code>, и скопируйте <strong>Public IPv4 address</strong> из его сведений. В Windows нажмите <strong>Windows+R</strong> и выполните <code>mstsc /prompt</code>. Вставьте адрес в поле <strong>Компьютер</strong> и нажмите <strong>Подключить</strong>. На экране xrdp выберите <code>Xorg</code> в поле <strong>Session</strong>. В поле <strong>username</strong> введите <code>labuser</code>, в поле <strong>password</strong> - пароль RDP, заданный при первоначальной настройке. Нажмите <strong>OK</strong>. Если виден рабочий стол с меню <strong>Applications</strong> слева вверху, подключение готово. Если он уже открыт, переходите дальше. Снимки окон есть в <a href="p0.html">шаге 3 практики P0</a>.</p>
 <p><strong>2. Откройте панель управления в Firefox на бастионе</strong></p>
@@ -1146,7 +1151,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>Если страница входа не открывается, проверьте адрес в Firefox на бастионе, включая <code>http://</code> и <code>:8080/admin/</code>, и настройки Nginx из P4.8. Если страница открылась, но войти не удаётся, проверьте, был ли создан администратор в P4.5, и используйте заданный там пароль.</p>
 <h4>P4.10 Сравнить две записи в БД с открытой страницей</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>В терминале Web прочитайте через <code>psql</code> две записи, добавленные в админке. Используйте пароль <code>catalog_practice_app</code> из P3.6.</p>
 <p><img src="../../../assets/ru/p4-step-10.png" alt="Сравнить записи в БД с открытой страницей. Подключиться с Web под рабочей ролью и выполнить SELECT. Результат возвращается в терминал Web. Открыть общедоступный список с бастиона." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -1180,7 +1185,7 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &qu
 <h3>Пример решения (порядок действий)</h3>
 <h4>P5.1 Посмотреть, что приложение может делать в БД</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Откройте <code>psql</code> в терминале DB. <code>\du</code> показывает атрибуты учебных ролей, <code>\dp</code> - права по таблицам.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.
@@ -1198,7 +1203,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p>У <code>catalog_practice_app</code> разрешены чтение, добавление, изменение и удаление оборудования. Убедитесь, что роль не владеет таблицей и не имеет права TRUNCATE.</p>
 <h4>P5.2 Запретить вход роли, созданной для настройки</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Если оставить вход для <code>catalog_practice_setup</code>, утечка его пароля даёт повышенные права. Просмотрите SQL, найдите <code>NOLOGIN</code> и примените его через <code>psql</code>.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
@@ -1213,7 +1218,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 <p>Появляется <code>ALTER ROLE</code>. Вход <code>catalog_practice_setup</code> отключён, а приложение продолжает подключаться как <code>catalog_practice_app</code>.</p>
 <h4>P5.3 Убрать временные файлы настройки на Web</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Удалите два временных файла настройки. Остановите приложение, выберите профиль <code>practice</code> из P4 и запустите приложение. Проверьте, что пользователь ОС <code>catalog</code> не может записывать в каталог кода.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Прочитать владельца, группу, права и имя указанных файлов.
@@ -1243,7 +1248,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Если активен другой профиль, остановитесь. Не повторяйте удаление отсутствующих файлов. При ошибке остановки, выбора профиля или проверки выясните причину до запуска приложения.</p>
 <h4>P5.4 Проверить, что видно через публичный порт 80</h4>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
+<p><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
 <p>Из терминала бастиона отправьте запросы на порт 80 Web. Проверьте доступ к списку и отсутствие публичного доступа к админке и внутренним настройкам. Админку откройте на бастионе через RDP в Firefox по <code>http://admin.lab.test:8080/admin/</code>.</p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Отправить HTTP к http://web.lab.test/; показать статус, заголовки и тело.

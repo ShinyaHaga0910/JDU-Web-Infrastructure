@@ -14,6 +14,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">今回の見取り図</a> · <a href="#section-2">解答例（操作手順）</a></nav></header><main id="content" tabindex="-1"><h1>P4 教員アプリをWeb・DBへ接続する</h1>
 <p><a href="practice.html">練習 P0〜P5</a> · <a href="missions.html">課題 M0〜M5</a></p>
 <p><a href="../ja/p4.html">日本語</a> · <a href="../ru/p4.html">Русский</a> · <a href="../uz/p4.html">O‘zbekcha</a></p>
@@ -31,7 +36,7 @@ pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 <h2 id="section-2">解答例（操作手順）</h2>
 <h3>P4.1 アプリに必要な名前解決とPythonパッケージを準備する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>初めにWebサーバーからDBと管理画面の名前を解決する。続けて、配布サーバーからPython環境を作るためのツールをインストールし、備品管理アプリとPythonパッケージを展開する。</p>
 <p><img src="../../../assets/ja/p4-step-1.png" alt="名前解決とパッケージの準備。端末で接続先の名前を調べる。配布サーバーからPython用のツールを入れる。提供されたアプリとwheelを確認して展開する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -52,7 +57,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 <p><code>db.lab.test</code> は <code>10.20.2.20</code>、<code>admin.lab.test</code> は <code>10.20.1.20</code>。端末に <code>PUBLIC_APP_RESOURCES_VERIFIED</code> と、wheel 7個の準備完了を示す <code>OFFLINE_WHEELS_READY=7</code> または <code>SIGNED_OFFLINE_WHEELS_READY=7</code> が表示される。</p>
 <h3>P4.2 アプリのファイルを配置して専用のPython環境を作る</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>アプリのファイルを <code>/opt/jdu-catalog/app</code> にコピーする。<code>venv</code> で専用のPython環境を作り、展開済みのパッケージを入れる。<code>pip</code> は外部サイトに接続せず、ファイルが指定のハッシュ値と一致することを確認してからインストールする。</p>
 <p><img src="../../../assets/ja/p4-step-2.png" alt="アプリの配置と専用Python環境。Web端末でアプリファイルをコピー。専用venvを作り、取得済みwheelから依存パッケージを入れる。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -78,7 +83,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p>最後の <code>pip check</code> で <code>No broken requirements found.</code> と表示される。</p>
 <h3>P4.3 アプリを実行するOSユーザーを作る</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>Webサーバーでアプリを動かすOSユーザー <code>catalog</code> を作る。続けて、CSSなどのファイルを集めるディレクトリを作り、<code>catalog</code> がその中に書き込めるように設定する。</p>
 <p><img src="../../../assets/ja/p4-step-3.png" alt="実行ユーザーと静的ファイルの置き場。Web端末で専用OSユーザーを作る。静的ファイルの置き場を作り、catalogが書き込めるようにする。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -108,7 +113,7 @@ getent passwd catalog
 <p>権限errorをchmod -R 777やcatalogのsudo追加で解決しない。対象directoryとownerを照合する。</p>
 <h3>P4.4 アプリの通常のDB接続を設定する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>AWSコンソールでWebサーバーの現在の公開IPv4アドレスを確認し、<code>YOUR-CURRENT-WEB-PUBLIC-IP</code> と置き換える。設定コマンドで入力を求められたら、DBサーバーのP3.6で <code>catalog_practice_app</code> に設定したパスワードを入力する。これはP3.7で練習用DBへの接続に使ったパスワードと同じ。作成した練習用の設定をアプリで使うように選ぶ。入力した文字は画面に表示されない。</p>
 <p><img src="../../../assets/ja/p4-step-4.png" alt="通常運用で使うDB接続設定。P3で設定した通常用ロールのパスワードをWeb端末から入力。次回起動で使う設定を選び、所有者と権限を表示する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -130,7 +135,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <p><strong>パスワードを忘れた場合</strong>は、P3.6で設定した <code>catalog_practice_app</code> のパスワードの控えを確認する。控えがなければ、DBサーバーの <code>psql</code> でP3.6と同じ <code>\password catalog_practice_app</code> を実行して再設定し、P3.7で接続を確認する。P3.8で保存済みの採点用パスワードも更新が必要になる。保存コマンドは既存ファイルを上書きしないので、更新方法は教員に確認する。</p>
 <h3>P4.5 備品管理アプリのテーブルと管理者を用意する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>一時設定の作成時に、P3の <code>catalog_practice_setup</code> のパスワードを入力する。コマンドを1行ずつ実行して、テーブルを作り、見本の備品を登録する。最後に <code>practice_admin</code> のパスワードを4文字以上で決め、同じ値を2回入力する。このLabのDBパスワードと同じ値でもよい。入力した文字は画面に表示されない。</p>
 <p><img src="../../../assets/ja/p4-step-5.png" alt="初期設定用ファイルとDBの準備。Web端末で構築用パスワードを入力して一時設定を作る。設定をrootで読み、catalogとしてDjangoの操作を実行する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -155,7 +160,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p><code>PasswordConfirmationMismatch</code> が表示されたら、P3.6で <code>catalog_practice_setup</code> に設定したパスワードを、たずねられる2回とも同じように入力する。<code>create_lab_admin</code> のパスワード入力後に <code>CommandError</code> が出たら、4文字以上の同じ値を2回入力して、そのコマンドだけやり直す。</p>
 <h3>P4.6 アプリのDBロールに必要な権限を付ける</h3>
 <p><strong>実行環境:</strong></p>
-<p>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</p>
+<p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</p>
 <p>DBサーバーのSession Managerを開く。通常の備品管理で使う <code>catalog_practice_app</code> に、作成済みのテーブルを読み書きするための権限を付ける。先にSQLを表示し、次のコマンドで適用する。</p>
 <p><img src="../../../assets/ja/p4-step-6.png" alt="通常用DBロールへテーブル権限を付与。DB端末で練習用の権限設定SQLを表示する。同じSQLをpsqlへ渡し、PostgreSQLに適用する。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -171,7 +176,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p><code>COMMIT</code> が表示される。備品テーブル <code>catalog_item</code> では読み取り・追加・変更・削除が許可される。</p>
 <h3>P4.7 アプリをsystemdサービスとして起動する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>WebサーバーでCSSなどをNginxが配信するディレクトリに集める。サービス定義を <code>/etc/systemd/system</code> にコピーし、systemdに読み込ませる。<code>enable --now</code> で現在の起動と、次回のOS起動時の自動起動を設定する。</p>
 <p><img src="../../../assets/ja/p4-step-7.png" alt="CSSなどの収集とサービス起動。Web端末で配信用ディレクトリに静的ファイルを集める。systemdへサービス定義を読み込ませ、アプリを起動。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -202,7 +207,7 @@ sudo ss -lntp
 <p>起動errorはjournalctl -u jdu-catalogを見る。秘密設定本文をlogへ貼らず、configuration.py checkで形式を確認する。</p>
 <h3>P4.8 Nginxに公開用と管理用の入口を設定する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>設定ファイルをコピーして、<code>sites-enabled</code> からシンボリックリンクを作る。設定を反映すると、80番ポートで公開一覧、踏み台サーバーからの8080番ポートで管理画面を開ける。Nginxはアプリ宛てのリクエストをGunicornへ転送する。</p>
 <p>コピーした設定の <code>/practice.txt</code> と <code>/mission.txt</code> の2つのlocationを、下の内容へ置き換える。P1・M1の配信ディレクトリを引き継ぐための変更である。他の設定は保持する。</p>
 <p><img src="../../../assets/ja/p4-step-8.png" alt="Nginxの公開入口と管理入口。Web端末で設定を有効にして読み込ませる。一般利用者向けの入口。踏み台から使う管理入口。" width="1040" height="680" loading="lazy"></p>
@@ -240,7 +245,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><code>nginx -t</code> が成功する。 <code>/practice.txt</code> にはHTTP <code>200</code> と <code>JDU WEB-02 practice: HTTP response verified.</code> が返る。同じ方法で <code>http://127.0.0.1/mission.txt</code> を開き、M1の本文も返ることを確かめる。</p>
 <h3>P4.9 管理画面から公開・非公開の備品を1件ずつ登録する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</p>
+<p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</p>
 <p><strong>1. 自分のPCから踏み台へ接続する</strong></p>
 <p>AWSコンソールで <strong>EC2 → Instances</strong> を開く。自分のLabで名前が <code>-bastion</code> で終わるインスタンスを選び、詳細画面の <strong>Public IPv4 address</strong> をコピーする。Windowsで <strong>Windowsキー＋R</strong> を押し、<code>mstsc /prompt</code> を実行する。<strong>コンピューター</strong> 欄にコピーしたアドレスを貼り付け、<strong>接続</strong> を押す。xrdpの画面で <strong>Session</strong> を <code>Xorg</code> にし、<strong>username</strong> に <code>labuser</code>、<strong>password</strong> に初回セットアップで決めたRDPパスワードを入力する。<strong>OK</strong> を押す。左上に <strong>Applications</strong> があるデスクトップが開けば接続できている。すでに開いていれば次へ進む。接続画面の例は <a href="p0.html">P0の手順3</a> を参照。</p>
 <p><strong>2. 踏み台のFirefoxで管理画面にログインする</strong></p>
@@ -287,7 +292,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>ログイン画面が開かないときは、踏み台のFirefoxで <code>http://</code> と <code>:8080/admin/</code> まで入力したかを確認し、P4.8 の Nginx 設定を見直す。画面は開くのにログインできないときは、P4.5 で管理者作成が完了したかと、そのとき設定したパスワードを確認する。</p>
 <h3>P4.10 DBの2件と一般公開ページを照合する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>Webサーバーの端末で <code>psql</code> を使い、管理画面から登録した2件をDBから読み出す。パスワードを聞かれたらP3.6で設定した <code>catalog_practice_app</code> のものを使う。</p>
 <p><img src="../../../assets/ja/p4-step-10.png" alt="DBの2件と一般公開ページを照合する。Web端末から通常用ロールで接続し、SELECTを送る。結果がWeb端末へ返る。踏み台のFirefoxで一般公開の一覧を開く。" width="1040" height="680" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>

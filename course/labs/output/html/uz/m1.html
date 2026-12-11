@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Tayyor holat talablari</a> · <a href="#section-2">Topshiriq diagrammasi</a> · <a href="#section-3">Baholash mezonlari</a> · <a href="#section-4">Tekshirish va yuborish</a></nav></header><main id="content" tabindex="-1"><h1>M1 HTTP orqali statik faylni qaytarish (8)</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/m1.html">日本語</a> · <a href="../ru/m1.html">Русский</a> · <a href="../uz/m1.html">O‘zbekcha</a></p>
@@ -20,8 +25,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-1">Tayyor holat talablari</h2>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
 </ul>
 <p>P1 dagi Web serverda <code>/var/www/jdu-mission/mission.txt</code> ni TCP 80 orqali <code>/mission.txt</code> sifatida tarqating. P1 fayli va sozlamasini saqlang: <code>/practice.txt</code> ham ochilsin.</p>
 <ol>

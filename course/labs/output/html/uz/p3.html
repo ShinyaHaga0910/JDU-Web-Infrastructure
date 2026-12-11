@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Topshiriq diagrammasi</a> · <a href="#section-2">Yechim namunasi (bajarish tartibi)</a> · <a href="#section-3">Natijani o‘qish namunasi (kiritmang)</a></nav></header><main id="content" tabindex="-1"><h1>P3 PostgreSQL ga autentifikatsiya bilan ulanish</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/p3.html">日本語</a> · <a href="../ru/p3.html">Русский</a> · <a href="../uz/p3.html">O‘zbekcha</a></p>
@@ -24,7 +29,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P3.1 Paketlar serveridan PostgreSQL o‘rnatish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB serverda PostgreSQL 16 ni o‘rnating. So‘ng DB huquqlarini sozlash va keyingi ilova mashqlari uchun kerakli fayllarni arxivdan chiqaring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ichki serverdagi paketlar ro‘yxatini yangilash.
@@ -43,7 +48,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p><code>pg_lsclusters</code> da <code>16</code> versiya va <code>main</code> klasteri chiqadi. Ma’lumot katalogi <code>/var/lib/postgresql/16/main</code>.</p>
 <h3>P3.2 PostgreSQL manzili va portini sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>postgresql.conf</code> da DB serverning ichki IP manzili <code>10.20.2.20</code> va 5432-portni belgilang. Parollar uchun SCRAM-SHA-256 ni tanlang.</p>
 <p><img src="../../../assets/uz/p3-step-2.png" alt="DB serverda nano orqali postgresql.conf tahrirlanadi: DB ning manzili, porti va parol saqlash usuli belgilanadi. PostgreSQL ularni P3.4 dagi restart da o‘qiydi." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
@@ -74,7 +79,7 @@ password_encryption = 'scram-sha-256'
 <p>Uchta parametrni bitta faylga saqlang. Qayta ishga tushirish kirish sozlangach P3.4 da bajariladi.</p>
 <h3>P3.3 Web serveridan DB ulanishiga ruxsat berish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>pg_hba.conf</code> da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning <code>10.20.1.20</code> ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering.</p>
 <p><strong>Shu qadamdagi oltita faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
 <p><img src="../../../assets/uz/p3-step-3.png" alt="DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi." width="1040" height="680" loading="lazy"></p>
@@ -116,7 +121,7 @@ host all all ::/0 reject
 <p>PostgreSQL yuqoridan birinchi mos qatorni ishlatadi. Avval ruxsat qatorlari, oxirida qolgan ulanishlar uchun <code>reject</code> turadi.</p>
 <h3>P3.4 PostgreSQL ni qayta ishga tushirib sozlamani tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Saqlangan parametr va kirish qoidalarini qo‘llash uchun PostgreSQL ni qayta ishga tushiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. postgresql@16-main ni yangi sozlama bilan qayta ishga tushirish.
@@ -135,7 +140,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p>Xizmat <code>active</code>, manzil va port <code>10.20.2.20:5432</code>, parol saqlash usuli <code>scram-sha-256</code>, kirish xatolari <code>(0 rows)</code>.</p>
 <h3>P3.5 Mashq DB va rollarni yaratish, public sxemasi egasini belgilash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB server terminalida <code>psql</code> ni oching. <code>postgres=#</code> chiqqach <code>catalog_practice_setup</code> va <code>catalog_practice_app</code> rollarini yarating. <code>catalog_practice_setup</code> egasi bilan <code>jdu_catalog_practice</code> mashq DB sini yarating. <code>\connect</code> bilan mashq DB siga o‘ting. Taklif satri <code>jdu_catalog_practice=#</code> ga o‘zgargach, <code>ALTER SCHEMA</code> ni kiritib, <code>public</code> sxemasi egasi sifatida ham <code>catalog_practice_setup</code> ni belgilang. Egasini <code>\dn public</code> bilan tekshiring, <code>\q</code> bilan terminalga qayting va qolgan huquqlarni tayyor SQL bilan sozlang.</p>
 <p><img src="../../../assets/uz/p3-step-5.png" alt="DB serverdagi psql da rollar va DB ni yarating. Mashq DB siga o‘tib, ALTER SCHEMA bilan public sxemasi egasini belgilang." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -169,7 +174,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p><code>ALTER SCHEMA</code> chiqadi. <code>\dn public</code> natijasidagi <code>Owner</code> ustunida <code>catalog_practice_setup</code> ko‘rinadi. Tayyor SQL qo‘llangach, oxirida <code>ALTER ROLE</code> ikki marta chiqadi.</p>
 <h3>P3.6 Har bir DB roliga parol belgilash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajarib, har bir rolga kamida 4 belgili parol belgilang. Tasdiqlash uchun har bir rolning parolini ikki marta kiriting. Belgilar ekranda ko‘rinmaydi. Bu parollar P4 da ham kerak bo‘ladi.</p>
 <p><img src="../../../assets/uz/p3-step-6.png" alt="DB serverdagi psql da har bir DB roliga parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -190,7 +195,7 @@ sudo -u postgres psql -X -d postgres
 <p><code>\du</code> chiqishida <code>catalog_practice_setup</code> va <code>catalog_practice_app</code> ko‘rinadi.</p>
 <h3>P3.7 Web serveridan mashq DB ga ulanish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>P0 dagidek Web server uchun Session Manager ni oching. <code>psql</code> da avval DB ichki IP manzilini, keyin P2 dagi <code>practice-db.lab.test</code> nomini kiriting. Har ikki ulanishda P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
 <p><img src="../../../assets/uz/p3-step-7.png" alt="Web serverdagi psql DB serverning TCP 5432 portiga ulanadi. Nom ishlatilganda ichki DNS 10.20.2.20 ni qaytaradi. SQL natijasi Web dagi psql ga qaytadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -211,7 +216,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p>IP orqali ulanish ishlasa, nom orqali esa ishlamasa, P2 dagi tizim DNS i va mashq DB nomini tekshiring. Autentifikatsiya rad etilsa, manba, DB, rol va parolni tekshiring. Sinash uchun DB ni Internet ga ochmang.</p>
 <h3>P3.8 Baholash uchun DB parolini Web serverda saqlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>P3.7 da ulanish muvaffaqiyatli bo‘lgach, o‘sha Web server terminalida quyidagi saqlash buyrug‘ini bajaring. Ikkala so‘rovga ham P3.7 da ishlatgan <code>catalog_practice_app</code> parolini kiriting. Kiritilgan belgilar ko‘rinmaydi. Baholash avval saqlangan parol bilan ulanishni, keyin noto‘g‘ri parol, ruxsat berilmagan rol yoki DB bilan ulanish rad etilishini tekshiradi. Saqlash tugagani haqida xabar chiqqach, kompyuteringizda baholash sahifasini ochib P3 ni tekshiring.</p>
 <p><img src="../../../assets/uz/p3-step-8.png" alt="Web terminalida P3.6 da belgilangan mavjud parol kiritiladi. database_secret.py uni Web dagi faqat root uchun faylga saqlaydi. DB roli paroli P3.6 da belgilanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>

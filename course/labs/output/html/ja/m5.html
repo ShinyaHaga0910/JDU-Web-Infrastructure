@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">完成要件</a> · <a href="#section-2">今回の見取り図</a> · <a href="#section-3">採点基準</a> · <a href="#section-4">確認・提出</a></nav></header><main id="content" tabindex="-1"><h1>M5 最小権限と公開範囲 (16)</h1>
 <p><a href="practice.html">練習 P0〜P5</a> · <a href="missions.html">課題 M0〜M5</a></p>
 <p><a href="../ja/m5.html">日本語</a> · <a href="../ru/m5.html">Русский</a> · <a href="../uz/m5.html">O‘zbekcha</a></p>
@@ -20,9 +25,9 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-1">完成要件</h2>
 <p><strong>実行環境:</strong></p>
 <ul>
-<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
-<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
-<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）のFirefox（RDP）</li>
+<li><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</li>
+<li><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</li>
+<li><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</li>
 </ul>
 <p>始める前に、採点ページで <a href="m4.html">M4</a> が満点になっていることを確認する。</p>
 <p>P5で練習した方法で、M4の備品管理アプリを通常運用に切り替える。構築時だけ使った接続を閉じ、アプリと管理者に必要な権限を残す。</p>

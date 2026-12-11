@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">完成要件</a> · <a href="#section-2">今回の見取り図</a> · <a href="#section-3">採点基準</a> · <a href="#section-4">確認・提出</a></nav></header><main id="content" tabindex="-1"><h1>M1 HTTPで静的ファイルを返す (8)</h1>
 <p><a href="practice.html">練習 P0〜P5</a> · <a href="missions.html">課題 M0〜M5</a></p>
 <p><a href="../ja/m1.html">日本語</a> · <a href="../ru/m1.html">Русский</a> · <a href="../uz/m1.html">O‘zbekcha</a></p>
@@ -20,8 +25,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-1">完成要件</h2>
 <p><strong>実行環境:</strong></p>
 <ul>
-<li>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</li>
-<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</li>
+<li><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）</li>
 </ul>
 <p>P1と同じWebサーバーで、<code>/var/www/jdu-mission/mission.txt</code> をTCPの80番ポートから <code>/mission.txt</code> として配信する。P1のファイルと設定も残し、<code>/practice.txt</code> を引き続き開けるようにする。</p>
 <ol>

@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Что изучаем</a> · <a href="#section-2">Задание</a> · <a href="#section-3">Подключение к серверам</a> · <a href="#section-4">Пример решения (порядок действий)</a> · <a href="#section-5">Проверка и сдача</a></nav></header><main id="content" tabindex="-1"><h1>P0 Своя среда и место выполнения команд</h1>
 <p><a href="practice.html">Практика P0–P5</a> · <a href="missions.html">Задания M0–M5</a></p>
 <p><a href="../ja/p0.html">日本語</a> · <a href="../ru/p0.html">Русский</a> · <a href="../uz/p0.html">O‘zbekcha</a></p>
@@ -37,7 +42,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Список Instances в EC2. Для P0 выберите строку с окончанием имени <code>-web</code>, для M0 - <code>-db</code>, <code>-dns</code>, <code>-repo</code> и <code>-bastion</code> по очереди.</p>
 <h3>P0.2 Подключиться к Web-серверу через Session Manager</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Цель и действия:</strong></p>
 <p>Нажмите <strong>Instance ID</strong> Web-сервера, найденного в P0.1. На странице сведений нажмите стрелку справа от <strong>Connect</strong> и выберите <strong>Connect with SSM Session Manager</strong>. В терминале новой вкладки выполняйте команды по одной. Выведите файл <code>/etc/jdu-web/bootstrap.json</code>, созданный при начальной настройке, командой <code>cat</code> и найдите <code>&quot;role&quot;: &quot;web&quot;</code>. Убедившись, что это Web-сервер, создайте проверочный файл в домашнем каталоге через <code>nano</code>.</p>
 <p><img src="../../../assets/shared/ec2-session-manager-connect.png" alt="Страница EC2. Нажмите стрелку справа от Connect и выберите Connect with SSM Session Manager. На снимке показан Web-сервер." width="1245" height="319" loading="lazy"></p>

@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Схема задания</a> · <a href="#section-2">Пример решения (порядок действий)</a> · <a href="#section-3">Пример чтения вывода (не вводить)</a></nav></header><main id="content" tabindex="-1"><h1>P2 Внутренний DNS и системное разрешение имён</h1>
 <p><a href="practice.html">Практика P0–P5</a> · <a href="missions.html">Задания M0–M5</a></p>
 <p><a href="../ja/p2.html">日本語</a> · <a href="../ru/p2.html">Русский</a> · <a href="../uz/p2.html">O‘zbekcha</a></p>
@@ -24,7 +29,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P2.1 Установить BIND с сервера пакетов</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Создайте резервные копии двух файлов, чтобы восстановить исходные настройки при ошибке.</p>
 <p><img src="../../../assets/ru/p2-step-1.png" alt="На DNS-сервере устанавливают BIND и подготавливают три файла конфигурации." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -41,7 +46,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p>Установлены <code>bind9</code> и <code>bind9-utils</code>, появились две копии <code>.before-p2</code>.</p>
 <h3>P2.2 Настроить адрес DNS и источники запросов</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>Измените настройки самого DNS-сервера. IP источника запроса, адрес DNS-сервера для приёма запросов и адрес DNS для внешних имён выполняют разные роли.</p>
 <table>
 <thead>
@@ -93,7 +98,7 @@ options {
 <p>В <code>listen-on</code> указан внутренний IP DNS-сервера <code>10.20.2.10</code>, в <code>forwarders</code> - DNS AWS <code>10.20.0.2</code>.</p>
 <h3>P2.3 Записать имена и адреса IPv4</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>В <code>named.conf.local</code> укажите BIND путь к файлу зоны <code>lab.test</code>. В <code>db.lab.test</code> запишите A-записи, связывающие имена с адресами IPv4.</p>
 <p>Добавьте этот блок в конец <code>named.conf.local</code>. Если блок <code>lab.test</code> уже есть, отредактируйте его.</p>
 <pre><code class="language-bash"># 1. Открыть named.conf.local, чтобы указать путь к файлу зоны.
@@ -168,7 +173,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> указывает на Web <code>10.20.1.20</code>, а <code>practice-db.lab.test</code> - на DB <code>10.20.2.20</code>.</p>
 <h3>P2.4 Запустить BIND и сделать запрос с DNS-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>Проверьте конфигурацию и файл зоны, затем запустите BIND. Команда <code>dig</code> отправляет DNS-запрос и выводит ответ. Адрес <code>127.0.0.1</code> указывает на сам DNS-сервер.</p>
 <p><img src="../../../assets/ru/p2-step-4.png" alt="Из оболочки DNS-сервера обращаются к 127.0.0.1 и проверяют ответ BIND." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -192,8 +197,8 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <h3>P2.5 Проверить BIND с бастиона и Web-сервера</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Выполните команды на обоих серверах. <code>@10.20.2.10</code> в <code>dig</code> задаёт DNS только для данного запроса. <code>AXFR</code> запрашивает передачу записей зоны целиком. Проверьте, что передача запрещена.</p>
 <p><code>@10.20.2.10</code> - адрес DNS-сервера, которому отправляют запрос. IP Web-сервера <code>10.20.1.20</code> и БД <code>10.20.2.20</code> возвращаются в ответах и выполняют другую роль. Строка <code>SERVER</code> показывает адрес DNS, а A-запись в <code>ANSWER SECTION</code> - IP запрошенного имени.</p>
@@ -215,8 +220,8 @@ dig @10.20.2.10 lab.test AXFR
 <h3>P2.6 Задать DNS по умолчанию в Ubuntu</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Настройте бастион и Web-сервер по одному. В Netplan укажите <code>10.20.2.10</code> как DNS, которым Ubuntu пользуется для браузера и приложений.</p>
 <p><img src="../../../assets/ru/p2-step-6.png" alt="В Netplan бастиона и Web-сервера задают DNS для соответствующей Ubuntu OS." width="1040" height="680" loading="lazy"></p>
@@ -249,8 +254,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <h3>P2.7 Применить DNS и открыть страницу по имени</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Примените Netplan. В <code>resolvectl dns</code> проверьте DNS, а через <code>getent</code> - разрешение имён в Ubuntu. Затем получите файл P1 по имени.</p>
 <p><img src="../../../assets/ru/p2-step-7.png" alt="curl и Firefox на бастионе сначала получают IP через DNS, затем отправляют HTTP-запрос Web-серверу." width="1040" height="680" loading="lazy"></p>
@@ -277,7 +282,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>Если dig успешен, а getent нет, проверяйте resolver клиента. Сохраняйте настройку Firefox с отключённым DoH.</p>
 <h3>P2.8 Проверить страницу в браузере бастиона</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</p>
+<p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
 <p>Подключитесь к бастиону по RDP как в P0 и откройте рабочий стол. В этой работе используйте <strong>Firefox</strong>.</p>
 <ol>
 <li>Нажмите <strong>Applications</strong> в левом верхнем углу рабочего стола.</li>

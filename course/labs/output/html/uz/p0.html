@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Nimani o‘rganamiz</a> · <a href="#section-2">Topshiriq</a> · <a href="#section-3">Ulaniladigan serverlar</a> · <a href="#section-4">Yechim namunasi (bajarish tartibi)</a> · <a href="#section-5">Tekshirish va topshirish</a></nav></header><main id="content" tabindex="-1"><h1>P0 Shaxsiy muhit va buyruqlarni bajarish joyi</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/p0.html">日本語</a> · <a href="../ru/p0.html">Русский</a> · <a href="../uz/p0.html">O‘zbekcha</a></p>
@@ -37,7 +42,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>EC2 dagi Instances ro‘yxati. P0 uchun nomi <code>-web</code>, M0 uchun <code>-db</code>, <code>-dns</code>, <code>-repo</code> va <code>-bastion</code> bilan tugaydigan qatorlarni navbat bilan tanlang.</p>
 <h3>P0.2 Session Manager orqali Web serverga ulanish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>P0.1 da topilgan Web serverning <strong>Instance ID</strong> havolasini bosing. Tafsilotlarda <strong>Connect</strong> yonidagi o‘ng strelkani bosing va <strong>Connect with SSM Session Manager</strong> ni tanlang. Yangi varaqdagi terminalda quyidagi buyruqlarni bittadan bajaring. Dastlabki sozlashda yaratilgan <code>/etc/jdu-web/bootstrap.json</code> faylini <code>cat</code> bilan ko‘ring va <code>&quot;role&quot;: &quot;web&quot;</code> yozuvini toping. Web serverga ulangan bo‘lsangiz, uy katalogida <code>nano</code> bilan tekshiruv faylini yarating.</p>
 <p><img src="../../../assets/shared/ec2-session-manager-connect.png" alt="EC2 tafsilot oynasi. Connect yonidagi o‘ng strelkadan Connect with SSM Session Manager ni tanlang. Rasmda Web server ko‘rsatilgan." width="1245" height="319" loading="lazy"></p>

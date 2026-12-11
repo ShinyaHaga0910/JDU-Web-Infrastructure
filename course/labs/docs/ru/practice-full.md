@@ -102,7 +102,7 @@ AWS Console своего студенческого аккаунта
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Цель и действия:**
 
@@ -239,7 +239,7 @@ JDU WEB-02 practice: HTTP response verified.
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Цель и действия:**
 
@@ -272,7 +272,7 @@ sudo apt-get install nginx
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Цель и действия:**
 
@@ -334,7 +334,7 @@ sudo cat /var/www/jdu-practice/practice.txt
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Цель и действия:**
 
@@ -412,7 +412,7 @@ Nginx -T выводит конфигурацию, -t проверяет синт
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Цель и действия:**
 
@@ -443,7 +443,7 @@ curl -i http://127.0.0.1/practice.txt
 
 **Среда выполнения:**
 
-«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+**Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 **Цель и действия:**
 
@@ -470,7 +470,7 @@ curl -i http://10.20.1.20/practice.txt
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 **Цель и действия:**
 
@@ -531,7 +531,7 @@ JDU WEB-02 practice: HTTP response verified.
 
 **Среда выполнения:**
 
-«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
+**DNS-сервер** (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 На DNS-сервере обновите список пакетов, установите BIND и инструменты проверки. Создайте резервные копии двух файлов, чтобы восстановить исходные настройки при ошибке.
 
@@ -558,7 +558,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 
 **Среда выполнения:**
 
-«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
+**DNS-сервер** (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 Измените настройки самого DNS-сервера. IP источника запроса, адрес DNS-сервера для приёма запросов и адрес DNS для внешних имён выполняют разные роли.
 
@@ -603,7 +603,7 @@ options {
 
 **Среда выполнения:**
 
-«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
+**DNS-сервер** (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 В `named.conf.local` укажите BIND путь к файлу зоны `lab.test`. В `db.lab.test` запишите A-записи, связывающие имена с адресами IPv4.
 
@@ -670,7 +670,7 @@ practice-db IN A 10.20.2.20
 
 **Среда выполнения:**
 
-«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
+**DNS-сервер** (jdu-web-infrastructure-student-xxxxx-**dns**)
 
 Проверьте конфигурацию и файл зоны, затем запустите BIND. Команда `dig` отправляет DNS-запрос и выводит ответ. Адрес `127.0.0.1` указывает на сам DNS-сервер.
 
@@ -705,8 +705,8 @@ dig @127.0.0.1 guide.lab.test A +tcp
 
 **Среда выполнения:**
 
-- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Выполните команды на обоих серверах. `@10.20.2.10` в `dig` задаёт DNS только для данного запроса. `AXFR` запрашивает передачу записей зоны целиком. Проверьте, что передача запрещена.
 
@@ -737,8 +737,8 @@ dig @10.20.2.10 lab.test AXFR
 
 **Среда выполнения:**
 
-- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Настройте бастион и Web-сервер по одному. В Netplan укажите `10.20.2.10` как DNS, которым Ubuntu пользуется для браузера и приложений.
 
@@ -790,8 +790,8 @@ network:
 
 **Среда выполнения:**
 
-- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Примените Netplan. В `resolvectl dns` проверьте DNS, а через `getent` - разрешение имён в Ubuntu. Затем получите файл P1 по имени.
 
@@ -830,7 +830,7 @@ DNS в `resolvectl dns` - `10.20.2.10`. Имена дают `10.20.1.20` и `10.
 
 **Среда выполнения:**
 
-Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
+Firefox на сервере **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
 
 Подключитесь к бастиону по RDP как в P0 и откройте рабочий стол. В этой работе используйте **Firefox**.
 
@@ -872,7 +872,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Установите PostgreSQL 16 на DB-сервере. Затем распакуйте файлы для настройки прав БД и следующих занятий по развёртыванию приложения.
 
@@ -901,7 +901,7 @@ sudo -u postgres psql -X -d postgres -c "SHOW data_directory;"
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 В `postgresql.conf` укажите внутренний IP DB `10.20.2.20` и порт 5432. Для паролей задайте SCRAM-SHA-256.
 
@@ -958,7 +958,7 @@ password_encryption = 'scram-sha-256'
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 В `pg_hba.conf` задаются источники соединений, БД и роли. В P3 разрешите подключение к учебной БД двум учебным ролям с внутреннего IP Web-сервера `10.20.1.20`.
 
@@ -1014,7 +1014,7 @@ PostgreSQL применяет первую совпавшую строку св�
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Перезапустите PostgreSQL, чтобы применить сохранённые параметры и правила доступа.
 
@@ -1042,7 +1042,7 @@ sudo -u postgres psql -X -d postgres -c \
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Откройте `psql` в терминале DB-сервера. При приглашении `postgres=#` создайте роли `catalog_practice_setup` и `catalog_practice_app`, затем учебную БД `jdu_catalog_practice` с владельцем `catalog_practice_setup`. Переключитесь на учебную БД командой `\connect`. Когда приглашение сменится на `jdu_catalog_practice=#`, введите `ALTER SCHEMA`, чтобы владельцем схемы `public` также стала роль `catalog_practice_setup`. Проверьте владельца командой `\dn public`, выйдите в терминал через `\q` и настройте остальные права готовым SQL.
 
@@ -1092,7 +1092,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Откройте `psql` на DB-сервере. Выполняйте `\password` по одной строке и задайте пароль длиной не менее 4 символов для каждой роли. Для подтверждения введите пароль каждой роли дважды. Символы не отображаются. Эти пароли понадобятся в P4.
 
@@ -1126,7 +1126,7 @@ sudo -u postgres psql -X -d postgres
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Откройте Session Manager для Web-сервера как в P0. В `psql` сначала укажите внутренний IP DB, затем имя `practice-db.lab.test` из P2. В обоих случаях используйте пароль `catalog_practice_app` из P3.6.
 
@@ -1159,7 +1159,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 После успешного подключения в P3.7 выполните приведённую ниже команду сохранения в том же терминале Web-сервера. На оба запроса введите тот же пароль роли `catalog_practice_app`, с которым подключились в P3.7. Символы не отображаются. При проверке сначала используется сохранённый пароль, а затем проверяется отказ при неверном пароле или попытке подключения к неразрешённой БД либо под неразрешённой ролью. После сообщения о сохранении откройте на своём компьютере страницу оценок и проверьте P3.
 
@@ -1212,7 +1212,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Сначала разрешите имена БД и админки с Web-сервера. Затем установите инструменты Python с сервера пакетов и распакуйте приложение и пакеты Python.
 
@@ -1243,7 +1243,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Скопируйте файлы в `/opt/jdu-catalog/app`. Создайте окружение приложения через `venv` и установите подготовленные пакеты. `pip` проверяет хеши файлов и работает без обращения к внешнему сайту.
 
@@ -1279,7 +1279,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Создайте на Web системного пользователя `catalog` для запуска приложения. Подготовьте каталог для CSS и других файлов и дайте `catalog` право записи в него.
 
@@ -1321,7 +1321,7 @@ getent passwd catalog
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Замените `YOUR-CURRENT-WEB-PUBLIC-IP` на текущий публичный IPv4 Web из AWS Console. При запросе введите пароль роли `catalog_practice_app`, заданный на сервере БД в P3.6. Это тот же пароль, с которым вы подключались к учебной БД в P3.7. Выберите созданные учебные настройки для приложения. Вводимые символы скрыты.
 
@@ -1355,7 +1355,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 При создании временных настроек введите пароль `catalog_practice_setup` из P3. Выполняйте команды по одной, чтобы создать таблицы и примеры оборудования. В конце дважды введите один и тот же пароль для `practice_admin` длиной от четырёх символов. Он может совпадать с паролем БД этого Lab. Вводимые символы скрыты.
 
@@ -1392,7 +1392,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Откройте Session Manager на DB-сервере. Выдайте `catalog_practice_app` права для работы с уже созданными таблицами. Сначала просмотрите SQL, затем примените его следующей командой.
 
@@ -1418,7 +1418,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 На Web соберите CSS и другие файлы в каталог для Nginx. Скопируйте описание службы в `/etc/systemd/system` и загрузите его в systemd. `enable --now` запускает службу сейчас и настраивает запуск при загрузке ОС.
 
@@ -1461,7 +1461,7 @@ sudo ss -lntp
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Скопируйте конфигурацию и добавьте символическую ссылку в `sites-enabled`. После применения порт 80 открывает список, а порт 8080 с бастиона - админку. Nginx передаёт запросы приложения в Gunicorn.
 
@@ -1517,7 +1517,7 @@ curl -i http://127.0.0.1/practice.txt
 
 **Среда выполнения:**
 
-Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
+Firefox на сервере **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
 
 **1. Подключитесь к бастиону со своего компьютера**
 
@@ -1611,7 +1611,7 @@ Training shelf B
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 В терминале Web прочитайте через `psql` две записи, добавленные в админке. Используйте пароль `catalog_practice_app` из P3.6.
 
@@ -1668,7 +1668,7 @@ Web-приложение читает из БД записи с признако
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Откройте `psql` в терминале DB. `\du` показывает атрибуты учебных ролей, `\dp` - права по таблицам.
 
@@ -1698,7 +1698,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 
 **Среда выполнения:**
 
-«Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
+**Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Если оставить вход для `catalog_practice_setup`, утечка его пароля даёт повышенные права. Просмотрите SQL, найдите `NOLOGIN` и примените его через `psql`.
 
@@ -1722,7 +1722,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 
 **Среда выполнения:**
 
-«Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+**Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Удалите два временных файла настройки. Остановите приложение, выберите профиль `practice` из P4 и запустите приложение. Проверьте, что пользователь ОС `catalog` не может записывать в каталог кода.
 
@@ -1763,7 +1763,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 
 **Среда выполнения:**
 
-«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+**Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 Из терминала бастиона отправьте запросы на порт 80 Web. Проверьте доступ к списку и отсутствие публичного доступа к админке и внутренним настройкам. Админку откройте на бастионе через RDP в Firefox по `http://admin.lab.test:8080/admin/`.
 

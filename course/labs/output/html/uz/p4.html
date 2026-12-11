@@ -14,6 +14,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Topshiriq diagrammasi</a> · <a href="#section-2">Yechim namunasi (bajarish tartibi)</a></nav></header><main id="content" tabindex="-1"><h1>P4 Berilgan app ni Web va DB bilan bog‘lash</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/p4.html">日本語</a> · <a href="../ru/p4.html">Русский</a> · <a href="../uz/p4.html">O‘zbekcha</a></p>
@@ -31,7 +36,7 @@ pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P4.1 DNS ni tekshirish va Python paketlarini tayyorlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Avval Web serverdan DB va boshqaruv sahifasi nomlarini yeching. So‘ng paketlar serveridan Python vositalarini o‘rnating, ilova va Python paketlarini oching.</p>
 <p><img src="../../../assets/uz/p4-step-1.png" alt="DNS va paketlarni tayyorlash. Server nomlarini tekshirish. Python vositalarini paket serveridan o‘rnatish. Berilgan ilova va wheel fayllarini tekshirib ochish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -52,7 +57,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 <p><code>db.lab.test</code> uchun <code>10.20.2.20</code>, <code>admin.lab.test</code> uchun <code>10.20.1.20</code> chiqadi. Terminalda <code>PUBLIC_APP_RESOURCES_VERIFIED</code> hamda 7 ta wheel fayli tayyorligini bildiruvchi <code>OFFLINE_WHEELS_READY=7</code> yoki <code>SIGNED_OFFLINE_WHEELS_READY=7</code> ko‘rinadi.</p>
 <h3>P4.2 Ilovani joylab unga alohida Python muhiti yaratish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Fayllarni <code>/opt/jdu-catalog/app</code> ga nusxalang. <code>venv</code> orqali ilova muhitini yaratib, tayyor paketlarni o‘rnating. <code>pip</code> tashqi saytga murojaat qilmasdan fayllar xeshlarini tekshiradi.</p>
 <p><img src="../../../assets/uz/p4-step-2.png" alt="Ilovani joylash va Python muhiti. Web terminalida ilova fayllarini nusxalash. venv yaratib, tayyor wheel fayllaridan paketlarni o‘rnatish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -78,7 +83,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p>Oxirgi <code>pip check</code> natijasida <code>No broken requirements found.</code> chiqadi.</p>
 <h3>P4.3 Ilovani ishga tushiradigan OS foydalanuvchisini yaratish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Web serverda ilovani ishlatuvchi <code>catalog</code> OS foydalanuvchisini yarating. CSS va boshqa fayllar katalogini yaratib, <code>catalog</code> ga yozish huquqini bering.</p>
 <p><img src="../../../assets/uz/p4-step-3.png" alt="Xizmat foydalanuvchisi va statik fayllar katalogi. Web terminalida alohida OS foydalanuvchisini yaratish. Statik fayllar katalogini yaratib, catalog ga yozish huquqini berish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -108,7 +113,7 @@ getent passwd catalog
 <p>Ruxsat xatosini chmod -R 777 yoki catalog ga sudo berish bilan hal qilmang. Aniq katalog va egasini solishtiring.</p>
 <h3>P4.4 Ilovaning odatiy DB ulanishini sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><code>YOUR-CURRENT-WEB-PUBLIC-IP</code> o‘rniga AWS Console dagi Web serverning joriy ochiq IPv4 manzilini yozing. So‘ralganda DB serverda P3.6 da <code>catalog_practice_app</code> roliga belgilagan parolni kiriting. Bu P3.7 da mashq DB siga ulanish uchun ishlatgan parolingiz. Yaratilgan mashq sozlamasini ilova uchun tanlang. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
 <p><img src="../../../assets/uz/p4-step-4.png" alt="Odatiy ish uchun DB ulanish sozlamalari. P3 da belgilangan odatiy rol parolini Web terminalida kiritish. Start uchun sozlamani tanlab, egasi va huquqlarini ko‘rsatish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -130,7 +135,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <p><strong>Parolni unutgan bo‘lsangiz</strong>, P3.6 da <code>catalog_practice_app</code> roli uchun belgilab, saqlab qo‘ygan parolingizni tekshiring. Uni topa olmasangiz, DB serverdagi <code>psql</code> da P3.6 dagi <code>\password catalog_practice_app</code> buyrug‘i bilan yangi parol belgilang va P3.7 bo‘yicha ulanishni tekshiring. P3.8 da baholash uchun saqlangan parolni ham yangilash kerak. Saqlash buyrug‘i mavjud fayl ustiga yozmaydi. Yangilash usulini o‘qituvchidan so‘rang.</p>
 <h3>P4.5 Ilova jadvallari va administratorini tayyorlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Vaqtinchalik sozlama yaratishda P3 dagi <code>catalog_practice_setup</code> parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida <code>practice_admin</code> uchun kamida to‘rt belgili parol tanlang va bir xil parolni ikki marta kiriting. Bu Labning DB paroli bilan bir xil bo‘lishi mumkin. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
 <p><img src="../../../assets/uz/p4-step-5.png" alt="Vaqtinchalik sozlama va DBni tayyorlash. Web terminalida sozlash roli parolini kiritib, vaqtinchalik fayl yaratish. Faylni root sifatida o‘qib, Django amallarini catalog sifatida bajarish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -155,7 +160,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p><code>PasswordConfirmationMismatch</code> chiqsa, ikkala so‘rovda ham P3.6 da <code>catalog_practice_setup</code> roli uchun belgilangan parolni bir xil kiriting. Parol kiritilgandan keyin <code>create_lab_admin</code> buyrug‘ida <code>CommandError</code> chiqsa, faqat shu buyruqni takrorlang va kamida to‘rt belgili bir xil parolni ikki marta kiriting.</p>
 <h3>P4.6 Ilovaning DB roliga kerakli huquqlarni berish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB server uchun Session Manager ni oching. <code>catalog_practice_app</code> roliga mavjud jadvallar bilan ishlash huquqlarini bering. Avval SQL ni ko‘ring, keyingi buyruq bilan uni qo‘llang.</p>
 <p><img src="../../../assets/uz/p4-step-6.png" alt="Odatiy DB roliga jadval huquqlarini berish. Huquq berish SQLini DB terminalida ko‘rsatish. Shu SQLni psql orqali PostgreSQLga qo‘llash." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -171,7 +176,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p><code>COMMIT</code> chiqadi. <code>catalog_item</code> jadvalida o‘qish, qo‘shish, o‘zgartirish va o‘chirish mumkin.</p>
 <h3>P4.7 Ilovani systemd xizmati sifatida ishga tushirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Web serverda CSS va boshqa fayllarni Nginx katalogiga yig‘ing. Xizmat ta’rifini <code>/etc/systemd/system</code> ga nusxalab, systemd ga yuklang. <code>enable --now</code> xizmatni hozir ishga tushiradi va OS yuklanganda avtomatik startni sozlaydi.</p>
 <p><img src="../../../assets/uz/p4-step-7.png" alt="Statik fayllarni yig‘ish va xizmatni ishga tushirish. Web terminalida statik fayllarni tarqatish katalogiga yig‘ish. Xizmat ta’rifini systemd ga yuklab, ilovani ishga tushirish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -202,7 +207,7 @@ sudo ss -lntp
 <p>Xatoda journalctl -u jdu-catalog ni o‘qing. Env mazmunini log ga qo‘ymang; formatni configuration.py check bilan tekshiring.</p>
 <h3>P4.8 Nginx ning ochiq va boshqaruv kirishlarini sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Sozlamani nusxalang va <code>sites-enabled</code> ichida ramziy havola yarating. Sozlamadan so‘ng 80-port ro‘yxatni, Bastiondan 8080-port boshqaruv sahifasini ochadi. Nginx ilova so‘rovlarini Gunicorn ga yuboradi.</p>
 <p>Nusxalangan sozlamada <code>/practice.txt</code> va <code>/mission.txt</code> uchun ikkita location ni quyidagi bloklarga almashtiring. Bu P1 va M1 kataloglarini saqlaydi. Qolgan sozlamalar o‘zgarmasin.</p>
 <p><img src="../../../assets/uz/p4-step-8.png" alt="Nginx ochiq va boshqaruv kirishlari. Web terminalida sozlamani yoqib yuklash. Oddiy foydalanuvchilar kirishi. Bastiondan boshqaruv kirishi." width="1040" height="680" loading="lazy"></p>
@@ -240,7 +245,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><code>nginx -t</code> muvaffaqiyatli. <code>/practice.txt</code> HTTP <code>200</code> va <code>JDU WEB-02 practice: HTTP response verified.</code> qaytaradi. Shu usulda <code>http://127.0.0.1/mission.txt</code> ni ochib M1 matnini tekshiring.</p>
 <h3>P4.9 Boshqaruv sahifasida bittadan ochiq va yopiq jihoz qo‘shish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
 <p><strong>1. O‘z kompyuteringizdan oraliq serverga ulaning</strong></p>
 <p>AWS konsolida <strong>EC2 → Instances</strong> bo‘limini oching. O‘z Lab muhitingizda nomi <code>-bastion</code> bilan tugaydigan instansni tanlang va tafsilotlaridan <strong>Public IPv4 address</strong> qiymatini nusxalang. Windows da <strong>Windows+R</strong> tugmalarini bosib, <code>mstsc /prompt</code> buyrug‘ini bajaring. Manzilni <strong>Computer</strong> maydoniga qo‘ying va <strong>Connect</strong> ni bosing. xrdp oynasida <strong>Session</strong> uchun <code>Xorg</code> ni tanlang. <strong>username</strong> maydoniga <code>labuser</code>, <strong>password</strong> maydoniga dastlabki sozlashda belgilagan RDP parolingizni kiriting. <strong>OK</strong> ni bosing. Yuqori chapda <strong>Applications</strong> menyusi bor ish stoli ochilsa, ulanish tayyor. U avvaldan ochiq bo‘lsa, keyingi qadamga o‘ting. Oynalar rasmlari <a href="p0.html">P0 mashqining 3-qadamida</a> bor.</p>
 <p><strong>2. Oraliq serverdagi Firefox orqali boshqaruv sahifasiga kiring</strong></p>
@@ -287,7 +292,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da <code>http://</code> va <code>:8080/admin/</code> qismlari yozilganini hamda P4.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P4.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring.</p>
 <h3>P4.10 DB dagi ikki yozuvni ochiq sahifa bilan solishtirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Web terminalida <code>psql</code> orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
 <p><img src="../../../assets/uz/p4-step-10.png" alt="DB yozuvlarini ochiq sahifa bilan solishtirish. Web terminalidan odatiy rol bilan ulanib, SELECT yuborish. Natija Web terminaliga qaytadi. Ochiq ro‘yxatni oraliq serverdan ochish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>

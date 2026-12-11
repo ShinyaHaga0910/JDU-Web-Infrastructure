@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Tayyor holat talablari</a> · <a href="#section-2">Ulaniladigan serverlar</a> · <a href="#section-3">Tekshirish va yuborish</a></nav></header><main id="content" tabindex="-1"><h1>M0 Shaxsiy muhit va buyruqlarni bajarish joyi (4)</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/m0.html">日本語</a> · <a href="../ru/m0.html">Русский</a> · <a href="../uz/m0.html">O‘zbekcha</a></p>
@@ -20,10 +25,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-1">Tayyor holat talablari</h2>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
-<li>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</li>
-<li>«Repo server» (jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>)</li>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</li>
+<li><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</li>
+<li><strong class="server-role-repo">Repo server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-repo">repo</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
 </ul>
 <p>EC2 ro‘yxatida serverni nomining qalin yozilgan oxirgi qismiga qarab tanlang. <code>xxxxx</code> o‘rnida o‘z Lab ID ingiz bo‘ladi.</p>
 <p>P0 dagi ulanish tartibini qo‘llab, to‘rtta server uchun Session Manager’ni oching. EC2 ro‘yxatida kerakli serverning <strong>Instance ID</strong> sini, so‘ng <strong>Connect</strong> yonidagi strelkani va <strong>Connect with SSM Session Manager</strong> bandini bosing. Har bir serverga ulangach, uy katalogingizda <code>m0-connection.txt</code> faylini yarating va jadvaldagi qiymatni bitta qatorga yozing.</p>

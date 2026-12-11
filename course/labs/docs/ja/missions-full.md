@@ -22,10 +22,10 @@ P5で練習用アプリの設定を仕上げてから、M4で同じアプリを�
 
 **実行環境:**
 
-- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
-- 「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-**dns**）
-- 「配布サーバー」（jdu-web-infrastructure-student-xxxxx-**repo**）
-- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）
+- **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
+- **DNSサーバー**（jdu-web-infrastructure-student-xxxxx-**dns**）
+- **配布サーバー**（jdu-web-infrastructure-student-xxxxx-**repo**）
+- **踏み台サーバー**（jdu-web-infrastructure-student-xxxxx-**bastion**）
 
 EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。`xxxxx` の部分には自分のLab IDが入ります。
 
@@ -66,8 +66,8 @@ EC2の詳細画面。Connectの右の矢印からConnect with SSM Session Manage
 
 **実行環境:**
 
-- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
-- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）
+- **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）
+- **踏み台サーバー**（jdu-web-infrastructure-student-xxxxx-**bastion**）
 
 P1と同じWebサーバーで、`/var/www/jdu-mission/mission.txt` をTCPの80番ポートから `/mission.txt` として配信する。P1のファイルと設定も残し、`/practice.txt` を引き続き開けるようにする。
 
@@ -113,9 +113,9 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 **実行環境:**
 
-- 「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-**dns**）
-- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）
-- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
+- **DNSサーバー**（jdu-web-infrastructure-student-xxxxx-**dns**）
+- **踏み台サーバー**（jdu-web-infrastructure-student-xxxxx-**bastion**）
+- **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）
 
 始める前に、採点ページで [M1](m1.md) が満点になっていることを確認する。
 
@@ -171,8 +171,8 @@ P2で構築した内部DNSに、下の6件の名前が登録されている状�
 
 **実行環境:**
 
-- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
-- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
+- **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
+- **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）
 
 始める前に、採点ページで [M2](m2.md) が満点になっていることを確認する。
 
@@ -225,9 +225,9 @@ M3での変更後。課題用DBの許可2行を、練習用DBの許可行の下�
 
 **実行環境:**
 
-- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
-- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
-- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
+- **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）
+- **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
+- **踏み台サーバー**（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
 
 始める前に、採点ページで [M2](m2.md)、[M3](m3.md) が満点になっていることを確認する。
 
@@ -278,9 +278,9 @@ P4で動かした備品管理アプリを、M3で構築した課題用DBにつ�
 
 **実行環境:**
 
-- 「DBサーバー」（jdu-web-infrastructure-student-xxxxx-**db**）
-- 「Webサーバー」（jdu-web-infrastructure-student-xxxxx-**web**）
-- 「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
+- **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
+- **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）
+- **踏み台サーバー**（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
 
 始める前に、採点ページで [M4](m4.md) が満点になっていることを確認する。
 

@@ -14,6 +14,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Qo‘llanmadan foydalanish</a> · <a href="#section-2">Muhit va tayyorgarlik</a> · <a href="#section-3">Qadamlarni qanday o‘qish kerak</a> · <a href="#section-4">Tayyor tizim va ulanish yo‘llari</a> · <a href="#section-5">P0 Shaxsiy muhit va buyruqlarni bajarish joyi</a> · <a href="#section-6">P1 HTTP orqali statik faylni qaytarish</a> · <a href="#section-7">P2 Ichki DNS va odatiy nom yechimi</a> · <a href="#section-8">P3 PostgreSQL ga autentifikatsiya bilan ulanish</a> · <a href="#section-9">P4 Berilgan app ni Web va DB bilan bog‘lash</a> · <a href="#section-10">P5 Eng kam huquq va ochiq kirish chegarasi</a> · <a href="#section-11">Davom ettirish va natijalar</a> · <a href="#section-12">Ma’lumot manbalari</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: P0-P5 mashqlar va batafsil qadamlar</h1>
 <p>O‘qituvchi tekshiruvi uchun birinchi nashr. Talabaning qo‘llanma bo‘yicha boshidan oxirigacha o‘tishi hali tekshirilmagan.</p>
 <p>Ruscha va o‘zbekcha matn yaponcha asl nusxa bilan bir xil qadam va shartlarga ega. Ona tili mutaxassisi tahriri hali bajarilmagan.</p>
@@ -147,7 +152,7 @@ pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 <p>EC2 dagi Instances ro‘yxati. P0 uchun nomi <code>-web</code>, M0 uchun <code>-db</code>, <code>-dns</code>, <code>-repo</code> va <code>-bastion</code> bilan tugaydigan qatorlarni navbat bilan tanlang.</p>
 <h4>P0.2 Session Manager orqali Web serverga ulanish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>P0.1 da topilgan Web serverning <strong>Instance ID</strong> havolasini bosing. Tafsilotlarda <strong>Connect</strong> yonidagi o‘ng strelkani bosing va <strong>Connect with SSM Session Manager</strong> ni tanlang. Yangi varaqdagi terminalda quyidagi buyruqlarni bittadan bajaring. Dastlabki sozlashda yaratilgan <code>/etc/jdu-web/bootstrap.json</code> faylini <code>cat</code> bilan ko‘ring va <code>&quot;role&quot;: &quot;web&quot;</code> yozuvini toping. Web serverga ulangan bo‘lsangiz, uy katalogida <code>nano</code> bilan tekshiruv faylini yarating.</p>
 <p><img src="../../../assets/shared/ec2-session-manager-connect.png" alt="EC2 tafsilot oynasi. Connect yonidagi o‘ng strelkadan Connect with SSM Session Manager ni tanlang. Rasmda Web server ko‘rsatilgan." width="1245" height="319" loading="lazy"></p>
@@ -224,7 +229,7 @@ mstsc /prompt
 <h3>Yechim namunasi (bajarish tartibi)</h3>
 <h4>P1.1 Ichki APT dan Nginx o‘rnatish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>P0 dagidek Web serverga SSM orqali ulaning. Nginx paketini ichki Repo serveridan (<code>10.20.2.30</code>) yuklab olib, Web serverga o‘rnating.</p>
 <p><img src="../../../assets/uz/p1-step-1.png" alt="Nginx paketi Repo serveridan Web serverga yuklab olinadi." width="1040" height="680" loading="lazy"></p>
@@ -242,7 +247,7 @@ sudo apt-get install nginx
 <p>Paketlar ro‘yxatini olib bo‘lmasa, ichki paket serverining holati va IP manzilini tekshiring.</p>
 <h4>P1.2 Aniq matn yaratish va ruxsatlarni sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Matnni ish fayliga yozing, keyin uni Nginx fayllarni tarqatadigan katalogga nusxalang.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -283,7 +288,7 @@ sudo cat /var/www/jdu-practice/practice.txt
 <p>Nano hali ochiq bo‘lsa, keyingi buyruqdan oldin faylni saqlab chiqing.</p>
 <h4>P1.3 Nginx da tarqatish katalogini sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p><code>sudo nano /etc/nginx/sites-available/default</code> bilan sozlamani oching. Quyidagi blokni <code>listen 80</code> mavjud <code>server { ... }</code> ichiga, boshqa <code>location</code> bloklaridan tashqariga qo‘shing. <code>/practice.txt</code> so‘ralganda Nginx yo‘lni root ga qo‘shib, <code>/var/www/jdu-practice/practice.txt</code> ni o‘qiydi. Saqlang, sintaksisni tekshiring va sozlamani qayta yuklang.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -332,7 +337,7 @@ sudo ss -lntp
 <p>Sintaksis xatosida <code>nginx -t</code> ko‘rsatgan fayl va qatorni tuzating.</p>
 <h4>P1.4 Web ichidan javobni ko‘rish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Web server terminalida <code>curl</code> bilan HTTP so‘rov yuboring. <code>127.0.0.1</code> buyruq bajarilayotgan Web serverning o‘zini bildiradi.</p>
 <p><img src="../../../assets/uz/p1-step-4.png" alt="Bitta Web server ichida curl 127.0.0.1 manzilidagi Nginx ga so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
@@ -348,7 +353,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>«Welcome to nginx» chiqsa, curl buyrug‘ida <code>/practice.txt</code> ko‘rsatilganini tekshiring. <code>http://127.0.0.1/</code> manzili Nginx bosh sahifasini qaytarishi mumkin.</p>
 <h4>P1.5 Ayni faylni Bastion serveridan tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Bastion serverga SSM orqali ulaning va <code>curl</code> bilan Web serverga HTTP so‘rov yuboring. Ichki tarmoqdan Web serverning ichki IP manzili <code>10.20.1.20</code> ni kiriting.</p>
 <p><img src="../../../assets/uz/p1-step-5.png" alt="Bastion serveridagi curl Web serverning ichki IP manziliga so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
@@ -362,7 +367,7 @@ curl -i http://10.20.1.20/practice.txt
 <p>HTTP 200 va <code>JDU WEB-02 practice: HTTP response verified.</code> qatori chiqadi.</p>
 <h4>P1.6 So‘rovni log bilan bog‘lash va yuborish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tekshiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -395,7 +400,7 @@ JDU WEB-02 practice: HTTP response verified.
 <h3>Yechim namunasi (bajarish tartibi)</h3>
 <h4>P2.1 Paketlar serveridan BIND o‘rnatish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>DNS serverda paketlar ro‘yxatini yangilang, BIND va tekshiruv vositalarini o‘rnating. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun tahrirlanadigan ikkita faylning backup nusxasini yarating.</p>
 <p><img src="../../../assets/uz/p2-step-1.png" alt="DNS serverga BIND o‘rnatiladi va uchta sozlama fayli tayyorlanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -412,7 +417,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p><code>bind9</code> va <code>bind9-utils</code> o‘rnatiladi va ikkita <code>.before-p2</code> nusxasi yaratiladi.</p>
 <h4>P2.2 DNS tinglash manzili va so‘rov manbalarini sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>DNS serverning o‘z sozlamalarini o‘zgartiring. So‘rov yuboruvchining IP manzili, DNS server so‘rov qabul qiladigan manzil va tashqi nomlar uchun DNS manzili turli vazifalarni bajaradi.</p>
 <table>
 <thead>
@@ -464,7 +469,7 @@ options {
 <p><code>listen-on</code> da DNS serverning ichki IP manzili <code>10.20.2.10</code>, <code>forwarders</code> da AWS DNS <code>10.20.0.2</code> turadi.</p>
 <h4>P2.3 Nom va IPv4 manzillarini yozish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p><code>named.conf.local</code> da BIND ga <code>lab.test</code> zona fayli yo‘lini ko‘rsating. <code>db.lab.test</code> da nomni IPv4 manzili bilan bog‘lovchi A yozuvlarini yozing.</p>
 <p><code>named.conf.local</code> oxiriga blokni qo‘shing. <code>lab.test</code> bloki mavjud bo‘lsa uni tahrirlang.</p>
 <pre><code class="language-bash"># 1. Zona fayli yo‘lini ko‘rsatish uchun named.conf.local ni ochish.
@@ -539,7 +544,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> Web serverning <code>10.20.1.20</code>, <code>practice-db.lab.test</code> DB serverning <code>10.20.2.20</code> manziliga mos keladi.</p>
 <h4>P2.4 BIND ni ishga tushirib DNS serverning o‘zidan so‘rash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>Sozlama va zona faylini tekshirib BIND ni ishga tushiring. <code>dig</code> DNS so‘rovini yuborib javobni ko‘rsatadi. <code>127.0.0.1</code> DNS serverning o‘zini bildiradi.</p>
 <p><img src="../../../assets/uz/p2-step-4.png" alt="DNS server shell idan 127.0.0.1 ga so‘rov yuborilib, BIND javobi tekshiriladi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -563,8 +568,8 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <h4>P2.5 BIND ni Bastion va Web serveridan tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Buyruqlarni ikkala serverda bajaring. <code>dig</code> dagi <code>@10.20.2.10</code> faqat shu so‘rov uchun DNS serverni tanlaydi. <code>AXFR</code> zona yozuvlarini to‘liq ko‘chirishni so‘raydi. Unga ruxsat berilmaganini tekshiring.</p>
 <p><code>@10.20.2.10</code> - so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
@@ -586,8 +591,8 @@ dig @10.20.2.10 lab.test AXFR
 <h4>P2.6 Ubuntu OS odatda ishlatadigan DNS ni sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Bastion va Web serverlarini bittadan sozlang. Brauzer va ilovalar nomni qidirganda Ubuntu ishlatadigan DNS sifatida Netplan da <code>10.20.2.10</code> ni belgilang.</p>
 <p><img src="../../../assets/uz/p2-step-6.png" alt="Bastion va Web serverlarining Netplan sozlamasida har bir Ubuntu OS ishlatadigan DNS belgilanadi." width="1040" height="680" loading="lazy"></p>
@@ -620,8 +625,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <h4>P2.7 DNS sozlamasini qo‘llab sahifani nomi bilan ochish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Netplan sozlamasini qo‘llang. <code>resolvectl dns</code> da DNS serverni, <code>getent</code> orqali Ubuntu nomni qanday yechishini tekshiring. So‘ng P1 faylini nom bilan oling.</p>
 <p><img src="../../../assets/uz/p2-step-7.png" alt="Bastiondagi curl va Firefox avval DNS orqali IP ni oladi, keyin Web serverga HTTP so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
@@ -648,7 +653,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>dig o‘tib getent o‘tmasa, client resolver ini tekshiring. Firefox dagi DoH o‘chirilgan sozlamani saqlang.</p>
 <h4>P2.8 Sahifani Bastion brauzerida tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
 <p>P0 dagidek Bastion serveriga RDP orqali ulanib, desktop ni oching. Ushbu mashqda <strong>Firefox</strong> ishlating.</p>
 <ol>
 <li>Desktop ning chap yuqori burchagidagi <strong>Applications</strong> ni bosing.</li>
@@ -672,7 +677,7 @@ guide.lab.test.  300  IN  A  10.20.1.20
 <h3>Yechim namunasi (bajarish tartibi)</h3>
 <h4>P3.1 Paketlar serveridan PostgreSQL o‘rnatish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB serverda PostgreSQL 16 ni o‘rnating. So‘ng DB huquqlarini sozlash va keyingi ilova mashqlari uchun kerakli fayllarni arxivdan chiqaring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ichki serverdagi paketlar ro‘yxatini yangilash.
@@ -691,7 +696,7 @@ sudo -u postgres psql -X -d postgres -c &quot;SHOW data_directory;&quot;
 <p><code>pg_lsclusters</code> da <code>16</code> versiya va <code>main</code> klasteri chiqadi. Ma’lumot katalogi <code>/var/lib/postgresql/16/main</code>.</p>
 <h4>P3.2 PostgreSQL manzili va portini sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>postgresql.conf</code> da DB serverning ichki IP manzili <code>10.20.2.20</code> va 5432-portni belgilang. Parollar uchun SCRAM-SHA-256 ni tanlang.</p>
 <p><img src="../../../assets/uz/p3-step-2.png" alt="DB serverda nano orqali postgresql.conf tahrirlanadi: DB ning manzili, porti va parol saqlash usuli belgilanadi. PostgreSQL ularni P3.4 dagi restart da o‘qiydi." width="1040" height="680" loading="lazy"></p>
 <pre><code class="language-bash"># 1. Xato bo‘lsa tiklash uchun backup yarating; mavjud backup ustiga yozmang.
@@ -722,7 +727,7 @@ password_encryption = 'scram-sha-256'
 <p>Uchta parametrni bitta faylga saqlang. Qayta ishga tushirish kirish sozlangach P3.4 da bajariladi.</p>
 <h4>P3.3 Web serveridan DB ulanishiga ruxsat berish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>pg_hba.conf</code> da ulanish manbasi, DB va rollar ko‘rsatiladi. P3 da Web serverning <code>10.20.1.20</code> ichki manzilidan mashq DB siga ikkita mashq roli bilan ulanishga ruxsat bering.</p>
 <p><strong>Shu qadamdagi oltita faol qoidani qoldiring. <code>replication</code> uchun boshlang‘ich uchta qatorni ham o‘chiring. <code>#</code> bilan boshlangan izohlarni qoldirish mumkin.</strong></p>
 <p><img src="../../../assets/uz/p3-step-3.png" alt="DB serverdagi pg_hba.conf ga Web manbasi IP si, DB, rollar va authentication usuli yoziladi. Web dan haqiqiy ulanish P3.7 da tekshiriladi." width="1040" height="680" loading="lazy"></p>
@@ -764,7 +769,7 @@ host all all ::/0 reject
 <p>PostgreSQL yuqoridan birinchi mos qatorni ishlatadi. Avval ruxsat qatorlari, oxirida qolgan ulanishlar uchun <code>reject</code> turadi.</p>
 <h4>P3.4 PostgreSQL ni qayta ishga tushirib sozlamani tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Saqlangan parametr va kirish qoidalarini qo‘llash uchun PostgreSQL ni qayta ishga tushiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. postgresql@16-main ni yangi sozlama bilan qayta ishga tushirish.
@@ -783,7 +788,7 @@ sudo -u postgres psql -X -d postgres -c \
 <p>Xizmat <code>active</code>, manzil va port <code>10.20.2.20:5432</code>, parol saqlash usuli <code>scram-sha-256</code>, kirish xatolari <code>(0 rows)</code>.</p>
 <h4>P3.5 Mashq DB va rollarni yaratish, public sxemasi egasini belgilash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB server terminalida <code>psql</code> ni oching. <code>postgres=#</code> chiqqach <code>catalog_practice_setup</code> va <code>catalog_practice_app</code> rollarini yarating. <code>catalog_practice_setup</code> egasi bilan <code>jdu_catalog_practice</code> mashq DB sini yarating. <code>\connect</code> bilan mashq DB siga o‘ting. Taklif satri <code>jdu_catalog_practice=#</code> ga o‘zgargach, <code>ALTER SCHEMA</code> ni kiritib, <code>public</code> sxemasi egasi sifatida ham <code>catalog_practice_setup</code> ni belgilang. Egasini <code>\dn public</code> bilan tekshiring, <code>\q</code> bilan terminalga qayting va qolgan huquqlarni tayyor SQL bilan sozlang.</p>
 <p><img src="../../../assets/uz/p3-step-5.png" alt="DB serverdagi psql da rollar va DB ni yarating. Mashq DB siga o‘tib, ALTER SCHEMA bilan public sxemasi egasini belgilang." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -817,7 +822,7 @@ python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u pos
 <p><code>ALTER SCHEMA</code> chiqadi. <code>\dn public</code> natijasidagi <code>Owner</code> ustunida <code>catalog_practice_setup</code> ko‘rinadi. Tayyor SQL qo‘llangach, oxirida <code>ALTER ROLE</code> ikki marta chiqadi.</p>
 <h4>P3.6 Har bir DB roliga parol belgilash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB serverda <code>psql</code> ni oching. <code>\password</code> ni bittadan bajarib, har bir rolga kamida 4 belgili parol belgilang. Tasdiqlash uchun har bir rolning parolini ikki marta kiriting. Belgilar ekranda ko‘rinmaydi. Bu parollar P4 da ham kerak bo‘ladi.</p>
 <p><img src="../../../assets/uz/p3-step-6.png" alt="DB serverdagi psql da har bir DB roliga parol belgilanadi. PostgreSQL parol ma’lumotlarini SCRAM shaklida saqlaydi; kiritilgan belgilar terminalda ko‘rinmaydi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -838,7 +843,7 @@ sudo -u postgres psql -X -d postgres
 <p><code>\du</code> chiqishida <code>catalog_practice_setup</code> va <code>catalog_practice_app</code> ko‘rinadi.</p>
 <h4>P3.7 Web serveridan mashq DB ga ulanish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>P0 dagidek Web server uchun Session Manager ni oching. <code>psql</code> da avval DB ichki IP manzilini, keyin P2 dagi <code>practice-db.lab.test</code> nomini kiriting. Har ikki ulanishda P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
 <p><img src="../../../assets/uz/p3-step-7.png" alt="Web serverdagi psql DB serverning TCP 5432 portiga ulanadi. Nom ishlatilganda ichki DNS 10.20.2.20 ni qaytaradi. SQL natijasi Web dagi psql ga qaytadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -859,7 +864,7 @@ psql -X -h practice-db.lab.test -U catalog_practice_app -d jdu_catalog_practice 
 <p>IP orqali ulanish ishlasa, nom orqali esa ishlamasa, P2 dagi tizim DNS i va mashq DB nomini tekshiring. Autentifikatsiya rad etilsa, manba, DB, rol va parolni tekshiring. Sinash uchun DB ni Internet ga ochmang.</p>
 <h4>P3.8 Baholash uchun DB parolini Web serverda saqlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>P3.7 da ulanish muvaffaqiyatli bo‘lgach, o‘sha Web server terminalida quyidagi saqlash buyrug‘ini bajaring. Ikkala so‘rovga ham P3.7 da ishlatgan <code>catalog_practice_app</code> parolini kiriting. Kiritilgan belgilar ko‘rinmaydi. Baholash avval saqlangan parol bilan ulanishni, keyin noto‘g‘ri parol, ruxsat berilmagan rol yoki DB bilan ulanish rad etilishini tekshiradi. Saqlash tugagani haqida xabar chiqqach, kompyuteringizda baholash sahifasini ochib P3 ni tekshiring.</p>
 <p><img src="../../../assets/uz/p3-step-8.png" alt="Web terminalida P3.6 da belgilangan mavjud parol kiritiladi. database_secret.py uni Web dagi faqat root uchun faylga saqlaydi. DB roli paroli P3.6 da belgilanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -890,7 +895,7 @@ jdu_catalog_practice | catalog_practice_app | 1
 <h3>Yechim namunasi (bajarish tartibi)</h3>
 <h4>P4.1 DNS ni tekshirish va Python paketlarini tayyorlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Avval Web serverdan DB va boshqaruv sahifasi nomlarini yeching. So‘ng paketlar serveridan Python vositalarini o‘rnating, ilova va Python paketlarini oching.</p>
 <p><img src="../../../assets/uz/p4-step-1.png" alt="DNS va paketlarni tayyorlash. Server nomlarini tekshirish. Python vositalarini paket serveridan o‘rnatish. Berilgan ilova va wheel fayllarini tekshirib ochish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -911,7 +916,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 <p><code>db.lab.test</code> uchun <code>10.20.2.20</code>, <code>admin.lab.test</code> uchun <code>10.20.1.20</code> chiqadi. Terminalda <code>PUBLIC_APP_RESOURCES_VERIFIED</code> hamda 7 ta wheel fayli tayyorligini bildiruvchi <code>OFFLINE_WHEELS_READY=7</code> yoki <code>SIGNED_OFFLINE_WHEELS_READY=7</code> ko‘rinadi.</p>
 <h4>P4.2 Ilovani joylab unga alohida Python muhiti yaratish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Fayllarni <code>/opt/jdu-catalog/app</code> ga nusxalang. <code>venv</code> orqali ilova muhitini yaratib, tayyor paketlarni o‘rnating. <code>pip</code> tashqi saytga murojaat qilmasdan fayllar xeshlarini tekshiradi.</p>
 <p><img src="../../../assets/uz/p4-step-2.png" alt="Ilovani joylash va Python muhiti. Web terminalida ilova fayllarini nusxalash. venv yaratib, tayyor wheel fayllaridan paketlarni o‘rnatish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -937,7 +942,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p>Oxirgi <code>pip check</code> natijasida <code>No broken requirements found.</code> chiqadi.</p>
 <h4>P4.3 Ilovani ishga tushiradigan OS foydalanuvchisini yaratish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Web serverda ilovani ishlatuvchi <code>catalog</code> OS foydalanuvchisini yarating. CSS va boshqa fayllar katalogini yaratib, <code>catalog</code> ga yozish huquqini bering.</p>
 <p><img src="../../../assets/uz/p4-step-3.png" alt="Xizmat foydalanuvchisi va statik fayllar katalogi. Web terminalida alohida OS foydalanuvchisini yaratish. Statik fayllar katalogini yaratib, catalog ga yozish huquqini berish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -967,7 +972,7 @@ getent passwd catalog
 <p>Ruxsat xatosini chmod -R 777 yoki catalog ga sudo berish bilan hal qilmang. Aniq katalog va egasini solishtiring.</p>
 <h4>P4.4 Ilovaning odatiy DB ulanishini sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><code>YOUR-CURRENT-WEB-PUBLIC-IP</code> o‘rniga AWS Console dagi Web serverning joriy ochiq IPv4 manzilini yozing. So‘ralganda DB serverda P3.6 da <code>catalog_practice_app</code> roliga belgilagan parolni kiriting. Bu P3.7 da mashq DB siga ulanish uchun ishlatgan parolingiz. Yaratilgan mashq sozlamasini ilova uchun tanlang. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
 <p><img src="../../../assets/uz/p4-step-4.png" alt="Odatiy ish uchun DB ulanish sozlamalari. P3 da belgilangan odatiy rol parolini Web terminalida kiritish. Start uchun sozlamani tanlab, egasi va huquqlarini ko‘rsatish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -989,7 +994,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <p><strong>Parolni unutgan bo‘lsangiz</strong>, P3.6 da <code>catalog_practice_app</code> roli uchun belgilab, saqlab qo‘ygan parolingizni tekshiring. Uni topa olmasangiz, DB serverdagi <code>psql</code> da P3.6 dagi <code>\password catalog_practice_app</code> buyrug‘i bilan yangi parol belgilang va P3.7 bo‘yicha ulanishni tekshiring. P3.8 da baholash uchun saqlangan parolni ham yangilash kerak. Saqlash buyrug‘i mavjud fayl ustiga yozmaydi. Yangilash usulini o‘qituvchidan so‘rang.</p>
 <h4>P4.5 Ilova jadvallari va administratorini tayyorlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Vaqtinchalik sozlama yaratishda P3 dagi <code>catalog_practice_setup</code> parolini kiriting. Jadvallar va namunaviy jihozlarni yaratish uchun buyruqlarni bittadan bajaring. Oxirida <code>practice_admin</code> uchun kamida to‘rt belgili parol tanlang va bir xil parolni ikki marta kiriting. Bu Labning DB paroli bilan bir xil bo‘lishi mumkin. Kiritilgan belgilar ekranda ko‘rinmaydi.</p>
 <p><img src="../../../assets/uz/p4-step-5.png" alt="Vaqtinchalik sozlama va DBni tayyorlash. Web terminalida sozlash roli parolini kiritib, vaqtinchalik fayl yaratish. Faylni root sifatida o‘qib, Django amallarini catalog sifatida bajarish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -1014,7 +1019,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p><code>PasswordConfirmationMismatch</code> chiqsa, ikkala so‘rovda ham P3.6 da <code>catalog_practice_setup</code> roli uchun belgilangan parolni bir xil kiriting. Parol kiritilgandan keyin <code>create_lab_admin</code> buyrug‘ida <code>CommandError</code> chiqsa, faqat shu buyruqni takrorlang va kamida to‘rt belgili bir xil parolni ikki marta kiriting.</p>
 <h4>P4.6 Ilovaning DB roliga kerakli huquqlarni berish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB server uchun Session Manager ni oching. <code>catalog_practice_app</code> roliga mavjud jadvallar bilan ishlash huquqlarini bering. Avval SQL ni ko‘ring, keyingi buyruq bilan uni qo‘llang.</p>
 <p><img src="../../../assets/uz/p4-step-6.png" alt="Odatiy DB roliga jadval huquqlarini berish. Huquq berish SQLini DB terminalida ko‘rsatish. Shu SQLni psql orqali PostgreSQLga qo‘llash." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -1030,7 +1035,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p><code>COMMIT</code> chiqadi. <code>catalog_item</code> jadvalida o‘qish, qo‘shish, o‘zgartirish va o‘chirish mumkin.</p>
 <h4>P4.7 Ilovani systemd xizmati sifatida ishga tushirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Web serverda CSS va boshqa fayllarni Nginx katalogiga yig‘ing. Xizmat ta’rifini <code>/etc/systemd/system</code> ga nusxalab, systemd ga yuklang. <code>enable --now</code> xizmatni hozir ishga tushiradi va OS yuklanganda avtomatik startni sozlaydi.</p>
 <p><img src="../../../assets/uz/p4-step-7.png" alt="Statik fayllarni yig‘ish va xizmatni ishga tushirish. Web terminalida statik fayllarni tarqatish katalogiga yig‘ish. Xizmat ta’rifini systemd ga yuklab, ilovani ishga tushirish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -1061,7 +1066,7 @@ sudo ss -lntp
 <p>Xatoda journalctl -u jdu-catalog ni o‘qing. Env mazmunini log ga qo‘ymang; formatni configuration.py check bilan tekshiring.</p>
 <h4>P4.8 Nginx ning ochiq va boshqaruv kirishlarini sozlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Sozlamani nusxalang va <code>sites-enabled</code> ichida ramziy havola yarating. Sozlamadan so‘ng 80-port ro‘yxatni, Bastiondan 8080-port boshqaruv sahifasini ochadi. Nginx ilova so‘rovlarini Gunicorn ga yuboradi.</p>
 <p>Nusxalangan sozlamada <code>/practice.txt</code> va <code>/mission.txt</code> uchun ikkita location ni quyidagi bloklarga almashtiring. Bu P1 va M1 kataloglarini saqlaydi. Qolgan sozlamalar o‘zgarmasin.</p>
 <p><img src="../../../assets/uz/p4-step-8.png" alt="Nginx ochiq va boshqaruv kirishlari. Web terminalida sozlamani yoqib yuklash. Oddiy foydalanuvchilar kirishi. Bastiondan boshqaruv kirishi." width="1040" height="680" loading="lazy"></p>
@@ -1099,7 +1104,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><code>nginx -t</code> muvaffaqiyatli. <code>/practice.txt</code> HTTP <code>200</code> va <code>JDU WEB-02 practice: HTTP response verified.</code> qaytaradi. Shu usulda <code>http://127.0.0.1/mission.txt</code> ni ochib M1 matnini tekshiring.</p>
 <h4>P4.9 Boshqaruv sahifasida bittadan ochiq va yopiq jihoz qo‘shish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
 <p><strong>1. O‘z kompyuteringizdan oraliq serverga ulaning</strong></p>
 <p>AWS konsolida <strong>EC2 → Instances</strong> bo‘limini oching. O‘z Lab muhitingizda nomi <code>-bastion</code> bilan tugaydigan instansni tanlang va tafsilotlaridan <strong>Public IPv4 address</strong> qiymatini nusxalang. Windows da <strong>Windows+R</strong> tugmalarini bosib, <code>mstsc /prompt</code> buyrug‘ini bajaring. Manzilni <strong>Computer</strong> maydoniga qo‘ying va <strong>Connect</strong> ni bosing. xrdp oynasida <strong>Session</strong> uchun <code>Xorg</code> ni tanlang. <strong>username</strong> maydoniga <code>labuser</code>, <strong>password</strong> maydoniga dastlabki sozlashda belgilagan RDP parolingizni kiriting. <strong>OK</strong> ni bosing. Yuqori chapda <strong>Applications</strong> menyusi bor ish stoli ochilsa, ulanish tayyor. U avvaldan ochiq bo‘lsa, keyingi qadamga o‘ting. Oynalar rasmlari <a href="p0.html">P0 mashqining 3-qadamida</a> bor.</p>
 <p><strong>2. Oraliq serverdagi Firefox orqali boshqaruv sahifasiga kiring</strong></p>
@@ -1146,7 +1151,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>Kirish sahifasi ochilmasa, oraliq serverdagi Firefox da <code>http://</code> va <code>:8080/admin/</code> qismlari yozilganini hamda P4.8 dagi Nginx sozlamasini tekshiring. Sahifa ochilib, kira olmasangiz, P4.5 da administrator yaratilganini va o‘sha qadamda belgilangan parolni tekshiring.</p>
 <h4>P4.10 DB dagi ikki yozuvni ochiq sahifa bilan solishtirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Web terminalida <code>psql</code> orqali boshqaruv sahifasida qo‘shilgan ikki yozuvni o‘qing. P3.6 dagi <code>catalog_practice_app</code> parolini ishlating.</p>
 <p><img src="../../../assets/uz/p4-step-10.png" alt="DB yozuvlarini ochiq sahifa bilan solishtirish. Web terminalidan odatiy rol bilan ulanib, SELECT yuborish. Natija Web terminaliga qaytadi. Ochiq ro‘yxatni oraliq serverdan ochish." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -1180,7 +1185,7 @@ psql -X -h db.lab.test -U catalog_practice_app -d jdu_catalog_practice -W -c &qu
 <h3>Yechim namunasi (bajarish tartibi)</h3>
 <h4>P5.1 Ilova DB da bajara oladigan amallarni ko‘rish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB terminalida <code>psql</code> ni oching. <code>\du</code> mashq rollari atributlarini, <code>\dp</code> jadval huquqlarini ko‘rsatadi.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
@@ -1198,7 +1203,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><code>catalog_practice_app</code> jihozni o‘qishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Jadval ushbu rolga tegishli emasligini va TRUNCATE ruxsati yo‘qligini tekshiring.</p>
 <h4>P5.2 Boshlang‘ich sozlama uchun DB roli kirishini yopish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DB server» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>catalog_practice_setup</code> ochiq qolsa, uning parolini bilgan kishi yuqori huquqlarni ishlatishi mumkin. SQL da <code>NOLOGIN</code> ni topib, uni <code>psql</code> orqali qo‘llang.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
@@ -1213,7 +1218,7 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u post
 <p><code>ALTER ROLE</code> chiqadi. <code>catalog_practice_setup</code> kirishi yopiladi, ilova esa <code>catalog_practice_app</code> bilan ulana oladi.</p>
 <h4>P5.3 Web serverdagi vaqtinchalik sozlama fayllarini olib tashlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi <code>practice</code> sozlamasini tanlang va ilovani ishga tushiring. <code>catalog</code> OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.
@@ -1243,7 +1248,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirmang. To‘xtatish, profilni tanlash yoki tekshirishda xato bo‘lsa, ilovani ishga tushirishdan oldin sababini aniqlang.</p>
 <h4>P5.4 Ochiq 80-portdan nimalar ko‘rinishini tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
 <p>Bastion terminalidan Web ning 80-portiga HTTP so‘rovlarini yuboring. Ro‘yxat ochilishini, boshqaruv sahifasi va ichki sozlamalar yopiq ekanini tekshiring. Boshqaruv sahifasini RDP orqali Bastion Firefox brauzerida <code>http://admin.lab.test:8080/admin/</code> bilan oching.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. http://web.lab.test/ ga HTTP yuborib status, header va matnni ko‘rsatish.

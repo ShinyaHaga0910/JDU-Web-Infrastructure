@@ -60,6 +60,12 @@ header { background: var(--header); color: var(--accent-dark); }
 .markdown code { font: .89em ui-monospace, SFMono-Regular, Consolas, monospace; background: #eaf3fb; padding: .14em .28em; border-radius: .28rem; }
 .markdown pre { overflow: auto; background: #edf5fc; padding: .85rem 1rem; border-radius: .4rem; color: var(--ink); }
 .markdown pre code { background: transparent; padding: 0; overflow-wrap: normal; }
+.markdown strong[class^="server-role-"] { font-weight: 700; }
+.server-role-web { color: #145a94; }
+.server-role-db { color: #6b3b91; }
+.server-role-dns { color: #006b5f; }
+.server-role-bastion { color: #8c4a0b; }
+.server-role-repo { color: #873157; }
 .markdown .inventory-record {
   border: 1px solid var(--muted);
   background: var(--paper);

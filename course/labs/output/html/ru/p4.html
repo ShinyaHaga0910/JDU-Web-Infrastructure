@@ -14,6 +14,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Схема задания</a> · <a href="#section-2">Пример решения (порядок действий)</a></nav></header><main id="content" tabindex="-1"><h1>P4 Соединить предоставленное приложение с Web и DB</h1>
 <p><a href="practice.html">Практика P0–P5</a> · <a href="missions.html">Задания M0–M5</a></p>
 <p><a href="../ja/p4.html">日本語</a> · <a href="../ru/p4.html">Русский</a> · <a href="../uz/p4.html">O‘zbekcha</a></p>
@@ -31,7 +36,7 @@ pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 <h2 id="section-2">Пример решения (порядок действий)</h2>
 <h3>P4.1 Проверить DNS и подготовить пакеты Python</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Сначала разрешите имена БД и админки с Web-сервера. Затем установите инструменты Python с сервера пакетов и распакуйте приложение и пакеты Python.</p>
 <p><img src="../../../assets/ru/p4-step-1.png" alt="Проверка DNS и подготовка пакетов. Проверить имена серверов. Установить инструменты Python с сервера пакетов. Проверить и распаковать приложение и wheel." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -52,7 +57,7 @@ ls /var/lib/jdu-web/lesson-resources-r1/wheels
 <p><code>db.lab.test</code> даёт <code>10.20.2.20</code>, <code>admin.lab.test</code> - <code>10.20.1.20</code>. В терминале будут <code>PUBLIC_APP_RESOURCES_VERIFIED</code> и сообщение о готовности семи wheel-файлов - <code>OFFLINE_WHEELS_READY=7</code> или <code>SIGNED_OFFLINE_WHEELS_READY=7</code>.</p>
 <h3>P4.2 Разместить приложение и создать его окружение Python</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Скопируйте файлы в <code>/opt/jdu-catalog/app</code>. Создайте окружение приложения через <code>venv</code> и установите подготовленные пакеты. <code>pip</code> проверяет хеши файлов и работает без обращения к внешнему сайту.</p>
 <p><img src="../../../assets/ru/p4-step-2.png" alt="Размещение приложения и окружение Python. Скопировать файлы из терминала Web. Создать venv и установить зависимости из готовых wheel." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -78,7 +83,7 @@ sudo /opt/jdu-catalog/venv/bin/python -m pip check
 <p>Последний <code>pip check</code> выводит <code>No broken requirements found.</code>.</p>
 <h3>P4.3 Создать системного пользователя приложения</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Создайте на Web системного пользователя <code>catalog</code> для запуска приложения. Подготовьте каталог для CSS и других файлов и дайте <code>catalog</code> право записи в него.</p>
 <p><img src="../../../assets/ru/p4-step-3.png" alt="Пользователь службы и каталог статических файлов. Создать пользователя ОС в терминале Web. Создать каталог статики и разрешить запись пользователю catalog." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -108,7 +113,7 @@ getent passwd catalog
 <p>Не исправляйте права через chmod -R 777 или добавление catalog в sudo. Проверьте конкретный каталог и владельца.</p>
 <h3>P4.4 Настроить обычное подключение приложения к БД</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Замените <code>YOUR-CURRENT-WEB-PUBLIC-IP</code> на текущий публичный IPv4 Web из AWS Console. При запросе введите пароль роли <code>catalog_practice_app</code>, заданный на сервере БД в P3.6. Это тот же пароль, с которым вы подключались к учебной БД в P3.7. Выберите созданные учебные настройки для приложения. Вводимые символы скрыты.</p>
 <p><img src="../../../assets/ru/p4-step-4.png" alt="Настройки подключения для обычной работы. Ввести с Web пароль рабочей роли, заданный в P3. Выбрать настройки для запуска и вывести владельца и права." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -130,7 +135,7 @@ sudo ls -la /etc/jdu-catalog/app.env
 <p><strong>Если забыли пароль</strong>, проверьте, где вы сохранили пароль роли <code>catalog_practice_app</code> из P3.6. Если найти его не удалось, задайте новый пароль в <code>psql</code> на сервере БД командой <code>\password catalog_practice_app</code>, как в P3.6, и проверьте подключение по P3.7. Пароль для проверки, уже сохранённый в P3.8, тоже нужно обновить. Команда сохранения не перезаписывает файл. Уточните способ обновления у преподавателя.</p>
 <h3>P4.5 Подготовить таблицы и администратора приложения</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>При создании временных настроек введите пароль <code>catalog_practice_setup</code> из P3. Выполняйте команды по одной, чтобы создать таблицы и примеры оборудования. В конце дважды введите один и тот же пароль для <code>practice_admin</code> длиной от четырёх символов. Он может совпадать с паролем БД этого Lab. Вводимые символы скрыты.</p>
 <p><img src="../../../assets/ru/p4-step-5.png" alt="Временные настройки и подготовка базы данных. Ввести в Web пароль роли настройки и создать временный файл. Прочитать файл от root и выполнить операции Django от catalog." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -155,7 +160,7 @@ sudo /opt/jdu-catalog/venv/bin/python -B /opt/jdu-catalog/app/manage_secure.py \
 <p>Если выводится <code>PasswordConfirmationMismatch</code>, на оба запроса одинаково введите пароль, заданный для роли <code>catalog_practice_setup</code> в P3.6. Если после ввода пароля команда <code>create_lab_admin</code> выдаёт <code>CommandError</code>, повторите только эту команду и дважды введите один и тот же пароль длиной от четырёх символов.</p>
 <h3>P4.6 Выдать роли приложения необходимые права в БД</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Откройте Session Manager на DB-сервере. Выдайте <code>catalog_practice_app</code> права для работы с уже созданными таблицами. Сначала просмотрите SQL, затем примените его следующей командой.</p>
 <p><img src="../../../assets/ru/p4-step-6.png" alt="Права рабочей роли на таблицы. Вывести SQL выдачи прав в терминале сервера БД. Передать тот же SQL в psql для применения в PostgreSQL." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -171,7 +176,7 @@ python3 -B profile_sql.py --profile practice 03_runtime_grants.sql | sudo -u pos
 <p>Вывод заканчивается <code>COMMIT</code>. Для <code>catalog_item</code> разрешены чтение, добавление, изменение и удаление.</p>
 <h3>P4.7 Запустить приложение как службу systemd</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>На Web соберите CSS и другие файлы в каталог для Nginx. Скопируйте описание службы в <code>/etc/systemd/system</code> и загрузите его в systemd. <code>enable --now</code> запускает службу сейчас и настраивает запуск при загрузке ОС.</p>
 <p><img src="../../../assets/ru/p4-step-7.png" alt="Сбор статических файлов и запуск службы. Собрать статику из терминала Web. Загрузить описание службы в systemd и запустить приложение." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
@@ -202,7 +207,7 @@ sudo ss -lntp
 <p>При ошибке смотрите journalctl -u jdu-catalog. Не копируйте env в журнал; формат проверяется configuration.py check.</p>
 <h3>P4.8 Настроить публичный и административный входы Nginx</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Скопируйте конфигурацию и добавьте символическую ссылку в <code>sites-enabled</code>. После применения порт 80 открывает список, а порт 8080 с бастиона - админку. Nginx передаёт запросы приложения в Gunicorn.</p>
 <p>В скопированной конфигурации замените два location для <code>/practice.txt</code> и <code>/mission.txt</code> на блоки ниже. Так сохраняются каталоги P1 и M1. Остальные настройки оставьте.</p>
 <p><img src="../../../assets/ru/p4-step-8.png" alt="Публичный и административный входы Nginx. Включить и загрузить настройки из терминала Web. Вход для обычных посетителей. Административный вход с бастиона." width="1040" height="680" loading="lazy"></p>
@@ -240,7 +245,7 @@ curl -i http://127.0.0.1/practice.txt
 <p><code>nginx -t</code> проходит. <code>/practice.txt</code> возвращает HTTP <code>200</code> и <code>JDU WEB-02 practice: HTTP response verified.</code> Тем же способом откройте <code>http://127.0.0.1/mission.txt</code> и проверьте текст M1.</p>
 <h3>P4.9 Добавить через админку открытую и скрытую записи</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</p>
+<p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
 <p><strong>1. Подключитесь к бастиону со своего компьютера</strong></p>
 <p>В консоли AWS откройте <strong>EC2 → Instances</strong>, найдите экземпляр своего Lab с именем, оканчивающимся на <code>-bastion</code>, и скопируйте <strong>Public IPv4 address</strong> из его сведений. В Windows нажмите <strong>Windows+R</strong> и выполните <code>mstsc /prompt</code>. Вставьте адрес в поле <strong>Компьютер</strong> и нажмите <strong>Подключить</strong>. На экране xrdp выберите <code>Xorg</code> в поле <strong>Session</strong>. В поле <strong>username</strong> введите <code>labuser</code>, в поле <strong>password</strong> - пароль RDP, заданный при первоначальной настройке. Нажмите <strong>OK</strong>. Если виден рабочий стол с меню <strong>Applications</strong> слева вверху, подключение готово. Если он уже открыт, переходите дальше. Снимки окон есть в <a href="p0.html">шаге 3 практики P0</a>.</p>
 <p><strong>2. Откройте панель управления в Firefox на бастионе</strong></p>
@@ -287,7 +292,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>Если страница входа не открывается, проверьте адрес в Firefox на бастионе, включая <code>http://</code> и <code>:8080/admin/</code>, и настройки Nginx из P4.8. Если страница открылась, но войти не удаётся, проверьте, был ли создан администратор в P4.5, и используйте заданный там пароль.</p>
 <h3>P4.10 Сравнить две записи в БД с открытой страницей</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>В терминале Web прочитайте через <code>psql</code> две записи, добавленные в админке. Используйте пароль <code>catalog_practice_app</code> из P3.6.</p>
 <p><img src="../../../assets/ru/p4-step-10.png" alt="Сравнить записи в БД с открытой страницей. Подключиться с Web под рабочей ролью и выполнить SELECT. Результат возвращается в терминал Web. Открыть общедоступный список с бастиона." width="1040" height="680" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>

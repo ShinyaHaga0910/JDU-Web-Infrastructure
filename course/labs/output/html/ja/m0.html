@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">完成要件</a> · <a href="#section-2">接続するサーバー</a> · <a href="#section-3">確認・提出</a></nav></header><main id="content" tabindex="-1"><h1>M0 サーバーの確認と接続 (4)</h1>
 <p><a href="practice.html">練習 P0〜P5</a> · <a href="missions.html">課題 M0〜M5</a></p>
 <p><a href="../ja/m0.html">日本語</a> · <a href="../ru/m0.html">Русский</a> · <a href="../uz/m0.html">O‘zbekcha</a></p>
@@ -20,10 +25,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-1">完成要件</h2>
 <p><strong>実行環境:</strong></p>
 <ul>
-<li>「DBサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>db</strong>）</li>
-<li>「DNSサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>）</li>
-<li>「配布サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>）</li>
-<li>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</li>
+<li><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</li>
+<li><strong class="server-role-dns">DNSサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>）</li>
+<li><strong class="server-role-repo">配布サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-repo">repo</strong>）</li>
+<li><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）</li>
 </ul>
 <p>EC2の一覧では、名前の太字で示した末尾を見て接続先を選びます。<code>xxxxx</code> の部分には自分のLab IDが入ります。</p>
 <p>P0で練習したSession Managerの接続手順を使い、今回はDB・DNS・配布・踏み台の4台を操作します。EC2の一覧で対象の行の <strong>Instance ID</strong> をクリックし、<strong>Connect</strong> の右にある矢印から <strong>Connect with SSM Session Manager</strong> を選びます。接続した各サーバーで、自分のホームディレクトリに <code>m0-connection.txt</code> を作って、下の表にある文字だけを1行で保存してください。</p>

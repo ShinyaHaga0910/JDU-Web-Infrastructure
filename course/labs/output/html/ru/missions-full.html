@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Как пользоваться пособием</a> · <a href="#section-2">M0 Своя среда и место выполнения команд (4)</a> · <a href="#section-3">M1 Выдача статического файла по HTTP (8)</a> · <a href="#section-4">M2 Внутренний DNS и системное разрешение имён (13)</a> · <a href="#section-5">M3 Подключение к PostgreSQL с аутентификацией (9)</a> · <a href="#section-6">M4 Соединить предоставленное приложение с Web и DB (13)</a> · <a href="#section-7">M5 Минимальные права и границы публикации (16)</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: самостоятельные задания M0-M5</h1>
 <p>Первая редакция для проверки преподавателем. Полное прохождение по пособию студентом ещё не проверено.</p>
 <p>Русский и узбекский тексты синхронизированы с японским оригиналом. Редактура носителями языка ещё не выполнена.</p>
@@ -26,10 +31,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>Требуемый результат</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
-<li>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</li>
-<li>«Сервер пакетов» (jdu-web-infrastructure-student-xxxxx-<strong>repo</strong>)</li>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</li>
+<li><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</li>
+<li><strong class="server-role-repo">Сервер пакетов</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-repo">repo</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
 </ul>
 <p>В списке EC2 выбирайте сервер по окончанию имени, выделенному жирным. Вместо <code>xxxxx</code> в имени будет ID вашего Lab.</p>
 <p>Воспользуйтесь способом подключения из P0 и откройте Session Manager для четырёх серверов. В списке EC2 нажмите <strong>Instance ID</strong> нужного сервера, затем стрелку справа от <strong>Connect</strong> и <strong>Connect with SSM Session Manager</strong>. После подключения к каждому серверу создайте в своём домашнем каталоге файл <code>m0-connection.txt</code> с одной строкой из таблицы.</p>
@@ -82,8 +87,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>Требуемый результат</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
 </ul>
 <p>На том же Web-сервере выдавайте <code>/var/www/jdu-mission/mission.txt</code> по TCP-порту 80 как <code>/mission.txt</code>. Сохраните файл и настройки P1: <code>/practice.txt</code> должен оставаться доступным.</p>
 <ol>
@@ -153,9 +158,9 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>Требуемый результат</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«DNS-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</li>
-<li>«Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-dns">DNS-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</li>
+<li><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m1.html">M1</a> получен полный балл.</p>
 <p>Настройте внутренний DNS из P2 так, чтобы в нём были зарегистрированы все шесть имён из таблицы. С бастиона должен открываться адрес <code>http://web.lab.test/mission.txt</code>.</p>
@@ -281,8 +286,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>Требуемый результат</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m2.html">M2</a> получен полный балл.</p>
 <ol>
@@ -376,9 +381,9 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>Требуемый результат</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
-<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
-<li>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
+<li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</li>
+<li>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</li>
 </ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m2.html">M2</a>, <a href="m3.html">M3</a> получен полный балл.</p>
 <p>Подключите приложение инвентаризации из P4 к БД задания из M3. Перед переключением завершите настройку учебного профиля в P5. В операциях, где в P4 указывали <code>--profile practice</code>, теперь используйте <code>--profile mission</code>. Параметр <code>--phase</code> выбирает назначение настроек подключения. Для начальной настройки используйте <code>setup</code>, для обычной работы - <code>runtime</code>.</p>
@@ -490,9 +495,9 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h3>Требуемый результат</h3>
 <p><strong>Среда выполнения:</strong></p>
 <ul>
-<li>«Сервер БД» (jdu-web-infrastructure-student-xxxxx-<strong>db</strong>)</li>
-<li>«Web-сервер» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
-<li>Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>) (через RDP)</li>
+<li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</li>
+<li><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
+<li>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</li>
 </ul>
 <p>Перед началом убедитесь на странице оценок, что за <a href="m4.html">M4</a> получен полный балл.</p>
 <p>Переведите приложение M4 в обычный режим работы способом из P5. Закройте доступ, нужный только при настройке, и сохраните необходимые права приложения и администратора.</p>

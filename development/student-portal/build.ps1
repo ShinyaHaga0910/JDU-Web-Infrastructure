@@ -224,6 +224,8 @@ function RenderMarkdown($entry, [string]$language) {
     }
   }
   $html = [Markdig.Markdown]::ToHtml($document, $pipeline)
+  $serverLabel = '<strong>([^<]+)</strong>(（| \()jdu-web-infrastructure-student-xxxxx-<strong>(web|db|dns|bastion|repo)</strong>'
+  $html = $html -creplace $serverLabel, '<strong class="server-role-$3">$1</strong>$2jdu-web-infrastructure-student-xxxxx-<strong class="server-role-$3">$3</strong>'
   if ($html.Contains('class="language-copy-value"')) {
     # Each P4 inventory record is a heading, four labelled values, and a checkbox instruction.
     $recordPattern = '(?m)^<h5\b[^>]*>[^<]+</h5>\r?\n(?:<p><strong>[^<]+</strong></p>\r?\n<pre><code class="language-copy-value">[^<]+</code></pre>\r?\n){4}<p><strong>[^<]+</strong> · [^<]+</p>'

@@ -471,9 +471,27 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
 '''
 
+SERVER_COLORS = {
+    'web': '#145a94',
+    'db': '#6b3b91',
+    'dns': '#006b5f',
+    'bastion': '#8c4a0b',
+    'repo': '#873157',
+}
+SERVER_ROLE = '|'.join(SERVER_COLORS)
+SERVER_LABEL_CSS = ''.join(f'.server-role-{role}{{color:{color}}}\n' for role, color in SERVER_COLORS.items())
+
+
+def color_server_labels(body):
+    instance_prefix = INSTANCE_NAME_EXAMPLE_PREFIX + '-'
+    pattern = rf'<strong>([^<]+)</strong>(（| \(){instance_prefix}<strong>({SERVER_ROLE})</strong>'
+    return re.sub(pattern, rf'<strong class="server-role-\3">\1</strong>\2{instance_prefix}'
+                  r'<strong class="server-role-\3">\3</strong>', body)
+
+
 def render_html(md, lang, kind):
     parser = MarkdownIt('commonmark', {'html': False}).enable('table')
-    body = parser.render(md)
+    body = color_server_labels(parser.render(md))
     body = body.replace('<th>', '<th scope="col">')
     # Generated output preserves the same folder hierarchy as Markdown.
     body = re.sub(r'href="([^"#]+)\.md(#[^"]*)?"', lambda m: 'href="' + m[1] + '.html' + (m[2] or '') + '"', body)
@@ -497,6 +515,8 @@ def render_html(md, lang, kind):
     links = ' · '.join(f'<a href="#{slug}">{text}</a>' for slug, text in toc)
     title = html.escape(md.splitlines()[0].removeprefix('# '))
     style = CSS
+    if 'class="server-role-' in body:
+        style += SERVER_LABEL_CSS
     if 'class="language-copy-value"' in body:
         style += 'pre:has(> .language-copy-value){white-space:pre;overflow:auto}\n'
     return f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{style}</style></head><body><a class="skip" href="#content">{html.escape(L["intro"][lang])}</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents">{links}</nav></header><main id="content" tabindex="-1">{body}</main></body></html>'
@@ -510,7 +530,7 @@ def make_pdf(md, lang, target):
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, XPreformatted, Table, TableStyle, CondPageBreak, Image, KeepTogether
     for name, path in [('JP','msgothic.ttc'), ('Body','arial.ttf'), ('Mono','consola.ttf'),
-                       ('InstanceSuffix','arialbd.ttf')]:
+                       ('ServerJa','meiryob.ttc'), ('ServerLatin','arialbd.ttf')]:
         if name not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(name, 'C:/Windows/Fonts/' + path, subfontIndex=0))
     body_font = 'JP' if lang == 'ja' else 'Body'
@@ -528,13 +548,15 @@ def make_pdf(md, lang, target):
     tokens = parser.parse(md)
     def inline(token):
         result=[];active_links=[]
+        role = re.search(rf'{INSTANCE_NAME_EXAMPLE_PREFIX}-\*\*({SERVER_ROLE})\*\*', token.content)
         for c in token.children or []:
             if c.type=='text':
                 value=html.escape(c.content)
                 if lang!='ja':
                     value=re.sub(r'[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]+',lambda m:'<font name="JP">'+m[0]+'</font>',value)
-                if len(result) >= 2 and result[-1] == '<b>' and result[-2].endswith(INSTANCE_NAME_EXAMPLE_PREFIX + '-'):
-                    value = f'<font name="InstanceSuffix">{value}</font>'
+                if role and result[-1:] == ['<b>']:
+                    face = 'ServerJa' if lang == 'ja' and c.content != role[1] else 'ServerLatin'
+                    value = f'<font name="{face}" color="{SERVER_COLORS[role[1]]}">{value}</font>'
                 result.append(value)
             elif c.type=='code_inline': result.append('<font name="Mono">'+html.escape(c.content)+'</font>')
             elif c.type in ('softbreak','hardbreak'): result.append('<br/>')

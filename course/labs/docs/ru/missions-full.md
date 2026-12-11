@@ -22,10 +22,10 @@ P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5
 
 **Среда выполнения:**
 
-- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
-- «Сервер пакетов» (jdu-web-infrastructure-student-xxxxx-**repo**)
-- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **DNS-сервер** (jdu-web-infrastructure-student-xxxxx-**dns**)
+- **Сервер пакетов** (jdu-web-infrastructure-student-xxxxx-**repo**)
+- **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 В списке EC2 выбирайте сервер по окончанию имени, выделенному жирным. Вместо `xxxxx` в имени будет ID вашего Lab.
 
@@ -66,8 +66,8 @@ P0 → M0 → P1 → M1 → P2 → M2 → P3 → M3 → P4 → P5 → M4 → M5
 
 **Среда выполнения:**
 
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
-- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 На том же Web-сервере выдавайте `/var/www/jdu-mission/mission.txt` по TCP-порту 80 как `/mission.txt`. Сохраните файл и настройки P1: `/practice.txt` должен оставаться доступным.
 
@@ -113,9 +113,9 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 **Среда выполнения:**
 
-- «DNS-сервер» (jdu-web-infrastructure-student-xxxxx-**dns**)
-- «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**)
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **DNS-сервер** (jdu-web-infrastructure-student-xxxxx-**dns**)
+- **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Перед началом убедитесь на странице оценок, что за [M1](m1.md) получен полный балл.
 
@@ -171,8 +171,8 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 **Среда выполнения:**
 
-- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Перед началом убедитесь на странице оценок, что за [M2](m2.md) получен полный балл.
 
@@ -225,9 +225,9 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 **Среда выполнения:**
 
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
-- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
-- Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
+- Firefox на сервере **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
 
 Перед началом убедитесь на странице оценок, что за [M2](m2.md), [M3](m3.md) получен полный балл.
 
@@ -278,9 +278,9 @@ JDU WEB-02 mission: independent HTTP delivery.
 
 **Среда выполнения:**
 
-- «Сервер БД» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «Web-сервер» (jdu-web-infrastructure-student-xxxxx-**web**)
-- Firefox на сервере «Сервер Bastion» (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
+- **Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**)
+- Firefox на сервере **Сервер Bastion** (jdu-web-infrastructure-student-xxxxx-**bastion**) (через RDP)
 
 Перед началом убедитесь на странице оценок, что за [M4](m4.md) получен полный балл.
 

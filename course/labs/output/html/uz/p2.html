@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Topshiriq diagrammasi</a> · <a href="#section-2">Yechim namunasi (bajarish tartibi)</a> · <a href="#section-3">Natijani o‘qish namunasi (kiritmang)</a></nav></header><main id="content" tabindex="-1"><h1>P2 Ichki DNS va odatiy nom yechimi</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/p2.html">日本語</a> · <a href="../ru/p2.html">Русский</a> · <a href="../uz/p2.html">O‘zbekcha</a></p>
@@ -24,7 +29,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P2.1 Paketlar serveridan BIND o‘rnatish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>DNS serverda paketlar ro‘yxatini yangilang, BIND va tekshiruv vositalarini o‘rnating. Sozlashda xato bo‘lsa avvalgi holatga qaytish uchun tahrirlanadigan ikkita faylning backup nusxasini yarating.</p>
 <p><img src="../../../assets/uz/p2-step-1.png" alt="DNS serverga BIND o‘rnatiladi va uchta sozlama fayli tayyorlanadi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -41,7 +46,7 @@ sudo cp -an /etc/bind/named.conf.local /etc/bind/named.conf.local.before-p2
 <p><code>bind9</code> va <code>bind9-utils</code> o‘rnatiladi va ikkita <code>.before-p2</code> nusxasi yaratiladi.</p>
 <h3>P2.2 DNS tinglash manzili va so‘rov manbalarini sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>DNS serverning o‘z sozlamalarini o‘zgartiring. So‘rov yuboruvchining IP manzili, DNS server so‘rov qabul qiladigan manzil va tashqi nomlar uchun DNS manzili turli vazifalarni bajaradi.</p>
 <table>
 <thead>
@@ -93,7 +98,7 @@ options {
 <p><code>listen-on</code> da DNS serverning ichki IP manzili <code>10.20.2.10</code>, <code>forwarders</code> da AWS DNS <code>10.20.0.2</code> turadi.</p>
 <h3>P2.3 Nom va IPv4 manzillarini yozish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p><code>named.conf.local</code> da BIND ga <code>lab.test</code> zona fayli yo‘lini ko‘rsating. <code>db.lab.test</code> da nomni IPv4 manzili bilan bog‘lovchi A yozuvlarini yozing.</p>
 <p><code>named.conf.local</code> oxiriga blokni qo‘shing. <code>lab.test</code> bloki mavjud bo‘lsa uni tahrirlang.</p>
 <pre><code class="language-bash"># 1. Zona fayli yo‘lini ko‘rsatish uchun named.conf.local ni ochish.
@@ -168,7 +173,7 @@ practice-db IN A 10.20.2.20
 <p><code>guide.lab.test</code> Web serverning <code>10.20.1.20</code>, <code>practice-db.lab.test</code> DB serverning <code>10.20.2.20</code> manziliga mos keladi.</p>
 <h3>P2.4 BIND ni ishga tushirib DNS serverning o‘zidan so‘rash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«DNS server» (jdu-web-infrastructure-student-xxxxx-<strong>dns</strong>)</p>
+<p><strong class="server-role-dns">DNS server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-dns">dns</strong>)</p>
 <p>Sozlama va zona faylini tekshirib BIND ni ishga tushiring. <code>dig</code> DNS so‘rovini yuborib javobni ko‘rsatadi. <code>127.0.0.1</code> DNS serverning o‘zini bildiradi.</p>
 <p><img src="../../../assets/uz/p2-step-4.png" alt="DNS server shell idan 127.0.0.1 ga so‘rov yuborilib, BIND javobi tekshiriladi." width="1040" height="680" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -192,8 +197,8 @@ dig @127.0.0.1 guide.lab.test A +tcp
 <h3>P2.5 BIND ni Bastion va Web serveridan tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Buyruqlarni ikkala serverda bajaring. <code>dig</code> dagi <code>@10.20.2.10</code> faqat shu so‘rov uchun DNS serverni tanlaydi. <code>AXFR</code> zona yozuvlarini to‘liq ko‘chirishni so‘raydi. Unga ruxsat berilmaganini tekshiring.</p>
 <p><code>@10.20.2.10</code> - so‘rov yuboriladigan DNS server manzili. Javobdagi Web server IP manzili <code>10.20.1.20</code> va DB server IP manzili <code>10.20.2.20</code> boshqa vazifani bajaradi. <code>SERVER</code> qatorida DNS manzilini, <code>ANSWER SECTION</code> dagi A record da esa so‘ralgan nomning IP manzilini tekshiring.</p>
@@ -215,8 +220,8 @@ dig @10.20.2.10 lab.test AXFR
 <h3>P2.6 Ubuntu OS odatda ishlatadigan DNS ni sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Bastion va Web serverlarini bittadan sozlang. Brauzer va ilovalar nomni qidirganda Ubuntu ishlatadigan DNS sifatida Netplan da <code>10.20.2.10</code> ni belgilang.</p>
 <p><img src="../../../assets/uz/p2-step-6.png" alt="Bastion va Web serverlarining Netplan sozlamasida har bir Ubuntu OS ishlatadigan DNS belgilanadi." width="1040" height="680" loading="lazy"></p>
@@ -249,8 +254,8 @@ sudo nano /etc/netplan/YOUR-NETPLAN-FILE.yaml
 <h3>P2.7 DNS sozlamasini qo‘llab sahifani nomi bilan ochish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <ul>
-<li>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</li>
-<li>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</li>
+<li><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
 </ul>
 <p>Netplan sozlamasini qo‘llang. <code>resolvectl dns</code> da DNS serverni, <code>getent</code> orqali Ubuntu nomni qanday yechishini tekshiring. So‘ng P1 faylini nom bilan oling.</p>
 <p><img src="../../../assets/uz/p2-step-7.png" alt="Bastiondagi curl va Firefox avval DNS orqali IP ni oladi, keyin Web serverga HTTP so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
@@ -277,7 +282,7 @@ curl -i http://guide.lab.test/practice.txt
 <p>dig o‘tib getent o‘tmasa, client resolver ini tekshiring. Firefox dagi DoH o‘chirilgan sozlamani saqlang.</p>
 <h3>P2.8 Sahifani Bastion brauzerida tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
 <p>P0 dagidek Bastion serveriga RDP orqali ulanib, desktop ni oching. Ushbu mashqda <strong>Firefox</strong> ishlating.</p>
 <ol>
 <li>Desktop ning chap yuqori burchagidagi <strong>Applications</strong> ni bosing.</li>

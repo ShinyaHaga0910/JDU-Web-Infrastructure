@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">学ぶこと</a> · <a href="#section-2">課題</a> · <a href="#section-3">今回の見取り図</a> · <a href="#section-4">解答例（操作手順）</a> · <a href="#section-5">出力の読み取り例（入力しない）</a> · <a href="#section-6">理解の確認（採点外）</a></nav></header><main id="content" tabindex="-1"><h1>P1 HTTPで静的ファイルを返す</h1>
 <p><a href="practice.html">練習 P0〜P5</a> · <a href="missions.html">課題 M0〜M5</a></p>
 <p><a href="../ja/p1.html">日本語</a> · <a href="../ru/p1.html">Русский</a> · <a href="../uz/p1.html">O‘zbekcha</a></p>
@@ -34,7 +39,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-4">解答例（操作手順）</h2>
 <h3>P1.1 内部APTからNginxを導入する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>P0と同じ方法でWebサーバーへSSMで接続する。内部の配布サーバー（<code>10.20.2.30</code>）からNginxのパッケージをダウンロードし、Webサーバーにインストールする。</p>
 <p><img src="../../../assets/ja/p1-step-1.png" alt="配布サーバーからWebサーバーへNginxのパッケージをダウンロードする。" width="1040" height="680" loading="lazy"></p>
@@ -52,7 +57,7 @@ sudo apt-get install nginx
 <p>パッケージ一覧の取得に失敗した場合は、配布サーバーの稼働状態とIPアドレスを確認する。</p>
 <h3>P1.2 正しい本文を作り、所有者と権限を揃える</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>作業用のファイルに本文を書き、Nginxが配信するディレクトリへコピーする。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -93,7 +98,7 @@ sudo cat /var/www/jdu-practice/practice.txt
 <p>nanoが開いている場合は、保存して終了してから次のコマンドを実行する。</p>
 <h3>P1.3 Nginxに配信先を設定する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p><code>sudo nano /etc/nginx/sites-available/default</code> で設定を開く。<code>listen 80</code> がある既存の <code>server { ... }</code> の中へ、下の設定を追加する。別の <code>location</code> の中には入れない。<code>/practice.txt</code> をリクエストされたとき、Nginxは指定したrootにパスをつなげて <code>/var/www/jdu-practice/practice.txt</code> を読む。保存後、構文検査に成功したら設定を再読み込みする。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
@@ -142,7 +147,7 @@ sudo ss -lntp
 <p>構文検査に失敗した場合は、<code>nginx -t</code> に表示されたファイル名と行番号を確認して修正する。</p>
 <h3>P1.4 Web自身から応答を見る</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>Webサーバーの端末で <code>curl</code> を使い、HTTPリクエストを送る。宛先の <code>127.0.0.1</code> は、コマンドを実行しているWebサーバー自身を指す。</p>
 <p><img src="../../../assets/ja/p1-step-4.png" alt="同じWebサーバー内でcurlから127.0.0.1のNginxへリクエストを送る。" width="1040" height="680" loading="lazy"></p>
@@ -158,7 +163,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>「Welcome to nginx」が表示されたら、curlで <code>/practice.txt</code> を指定したか確認する。<code>http://127.0.0.1/</code> を開くとNginxの初期ページが返ることがある。</p>
 <h3>P1.5 踏み台サーバーから同じファイルを見る</h3>
 <p><strong>実行環境:</strong></p>
-<p>「踏み台サーバー」（jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>）</p>
+<p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>踏み台サーバーへSSMで接続し、<code>curl</code> でWebサーバーにHTTPリクエストを送る。イントラネット（内部ネットワーク）から接続するので、宛先にはWebサーバーの内部IPアドレス <code>10.20.1.20</code> を指定する。</p>
 <p><img src="../../../assets/ja/p1-step-5.png" alt="踏み台サーバーのcurlがWebサーバーの内部IPアドレスへリクエストを送る。" width="1040" height="680" loading="lazy"></p>
@@ -172,7 +177,7 @@ curl -i http://10.20.1.20/practice.txt
 <p>HTTP 200と、<code>JDU WEB-02 practice: HTTP response verified.</code> が表示される。</p>
 <h3>P1.6 要求とlogを結び付けて提出する</h3>
 <p><strong>実行環境:</strong></p>
-<p>「Webサーバー」（jdu-web-infrastructure-student-xxxxx-<strong>web</strong>）</p>
+<p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
 <p>Webへ戻り、access logの時刻・client IP・path・statusを見る。logは実際に要求を処理した証拠で、fileがある証拠とは別。exitでCloudShellへ戻ったら、PCのWeb PortalでP1を選び「この課題を確認する」を押す。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>

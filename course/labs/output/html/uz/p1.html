@@ -13,6 +13,11 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
+.server-role-web{color:#145a94}
+.server-role-db{color:#6b3b91}
+.server-role-dns{color:#006b5f}
+.server-role-bastion{color:#8c4a0b}
+.server-role-repo{color:#873157}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Nimani o‘rganamiz</a> · <a href="#section-2">Topshiriq</a> · <a href="#section-3">Topshiriq diagrammasi</a> · <a href="#section-4">Yechim namunasi (bajarish tartibi)</a> · <a href="#section-5">Natijani o‘qish namunasi (kiritmang)</a> · <a href="#section-6">Tushunishni tekshirish (ballsiz)</a></nav></header><main id="content" tabindex="-1"><h1>P1 HTTP orqali statik faylni qaytarish</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/p1.html">日本語</a> · <a href="../ru/p1.html">Русский</a> · <a href="../uz/p1.html">O‘zbekcha</a></p>
@@ -34,7 +39,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <h2 id="section-4">Yechim namunasi (bajarish tartibi)</h2>
 <h3>P1.1 Ichki APT dan Nginx o‘rnatish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>P0 dagidek Web serverga SSM orqali ulaning. Nginx paketini ichki Repo serveridan (<code>10.20.2.30</code>) yuklab olib, Web serverga o‘rnating.</p>
 <p><img src="../../../assets/uz/p1-step-1.png" alt="Nginx paketi Repo serveridan Web serverga yuklab olinadi." width="1040" height="680" loading="lazy"></p>
@@ -52,7 +57,7 @@ sudo apt-get install nginx
 <p>Paketlar ro‘yxatini olib bo‘lmasa, ichki paket serverining holati va IP manzilini tekshiring.</p>
 <h3>P1.2 Aniq matn yaratish va ruxsatlarni sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Matnni ish fayliga yozing, keyin uni Nginx fayllarni tarqatadigan katalogga nusxalang.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -93,7 +98,7 @@ sudo cat /var/www/jdu-practice/practice.txt
 <p>Nano hali ochiq bo‘lsa, keyingi buyruqdan oldin faylni saqlab chiqing.</p>
 <h3>P1.3 Nginx da tarqatish katalogini sozlash</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p><code>sudo nano /etc/nginx/sites-available/default</code> bilan sozlamani oching. Quyidagi blokni <code>listen 80</code> mavjud <code>server { ... }</code> ichiga, boshqa <code>location</code> bloklaridan tashqariga qo‘shing. <code>/practice.txt</code> so‘ralganda Nginx yo‘lni root ga qo‘shib, <code>/var/www/jdu-practice/practice.txt</code> ni o‘qiydi. Saqlang, sintaksisni tekshiring va sozlamani qayta yuklang.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
@@ -142,7 +147,7 @@ sudo ss -lntp
 <p>Sintaksis xatosida <code>nginx -t</code> ko‘rsatgan fayl va qatorni tuzating.</p>
 <h3>P1.4 Web ichidan javobni ko‘rish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Web server terminalida <code>curl</code> bilan HTTP so‘rov yuboring. <code>127.0.0.1</code> buyruq bajarilayotgan Web serverning o‘zini bildiradi.</p>
 <p><img src="../../../assets/uz/p1-step-4.png" alt="Bitta Web server ichida curl 127.0.0.1 manzilidagi Nginx ga so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
@@ -158,7 +163,7 @@ curl -i http://127.0.0.1/practice.txt
 <p>«Welcome to nginx» chiqsa, curl buyrug‘ida <code>/practice.txt</code> ko‘rsatilganini tekshiring. <code>http://127.0.0.1/</code> manzili Nginx bosh sahifasini qaytarishi mumkin.</p>
 <h3>P1.5 Ayni faylni Bastion serveridan tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Bastion server» (jdu-web-infrastructure-student-xxxxx-<strong>bastion</strong>)</p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Bastion serverga SSM orqali ulaning va <code>curl</code> bilan Web serverga HTTP so‘rov yuboring. Ichki tarmoqdan Web serverning ichki IP manzili <code>10.20.1.20</code> ni kiriting.</p>
 <p><img src="../../../assets/uz/p1-step-5.png" alt="Bastion serveridagi curl Web serverning ichki IP manziliga so‘rov yuboradi." width="1040" height="680" loading="lazy"></p>
@@ -172,7 +177,7 @@ curl -i http://10.20.1.20/practice.txt
 <p>HTTP 200 va <code>JDU WEB-02 practice: HTTP response verified.</code> qatori chiqadi.</p>
 <h3>P1.6 So‘rovni log bilan bog‘lash va yuborish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p>«Web server» (jdu-web-infrastructure-student-xxxxx-<strong>web</strong>)</p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
 <p>Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tekshiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>

@@ -22,10 +22,10 @@ P5 da mashq sozlamalarini yakunlang. Keyin M4 da ayni ilovani topshiriq bazasiga
 
 **Bajarish muhiti:**
 
-- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
-- «Repo server» (jdu-web-infrastructure-student-xxxxx-**repo**)
-- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **DNS server** (jdu-web-infrastructure-student-xxxxx-**dns**)
+- **Repo server** (jdu-web-infrastructure-student-xxxxx-**repo**)
+- **Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 EC2 ro‘yxatida serverni nomining qalin yozilgan oxirgi qismiga qarab tanlang. `xxxxx` o‘rnida o‘z Lab ID ingiz bo‘ladi.
 
@@ -66,8 +66,8 @@ EC2 tafsilot oynasi. Connect yonidagi o‘ng strelkadan Connect with SSM Session
 
 **Bajarish muhiti:**
 
-- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
-- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)
 
 P1 dagi Web serverda `/var/www/jdu-mission/mission.txt` ni TCP 80 orqali `/mission.txt` sifatida tarqating. P1 fayli va sozlamasini saqlang: `/practice.txt` ham ochilsin.
 
@@ -113,9 +113,9 @@ Har bir mezon 1 ball.
 
 **Bajarish muhiti:**
 
-- «DNS server» (jdu-web-infrastructure-student-xxxxx-**dns**)
-- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)
-- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **DNS server** (jdu-web-infrastructure-student-xxxxx-**dns**)
+- **Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)
+- **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Boshlashdan oldin baholash sahifasida [M1](m1.md) uchun to‘liq ball olinganini tekshiring.
 
@@ -171,8 +171,8 @@ Har bir mezon 1 ball.
 
 **Bajarish muhiti:**
 
-- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
+- **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Boshlashdan oldin baholash sahifasida [M2](m2.md) uchun to‘liq ball olinganini tekshiring.
 
@@ -225,9 +225,9 @@ Har bir mezon 1 ball.
 
 **Bajarish muhiti:**
 
-- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
-- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
+- **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)
+- **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
 
 Boshlashdan oldin baholash sahifasida [M2](m2.md), [M3](m3.md) uchun to‘liq ball olinganini tekshiring.
 
@@ -278,9 +278,9 @@ Har bir mezon 1 ball.
 
 **Bajarish muhiti:**
 
-- «DB server» (jdu-web-infrastructure-student-xxxxx-**db**)
-- «Web server» (jdu-web-infrastructure-student-xxxxx-**web**)
-- «Bastion server» (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
+- **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)
+- **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)
+- **Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
 
 Boshlashdan oldin baholash sahifasida [M4](m4.md) uchun to‘liq ball olinganini tekshiring.
 

@@ -10,7 +10,7 @@ INSTANCE_NAME_EXAMPLE_PREFIX = 'jdu-web-infrastructure-student-xxxxx'
 
 def server_place(suffix, ja, ru, uz):
     name = f'{INSTANCE_NAME_EXAMPLE_PREFIX}-**{suffix}**'
-    return T(f'「{ja}」（{name}）', f'«{ru}» ({name})', f'«{uz}» ({name})')
+    return T(f'**{ja}**（{name}）', f'**{ru}** ({name})', f'**{uz}** ({name})')
 
 
 BASTION = server_place('bastion', '踏み台サーバー', 'Сервер Bastion', 'Bastion server')
