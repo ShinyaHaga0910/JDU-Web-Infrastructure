@@ -37,20 +37,20 @@
     },
     "web_lab_practice_ja.pdf": {
       "pages": 60,
-      "bytes": 7094446
+      "bytes": 7093568
     },
     "web_lab_practice_ru.pdf": {
       "pages": 60,
-      "bytes": 6628833
+      "bytes": 6628659
     },
     "web_lab_practice_uz.pdf": {
       "pages": 57,
-      "bytes": 6551410
+      "bytes": 6552868
     }
   },
   "distribution_id": "web-course-class193548-20261103-r3",
   "registry_sha256": "3feeb3d8a9225e6e19e06f68367b07c6cb4a657f05818c146ccb22cfcd654c33",
-  "package_sha256": "78ad5f13e2da11efa03bd5ec5d745d3bbf33585378281ae5db7870d88e67f040",
+  "package_sha256": "6f46510c523478cc4b3e5a8878952255642abdb8eeabee2d8dc91ea305492d74",
   "new_material_AWS_walkthrough": false,
   "native_language_review": false,
   "teacher_visual_review": false,

@@ -299,7 +299,13 @@ def application_diagram(s):
     s.path([(536,347),(536,310),(714,310)],'HTTP / TCP 8080',(611,278))
     s.path([(834,430),(834,501)],'SQL / TCP 5432',(834,452))
     if security:
-        s.text(563,250,T('公開側の管理URLを拒否','Admin закрыт снаружи','Ochiq admin yopiq')[lang],14,center=True,color=RED,max_width=225)
+        if practice:
+            public_rule=T('公開側：/admin/ を拒否',
+                          'Доступ к /admin/ закрыт',
+                          'Ochiq kirishda /admin/ yopiq')
+        else:
+            public_rule=T('公開側の管理URLを拒否','Admin закрыт снаружи','Ochiq admin yopiq')
+        s.text(563,250,public_rule[lang],14,center=True,color=RED,max_width=225)
         role='catalog_practice_setup' if practice else 'catalog_setup'
         s.text(834,593,f'{role}: NOLOGIN',14,center=True,color=RED,max_width=229)
 
