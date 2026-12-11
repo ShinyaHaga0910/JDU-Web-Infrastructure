@@ -2,10 +2,50 @@
 set -euo pipefail
 
 if [[ "${1:-}" == student-check ]]; then
-  if (( $# != 1 )); then
-    printf 'Usage: bash setup-classroom.sh student-check\n' >&2
-    exit 2
+  shift
+  lang=ja
+  portal_url=''
+  while (( $# )); do
+    case "$1" in
+      --lang) lang=${2:-};;
+      --portal-url) portal_url=${2:-};;
+      *) printf 'Usage: bash setup-classroom.sh student-check [--lang ja|ru|uz] [--portal-url URL]\n' >&2; exit 2 ;;
+    esac
+    if [[ -z "${2:-}" ]]; then
+      printf 'Missing value for %s\n' "$1" >&2
+      exit 2
+    fi
+    shift 2
+  done
+  case "$lang" in
+    ja)
+      portal_hint='LMSで教師から案内された採点ページを開いてください。'
+      link_hint='学校のGoogleアカウントでログインします。Lab未連携の場合は「初回登録」が表示されます。'
+      setup_hint='学生用Learner Labを確認してください。初回構築が途中なら、教師の共通登録コードで student を実行して完了してください。'
+      ;;
+    ru)
+      portal_hint='Откройте страницу оценивания по ссылке от преподавателя в LMS.'
+      link_hint='Войдите в школьный аккаунт Google. Если Lab не привязана, откроется страница первичной регистрации.'
+      setup_hint='Проверьте студенческий Learner Lab. Если настройка не завершена, выполните student с общим кодом от преподавателя.'
+      ;;
+    uz)
+      portal_hint='LMS’da o‘qituvchi bergan havola orqali baholash sahifasini oching.'
+      link_hint='Universitet Google hisobingiz bilan kiring. Lab bog‘lanmagan bo‘lsa, birinchi ro‘yxatdan o‘tish sahifasi ochiladi.'
+      setup_hint='Talaba Learner Lab muhitini tekshiring. Dastlabki sozlash tugallanmagan bo‘lsa, o‘qituvchi bergan umumiy kod bilan student buyrug‘ini bajaring.'
+      ;;
+    *) printf 'Choose ja, ru or uz for --lang.\n' >&2; exit 2 ;;
+  esac
+  if [[ -n "$portal_url" ]]; then
+    portal_pattern='^(https://[a-z0-9]{10,64}\.[a-z0-9]{2,16}\.lambda-web\.us-east-1\.on\.aws)(/(checks|link))?/?(\?lang=(ja|ru|uz))?$'
+    if [[ ! "$portal_url" =~ $portal_pattern ]]; then
+      printf 'Use the grading portal URL provided by your teacher.\n' >&2
+      exit 2
+    fi
+    printf '%s/checks?lang=%s\n' "${BASH_REMATCH[1]}" "$lang" >&2
+  else
+    printf '%s\n' "$portal_hint" >&2
   fi
+  printf '%s\n' "$link_hint" >&2
 
   # Look only in the signed-in AWS account. Each row is one function name.
   functions=$(aws lambda list-functions --region us-east-1 --no-cli-pager \
@@ -17,7 +57,7 @@ if [[ "${1:-}" == student-check ]]; then
     fi
   done <<< "$functions"
   case "${#checkers[@]}" in
-    0) printf 'STUDENT_CHECK=no_checker\n'; exit 1 ;;
+    0) printf 'STUDENT_CHECK=no_checker\n'; printf '%s\n' "$setup_hint" >&2; exit 1 ;;
     1) checker=${checkers[0]} ;;
     *)
       printf 'STUDENT_CHECK=multiple_checkers\n'

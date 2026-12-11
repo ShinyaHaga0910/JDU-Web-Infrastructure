@@ -19,6 +19,31 @@ ROOT = Path(__file__).resolve().parents[5]
 
 @unittest.skipUnless(sys.platform.startswith('linux'), 'Requires Bash')
 class StudentConnectionTests(unittest.TestCase):
+    def test_portal_guidance_uses_the_shared_class_url_even_when_checker_is_missing(self):
+        origin = 'https://testportal1.v1.lambda-web.us-east-1.on.aws'
+        command = ['bash', str(ROOT / 'development/setup-classroom.sh'), 'student-check']
+        with tempfile.TemporaryDirectory() as directory:
+            aws = Path(directory, 'aws')
+            aws.write_text('#!/usr/bin/env bash\n[[ "$2" == list-functions ]]\n', encoding='utf-8')
+            aws.chmod(0o700)
+            env = dict(os.environ, PATH=directory + os.pathsep + os.environ['PATH'])
+            result = subprocess.run(command + ['--lang', 'ru', '--portal-url', origin + '/link?lang=ja'],
+                                    env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout.strip(), 'STUDENT_CHECK=no_checker')
+            self.assertIn(origin + '/checks?lang=ru', result.stderr)
+            self.assertIn('Если Lab не привязана', result.stderr)
+            self.assertIn('общим кодом от преподавателя', result.stderr)
+
+            lms = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10)
+            self.assertIn('LMSで教師から案内された採点ページ', lms.stderr)
+            self.assertIn('初回登録', lms.stderr)
+
+            invalid = subprocess.run(command + ['--portal-url', 'https://other.example.com'],
+                                     env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(invalid.returncode, 2)
+            self.assertEqual(invalid.stdout, '')
+
     def test_student_check_selects_only_its_checker_and_requires_ready_response(self):
         checker = 'jdu-web-check-lab-demo'
         cases = (

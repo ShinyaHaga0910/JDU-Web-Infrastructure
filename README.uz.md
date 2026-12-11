@@ -57,14 +57,22 @@ Yangi tartib Learner Lab’da boshidan oxirigacha hali tekshirilmagan. Google or
 ```bash
 setup=$(mktemp)
 curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &&
-  bash "$setup" student-check
+  bash "$setup" student-check --lang uz
 ```
 
 - `STUDENT_CHECK=ready` · Baholash uchun Lambda funksiyasi javob berdi. Muhit tekshiruvlari, jumladan beshta serverning SSM’ga ulanishi muvaffaqiyatli o‘tdi.
 - `STUDENT_CHECK=unavailable` · Lambda funksiyasi javob berdi. Learner Lab va barcha beshta server ishga tushirilganini tekshiring.
 - `STUDENT_CHECK=no_checker` · Baholash uchun Lambda funksiyasi topilmadi. O‘quv muhiti yaratilgan talaba AWS hisobini ochganingizni tekshiring.
 
-Buyruq ulanish holatini o‘qiydi. Portal talabaning Lab muhitiga ulanishini tekshirish uchun portalning bosh sahifasini oching va **Lab versiyasi** bo‘limida o‘rnatilgan versiya ko‘rsatilganini tekshiring.
+Buyruq ulanish holatini o‘qiydi. Universitet Google hisobi va Lab bog‘langanini portalga kirganda tekshirish mumkin. Buyruq baholash sahifasiga havola chiqarishi uchun o‘qituvchi bergan portal manzilini ko‘rsating.
+
+```bash
+bash "$setup" student-check --lang uz --portal-url 'O‘qituvchi bergan portal manzili'
+```
+
+Havolani oching va universitet Google hisobingiz bilan kiring. Lab hali bog‘lanmagan bo‘lsa, **Birinchi ro‘yxatdan o‘tish** sahifasi ochiladi. Sahifadagi buyruqni talaba CloudShell’ida bajaring va `jdu-link1.` bilan boshlanuvchi kodni shu sahifadagi maydonga kiriting. O‘qituvchi bergan umumiy kod AWS o‘quv muhitini dastlabki sozlashda ishlatiladi.
+
+Lab bog‘langan bo‘lsa, topshiriqlar ro‘yxati ochiladi. **Lab versiyasi** bo‘limida o‘rnatilgan versiya ko‘rinsa, o‘qituvchi portali talaba muhitidan javob olgan bo‘ladi.
 
 #### RDP parolini unutganingizda
 
