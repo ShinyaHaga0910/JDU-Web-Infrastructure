@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="625" viewBox="0 0 1280 625" role="img">
-<title>Рис. 12-6  Аутентификация и права SQL в PostgreSQL</title>
+<title>12-5-rasm  PostgreSQL da autentifikatsiya va SQL huquqlari</title>
 <rect width="100%" height="100%" fill="white"/>
-<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">Рис. 12-6  Аутентификация и права SQL в PostgreSQL</text>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">12-5-rasm  PostgreSQL da autentifikatsiya va SQL huquqlari</text>
 <rect x="24" y="210" width="254" height="167" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="151.0" y="221" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Веб-сервер</text>
+<text x="151.0" y="221" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Web server</text>
 <text x="151.0" y="262" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.20</text>
 <text x="151.0" y="297" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_app</text>
 <rect x="326" y="85" width="929" height="512" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
-<text x="344" y="97" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Сервер БД</text>
+<text x="344" y="97" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">DB server</text>
 <rect x="350" y="176" width="407" height="220" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
-<text x="553.5" y="187" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">При подключении</text>
+<text x="553.5" y="187" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ulanish vaqtida</text>
 <text x="553.5" y="228" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">pg_hba.conf / SCRAM</text>
 <text x="553.5" y="263" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.20/32</text>
 <text x="553.5" y="298" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">jdu_catalog / catalog_app</text>
 <rect x="833" y="176" width="399" height="220" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="1032.5" y="187" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">После подключения</text>
+<text x="1032.5" y="187" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ulangandan keyin</text>
 <text x="1032.5" y="228" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_app / GRANT</text>
 <text x="1032.5" y="263" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">catalog_item</text>
 <text x="1032.5" y="298" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">SELECT / INSERT</text>
@@ -23,9 +23,9 @@
 <polyline points="757,293 833,293" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="833,293 818.5928463623571,299.9594485457797 818.5928463623571,286.0405514542203" fill="#16745b"/>
 <text x="307" y="160" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="26" dominant-baseline="text-before-edge" text-anchor="middle">TCP 5432</text>
 <rect x="350" y="432" width="407" height="133" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
-<text x="553.5" y="443" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">Прочие подключения отклоняются</text>
-<text x="553.5" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Например: указана другая БД</text>
+<text x="553.5" y="443" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="middle">Boshqa ulanishlar rad etiladi</text>
+<text x="553.5" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Masalan: boshqa DB nomi</text>
 <rect x="833" y="432" width="399" height="133" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
-<text x="1032.5" y="443" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">Неразрешённый SQL отклоняется</text>
+<text x="1032.5" y="443" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ruxsatsiz SQL rad etiladi</text>
 <text x="1032.5" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">TRUNCATE catalog_item</text>
 </svg>

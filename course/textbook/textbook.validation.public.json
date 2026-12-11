@@ -395,12 +395,12 @@
       "chapter": 12,
       "title": "第12章 公開範囲と最小権限",
       "source": "docs/ja/12-access-and-least-privilege.md",
-      "source_sha256": "b92b058634863b08faf09139a07ce0c96e54d1f8ecd4ab2999c36f073b3540cf",
+      "source_sha256": "4fe98b8f87167560914e7a28bebfa9a9fbdd1e0b66bc6af0216c0f0fb473b67a",
       "pdf": "output/pdf/web_textbook_ch12_ja.pdf",
-      "pdf_sha256": "ea4deca0c7e6990d4cd7678cfd08cc186ac5db1be45931611828d5596f4b4e8e",
-      "pages": 14,
+      "pdf_sha256": "f4cad378c17e4568c4d9a474d4d42e40c7043c8b0db6b9a336ffa5dabd7a265b",
+      "pages": 13,
       "start_page": 152,
-      "end_page": 165,
+      "end_page": 164,
       "figures": [
         {
           "path": "assets/figures/ch12-fig01-boundaries.png",
@@ -408,30 +408,22 @@
         },
         {
           "path": "assets/figures/ch12-fig02-security-groups.png",
-          "sha256": "a0fdeccbeef054072768169603208e4c23ee00c9e15cd9e33c1f4dfa3f9b3d8d"
+          "sha256": "712825734b6c13e58219d49f9cec75b9de72196810a6af2b164ddd0b72069802"
         },
         {
           "path": "assets/figures/ch12-fig03-subnet-routes.png",
-          "sha256": "1d4f7e7de0a32a7e7b76281c20c37882ae2f23d2ee074c095b268b8194a8c452"
+          "sha256": "c602d1016f621e4355114113b983780292c21a7ee0a5f09442e9694642d23cd6"
         },
         {
           "path": "assets/figures/ch12-fig04-nginx-entry.png",
-          "sha256": "4f37cf80853a23ca409ad96841cdc29d605969f4abbab2db3911f001c9fc6803"
+          "sha256": "62621443a94a39ef6e16d9ccf1eef3342eb8fa528bffd76e5052371085c5ad70"
         },
         {
-          "path": "assets/figures/ch12-fig05-os-permissions.png",
-          "sha256": "e73f3488aa454485ae85adb46a391a661ba55ab1ae0cc993ee65ad10a4604395"
-        },
-        {
-          "path": "assets/figures/ch12-fig06-postgresql.png",
-          "sha256": "ad9fa41d7c885ed2123348227dda34ee56ba05fd9b9e081a859c232f60c3348e"
-        },
-        {
-          "path": "assets/figures/ch12-fig07-setup-retirement.png",
-          "sha256": "739c500c319d393bbc20ef87bcf3f4b45ee7fd485408881b8eb17fb33a656a63"
+          "path": "assets/figures/ch12-fig05-postgresql.png",
+          "sha256": "d39b26a7ef7d393f2047914d7d3c61e2301711fdd58a6ca6e1f85d2d7abc65bb"
         }
       ],
-      "text_blocks": 234
+      "text_blocks": 223
     },
     {
       "chapter": 13,
@@ -441,13 +433,13 @@
       "pdf": "output/pdf/web_textbook_ch13_ja.pdf",
       "pdf_sha256": "cdc980b69b0c299309d75296403565a8579d68000b7f407c71e8944aa1b78c88",
       "pages": 9,
-      "start_page": 166,
-      "end_page": 174,
+      "start_page": 165,
+      "end_page": 173,
       "figures": [],
       "text_blocks": 130
     }
   ],
-  "total_pages": 174,
+  "total_pages": 173,
   "front_matter_pages": 2,
   "chapter_count": 13,
   "contents_links": 13,
@@ -467,7 +459,7 @@
     "build\\build_chapter13.py": "4ee8642e0cca71017f3dabe87a2a3ef9c00ad3b60b64987b4d6a44f5459e13a5",
     "build\\build_textbook.py": "b75904a5cc997702901330475c6592884043447f6ef5a4fbfcfdeff8ff95ef06",
     "build\\chapter11_figures.py": "0a13fb358630afaaad1f1773339afb7871df62d5f1ddd316cccce135220ff246",
-    "build\\chapter12_figures.py": "3139cd89f4ae28734e152cd58b7d79adc7549d7043751822dcb0018c1f4fcd65",
+    "build\\chapter12_figures.py": "d1b74366e66b9495022561499d1fbbd563e221e6823a2e187573c7e53d8badf2",
     "build\\chapter_figures_07_13.py": "0c2336e2bcf95db419c397ce83f08bbd6791c60e09cba6f4fe3674a7f4c75fdd",
     "docs\\ja\\01-web-system.md": "18a5631811aeb3a58de42bf222d1c0d55085f959eaa09cea2a57ab94d00d63b9",
     "docs\\ja\\02-network-paths.md": "007762641e6bf3cc307796bb23ce190de9cf591788e494c04a4e76b7ee8ea3de",
@@ -480,14 +472,14 @@
     "docs\\ja\\09-postgresql-connections.md": "cbb7861d412fbeda2da206587ea43fef069c19e3685dc68f15309103b0687124",
     "docs\\ja\\10-web-app-and-database.md": "73c274fd28f0d0366d7f35b1e8c94749ab7f5ebde650796f391d21975a5a1771",
     "docs\\ja\\11-application-deployment.md": "0e11d953bf826c31f9ca54b2feced515dabc5257293a009429bb15b29e0253b2",
-    "docs\\ja\\12-access-and-least-privilege.md": "b92b058634863b08faf09139a07ce0c96e54d1f8ecd4ab2999c36f073b3540cf",
+    "docs\\ja\\12-access-and-least-privilege.md": "4fe98b8f87167560914e7a28bebfa9a9fbdd1e0b66bc6af0216c0f0fb473b67a",
     "docs\\ja\\13-observation-and-recovery.md": "1ee92f91a1f4897b30ec284efa62ced84030e0ac832ffb77e82bfacda88b537f"
   },
   "fonts": {
     "C:\\Windows\\Fonts\\NotoSansJP-VF.ttf": "5113756f8a3b5d01b2211025e267c50121e3b36f465b7bbaf3cdaf4c3430bfd0",
     "C:\\Windows\\Fonts\\NotoSerifJP-VF.ttf": "b7e0d299a21bd2009eff27aca5e9508c75ab494de222f96bd0bbe355a8d8ced5"
   },
-  "sha256": "b86437760a424cce99480f3089b643b053af8b92b76686911937e54efd5af6cd",
+  "sha256": "b14255eb0bd9fdff8f041d78e0a0f4056af64ef729901a1386c8d9e8fbc86f48",
   "all_chapters_rebuilt": true,
   "source_inputs_unchanged_during_build": true,
   "chapter_text_preserved": true,

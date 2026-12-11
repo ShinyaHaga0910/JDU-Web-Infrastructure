@@ -1,31 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img">
-<title>図12-4  Nginxが入口を区別してアプリへ渡す</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="883" viewBox="0 0 1280 883" role="img">
+<title>図12-4  Nginxが公開・管理のリクエストを判定する</title>
 <rect width="100%" height="100%" fill="white"/>
-<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">図12-4  Nginxが入口を区別してアプリへ渡す</text>
-<rect x="317" y="85" width="938" height="530" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
-<text x="335" y="97" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Webサーバー</text>
-<rect x="24" y="183" width="248" height="115" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="148.0" y="194" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">利用者PC</text>
-<text x="148.0" y="235" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">HTTP / TCP 80</text>
-<rect x="24" y="403" width="248" height="115" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="148.0" y="414" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">踏み台サーバー</text>
-<text x="148.0" y="455" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">HTTP / TCP 8080</text>
-<rect x="344" y="152" width="414" height="178" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="551.0" y="163" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Nginx：公開の入口</text>
-<text x="551.0" y="204" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: public</text>
-<text x="551.0" y="239" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/admin/ → HTTP 404</text>
-<rect x="344" y="372" width="414" height="178" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
-<text x="551.0" y="383" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Nginx：管理の入口</text>
-<text x="551.0" y="424" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: admin</text>
-<text x="551.0" y="459" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.10 → /admin/</text>
-<rect x="891" y="184" width="334" height="348" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
-<text x="1058.0" y="195" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Gunicorn / Django</text>
-<text x="1058.0" y="236" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">127.0.0.1:8000</text>
-<text x="1058.0" y="271" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">管理URLの入口を確認</text>
-<text x="1058.0" y="306" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">127.0.0.1</text>
-<text x="1058.0" y="341" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: admin</text>
-<polyline points="272,240 344,240" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="344,240 329.5928463623572,246.95944854577968 329.5928463623572,233.04055145422032" fill="#2165a7"/>
-<polyline points="272,460 344,460" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="344,460 329.5928463623572,466.9594485457797 329.5928463623572,453.0405514542203" fill="#16745b"/>
-<polyline points="758,240 891,240" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="891,240 876.5928463623571,246.95944854577968 876.5928463623571,233.04055145422032" fill="#2165a7"/>
-<polyline points="758,460 891,460" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="891,460 876.5928463623571,466.9594485457797 876.5928463623571,453.0405514542203" fill="#16745b"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">図12-4  Nginxが公開・管理のリクエストを判定する</text>
+<text x="25" y="111" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="start">インターネット</text>
+<rect x="25" y="286" width="212" height="125" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="131.0" y="297" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">利用者PC</text>
+<text x="131.0" y="338" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">ブラウザ</text>
+<rect x="320" y="98" width="934" height="758" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="338" y="110" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">AWS VPC</text>
+<rect x="394" y="152" width="839" height="668" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="412" y="164" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">公開サブネット 10.20.1.0/24</text>
+<rect x="277" y="282" width="137" height="133" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="345.5" y="293" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Internet</text>
+<text x="345.5" y="334" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Gateway</text>
+<rect x="611" y="206" width="596" height="565" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="629" y="218" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">EC2  Webサーバー</text>
+<rect x="633" y="269" width="265" height="173" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="765.5" y="280" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">公開用 Nginx</text>
+<text x="765.5" y="321" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">TCP 80</text>
+<text x="765.5" y="356" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/</text>
+<text x="765.5" y="391" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/admin/</text>
+<rect x="633" y="602" width="265" height="151" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="765.5" y="613" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">管理用 Nginx</text>
+<text x="765.5" y="654" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.20:8080</text>
+<text x="765.5" y="689" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/admin/</text>
+<rect x="962" y="269" width="223" height="484" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1073.5" y="280" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Gunicorn</text>
+<text x="1073.5" y="321" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Django</text>
+<text x="1073.5" y="356" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">127.0.0.1:8000</text>
+<rect x="414" y="616" width="174" height="125" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="501.0" y="627" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2</text>
+<text x="501.0" y="668" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">踏み台</text>
+<text x="501.0" y="703" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.10</text>
+<polyline points="237,315 277,315" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="277,315 262.5928463623572,321.9594485457797 262.5928463623572,308.0405514542203" fill="#2165a7"/>
+<polyline points="414,315 633,315" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="633,315 618.5928463623571,321.9594485457797 618.5928463623571,308.0405514542203" fill="#2165a7"/>
+<text x="517" y="282" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="25" dominant-baseline="text-before-edge" text-anchor="middle">HTTP 80  /</text>
+<polyline points="237,361 277,361" fill="none" stroke="#a52d3a" stroke-width="5"/><polygon points="277,361 262.5928463623572,367.9594485457797 262.5928463623572,354.0405514542203" fill="#a52d3a"/>
+<polyline points="414,361 633,361" fill="none" stroke="#a52d3a" stroke-width="5"/><polygon points="633,361 618.5928463623571,367.9594485457797 618.5928463623571,354.0405514542203" fill="#a52d3a"/>
+<text x="517" y="327" fill="#a52d3a" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">HTTP 80  /admin/</text>
+<polyline points="633,405 414,405" fill="none" stroke="#a52d3a" stroke-width="5"/><polygon points="414,405 428.4071536376428,398.0405514542203 428.4071536376428,411.9594485457797" fill="#a52d3a"/>
+<polyline points="277,405 237,405" fill="none" stroke="#a52d3a" stroke-width="5"/><polygon points="237,405 251.40715363764284,398.0405514542203 251.40715363764284,411.9594485457797" fill="#a52d3a"/>
+<text x="517" y="408" fill="#a52d3a" font-family="Noto Sans JP, sans-serif" font-size="25" dominant-baseline="text-before-edge" text-anchor="middle">404 Not Found</text>
+<polyline points="898,315 962,315" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="962,315 947.5928463623571,321.9594485457797 947.5928463623571,308.0405514542203" fill="#2165a7"/>
+<text x="1074" y="432" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: public</text>
+<polyline points="765,464 765,442" fill="none" stroke="#a52d3a" stroke-width="4" stroke-dasharray="13 9"/><polygon points="765,442 771.9594485457797,456.4071536376428 758.0405514542203,456.4071536376428" fill="#a52d3a"/>
+<rect x="633" y="464" width="265" height="111" rx="26" fill="#fff9e9" stroke="#a52d3a" stroke-width="2"/>
+<text x="765.5" y="476" fill="#a52d3a" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">/admin/ を遮断</text>
+<text x="765.5" y="513" fill="#a52d3a" font-family="Noto Sans JP, sans-serif" font-size="26" dominant-baseline="text-before-edge" text-anchor="middle">Nginx が 404 を返す</text>
+<polyline points="588,680 633,680" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="633,680 618.5928463623571,686.9594485457797 618.5928463623571,673.0405514542203" fill="#16745b"/>
+<text x="511" y="576" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="23" dominant-baseline="text-before-edge" text-anchor="middle">HTTP 8080  /admin/</text>
+<polyline points="898,680 962,680" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="962,680 947.5928463623571,686.9594485457797 947.5928463623571,673.0405514542203" fill="#16745b"/>
+<text x="1074" y="621" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: admin</text>
 </svg>

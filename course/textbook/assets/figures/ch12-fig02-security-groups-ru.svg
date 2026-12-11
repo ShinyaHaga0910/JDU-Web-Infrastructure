@@ -1,22 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="536" viewBox="0 0 1280 536" role="img">
-<title>Рис. 12-2  Ограничение доступа к PostgreSQL</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="650" viewBox="0 0 1280 650" role="img">
+<title>Рис. 12-2  Пример: доступ к PostgreSQL через SG</title>
 <rect width="100%" height="100%" fill="white"/>
-<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">Рис. 12-2  Ограничение доступа к PostgreSQL</text>
-<rect x="24" y="120" width="350" height="157" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="199.0" y="131" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: Веб-сервер</text>
-<text x="199.0" y="172" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">Исходящее правило SG-Web</text>
-<text x="199.0" y="207" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">→ SG-DB, TCP 5432</text>
-<rect x="897" y="120" width="359" height="157" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
-<text x="1076.5" y="131" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: Сервер БД</text>
-<text x="1076.5" y="172" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Входящее правило SG-DB</text>
-<text x="1076.5" y="207" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">← SG-Web, TCP 5432</text>
-<polyline points="374,198 897,198" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="897,198 882.5928463623571,204.95944854577968 882.5928463623571,191.04055145422032" fill="#16745b"/>
-<text x="636" y="146" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL / TCP 5432</text>
-<rect x="24" y="316" width="550" height="144" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
-<text x="299.0" y="327" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Бастион</text>
-<text x="299.0" y="368" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">SSH (TCP 22) к ОС сервера БД</text>
-<rect x="690" y="316" width="566" height="144" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
-<text x="973.0" y="327" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">С бастиона доступ закрыт</text>
-<text x="973.0" y="368" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL / TCP 5432</text>
-<text x="640" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Для каждого назначения SG проверяет источник и порт</text>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">Рис. 12-2  Пример: доступ к PostgreSQL через SG</text>
+<rect x="24" y="84" width="1232" height="542" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="42" y="96" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">AWS VPC</text>
+<rect x="49" y="248" width="468" height="286" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="67" y="260" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="start">Публичная подсеть 10.20.1.0/24</text>
+<rect x="759" y="248" width="470" height="286" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="777" y="260" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="start">Приватная подсеть 10.20.2.0/24</text>
+<rect x="71" y="309" width="424" height="201" rx="18" fill="#f6f0fc" stroke="#69429b" stroke-width="2"/>
+<text x="283" y="319" fill="#69429b" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">SG-Web</text>
+<rect x="92" y="362" width="382" height="128" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="283.0" y="373" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2</text>
+<text x="283.0" y="414" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Веб-сервер</text>
+<text x="283.0" y="449" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.20</text>
+<rect x="781" y="309" width="424" height="201" rx="18" fill="#f6f0fc" stroke="#69429b" stroke-width="2"/>
+<text x="993" y="319" fill="#69429b" font-family="Noto Sans JP, sans-serif" font-size="29" dominant-baseline="text-before-edge" text-anchor="middle">SG-DB</text>
+<rect x="802" y="362" width="382" height="128" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="993.0" y="373" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2</text>
+<text x="993.0" y="414" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">Сервер БД</text>
+<text x="993.0" y="449" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.2.20</text>
+<polyline points="474,417 802,417" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="802,417 787.5928463623571,423.9594485457797 787.5928463623571,410.0405514542203" fill="#16745b"/>
+<text x="640" y="371" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="24" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL / TCP 5432</text>
+<polyline points="290,231 290,309" fill="none" stroke="#69429b" stroke-width="4" stroke-dasharray="13 9"/><polygon points="290,309 283.0405514542203,294.5928463623572 296.9594485457797,294.5928463623572" fill="#69429b"/>
+<rect x="63" y="139" width="480" height="92" rx="26" fill="#fff9e9" stroke="#69429b" stroke-width="2"/>
+<text x="303.0" y="151" fill="#69429b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Исходящее правило SG-Web</text>
+<text x="303.0" y="188" fill="#69429b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Только к SG-DB по TCP 5432</text>
+<polyline points="991,231 991,309" fill="none" stroke="#69429b" stroke-width="4" stroke-dasharray="13 9"/><polygon points="991,309 984.0405514542203,294.5928463623572 997.9594485457797,294.5928463623572" fill="#69429b"/>
+<rect x="736" y="139" width="480" height="92" rx="26" fill="#fff9e9" stroke="#69429b" stroke-width="2"/>
+<text x="976.0" y="151" fill="#69429b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Входящее правило SG-DB</text>
+<text x="976.0" y="188" fill="#69429b" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Только от SG-Web по TCP 5432</text>
+<text x="640" y="564" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="27" dominant-baseline="text-before-edge" text-anchor="middle">Фиолетовые рамки — SG. Выноски указывают, где действуют правила.</text>
 </svg>

@@ -8,79 +8,71 @@
 <figure><img src="../../assets/figures/ch12-fig01-boundaries.png" alt="クライアントPC、AWS内のゲートウェイとVPC、踏み台・Web・DBサーバーを配置し、SG、Nginx、OS、アプリ、DBMSで制限する境界を、注釈から伸びる矢印の先端で示す。" width="2400" height="1900"></figure>
 <p><strong>図12-1 通信経路と、アクセス制御を入れる場所。</strong> Web利用とDB接続に関係する部分を示す。紫の枠はEC2に関連付けたSG（AWSのSecurity Group）である。紫の破線矢印は、注釈から制御する境界へ向かい、先端がその位置を示す。SGの注釈はSGの枠へ、Nginx・OS・アプリ・DBMSの注釈は、それぞれの受付や実行するプロセスの境界へ向けている。青・緑・茶の実線矢印は、利用する通信を示す。</p>
 <p>SGは、関連付けたEC2へ届く通信や、そこから出る通信を制御する。例えば、Webサーバーの8080番ポートへの通信は踏み台サーバーからだけ許し、DBサーバーの5432番ポートへの通信はWebサーバーからだけ許す。<a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWSのSecurity Group</a></p>
-<p>通信が届いた後は、Nginxが入口とURLを判断し、アプリが利用者の認証や操作権限を判断する。DBへSQLが届けば、PostgreSQLがDBロールに許された操作かを判断する。アプリの管理者であっても、そのことだけでOSの管理権限やDBMSの管理権限を持つわけではない。</p>
+<p>通信が届いた後は、Nginxが入口とURLを判断し、アプリが利用者の認証や操作権限を判断する。DBへSQLが届けば、PostgreSQLがDBロールに許された操作かを判断する。</p>
 <h2 id="122-権限の設計について">12.2 権限の設計について</h2>
 <p>権限を設計するときは、まず「誰が、何のために、どの操作を行うか」を決める。今回の一般利用者には公開された備品一覧を見てもらい、アプリの管理担当者には備品の閲覧・追加・変更・削除をしてもらう。ほかの利用者の権限は、このアプリの外で管理する。</p>
-<p>次に、その機能を実現するために必要な権限を選ぶ。例えば、一覧を作るアプリには備品を読むSELECT、備品の追加にはINSERT、数量や保管場所の変更にはUPDATE、備品の削除にはDELETEが必要である。アプリ全体のDB権限を読取り専用にすると、一覧を表示できても追加・変更はできなくなる。</p>
-<p>必要以上の権限も与えない。例えば、備品の数量を更新する処理に、備品表を丸ごと削除する権限は必要ない。強すぎる権限があると、アプリの不具合や攻撃を通じて、その権限を本来の用途以外に使われた場合の影響が大きくなる。</p>
-<p>このように、必要な機能が成立する範囲で、権限を必要最低限に絞る考え方を<strong>最小権限</strong>という。権限を減らすことだけを目的にせず、利用用途と許可する操作を一組にして考える。</p>
+<p>次に、その機能を実現するために必要な権限を選ぶ。例えば、一覧を作るアプリには備品を読むSELECT、備品の追加にはINSERT、数量や保管場所の変更にはUPDATE、備品の削除にはDELETEが必要である。</p>
+<p>権限が強いほど、不具合や不正な操作が起きたときに影響する範囲が広がる。</p>
+<p>このように、必要な機能が成立する範囲で、権限を必要最低限に絞る考え方を<strong>最小権限</strong>という。用途と許可する操作を一組にして考える。</p>
 <h2 id="123-ネットワークで通信を必要最小限にする">12.3 ネットワークで通信を必要最小限にする</h2>
 <p>AWSでは、<strong>サブネットの経路</strong>で通信がどこへ届くかを決め、<strong>Security Group（SG）</strong>で各EC2がどの通信を受信・送信できるかを決める。例えば、DBサーバーは非公開サブネットに置き、同じVPC内でもPostgreSQLへの接続元をWebサーバーに絞る。</p>
 <h3 id="①-security-groupで接続元・宛先・ポートを絞る">① Security Groupで接続元・宛先・ポートを絞る</h3>
 <p>SGのルールには、TCPやUDP、ポート、接続元または宛先を指定する。外部からのRDPでは許可する回線のIP範囲（CIDR）を指定し、VPC内の通信では接続先・接続元のSGを指定する。例えばDB側のTCP 5432の受信はSG-Webだけを許し、Web側のTCP 5432の送信先もSG-DBに絞る。許可済みの通信への応答は、SGの<strong>ステートフル</strong>な動作で戻る。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">用途</th><th scope="col">接続元 → 接続先</th><th scope="col">許可する通信</th></tr></thead><tbody><tr><td>公開ページの閲覧</td><td>インターネット → Web</td><td>HTTP、TCP 80。外部IPv4から受信（<code>0.0.0.0/0</code>）</td></tr><tr><td>踏み台へのリモート接続</td><td>許可された回線 → 踏み台</td><td>RDP、TCP 3389。指定の送信元CIDRだけ</td></tr><tr><td>サーバーの内部管理</td><td>踏み台 → Web・DNS・DB・配布</td><td>SSH、TCP 22。接続先ではSG-Bastionから受信</td></tr><tr><td>管理画面の利用</td><td>踏み台 → Web</td><td>HTTP、TCP 8080。Web側はSG-Bastionから受信</td></tr><tr><td>内部名の名前解決</td><td>踏み台・Web → DNS</td><td>DNS、UDP/TCP 53</td></tr><tr><td>PostgreSQLへの接続</td><td>Web → DB</td><td>TCP 5432。DB側はSG-Webから受信</td></tr><tr><td>授業用ファイルの取得</td><td>踏み台・Web・DNS・DB → 配布</td><td>HTTP、TCP 80。配布サーバーへの内部通信</td></tr><tr><td>Session Manager</td><td>全5台のSSM Agent → SSMのVPCエンドポイント</td><td>HTTPS、TCP 443。各EC2からエンドポイントへ接続を開始</td></tr><tr><td>指定された採点先への通信</td><td>踏み台 → 指定の外部IPv4</td><td>HTTPS、TCP 443。宛先は指定の1アドレス（<code>/32</code>）</td></tr></tbody></table></div>
-<figure><img src="../../assets/figures/ch12-fig02-security-groups.png" alt="TCP 5432ではWeb側の送信とDB側の受信を組み合わせ、他の接続元にはDBの5432番を開けない。" width="1280" height="536"></figure>
-<p><strong>図12-2</strong> PostgreSQLへのTCP 5432を、WebとDBのSGで両側から絞る。踏み台にDBへのSSHを許すルールは、TCP 22だけに適用される。</p>
+<p>DB接続を一例に取り上げる。</p>
+<figure><img src="../../assets/figures/ch12-fig02-security-groups.png" alt="AWS VPC内のWeb EC2からDB EC2へTCP 5432で接続する。吹き出しは送信元と宛先のSGを指す。" width="1280" height="650"></figure>
+<p><strong>図12-2</strong> DB接続の例。吹き出しをたどると、Web側の送信ルールとDB側の受信ルールを、適用されるSGに対応づけて読める。</p>
 <h3 id="②-公開サブネットと非公開サブネットで経路を分ける">② 公開サブネットと非公開サブネットで経路を分ける</h3>
+<p>今回のLabでは、AWSのVPC内に公開・非公開のサブネットを定義し、それぞれにIPアドレス範囲とルートテーブルを設定する。公開側のルートテーブルにはInternet Gatewayへの経路を置く。非公開側のDNS・DB・配布サーバーへはVPC内の経路で通信する。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">配置</th><th scope="col">今回のEC2</th><th scope="col">ルートとアドレス</th></tr></thead><tbody><tr><td>公開サブネット <code>10.20.1.0/24</code></td><td>踏み台・Web</td><td>ルート表にInternet Gatewayへの既定経路があり、2台には公開IPv4がある。外部から届くポートは各SGで絞る</td></tr><tr><td>非公開サブネット <code>10.20.2.0/24</code></td><td>DNS・DB・配布</td><td>公開IPv4を割り当てず、Internet Gatewayへの直接の経路を持たせない。VPC内の必要な通信を使う</td></tr></tbody></table></div>
-<figure><img src="../../assets/figures/ch12-fig03-subnet-routes.png" alt="公開サブネットのWebと踏み台だけがInternet Gateway経由の入口を持ち、非公開サブネットにはDNS、DB、配布を配置する。" width="1280" height="780"></figure>
+<figure><img src="../../assets/figures/ch12-fig03-subnet-routes.png" alt="公開サブネットのWebと踏み台だけがInternet Gateway経由の入口を持ち、非公開サブネットにはDNS、DB、配布を配置する。" width="1280" height="850"></figure>
 <p><strong>図12-3</strong> 外部からのHTTP 80とRDP 3389は公開側へ届く。DNS、DB、配布にはVPC内の接続先として届く。</p>
-<p>P4.10では、自分のPCからWebの公開IPv4へHTTP 80で接続できる。公開サブネットにある同じWebでも、8080番の管理画面へは踏み台から接続する。DBは外部から直接届く経路を持たず、VPC内からも5432番へ接続できるのはWebだけである。このように、<strong>ルートとSGを両方</strong>見ると、届く範囲を判断できる。非公開側の端末操作は、必要に応じてVPCエンドポイントを使うSession Managerや、踏み台からの内部SSHで行える。 <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWSのサブネット</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWSのSG</a></p>
+<p>図の例では、外部のPCからWebの公開IPv4へHTTP 80で接続する。同じWebの管理用8080番は、SGで接続元を踏み台に絞る。非公開側のDBへは、VPC内でWebからTCP 5432で接続する。 <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWSのサブネット</a></p>
 <h2 id="124-nginxの入口とgunicornへのヘッダー">12.4 Nginxの入口とGunicornへのヘッダー</h2>
-<p>Webサーバーでは、Nginxが一般用と管理用のHTTPリクエストを別の入口で受け取る。一般用のTCP 80で<code>/admin/</code>にアクセスすると、NginxがHTTP 404を返す。管理用はWebの内部IPv4 <code>10.20.1.20:8080</code> で待ち受け、踏み台の内部IPv4 <code>10.20.1.10</code> からのアクセスを許可する。</p>
-<figure><img src="../../assets/figures/ch12-fig04-nginx-entry.png" alt="Webサーバー内でNginxが80番と8080番を区別してX-JDU-Entryを設定し、同じサーバー内のGunicornへ転送する。" width="1280" height="640"></figure>
-<p><strong>図12-4</strong> Nginxがリクエストを受け付け、転送時に入口の値を設定する。Gunicornは同じWebサーバー内の<code>127.0.0.1:8000</code>で待ち受ける。</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Nginxの入口</th><th scope="col">転送時のヘッダー</th><th scope="col">転送する主なリクエスト</th></tr></thead><tbody><tr><td>公開用 TCP 80</td><td><code>X-JDU-Entry: public</code></td><td>備品の公開一覧。<code>/admin/</code>には404を返す</td></tr><tr><td>管理用 TCP 8080</td><td><code>X-JDU-Entry: admin</code></td><td>踏み台からの<code>/admin/</code></td></tr></tbody></table></div>
-<p>HTTPの<strong>ヘッダー</strong>にはリクエストに付随する情報を入れる。今回の<code>X-JDU-Entry</code>はどの入口を通ったかを示す。Nginxは<code>proxy_set_header</code>で、入口に応じてこの値を設定し直す。利用者が同じ名前のヘッダーを送っても、転送時にNginxが設定した値が渡る。備品名や数量のフォーム入力はそのまま渡す。</p>
-<p>Gunicornはループバックアドレスでだけ待ち受け、外部からのHTTPはNginxが受け取る。Djangoは管理URLに対して、同じサーバーからの転送（<code>127.0.0.1</code>）と<code>X-JDU-Entry: admin</code>を確認する。管理者本人か、どの操作を許すかは、12.7で説明するアプリ側の判定である。 <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginxのproxy_set_header</a></p>
+<p>Nginxはインターネット上の利用者PCから、公開用のTCP 80でHTTPを受け取る。公開一覧 <code>/</code> の要求はGunicornへ転送する。同じ入口で <code>/admin/</code> が要求された場合、<strong>Nginxはそこでリクエストを止め、Gunicornへ転送せずに <code>404 Not Found</code>（ページが見つかりません）をブラウザへ直接返す</strong>。公開用の入口で管理画面を見せないための設定である。</p>
+<p>管理画面を開くには、AWSの公開サブネット内にある踏み台のブラウザを使う。NginxはWebサーバーの内部IPv4 <code>10.20.1.20:8080</code> で、踏み台の内部IPv4 <code>10.20.1.10</code> からのアクセスを受け付ける。</p>
+<figure><img src="../../assets/figures/ch12-fig04-nginx-entry.png" alt="外部の利用者PCはInternet Gateway経由でNginxの80番へ接続する。公開一覧はGunicornへ進み、管理画面の要求にはNginxが404を返す。AWS内の踏み台からは内部の8080番で管理画面へ進む。" width="1280" height="883"></figure>
+<p><strong>図12-4</strong> 青は公開一覧への経路、赤は公開側で管理画面の要求を止めて404を返す経路、緑はAWS内の踏み台から管理画面を開く経路を示す。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Nginxが受け取るリクエスト</th><th scope="col">Nginxの処理</th><th scope="col">Gunicornへのヘッダー</th></tr></thead><tbody><tr><td>公開用80番で <code>/</code> を開く</td><td>Gunicornへ転送</td><td><code>X-JDU-Entry: public</code></td></tr><tr><td>公開用80番で <code>/admin/</code> を開く</td><td>Nginxが404を返して終了</td><td>転送なし</td></tr><tr><td>踏み台から管理用8080番で <code>/admin/</code> を開く</td><td>Gunicornへ転送</td><td><code>X-JDU-Entry: admin</code></td></tr></tbody></table></div>
+<p><strong>HTTPヘッダー</strong>は、リクエストに付ける情報である。Nginxは転送するとき、<code>proxy_set_header</code> で <code>X-JDU-Entry</code> の値を入口に合わせて設定する。Gunicornは同じWebサーバー内の <code>127.0.0.1:8000</code> で受け取る。Djangoは管理用URLに対して、転送元が <code>127.0.0.1</code> で、ヘッダーが <code>X-JDU-Entry: admin</code> であることを確認する。 <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginxの設定</a> · <a href="https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/404">404 Not Found</a></p>
 <h2 id="125-webサーバーのosユーザーとファイル権限">12.5 WebサーバーのOSユーザーとファイル権限</h2>
-<p>例をWebサーバー1台に絞る。人が設定するときのログイン用ユーザーと、Nginxや備品管理アプリを動かすサービス用ユーザーを分ける。アプリが動く間ずっと、人の管理権限を使う必要はない。</p>
+<p>Webサーバーを一例に、人が作業するログイン用ユーザーと、Nginxや備品管理アプリを動かすサービス用ユーザーを見ていく。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">OSユーザー</th><th scope="col">種類</th><th scope="col">今回の役割</th></tr></thead><tbody><tr><td><code>ssm-user</code></td><td>人が操作する</td><td>Session Managerの端末で作業し、管理操作が必要なときは<code>sudo</code>を使う</td></tr><tr><td><code>ubuntu</code></td><td>人が操作する</td><td>踏み台から内部SSHで入る場合に使う</td></tr><tr><td><code>root</code></td><td>OSの管理用</td><td><code>sudo</code>による設定変更、コードや設定の所有、systemdの管理側の処理</td></tr><tr><td><code>www-data</code></td><td>Nginxのサービス用</td><td>NginxのワーカーとしてHTTPを処理し、配信用のCSSなどを読む</td></tr><tr><td><code>catalog</code></td><td>アプリのサービス用</td><td>GunicornでDjangoを動かす。<code>/usr/sbin/nologin</code>を設定して対話ログインを行わない</td></tr></tbody></table></div>
-<div class="table-wrap"><table><thead><tr><th scope="col">Webサーバー上の場所</th><th scope="col">所有者・モードの例</th><th scope="col">この設定でできること</th></tr></thead><tbody><tr><td><code>/opt/jdu-catalog/app</code></td><td><code>root:root</code>、ディレクトリ <code>0755</code></td><td><code>catalog</code>はディレクトリを読んで中へ入れるが書き換えられない。コードと<code>venv</code>の管理は<code>root</code>が行う</td></tr><tr><td><code>/var/lib/jdu-catalog/static</code></td><td><code>catalog:catalog</code>、ディレクトリ <code>0755</code></td><td><code>catalog</code>が準備時にCSSなどを収集する。Nginxのワーカーは読み取り可能な静的ファイルを配信する</td></tr><tr><td><code>/etc/jdu-catalog/app.env</code></td><td><code>root:root</code>、ファイル <code>0600</code></td><td>所有者だけがファイルを読み書きする。systemdが値を読み、起動するアプリへ渡す</td></tr><tr><td>Nginxのサイト設定と<code>jdu-catalog.service</code></td><td><code>root:root</code>、ファイル <code>0644</code></td><td>通常のユーザーにも閲覧は可能だが、変更は所有者に限る。秘密値は別の設定ファイルに置く</td></tr></tbody></table></div>
-<figure><img src="../../assets/figures/ch12-fig05-os-permissions.png" alt="rootだけが読めるapp.envをsystemdが読み、catalogとして動くGunicornへ起動時に値を渡す。" width="1280" height="468"></figure>
-<p><strong>図12-5</strong> systemdが<code>app.env</code>を読み、起動したアプリに環境変数を渡す。アプリのOSユーザー<code>catalog</code>にファイルを直接読み取る権限を追加する必要はない。</p>
-<p>ディレクトリの<code>x</code>は中のファイルへたどるための権限で、<code>w</code>は中に項目を作成・削除するために使う。例えば、P5.3では<code>catalog</code>としてアプリコードの中に書き込める場所を調べ、結果が空であることを確認する。配信対象の静的ファイルと秘密設定は、保存場所と権限の両方で分ける。 <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">systemdの実行環境</a></p>
+<p>モードの末尾3桁は、<strong>所有者・所有グループ・その他のユーザー</strong>の順の権限を表す。ファイルの <code>6</code> は読取り・書込み、<code>4</code> は読取りだけ、<code>0</code> はどちらも不可を表す。ディレクトリの <code>7</code> は一覧表示・項目の作成や削除・中への移動、<code>5</code> は一覧表示・中への移動を許可する。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Webサーバー上の場所</th><th scope="col">所有者・モード</th><th scope="col">所有者の権限</th><th scope="col">グループ・その他のユーザーの権限（sudoなし）</th></tr></thead><tbody><tr><td>アプリコード <code>/opt/jdu-catalog/app</code></td><td><code>root:root</code> / ディレクトリ <code>0755</code></td><td><code>root</code> は一覧表示・移動・項目の作成や削除ができる</td><td><code>catalog</code> などは一覧表示・移動ができる。項目の作成・削除は不可</td></tr><tr><td>静的ファイル <code>/var/lib/jdu-catalog/static</code></td><td><code>catalog:catalog</code> / ディレクトリ <code>0755</code></td><td><code>catalog</code> は一覧表示・移動・CSSなどの配置や削除ができる</td><td><code>www-data</code> などは一覧表示・移動ができる。項目の作成・削除は不可</td></tr><tr><td>秘密設定 <code>/etc/jdu-catalog/app.env</code></td><td><code>root:root</code> / ファイル <code>0600</code></td><td><code>root</code> は読取り・書込みができる</td><td><code>catalog</code>、<code>www-data</code>、<code>ssm-user</code> などは読取りも書込みも不可</td></tr><tr><td>Nginxのサイト設定・<code>jdu-catalog.service</code></td><td><code>root:root</code> / ファイル <code>0644</code></td><td><code>root</code> は読取り・書込みができる</td><td><code>catalog</code>、<code>www-data</code>、<code>ssm-user</code> などは読取り可・書込み不可</td></tr></tbody></table></div>
+<p><code>www-data</code> は静的ファイルのディレクトリをたどり、読取り可能なCSSなどを配信する。中のファイルを読み書きできるかは、各ファイルのモードで決まる。アプリを起動するときには、systemdが <code>root</code> の権限で <code>app.env</code> を読み、値を環境変数として <code>catalog</code> のプロセスに渡す。 <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">systemdの実行環境</a></p>
 <h2 id="126-postgresqlの接続認証と操作権限">12.6 PostgreSQLの接続認証と操作権限</h2>
 <p>ここからは、DBサーバー上のPostgreSQLの設定を説明する。PostgreSQLは、接続元やDB名、DBロールをHBA設定と照合し、指定された方式で認証する。接続後は、そのロールに許された範囲でSQLを実行する。接続時の設定は第9章、ここでは主に接続後の操作権限を扱う。</p>
-<figure><img src="../../assets/figures/ch12-fig06-postgresql.png" alt="WebからのTCP 5432の接続をpg_hba.confとSCRAMで認証し、接続後はDBロールとGRANTに従ってSQLを判定する。" width="1280" height="625"></figure>
-<p><strong>図12-6</strong> PostgreSQLは接続時に接続元・DB名・ロール・パスワードを確認し、接続後にロールが使える操作を判定する。</p>
-<p>アプリが使うDBには、備品だけでなく、利用者の認証に使う情報や、管理画面で行った操作の記録もある。すべての表に同じ権限を与えると、必要な処理まで止めたり、不要な変更まで許したりするため、保存する情報の用途ごとに操作を選ぶ。</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">対象</th><th scope="col">通常運用用ロールに許す操作</th><th scope="col">何に使うか</th></tr></thead><tbody><tr><td>備品（catalog_item）</td><td>SELECT・INSERT・UPDATE・DELETE</td><td>備品の一覧・追加・変更・削除</td></tr><tr><td>アプリ利用者（auth_user）</td><td>SELECTとlast_login・password列だけのUPDATE</td><td>認証、最終ログイン時刻の記録、許可された補助処理</td></tr><tr><td>権限の対応表など</td><td>SELECT</td><td>アプリ利用者に許された操作の参照</td></tr><tr><td>ログインに使う一時情報（django_session）</td><td>SELECT・INSERT・UPDATE・DELETE</td><td>ログイン中の利用に必要な情報の管理と後片付け</td></tr><tr><td>管理操作の記録（django_admin_log）</td><td>SELECT・INSERT</td><td>記録を残し、読む</td></tr><tr><td>DB構造の適用履歴（django_migrations）</td><td>許可しない</td><td>第11章で行った構造の準備が、どこまで済んでいるかを記録する</td></tr><tr><td>自動で番号を発行する仕組み（シーケンス）</td><td>必要なものにUSAGE</td><td>新しい備品や操作記録へIDを付ける</td></tr></tbody></table></div>
+<figure><img src="../../assets/figures/ch12-fig05-postgresql.png" alt="WebからのTCP 5432の接続をpg_hba.confとSCRAMで認証し、接続後はDBロールとGRANTに従ってSQLを判定する。" width="1280" height="625"></figure>
+<p><strong>図12-5</strong> PostgreSQLは接続時に接続元・DB名・ロール・パスワードを確認し、接続後にロールが使える操作を判定する。</p>
+<p>Web上のアプリがDB接続に使う<strong>DBロール</strong>は、課題用DB <code>jdu_catalog</code> では <code>catalog_app</code>、練習用DB <code>jdu_catalog_practice</code> では <code>catalog_practice_app</code> である。次の表は、この2つのロールがそれぞれのDBの各テーブルで実行できるSQL操作を示す。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">DBのテーブル</th><th scope="col"><code>catalog_app</code>・<code>catalog_practice_app</code> に許す操作</th><th scope="col">何に使うか</th></tr></thead><tbody><tr><td>備品（catalog_item）</td><td>SELECT・INSERT・UPDATE・DELETE</td><td>備品の一覧・追加・変更・削除</td></tr><tr><td>アプリ利用者（auth_user）</td><td>SELECTとlast_login・password列だけのUPDATE</td><td>認証、最終ログイン時刻の記録、許可された補助処理</td></tr><tr><td>権限・グループ（<code>auth_permission</code>、<code>auth_group</code> など）</td><td>SELECT</td><td>アプリ利用者に許された操作の参照</td></tr><tr><td>ログインに使う一時情報（django_session）</td><td>SELECT・INSERT・UPDATE・DELETE</td><td>ログイン中の利用に必要な情報の管理と後片付け</td></tr><tr><td>管理操作の記録（django_admin_log）</td><td>SELECT・INSERT</td><td>記録を残し、読む</td></tr><tr><td>DB構造の適用履歴（django_migrations）</td><td>許可しない</td><td>第11章で行った構造の準備が、どこまで済んでいるかを記録する</td></tr></tbody></table></div>
 <p>例えば、ログインに使う一時情報は、不要になれば削除する必要がある。管理画面から備品を削除するときは、備品表の対象行にDELETEを使う。行の削除と、表全体を空にするTRUNCATEでは必要な権限が異なる。</p>
 <p>利用者の情報も、最終ログイン時刻などの更新が必要な項目だけを許す。表全体を自由に変更できる権限を与えると、管理者の属性や操作権限まで書き換えられる範囲が広がる。DB構造の適用履歴は構築時の管理に使う情報であり、通常の備品の追加・変更では書き換える必要がない。</p>
-<p><strong>シーケンス</strong>は、新しい行へ付ける番号を順に発行するDBの仕組みである。例えば、新しく登録した備品へIDを割り当てるときに使う。通常運用用ロールには、必要な番号を受け取るUSAGEを許すが、番号を管理する値を任意に変更する権限まで与える必要はない。確認するときも、番号を発行・変更する操作は実行せず、設定された権限の情報を読む。<a href="https://www.postgresql.org/docs/16/sql-grant.html">PostgreSQLのGRANT</a></p>
+<p><strong>シーケンス</strong>は、新しい備品のIDなどを順に発行するDBの仕組みである。テーブルの権限に加えて、<code>catalog_app</code> と <code>catalog_practice_app</code> には必要なシーケンスの <code>USAGE</code> を与える。 <a href="https://www.postgresql.org/docs/16/sql-grant.html">PostgreSQLのGRANT</a></p>
 <h3 id="dbで実際に使える権限を確認する">DBで実際に使える権限を確認する</h3>
-<p>DBロールへ直接与えた許可だけを見ても、実際にできる操作を判断できない場合がある。例えば、表の所有者には、表自体を変更・削除する強い権限がある。ほかのロールに所属して、その権限を受け継ぐ場合もある。</p>
-<p>また、PostgreSQLの<strong>PUBLIC</strong>は、すべてのDBロールに共通する許可先である。インターネット公開という意味ではない。通常運用用ロールへ直接許可していなくても、PUBLICに与えた権限を通じて操作できる場合がある。</p>
-<p>その接続で実際に使える権限を<strong>実効権限</strong>という。今回の提供SQLは、通常運用用ロールが所有者やsuperuserになっていないことなどを確認し、PUBLICを含む余分な許可を整理してから、必要な権限を与える。以前に与えた列単位の権限も整理する。これは、指定したロールが必要以上の操作をできないようにするためである。</p>
+<p>テーブルの所有者は、テーブル自体を変更・削除できる。DBロールは、所属先の別のロールから権限を受け継ぐ場合もある。</p>
+<p>PostgreSQLの <strong>PUBLIC</strong> に与えた権限は、すべてのDBロールに適用される。</p>
+<p>接続したDBロールが実際に使える権限を<strong>実効権限</strong>という。今回の提供SQLは、PUBLICや列に与えた余分な許可を整理し、<code>catalog_app</code> と <code>catalog_practice_app</code> に必要な権限を与える。</p>
 <p><strong>実行場所：DBサーバーで、対象DBへ接続した管理用psql内。権限を読む例。</strong></p>
 <pre><code>\du
 \dp public.*</code></pre>
 <p><code>\du</code>はロールの属性、<code>\dp</code>は表などのアクセス権を読む。表示される<code>r</code>はSELECT、<code>a</code>はINSERT、<code>w</code>はUPDATE、<code>d</code>はDELETEを表す。表全体の許可と、特定の列だけの許可を分け、所有者やほかの許可から使える権限も合わせて考える。<a href="https://www.postgresql.org/docs/16/ddl-priv.html">所有者と権限</a>、<a href="https://www.postgresql.org/docs/16/app-psql.html">psqlの権限表示</a></p>
-<h3 id="構築用の強い権限を通常運用へ残さない">構築用の強い権限を通常運用へ残さない</h3>
-<p><strong>構築用ロールで接続できる状態を残すと、認証情報が漏れた場合に、攻撃者もその高い権限を利用できるおそれがある。</strong> 構築用ロールには表の作成・変更などを行う権限があり、表の所有者でもある。悪用されれば、備品の値だけでなく、表そのものを変更・削除されるなど、被害が広がる可能性がある。</p>
-<p>そのため、構築時だけ必要なユーザーやロールは、運用を始める際に利用を終える。不要なものは削除し、所有者として残す必要があるものは、その強い権限で接続できる経路を無効化する。通常のアプリは、備品の閲覧・追加・変更・削除に必要な権限を持つ<strong>通常運用用ロール</strong>で動かす。</p>
-<p>今回のDBでは、構築用のsetupロールがDBや表の所有者になっている。所有者としての役割を保つため、このロール自体は削除しない。次の対策を組み合わせ、構築用ロールでの接続と、構築時に使った認証情報を使い続けない状態にする。</p>
-<div class="table-wrap"><table><thead><tr><th scope="col">終了する対象</th><th scope="col">行う対策と、その理由</th></tr></thead><tbody><tr><td>構築用ロールの新規ログイン</td><td>NOLOGINにして、新たな直接ログインを禁止する</td></tr><tr><td>構築用ロールのパスワード</td><td>PASSWORD NULLにして、保存されたパスワード認証情報を消去する</td></tr><tr><td>接続済みの構築用ロール</td><td>既存の接続も終了し、接続済みの状態から強い操作を続けられないようにする</td></tr><tr><td>Web上の一時的な構築用設定</td><td>構築用パスワードを含む一時設定ファイルを削除する</td></tr></tbody></table></div>
-<p><strong>NOLOGIN</strong>は、新しい直接ログインを止める属性である。これだけでは、既に接続している処理は自動終了しない。そのため、残っている構築用の接続も別に終了する。通常運用用ロールが構築用ロールの権限を受け継ぐことのないよう、所属するロールも前節の権限設計に含める。<a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></p>
-<figure><img src="../../assets/figures/ch12-fig07-setup-retirement.png" alt="構築用ロールは所有者として残し、新規ログイン、パスワード、既存接続、Web上の一時設定を整理する。" width="1280" height="514"></figure>
-<p><strong>図12-7</strong> 構築用ロールの利用を終了し、通常運用用ロールでアプリを動かす。</p>
-<p>通常運用用の接続設定、DBと表、備品データ、提供コードは運用に必要なので残す。構築用設定を片付ける際は、通常運用用の設定までまとめて削除しない。構築用ロールの所有権を通常運用用ロールへ移すと、通常運用側へ不要な強い権限まで渡すことになるため、今回の構成では移さない。</p>
 <h2 id="127-アプリの利用者と操作権限">12.7 アプリの利用者と操作権限</h2>
 <p>備品管理アプリは、<strong>一般利用者</strong>と<strong>アプリ管理者</strong>で使える機能を分けている。一般利用者はログインせずに公開一覧を開く。アプリは公開設定が有効な備品だけを選んで表示する。管理者は踏み台のブラウザで管理用入口を開き、備品管理アプリのアカウントでログインする。</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">利用者</th><th scope="col">入口と認証</th><th scope="col">アプリで使える機能</th></tr></thead><tbody><tr><td>一般利用者</td><td>公開ページ、HTTP 80。ログイン不要</td><td>公開された備品の一覧を閲覧する</td></tr><tr><td>アプリ管理者</td><td>管理画面、踏み台からHTTP 8080。<code>practice_admin</code>または<code>lab_admin</code>でログイン</td><td>公開・非公開の備品を閲覧し、追加・変更・削除する</td></tr></tbody></table></div>
-<p>管理者の権限は備品管理アプリの機能として実装されている。Djangoは管理画面へのログインと、備品に対する閲覧・追加・変更・削除の権限をサーバー側で判定する。例えば、備品の数量を変えるには変更権限が必要である。画面にボタンを出すかどうかだけで操作を制御しているわけではない。</p>
+<p>管理者の権限は備品管理アプリの機能として実装されている。Djangoは管理画面へのログインと、備品に対する閲覧・追加・変更・削除の権限をサーバー側で判定する。例えば、備品の数量を変えるには変更権限が必要である。</p>
 <p>同じ通常運用用DBロールを使っていても、公開一覧ではアプリが公開備品だけを読み出し、管理画面ではログイン済みの管理者に許された操作を行う。<code>practice_admin</code>や<code>lab_admin</code>はアプリの利用者名で、<code>catalog</code>はOSユーザー、<code>catalog_app</code>は課題用DBへ接続するDBロールである。</p>
-<p>P5・M5では公開範囲と備品管理機能を確認し、通常運用に入る前に構築用の設定と接続を片付ける。 <a href="https://docs.djangoproject.com/en/5.2/topics/auth/default/">Djangoの認証と権限</a></p>
+<p><a href="https://docs.djangoproject.com/en/5.2/topics/auth/default/">Djangoの認証と権限</a></p>
 <h2 id="章末問題">章末問題</h2>
 <h3 id="問1">問1</h3>
 <p>通常運用用のDBロールを読取り専用にすれば、今回の備品管理アプリに必要な機能を満たせるか。</p>
 <h3 id="問2">問2</h3>
-<p>通常運用用ロールへのGRANTにDELETEがなければ、そのロールは必ず削除できないと言えるか。</p>
+<p>課題用DBのアプリ接続には、どのDBロールを使うか。実効権限を確認するには、直接与えた権限に加えて何を見るか。</p>
 <h3 id="問3">問3</h3>
-<p>構築用ロールを運用開始後も接続できる状態で残すと、どのようなリスクがあるか。NOLOGINだけで既存の接続も終了するか。</p>
+<p>今回のWebサーバーとDBサーバーは、AWSのどちらのサブネットに配置されるか。公開側にはどのような経路を設定するか。</p>
 <h3 id="問4">問4</h3>
-<p>アプリへ渡す入口情報のヘッダーは、どのソフトウェアが設定し直すか。アプリ側はその後に何を確かめるか。</p>
+<p>利用者PCから公開80番の <code>/admin/</code> を開いたとき、どのソフトウェアが何を返すか。</p>
 <h3 id="問5">問5</h3>
 <p>Webサーバーの80番ポートに外部から接続できる。8080番ポートにも外部から接続できると言えるか。</p>
 <h3 id="問6">問6</h3>
@@ -91,11 +83,11 @@
 <h3 id="問1">問1</h3>
 <p>満たせない。備品の追加・変更・削除や、補助データの操作がある。必要な機能と表の用途に合わせて権限を選ぶ。</p>
 <h3 id="問2">問2</h3>
-<p>言えない。所有者、PUBLIC、ほかのロールへの所属などから使える実効権限も調べる必要がある。</p>
+<p>課題用DBでは <code>catalog_app</code> を使う。PUBLICに与えた権限、所属ロールから受け継いだ権限、所有者としての権限も見る。</p>
 <h3 id="問3">問3</h3>
-<p>構築用の認証情報が漏れると、攻撃者に高い権限を使われ、表の変更・削除などをされるおそれがある。NOLOGINは新しい直接ログインを禁止するが、既存の接続は終了しないため、接続終了も別に行う。</p>
+<p>Webサーバーは公開サブネット、DBサーバーは非公開サブネットに置く。公開側のルートテーブルにはInternet Gatewayへの経路を設定する。</p>
 <h3 id="問4">問4</h3>
-<p>Nginxが、受け付けた入口に合わせてヘッダーを設定し直す。アプリ側は、Nginxから管理用の入口を通って届いたことを確認し、アプリ管理者のログインと操作権限を確かめる。</p>
+<p>Nginxがそこで要求を止め、ブラウザに404を返す。</p>
 <h3 id="問5">問5</h3>
 <p>ポートごとにSGの許可が異なる。公開IPv4とInternet Gatewayへの経路があっても、8080番は踏み台からだけ許可する。</p>
 <h3 id="問6">問6</h3>
@@ -109,7 +101,6 @@
 <p class="bullet">・ <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginxのproxy_set_header</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/ddl-priv.html">PostgreSQLの権限</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/sql-grant.html">GRANT</a></p>
-<p class="bullet">・ <a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></p>
 <p class="bullet">・ <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
 <p class="bullet">・ <a href="../../../labs/docs/ja/p5.md">練習P5</a></p>
 <p class="bullet">・ <a href="../../../labs/docs/ja/m5.md">課題M5</a></p></main></body></html>
