@@ -95,13 +95,13 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><code>CATALOG_PROFILE_ACTIVATED=practice</code> va <code>VALID</code> chiqadi. Ilova <code>active</code> holatida bo‘ladi. 1- va 3-buyruqlardagi <code>ls -la</code> natijasida har bir fayl satri <code>-rw-------</code> (<code>600</code> huquqi) bilan boshlanishini, egasi va guruhi <code>root root</code> ekanini tekshiring. Oxirgi <code>find</code> natija chiqarmaydi.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirmang. To‘xtatish, profilni tanlash yoki tekshirishda xato bo‘lsa, ilovani ishga tushirishdan oldin sababini aniqlang.</p>
-<h3>P5.4 Ochiq 80-portdan nimalar ko‘rinishini tekshirish</h3>
+<h3>P5.4 Ochiq 80-portda boshqaruv sahifasi va sozlama fayllari yopilganini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
 <p>RDP orqali ochilgan Bastion ish stolida <strong>Applications → Internet → FireFox</strong> ni tanlang. Firefox ochiq bo‘lsa, shu oynadan foydalaning.</p>
 <p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Bastiondagi Applications menyusidan Firefox ni oching." width="840" height="660" loading="lazy"></p>
 <p>Bastiondagi Applications menyusidan Firefox ni oching.</p>
-<p>Jadvaldagi har bir URL ni <code>http://</code> dan boshlab Firefox manzil qatoriga to‘liq kiriting va Enter tugmasini bosing. Agar boshqaruv sahifasiga avval kirgan bo‘lsangiz, oxirgi URL ni tekshirishdan oldin tizimdan chiqing.</p>
+<p>Avval Firefox manzil qatoriga <code>http://web.lab.test/</code> ni kiritib, ochiq jihozlar ro‘yxatini tekshiring. Keyin jadvaldagi har bir URL ni <code>http://</code> dan boshlab to‘liq kiriting va Enter tugmasini bosing.</p>
 <table>
 <thead>
 <tr>
@@ -111,12 +111,8 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </thead>
 <tbody>
 <tr>
-<td><code>http://web.lab.test/</code></td>
-<td>Ochiq jihozlar ro‘yxati ochiladi.</td>
-</tr>
-<tr>
 <td><code>http://web.lab.test/admin/</code></td>
-<td>Xato sahifasi chiqadi.</td>
+<td><code>404 Not Found</code> chiqadi.</td>
 </tr>
 <tr>
 <td><code>http://web.lab.test/app.env</code></td>
@@ -126,16 +122,54 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <td><code>http://web.lab.test/static/app.env</code></td>
 <td>Xato sahifasi chiqadi.</td>
 </tr>
-<tr>
-<td><code>http://admin.lab.test:8080/admin/</code></td>
-<td>Boshqaruv sahifasining login oynasi ochiladi.</td>
-</tr>
 </tbody>
 </table>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p>Ekrandagi natijalarni jadval bilan solishtiring. Ochiq manzilda jihozlar ro‘yxati, boshqaruv manzilida login sahifasi ochiladi.</p>
+<p>Web server uchala URL uchun xato sahifasini qaytarsa, tekshiruv muvaffaqiyatli. Firefox server topilmaganini bildirsa, avval ochiq ro‘yxat ochilishini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.</p>
+<h3>C12 dagi beshta himoya qatlamini tekshirish</h3>
+<p>P5.1-P5.4 natijalarini <a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html">C12</a> dagi beshta himoya qatlami bilan bog‘lang. Joriy sozlamalarni ko‘ring va har bir sozlama qaysi ekran yoki faylda o‘zgartirilishini aniqlang.</p>
+<p><strong>1. AWS Security Group (SG)</strong></p>
+<p>Lab birinchi marta qurilganda CloudFormation SG larni sozlaydi. AWS konsolida <strong>EC2 → Instances</strong> ni oching va Lab ingizdagi <code>-bastion</code>, <code>-web</code> va <code>-db</code> instance larini navbat bilan tanlang. <strong>Security</strong> bo‘limida <code>BastionSg</code>, <code>WebSg</code> va <code>DbSg</code> ga mos guruhlarning nomi va ID sini toping. Web va DB guruhlarining <strong>Inbound rules</strong> bo‘limini oching. Sozlamani o‘zgartirish huquqi bor foydalanuvchi shu ekrandagi <strong>Edit inbound rules</strong> tugmasidan foydalanadi. Bu yerda qoidalarni ko‘ring.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Qabul qiluvchi</th>
+<th scope="col">Port</th>
+<th scope="col">Source (manba)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web</td>
+<td>TCP 80</td>
+<td><code>0.0.0.0/0</code></td>
+</tr>
+<tr>
+<td>Web</td>
+<td>TCP 8080</td>
+<td>Bastion SG ID si</td>
+</tr>
+<tr>
+<td>DB</td>
+<td>TCP 5432</td>
+<td>Web SG ID si</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. Nginx</strong></p>
+<p>P4.8 da yoqilgan Web serverdagi <code>/etc/nginx/sites-available/jdu-catalog</code> sozlama tahrirlanadigan fayl. Web server Session Manager terminalida quyidagi buyruqni bajaring. <code>listen 80</code> qismida <code>/admin</code> so‘rovi uchun <code>return 404</code> qatorini, <code>8080</code> qismida esa Bastionning <code>10.20.1.10</code> ichki IP manziliga ruxsat beruvchi qatorni toping. P5.4 da ochiq kirish qoidasi ishlashini tekshirdingiz.</p>
+<pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
+</code></pre>
+<p><strong>3. OS user va fayl huquqlari</strong></p>
+<p>P4 da Web serverdagi fayl egasi va huquqlari <code>chown</code>, <code>chmod</code> va sozlama yaratish buyruqlari bilan belgilangan. P5.3 natijasida <code>app.env</code> huquqi <code>-rw-------</code>, egasi va guruhi <code>root root</code> ekanini, <code>catalog</code> bilan bajarilgan oxirgi <code>find</code> hech narsa chiqarmaganini tekshiring. Huquqlar shu Web server terminalida o‘zgartiriladi.</p>
+<p><strong>4. PostgreSQL</strong></p>
+<p>Ulanish qoidalari P3.3 da sozlangan DB serverdagi <code>pg_hba.conf</code> faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. <code>#</code> bilan boshlanmagan qatorda <code>jdu_catalog_practice</code> DB si, <code>catalog_practice_app</code> roli, Web serverning <code>10.20.1.20/32</code> IP manzili va <code>scram-sha-256</code> usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi <code>psql</code> orqali berilgan. <code>arwd</code> ni P5.1 natijasidan, sozlash rolining <code>Cannot login</code> holatini P5.2 natijasidan tekshiring.</p>
+<pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
+</code></pre>
+<p><strong>5. Jihozlarni boshqarish ilovasi</strong></p>
+<p>Oddiy foydalanuvchi faqat ochiq jihozlarni ko‘radi. Bastiondagi Firefox da <code>http://admin.lab.test:8080/admin/</code> ni oching va P4.5 da yaratilgan <code>practice_admin</code> bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.</p>
 <h3>P5.5 Baholash sahifasida kirish cheklovlarini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>

@@ -21,6 +21,7 @@ from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS 
 from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
 from postgres_steps import mission_hba_example, postgres_editor
 from postgres_diagrams import P3_STEP_DIAGRAMS
+from p5_review import p5_access_review
 from catalog_diagrams import P4_STEP_DIAGRAMS, diagram_alt as catalog_diagram_alt
 from content import LANGS, T, PLACES, INSTANCE_NAME_EXAMPLE_PREFIX, INSTANCE_NAME_NOTE, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
@@ -363,18 +364,16 @@ def make_markdown(reg, lang, kind):
                         'Откройте Firefox из меню Applications на бастионе.',
                         'Bastiondagi Applications menyusidan Firefox ni oching.'), lang)
                     out += [T(
-                        'Firefoxのアドレスバーに、次のURLを `http://` から1つずつ入力し、Enterを押す。管理画面にログイン済みの場合は、ログアウトしてから最後のURLを開く。',
-                        'По очереди вводите адреса из таблицы целиком, начиная с `http://`, в адресную строку Firefox и нажимайте Enter. Если вы уже вошли в панель управления, выйдите из неё перед проверкой последнего адреса.',
-                        'Jadvaldagi har bir URL ni `http://` dan boshlab Firefox manzil qatoriga to‘liq kiriting va Enter tugmasini bosing. Agar boshqaruv sahifasiga avval kirgan bo‘lsangiz, oxirgi URL ni tekshirishdan oldin tizimdan chiqing.')[lang], '',
+                        'まずFirefoxのアドレスバーに `http://web.lab.test/` を入力し、公開備品の一覧が開くことを確かめる。続けて表のURLを `http://` から1つずつ入力し、Enterを押す。',
+                        'Сначала введите `http://web.lab.test/` в адресную строку Firefox и убедитесь, что открывается публичный список оборудования. Затем по очереди введите адреса из таблицы целиком, начиная с `http://`, и нажимайте Enter.',
+                        'Avval Firefox manzil qatoriga `http://web.lab.test/` ni kiritib, ochiq jihozlar ro‘yxatini tekshiring. Keyin jadvaldagi har bir URL ni `http://` dan boshlab to‘liq kiriting va Enter tugmasini bosing.')[lang], '',
                         T('| 入力するURL | 画面で確かめること |',
                           '| Адрес для ввода | Что должно появиться |',
                           '| Kiritiladigan URL | Ekranda nimani tekshirish kerak |')[lang], '| --- | --- |']
                     for url, result in (
-                        ('http://web.lab.test/', T('公開備品の一覧が表示される。', 'Открывается список опубликованного оборудования.', 'Ochiq jihozlar ro‘yxati ochiladi.')),
-                        ('http://web.lab.test/admin/', T('エラーページが表示される。', 'Появляется страница ошибки.', 'Xato sahifasi chiqadi.')),
+                        ('http://web.lab.test/admin/', T('`404 Not Found` が表示される。', 'Появляется `404 Not Found`.', '`404 Not Found` chiqadi.')),
                         ('http://web.lab.test/app.env', T('エラーページが表示される。', 'Появляется страница ошибки.', 'Xato sahifasi chiqadi.')),
                         ('http://web.lab.test/static/app.env', T('エラーページが表示される。', 'Появляется страница ошибки.', 'Xato sahifasi chiqadi.')),
-                        ('http://admin.lab.test:8080/admin/', T('管理画面のログインページが表示される。', 'Открывается форма входа в панель управления.', 'Boshqaruv sahifasining login oynasi ochiladi.')),
                     ):
                         out.append(f'| `{url}` | {result[lang]} |')
                     out.append('')
@@ -434,6 +433,8 @@ def make_markdown(reg, lang, kind):
                         'Jadval huquqlari namunasi (parcha). catalog_item qatorida ilova roli uchun arwd ko‘rsatilgan.'), lang)
                 if s['trouble'] is not None:
                     out += ['**' + L['trouble'][lang] + ':** ' + s['trouble'][lang], '']
+                if step_id=='P6.4':
+                    out += p5_access_review(lang)
             if m['id']=='P0':
                 out += ['### '+T('確認・提出','Проверка и сдача','Tekshirish va topshirish')[lang], '', T(
                     '教師が案内する採点ページのURLを自分のPCのブラウザで開き、学校のGoogleアカウントでログインする。初回だけ「自分のAWS環境を登録」を選び、画面の手順で連携する。',

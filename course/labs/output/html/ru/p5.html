@@ -95,13 +95,13 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Появляются <code>CATALOG_PROFILE_ACTIVATED=practice</code> и <code>VALID</code>, приложение переходит в <code>active</code>. В выводе <code>ls -la</code> в командах 1 и 3 проверьте, что строка каждого файла начинается с <code>-rw-------</code> (права <code>600</code>), а владелец и группа указаны как <code>root root</code>. Последняя команда <code>find</code> ничего не выводит.</p>
 <p><strong>Если не получилось:</strong></p>
 <p>Если активен другой профиль, остановитесь. Не повторяйте удаление отсутствующих файлов. При ошибке остановки, выбора профиля или проверки выясните причину до запуска приложения.</p>
-<h3>P5.4 Проверить, что видно через публичный порт 80</h3>
+<h3>P5.4 Проверить блокировку панели и файлов настроек на публичном порту 80</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
 <p>На рабочем столе бастиона, открытом через RDP, выберите <strong>Applications → Internet → FireFox</strong>. Если Firefox уже открыт, воспользуйтесь его окном.</p>
 <p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Откройте Firefox из меню Applications на бастионе." width="840" height="660" loading="lazy"></p>
 <p>Откройте Firefox из меню Applications на бастионе.</p>
-<p>По очереди вводите адреса из таблицы целиком, начиная с <code>http://</code>, в адресную строку Firefox и нажимайте Enter. Если вы уже вошли в панель управления, выйдите из неё перед проверкой последнего адреса.</p>
+<p>Сначала введите <code>http://web.lab.test/</code> в адресную строку Firefox и убедитесь, что открывается публичный список оборудования. Затем по очереди введите адреса из таблицы целиком, начиная с <code>http://</code>, и нажимайте Enter.</p>
 <table>
 <thead>
 <tr>
@@ -111,12 +111,8 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </thead>
 <tbody>
 <tr>
-<td><code>http://web.lab.test/</code></td>
-<td>Открывается список опубликованного оборудования.</td>
-</tr>
-<tr>
 <td><code>http://web.lab.test/admin/</code></td>
-<td>Появляется страница ошибки.</td>
+<td>Появляется <code>404 Not Found</code>.</td>
 </tr>
 <tr>
 <td><code>http://web.lab.test/app.env</code></td>
@@ -126,16 +122,54 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <td><code>http://web.lab.test/static/app.env</code></td>
 <td>Появляется страница ошибки.</td>
 </tr>
-<tr>
-<td><code>http://admin.lab.test:8080/admin/</code></td>
-<td>Открывается форма входа в панель управления.</td>
-</tr>
 </tbody>
 </table>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p>Сверьте экраны с таблицей. По публичному адресу открывается список оборудования, по административному - форма входа.</p>
+<p>Проверка пройдена, если веб-сервер возвращает страницу ошибки для всех трёх адресов. Если Firefox сообщает, что сервер не найден, проверьте, открывается ли публичный список.</p>
 <p><strong>Если не получилось:</strong></p>
 <p>Если содержимое файла настроек отобразилось или файл загрузился, сообщите преподавателю и не распространяйте его.</p>
+<h3>Проверить пять уровней защиты из C12</h3>
+<p>Сопоставьте результаты P5.1-P5.4 с пятью уровнями <a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c12.html">C12</a>. Просмотрите текущие настройки и найдите экран или файл, через который их изменяют.</p>
+<p><strong>1. Группы безопасности AWS (SG)</strong></p>
+<p>При первоначальном создании Lab группы SG настраивает CloudFormation. В консоли AWS откройте <strong>EC2 → Instances</strong> и по очереди выберите свои инстансы с окончаниями <code>-bastion</code>, <code>-web</code> и <code>-db</code>. На вкладке <strong>Security</strong> запишите имена и ID групп, соответствующих <code>BastionSg</code>, <code>WebSg</code> и <code>DbSg</code>. У групп веб-сервера и БД откройте <strong>Inbound rules</strong>. Для изменения пользователь с соответствующим разрешением выбирает <strong>Edit inbound rules</strong> на том же экране. Здесь достаточно просмотреть правила.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Получатель</th>
+<th scope="col">Порт</th>
+<th scope="col">Source (источник)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web</td>
+<td>TCP 80</td>
+<td><code>0.0.0.0/0</code></td>
+</tr>
+<tr>
+<td>Web</td>
+<td>TCP 8080</td>
+<td>ID группы бастиона</td>
+</tr>
+<tr>
+<td>БД</td>
+<td>TCP 5432</td>
+<td>ID группы веб-сервера</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. Nginx</strong></p>
+<p>Файл настроек <code>/etc/nginx/sites-available/jdu-catalog</code> на веб-сервере был включён в P4.8. В Session Manager веб-сервера выполните команду ниже. В секции <code>listen 80</code> найдите правило <code>return 404</code> для запроса <code>/admin</code>. В секции <code>8080</code> найдите разрешение для внутреннего IP бастиона <code>10.20.1.10</code>. В P5.4 вы проверили, что правило публичного входа срабатывает.</p>
+<pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
+</code></pre>
+<p><strong>3. Пользователи ОС и права файлов</strong></p>
+<p>В P4 вы задали владельцев и права файлов на веб-сервере через <code>chown</code>, <code>chmod</code> и команды создания конфигурации. По результатам P5.3 убедитесь, что <code>app.env</code> имеет права <code>-rw-------</code> и владельца с группой <code>root root</code>, а последняя команда <code>find</code> от <code>catalog</code> ничего не вывела. Права меняются в терминале этого же веб-сервера.</p>
+<p><strong>4. PostgreSQL</strong></p>
+<p>Правила подключения меняются в файле <code>pg_hba.conf</code>, который вы настроили в P3.3. Выполните команду ниже в Session Manager сервера БД. Найдите строку без <code>#</code>, где указаны БД <code>jdu_catalog_practice</code>, роль <code>catalog_practice_app</code>, IP веб-сервера <code>10.20.1.20/32</code> и метод <code>scram-sha-256</code>. Права на SQL после подключения вы задали в P4.6 через <code>psql</code> сервера БД. Проверьте <code>arwd</code> по выводу P5.1 и <code>Cannot login</code> у роли настройки по выводу P5.2.</p>
+<pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
+</code></pre>
+<p><strong>5. Приложение учёта оборудования</strong></p>
+<p>Обычный посетитель видит только опубликованные позиции. В Firefox на бастионе откройте <code>http://admin.lab.test:8080/admin/</code> и войдите как <code>practice_admin</code>, созданный в P4.5. Убедитесь, что видны опубликованная и скрытая позиции из P4.9 и кнопка добавления. Нажмите название позиции, чтобы открыть форму редактирования и найти кнопку удаления. Права администратора задаёт команда создания в P4.5. Публичность позиции меняется флажком в форме редактирования.</p>
 <h3>P5.5 Проверить ограничения доступа на странице оценок</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>Браузер на своём PC: Web Portal</p>

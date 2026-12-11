@@ -95,13 +95,13 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><code>CATALOG_PROFILE_ACTIVATED=practice</code> と <code>VALID</code> が表示され、アプリは <code>active</code> になる。手順1・3の <code>ls -la</code> では、各ファイルの行の先頭が <code>-rw-------</code>（権限 <code>600</code>）、所有者とグループが <code>root root</code> になっていることを確認する。最後の <code>find</code> では何も表示されない。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>練習用以外の設定が有効なら、ここで止める。既に削除済みのファイルは削除し直さない。停止・設定の選択・設定チェックが失敗したら、原因を確認してからアプリを起動する。</p>
-<h3>P5.4 公開用の80番ポートから見える範囲を確かめる</h3>
+<h3>P5.4 公開用の80番ポートで管理画面と設定ファイルが開けないことを確かめる</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</p>
 <p>RDPで開いた踏み台のデスクトップで <strong>Applications → Internet → FireFox</strong> を選ぶ。Firefoxが開いていれば、そのウィンドウを使う。</p>
 <p><img src="../../../assets/shared/firefox-launch-menu.png" alt="踏み台のApplicationsメニューからFirefoxを開く。" width="840" height="660" loading="lazy"></p>
 <p>踏み台のApplicationsメニューからFirefoxを開く。</p>
-<p>Firefoxのアドレスバーに、次のURLを <code>http://</code> から1つずつ入力し、Enterを押す。管理画面にログイン済みの場合は、ログアウトしてから最後のURLを開く。</p>
+<p>まずFirefoxのアドレスバーに <code>http://web.lab.test/</code> を入力し、公開備品の一覧が開くことを確かめる。続けて表のURLを <code>http://</code> から1つずつ入力し、Enterを押す。</p>
 <table>
 <thead>
 <tr>
@@ -111,12 +111,8 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </thead>
 <tbody>
 <tr>
-<td><code>http://web.lab.test/</code></td>
-<td>公開備品の一覧が表示される。</td>
-</tr>
-<tr>
 <td><code>http://web.lab.test/admin/</code></td>
-<td>エラーページが表示される。</td>
+<td><code>404 Not Found</code> が表示される。</td>
 </tr>
 <tr>
 <td><code>http://web.lab.test/app.env</code></td>
@@ -126,16 +122,54 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <td><code>http://web.lab.test/static/app.env</code></td>
 <td>エラーページが表示される。</td>
 </tr>
-<tr>
-<td><code>http://admin.lab.test:8080/admin/</code></td>
-<td>管理画面のログインページが表示される。</td>
-</tr>
 </tbody>
 </table>
 <p><strong>期待する結果と読み方:</strong></p>
-<p>この表のとおり、公開側では備品一覧が表示され、管理用のアドレスではログイン画面が表示されることを確かめる。</p>
+<p>表の3つのURLで、Webサーバーからエラーページが返れば確認できている。Firefoxに「サーバーが見つかりません」などが出たら、まず公開一覧が開けるかを確認する。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>設定ファイルの内容が表示されたり、ファイルがダウンロードされたりしたら、共有せず、その場で教師に知らせる。</p>
+<h3>C12の5つの制御を確認する</h3>
+<p>P5.1〜P5.4で得た結果と、<a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ja-c12.html">C12</a>の5つの制御を対応させる。ここでは現在の設定を読み、設定を変える場合に使う画面やファイルの場所を確認する。</p>
+<p><strong>1. AWSのSecurity Group（SG）</strong></p>
+<p>Labの初回構築でCloudFormationがSGを設定する。AWSコンソールで <strong>EC2 → Instances</strong> を開き、自分のLabの <code>-bastion</code>、<code>-web</code>、<code>-db</code> を順に選ぶ。各インスタンスの <strong>Security</strong> タブで、関連するSGの名前とIDを見る。<code>WebSg</code>、<code>BastionSg</code>、<code>DbSg</code> に対応するSGを見つけたら、WebとDBのSGの <strong>Inbound rules</strong> を開く。変更する場合は権限のある利用者が同じ画面の <strong>Edit inbound rules</strong> を使う。ここでは表示を確認する。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">受信側</th>
+<th scope="col">ポート</th>
+<th scope="col">Source（接続元）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web</td>
+<td>TCP 80</td>
+<td><code>0.0.0.0/0</code></td>
+</tr>
+<tr>
+<td>Web</td>
+<td>TCP 8080</td>
+<td>踏み台のSG ID</td>
+</tr>
+<tr>
+<td>DB</td>
+<td>TCP 5432</td>
+<td>WebのSG ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2. Nginx</strong></p>
+<p>P4.8で有効化したWebサーバーの <code>/etc/nginx/sites-available/jdu-catalog</code> が設定の編集先。WebサーバーのSession Managerで下のコマンドを実行し、<code>listen 80</code> の設定に <code>/admin</code> の要求へ <code>return 404</code> を返す行、<code>8080</code> の設定に踏み台の内部IP <code>10.20.1.10</code> を許可する行があることを確認する。P5.4は公開側のルールが動いていることの確認になる。</p>
+<pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
+</code></pre>
+<p><strong>3. OSユーザーとファイル権限</strong></p>
+<p>Webサーバーのファイルの所有者・権限は、P4で <code>chown</code>・<code>chmod</code> や設定作成コマンドで設定した。P5.3の結果で、<code>app.env</code> が <code>-rw-------</code>、所有者とグループが <code>root root</code> であることと、<code>catalog</code> で実行した最後の <code>find</code> が何も表示しなかったことを確認する。変更する場所は同じWebサーバーの端末。</p>
+<p><strong>4. PostgreSQL</strong></p>
+<p>P3.3で設定したDBサーバーの <code>pg_hba.conf</code> が接続ルールの編集先。DBサーバーのSession Managerで下のコマンドを実行する。コメント記号 <code>#</code> のない行に、練習用DB <code>jdu_catalog_practice</code>、ロール <code>catalog_practice_app</code>、WebサーバーのIP <code>10.20.1.20/32</code>、認証方式 <code>scram-sha-256</code> が並ぶことを確認する。接続後のSQL権限はP4.6でDBサーバーの <code>psql</code> から設定した。<code>arwd</code> はP5.1、構築用ロールの <code>Cannot login</code> はP5.2の結果で確認する。</p>
+<pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
+</code></pre>
+<p><strong>5. 備品管理アプリ</strong></p>
+<p>通常の利用者には公開備品だけが見える。踏み台のFirefoxで <code>http://admin.lab.test:8080/admin/</code> を開き、P4.5で作った <code>practice_admin</code> でログインする。P4.9で登録した公開・非公開の備品が両方見えることと、一覧に追加ボタンがあり、備品名から変更画面を開くと削除ボタンがあることを確かめる。管理者の操作権限はP4.5の管理者作成コマンドが設定し、備品を公開するかは管理画面の <strong>公開する</strong> で変更できる。</p>
 <h3>P5.5 採点ページでアクセス制御を確かめる</h3>
 <p><strong>実行環境:</strong></p>
 <p>自分のPCのブラウザ：Web Portal</p>
