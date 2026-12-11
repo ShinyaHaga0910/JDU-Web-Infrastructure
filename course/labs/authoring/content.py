@@ -563,18 +563,18 @@ step(m, T("Webサーバーの初期設定用ファイルを片付ける", "Уб�
  T("練習用の初期設定ファイル2つを削除する。次にアプリを停止し、P5で作った通常用の設定 `practice` を選んでから起動する。最後に、アプリのOSユーザー `catalog` がコードを書き換えられないことを確かめる。",
    "Удалите два временных файла настройки. Остановите приложение, выберите профиль `practice` из P5 и запустите приложение. Проверьте, что пользователь ОС `catalog` не может записывать в каталог кода.",
    "Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P5 dagi `practice` sozlamasini tanlang va ilovani ishga tushiring. `catalog` OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring."),
- """sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
+ """sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
 sudo rm -- /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
+sudo ls -la /etc/jdu-catalog/app.env /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
 sudo systemctl stop jdu-catalog
 sudo python3 -B /opt/jdu-catalog/app/configuration.py activate --profile practice
 sudo python3 -B /opt/jdu-catalog/app/configuration.py check --phase runtime
 sudo systemctl start jdu-catalog
 systemctl is-active jdu-catalog
 sudo -u catalog find /opt/jdu-catalog/app -writable -print""",
- T("`CATALOG_PROFILE_ACTIVATED=practice` と `VALID` が表示され、アプリは `active` になる。通常用の設定ファイルは `root:root 600`。最後の `find` では何も表示されない。",
-   "Появляются `CATALOG_PROFILE_ACTIVATED=practice` и `VALID`, приложение переходит в `active`. У рабочих файлов указано `root:root 600`. Последняя команда `find` ничего не выводит.",
-   "`CATALOG_PROFILE_ACTIVATED=practice` va `VALID` chiqadi. Ilova `active` holatida bo‘ladi. Oddiy ish fayllari `root:root 600`. Oxirgi `find` natija chiqarmaydi."),
+ T("`CATALOG_PROFILE_ACTIVATED=practice` と `VALID` が表示され、アプリは `active` になる。手順1・3の `ls -la` では、各ファイルの行の先頭が `-rw-------`（権限 `600`）、所有者とグループが `root root` になっていることを確認する。最後の `find` では何も表示されない。",
+   "Появляются `CATALOG_PROFILE_ACTIVATED=practice` и `VALID`, приложение переходит в `active`. В выводе `ls -la` в командах 1 и 3 проверьте, что строка каждого файла начинается с `-rw-------` (права `600`), а владелец и группа указаны как `root root`. Последняя команда `find` ничего не выводит.",
+   "`CATALOG_PROFILE_ACTIVATED=practice` va `VALID` chiqadi. Ilova `active` holatida bo‘ladi. 1- va 3-buyruqlardagi `ls -la` natijasida har bir fayl satri `-rw-------` (`600` huquqi) bilan boshlanishini, egasi va guruhi `root root` ekanini tekshiring. Oxirgi `find` natija chiqarmaydi."),
  T('練習用以外の設定が有効なら、ここで止める。既に削除済みのファイルは削除し直さない。停止・設定の選択・設定チェックが失敗したら、原因を確認してからアプリを起動する。', 'Если активен другой профиль, остановитесь. Не повторяйте удаление отсутствующих файлов. При ошибке остановки, выбора профиля или проверки выясните причину до запуска приложения.', 'Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirmang. To‘xtatish, profilni tanlash yoki tekshirishda xato bo‘lsa, ilovani ishga tushirishdan oldin sababini aniqlang.'))
 step(m, T("公開用の80番ポートから見える範囲を確かめる", "Проверить, что видно через публичный порт 80", "Ochiq 80-portdan nimalar ko‘rinishini tekshirish"), 'bst',
  T("踏み台サーバーの端末からWebサーバーの80番ポートへHTTPリクエストを送る。備品一覧が表示され、管理画面や内部設定ファイルが公開されていないことを確かめる。管理画面は、RDPで開いた踏み台サーバーのFirefoxから `http://admin.lab.test:8080/admin/` で確認する。", "Из терминала бастиона отправьте запросы на порт 80 Web. Проверьте доступ к списку и отсутствие публичного доступа к админке и внутренним настройкам. Админку откройте на бастионе через RDP в Firefox по `http://admin.lab.test:8080/admin/`.", "Bastion terminalidan Web ning 80-portiga HTTP so‘rovlarini yuboring. Ro‘yxat ochilishini, boshqaruv sahifasi va ichki sozlamalar yopiq ekanini tekshiring. Boshqaruv sahifasini RDP orqali Bastion Firefox brauzerida `http://admin.lab.test:8080/admin/` bilan oching."),

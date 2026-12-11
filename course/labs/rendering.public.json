@@ -28,7 +28,7 @@
     },
     {
       "file": "web_lab_practice_ja.pdf",
-      "sha256": "d13ad232d0a5ad30e8ca4b61106608e93fb3d19791f6c72d6fb11550a059f119",
+      "sha256": "244195ada19defd2a82b3b63c379d8eced78bc84e766b97fe76b5472e48feebb",
       "pages": 61,
       "rendered_pages": 61,
       "out_of_bounds_words": 0,
@@ -36,7 +36,7 @@
     },
     {
       "file": "web_lab_practice_ru.pdf",
-      "sha256": "789347d9317925068188a49eac8ec360a8a6454bc574feb3bb017c94b73727a4",
+      "sha256": "a392631fd71658929c2ba22298b6be1f06d92f225b947b220db93d3ef5094318",
       "pages": 60,
       "rendered_pages": 60,
       "out_of_bounds_words": 0,
@@ -44,7 +44,7 @@
     },
     {
       "file": "web_lab_practice_uz.pdf",
-      "sha256": "0c28257641eae525959522daef9e645146a6abeaa877797ce7743bdf36b3bf06",
+      "sha256": "333519b04ba908ef168183049f6014840b3674365d764a12c62d9bf5ca07f589",
       "pages": 58,
       "rendered_pages": 58,
       "out_of_bounds_words": 0,

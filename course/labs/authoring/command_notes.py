@@ -146,6 +146,8 @@ def explanation(command, lang):
     if program=='ls':
         if '-la' in args and args[-1]=='/etc/jdu-catalog/app.env':
             return a('app.env の権限・所有者・グループを表示する。','Показать права, владельца и группу файла app.env.','app.env faylining huquqlari, egasi va guruhini ko‘rsatish.')
+        if '-la' in args:
+            return a('指定したファイルの権限・所有者・グループ・名前を表示する。','Показать права, владельца, группу и имена указанных файлов.','Ko‘rsatilgan fayllarning huquqlari, egasi, guruhi va nomini ko‘rsatish.')
         return a(f'{args[-1]} に配置されたサーバー構築用ファイルを一覧する。',f'Показать файлы для настройки серверов в {args[-1]}.',f'{args[-1]} dagi serverlarni sozlash fayllarini ro‘yxatlash.')
     if program=='stat':return a('指定ファイルの所有者・グループ・権限・名前を読む。','Прочитать владельца, группу, права и имя указанных файлов.','Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.')
     if program=='cp' and args[-1]=='/var/www/html/practice.txt':

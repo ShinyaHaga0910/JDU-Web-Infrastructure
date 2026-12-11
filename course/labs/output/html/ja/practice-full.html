@@ -1225,14 +1225,13 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>練習用の初期設定ファイル2つを削除する。次にアプリを停止し、P4で作った通常用の設定 <code>practice</code> を選んでから起動する。最後に、アプリのOSユーザー <code>catalog</code> がコードを書き換えられないことを確かめる。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
-<pre><code class="language-bash"># 1. 指定ファイルの所有者・グループ・権限・名前を読む。
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/setup.env \
-  /etc/jdu-catalog/profiles/practice.setup.env
+<pre><code class="language-bash"># 1. 指定したファイルの権限・所有者・グループ・名前を表示する。
+sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
 # 2. 表示して確認した2つの一時setup秘密ファイルだけを削除する。
 sudo rm -- /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
-# 3. 指定ファイルの所有者・グループ・権限・名前を読む。
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
-  /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
+# 3. 指定したファイルの権限・所有者・グループ・名前を表示する。
+sudo ls -la /etc/jdu-catalog/app.env /etc/jdu-catalog/profiles/practice.app.env \
+  /etc/jdu-web/db-practice.runtime.env
 # 4. jdu-catalog を停止してから使用する設定を選ぶ。
 sudo systemctl stop jdu-catalog
 # 5. 保存した練習用設定を、次回起動で使う app.env に反映する。
@@ -1247,7 +1246,7 @@ systemctl is-active jdu-catalog
 sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p><code>CATALOG_PROFILE_ACTIVATED=practice</code> と <code>VALID</code> が表示され、アプリは <code>active</code> になる。通常用の設定ファイルは <code>root:root 600</code>。最後の <code>find</code> では何も表示されない。</p>
+<p><code>CATALOG_PROFILE_ACTIVATED=practice</code> と <code>VALID</code> が表示され、アプリは <code>active</code> になる。手順1・3の <code>ls -la</code> では、各ファイルの行の先頭が <code>-rw-------</code>（権限 <code>600</code>）、所有者とグループが <code>root root</code> になっていることを確認する。最後の <code>find</code> では何も表示されない。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>練習用以外の設定が有効なら、ここで止める。既に削除済みのファイルは削除し直さない。停止・設定の選択・設定チェックが失敗したら、原因を確認してからアプリを起動する。</p>
 <h4>P5.4 公開用の80番ポートから見える範囲を確かめる</h4>

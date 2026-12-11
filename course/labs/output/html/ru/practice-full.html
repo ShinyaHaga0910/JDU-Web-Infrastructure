@@ -1225,14 +1225,13 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Удалите два временных файла настройки. Остановите приложение, выберите профиль <code>practice</code> из P4 и запустите приложение. Проверьте, что пользователь ОС <code>catalog</code> не может записывать в каталог кода.</p>
 <p>Команды: нумерация внутри этого шага</p>
-<pre><code class="language-bash"># 1. Прочитать владельца, группу, права и имя указанных файлов.
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/setup.env \
-  /etc/jdu-catalog/profiles/practice.setup.env
+<pre><code class="language-bash"># 1. Показать права, владельца, группу и имена указанных файлов.
+sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
 # 2. Удалить только два проверенных временных секретных файла setup.
 sudo rm -- /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
-# 3. Прочитать владельца, группу, права и имя указанных файлов.
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
-  /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
+# 3. Показать права, владельца, группу и имена указанных файлов.
+sudo ls -la /etc/jdu-catalog/app.env /etc/jdu-catalog/profiles/practice.app.env \
+  /etc/jdu-web/db-practice.runtime.env
 # 4. Остановить jdu-catalog перед выбором настроек.
 sudo systemctl stop jdu-catalog
 # 5. Поместить сохранённые учебные настройки в app.env для следующего запуска.
@@ -1247,7 +1246,7 @@ systemctl is-active jdu-catalog
 sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </code></pre>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p>Появляются <code>CATALOG_PROFILE_ACTIVATED=practice</code> и <code>VALID</code>, приложение переходит в <code>active</code>. У рабочих файлов указано <code>root:root 600</code>. Последняя команда <code>find</code> ничего не выводит.</p>
+<p>Появляются <code>CATALOG_PROFILE_ACTIVATED=practice</code> и <code>VALID</code>, приложение переходит в <code>active</code>. В выводе <code>ls -la</code> в командах 1 и 3 проверьте, что строка каждого файла начинается с <code>-rw-------</code> (права <code>600</code>), а владелец и группа указаны как <code>root root</code>. Последняя команда <code>find</code> ничего не выводит.</p>
 <p><strong>Если не получилось:</strong></p>
 <p>Если активен другой профиль, остановитесь. Не повторяйте удаление отсутствующих файлов. При ошибке остановки, выбора профиля или проверки выясните причину до запуска приложения.</p>
 <h4>P5.4 Проверить, что видно через публичный порт 80</h4>

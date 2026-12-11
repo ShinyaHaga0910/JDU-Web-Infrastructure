@@ -71,14 +71,13 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi <code>practice</code> sozlamasini tanlang va ilovani ishga tushiring. <code>catalog</code> OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
-<pre><code class="language-bash"># 1. Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/setup.env \
-  /etc/jdu-catalog/profiles/practice.setup.env
+<pre><code class="language-bash"># 1. Ko‘rsatilgan fayllarning huquqlari, egasi, guruhi va nomini ko‘rsatish.
+sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
 # 2. Tekshirilgan ikkita vaqtinchalik setup maxfiy faylini o‘chirish.
 sudo rm -- /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
-# 3. Ko‘rsatilgan fayl owner, guruh, permission va nomini o‘qish.
-sudo stat -c '%U:%G %a %n' /etc/jdu-catalog/app.env \
-  /etc/jdu-catalog/profiles/practice.app.env /etc/jdu-web/db-practice.runtime.env
+# 3. Ko‘rsatilgan fayllarning huquqlari, egasi, guruhi va nomini ko‘rsatish.
+sudo ls -la /etc/jdu-catalog/app.env /etc/jdu-catalog/profiles/practice.app.env \
+  /etc/jdu-web/db-practice.runtime.env
 # 4. Sozlamani tanlashdan oldin jdu-catalog ni to‘xtatish.
 sudo systemctl stop jdu-catalog
 # 5. Saqlangan mashq sozlamasini keyingi start uchun app.env fayliga yozish.
@@ -93,7 +92,7 @@ systemctl is-active jdu-catalog
 sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>CATALOG_PROFILE_ACTIVATED=practice</code> va <code>VALID</code> chiqadi. Ilova <code>active</code> holatida bo‘ladi. Oddiy ish fayllari <code>root:root 600</code>. Oxirgi <code>find</code> natija chiqarmaydi.</p>
+<p><code>CATALOG_PROFILE_ACTIVATED=practice</code> va <code>VALID</code> chiqadi. Ilova <code>active</code> holatida bo‘ladi. 1- va 3-buyruqlardagi <code>ls -la</code> natijasida har bir fayl satri <code>-rw-------</code> (<code>600</code> huquqi) bilan boshlanishini, egasi va guruhi <code>root root</code> ekanini tekshiring. Oxirgi <code>find</code> natija chiqarmaydi.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirmang. To‘xtatish, profilni tanlash yoki tekshirishda xato bo‘lsa, ilovani ishga tushirishdan oldin sababini aniqlang.</p>
 <h3>P5.4 Ochiq 80-portdan nimalar ko‘rinishini tekshirish</h3>
