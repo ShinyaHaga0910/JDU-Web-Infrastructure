@@ -1689,7 +1689,15 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 
 **期待する結果と読み方:**
 
-`catalog_practice_app` に備品の読み取り・追加・変更・削除の権限がある。備品の表の所有権や一括消去（TRUNCATE）の権限も与えていないことを確認する。
+`\du catalog_practice_*` の一覧に `catalog_practice_app` と `catalog_practice_setup` の2行が表示され、`catalog_practice_app` の `Attributes` は空欄です。`\dp public.*` の一覧では、`Name` が `catalog_item` の行を探します。`Access privileges` に `catalog_practice_app=arwd/catalog_practice_setup` と出れば正解です。`a` は追加（INSERT）、`r` は読取り（SELECT）、`w` は変更（UPDATE）、`d` は削除（DELETE）です。アプリ用ロールの権限文字に一括消去（TRUNCATE）の `D` がないことも確認します。画面下に `:` や `(END)` が出たら、一覧を閉じるために `q` キーを押し、psqlに戻ってから `\q` を入力します。
+
+![ロール一覧の例。catalog_practice_app と catalog_practice_setup の行を確認する。](../../assets/shared/p5-1-role-list.png)
+
+ロール一覧の例。catalog_practice_app と catalog_practice_setup の行を確認する。
+
+![テーブル権限の表示例（抜粋）。catalog_item のアプリ用ロールに arwd がある。](../../assets/shared/p5-1-table-privileges.png)
+
+テーブル権限の表示例（抜粋）。catalog_item のアプリ用ロールに arwd がある。
 
 #### P5.2 初期設定用のDBロールでログインできないようにする
 
@@ -1697,7 +1705,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 
 **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
 
-テーブル作成に使った `catalog_practice_setup` でログインできる状態を残すと、そのパスワードを知られたときに高い権限を使われるおそれがある。SQLを表示して `NOLOGIN` の指定を確認し、`psql` で適用する。
+`catalog_practice_setup` は、テーブル作成などの初期設定に使うDBロールです。セットアップ完了後の日常運用では `catalog_practice_app` で接続します。構築用ロールはテーブルの所有者として保持し、`NOLOGIN` を設定して、このロールでのログインを止めます。
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1709,11 +1717,13 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql
 # 3. 構築用roleのログインを無効にするSQLを生成し、postgres経由で指定DBへ適用する。
 python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+# 4. 初期設定用DBロールの属性を読み、ログイン不可を確認する。
+sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 ```
 
 **期待する結果と読み方:**
 
-`ALTER ROLE` が表示される。`catalog_practice_setup` のログインが無効になり、アプリは通常用の `catalog_practice_app` で引き続き接続できる。
+SQLを適用すると `ALTER ROLE` が表示されます。続けて同じDBサーバーの端末で手順4を実行し、`catalog_practice_setup` の `Attributes` 欄に **`Cannot login`** と出れば成功です。
 
 #### P5.3 Webサーバーの初期設定用ファイルを片付ける
 

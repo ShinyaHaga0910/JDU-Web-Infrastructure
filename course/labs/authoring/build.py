@@ -402,6 +402,15 @@ def make_markdown(reg, lang, kind):
                 if step_id in STEP_NOTES:
                     out += ['**' + LABELS['meaning'][lang] + ':** ' + STEP_NOTES[step_id][lang], '']
                 out += ['**' + L['expect'][lang] + ':** ' + s['expect'][lang], '']
+                if step_id=='P6.1':
+                    out += shared_image('p5-1-role-list', T(
+                        'ロール一覧の例。catalog_practice_app と catalog_practice_setup の行を確認する。',
+                        'Пример списка ролей. Найдите строки catalog_practice_app и catalog_practice_setup.',
+                        'Rollar ro‘yxati namunasi. catalog_practice_app va catalog_practice_setup qatorlarini toping.'), lang)
+                    out += shared_image('p5-1-table-privileges', T(
+                        'テーブル権限の表示例（抜粋）。catalog_item のアプリ用ロールに arwd がある。',
+                        'Фрагмент прав на таблицы. У роли приложения в строке catalog_item указано arwd.',
+                        'Jadval huquqlari namunasi (parcha). catalog_item qatorida ilova roli uchun arwd ko‘rsatilgan.'), lang)
                 if s['trouble'] is not None:
                     out += ['**' + L['trouble'][lang] + ':** ' + s['trouble'][lang], '']
             if m['id']=='P0':

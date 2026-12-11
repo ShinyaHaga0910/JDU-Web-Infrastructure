@@ -1198,11 +1198,15 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 \q
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>catalog_practice_app</code> jihozni o‘qishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Jadval ushbu rolga tegishli emasligini va TRUNCATE ruxsati yo‘qligini tekshiring.</p>
+<p><code>\du catalog_practice_*</code> ro‘yxatida <code>catalog_practice_app</code> va <code>catalog_practice_setup</code> chiqadi. <code>catalog_practice_app</code> uchun <code>Attributes</code> ustuni bo‘sh bo‘ladi. <code>\dp public.*</code> natijasidagi <code>Name</code> ustunidan <code>catalog_item</code> qatorini toping. <code>Access privileges</code> ustunida <code>catalog_practice_app=arwd/catalog_practice_setup</code> chiqsa, natija to‘g‘ri. <code>a</code> - qo‘shish (INSERT), <code>r</code> - o‘qish (SELECT), <code>w</code> - o‘zgartirish (UPDATE), <code>d</code> - o‘chirish (DELETE). Ilova rolining huquq harflarida butun jadvalni bo‘shatish (TRUNCATE) uchun <code>D</code> bo‘lmasligini ham tekshiring. Ekran pastida <code>:</code> yoki <code>(END)</code> chiqsa, ro‘yxatni yopish uchun <code>q</code> tugmasini bosing, so‘ng psql ichida <code>\q</code> ni kiriting.</p>
+<p><img src="../../../assets/shared/p5-1-role-list.png" alt="Rollar ro‘yxati namunasi. catalog_practice_app va catalog_practice_setup qatorlarini toping." width="507" height="140" loading="lazy"></p>
+<p>Rollar ro‘yxati namunasi. catalog_practice_app va catalog_practice_setup qatorlarini toping.</p>
+<p><img src="../../../assets/shared/p5-1-table-privileges.png" alt="Jadval huquqlari namunasi (parcha). catalog_item qatorida ilova roli uchun arwd ko‘rsatilgan." width="1248" height="88" loading="lazy"></p>
+<p>Jadval huquqlari namunasi (parcha). catalog_item qatorida ilova roli uchun arwd ko‘rsatilgan.</p>
 <h4>P5.2 Boshlang‘ich sozlama uchun DB roli kirishini yopish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
-<p><code>catalog_practice_setup</code> ochiq qolsa, uning parolini bilgan kishi yuqori huquqlarni ishlatishi mumkin. SQL da <code>NOLOGIN</code> ni topib, uni <code>psql</code> orqali qo‘llang.</p>
+<p><code>catalog_practice_setup</code> DB roli dastlabki sozlashda, masalan jadval yaratishda ishlatiladi. Sozlash tugagach, ilova odatiy ishda <code>catalog_practice_app</code> bilan ulanadi. Sozlash roli jadvallar egasi bo‘lib qoladi. Bu rol bilan login qilishni <code>NOLOGIN</code> orqali yoping.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -1211,9 +1215,11 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql
 # 3. Setup role login ini o‘chirish SQL i ni yaratib postgres orqali kerakli DB ga qo‘llash.
 python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+# 4. Sozlash uchun DB roli atributlarini o‘qib, login yopilganini tekshirish.
+sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 </code></pre>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p><code>ALTER ROLE</code> chiqadi. <code>catalog_practice_setup</code> kirishi yopiladi, ilova esa <code>catalog_practice_app</code> bilan ulana oladi.</p>
+<p>SQL qo‘llanganda <code>ALTER ROLE</code> chiqadi. Shu DB server terminalida 4-buyruqni bajaring. <code>catalog_practice_setup</code> rolidagi <code>Attributes</code> ustunida <strong><code>Cannot login</code></strong> chiqsa, login yopilgan.</p>
 <h4>P5.3 Web serverdagi vaqtinchalik sozlama fayllarini olib tashlash</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>

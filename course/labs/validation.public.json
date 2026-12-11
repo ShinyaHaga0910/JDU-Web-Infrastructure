@@ -11,7 +11,7 @@
   "practice_steps": 41,
   "task_pages": 36,
   "task_diagrams": 36,
-  "numbered_command_comments_per_language": 157,
+  "numbered_command_comments_per_language": 158,
   "executable_source_preserved": true,
   "explained_steps": 7,
   "module_understanding_questions": 1,
@@ -20,7 +20,7 @@
   "mission_tasks": 6,
   "scored_checks": 123,
   "raw_points": 123,
-  "checks_passed": 5573,
+  "checks_passed": 5621,
   "bash_blocks_syntax_checked": 42,
   "pdfs": {
     "web_lab_missions_ja.pdf": {
@@ -36,21 +36,21 @@
       "bytes": 1134757
     },
     "web_lab_practice_ja.pdf": {
-      "pages": 60,
-      "bytes": 7093568
+      "pages": 61,
+      "bytes": 7112665
     },
     "web_lab_practice_ru.pdf": {
       "pages": 60,
-      "bytes": 6628659
+      "bytes": 6647541
     },
     "web_lab_practice_uz.pdf": {
-      "pages": 57,
-      "bytes": 6552868
+      "pages": 58,
+      "bytes": 6571809
     }
   },
   "distribution_id": "web-course-class193548-20261103-r3",
   "registry_sha256": "3feeb3d8a9225e6e19e06f68367b07c6cb4a657f05818c146ccb22cfcd654c33",
-  "package_sha256": "6f46510c523478cc4b3e5a8878952255642abdb8eeabee2d8dc91ea305492d74",
+  "package_sha256": "30036b9cb72a345e911b790591b49ffe240cbab7b1789360b425ad3ea1d75d3e",
   "new_material_AWS_walkthrough": false,
   "native_language_review": false,
   "teacher_visual_review": false,

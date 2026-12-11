@@ -1689,7 +1689,15 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 
 **Ожидаемый результат и его смысл:**
 
-У `catalog_practice_app` разрешены чтение, добавление, изменение и удаление оборудования. Убедитесь, что роль не владеет таблицей и не имеет права TRUNCATE.
+Команда `\du catalog_practice_*` выводит две роли - `catalog_practice_app` и `catalog_practice_setup`. У `catalog_practice_app` поле `Attributes` пустое. В выводе `\dp public.*` найдите строку `catalog_item` в столбце `Name`. Правильная запись в `Access privileges` - `catalog_practice_app=arwd/catalog_practice_setup`. Буквы `a`, `r`, `w` и `d` обозначают INSERT (добавление), SELECT (чтение), UPDATE (изменение) и DELETE (удаление). У роли приложения в наборе букв отсутствует `D`, то есть право TRUNCATE. Если внизу видно `:` или `(END)`, закройте список клавишей `q`, затем в psql введите `\q`.
+
+![Пример списка ролей. Найдите строки catalog_practice_app и catalog_practice_setup.](../../assets/shared/p5-1-role-list.png)
+
+Пример списка ролей. Найдите строки catalog_practice_app и catalog_practice_setup.
+
+![Фрагмент прав на таблицы. У роли приложения в строке catalog_item указано arwd.](../../assets/shared/p5-1-table-privileges.png)
+
+Фрагмент прав на таблицы. У роли приложения в строке catalog_item указано arwd.
 
 #### P5.2 Запретить вход роли, созданной для настройки
 
@@ -1697,7 +1705,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 
 **Сервер БД** (jdu-web-infrastructure-student-xxxxx-**db**)
 
-Если оставить вход для `catalog_practice_setup`, утечка его пароля даёт повышенные права. Просмотрите SQL, найдите `NOLOGIN` и примените его через `psql`.
+Роль БД `catalog_practice_setup` используется при первоначальной настройке, например для создания таблиц. После настройки приложение подключается как `catalog_practice_app`. Сохраните роль настройки как владельца таблиц и отключите вход для неё с помощью `NOLOGIN`.
 
 Команды: нумерация внутри этого шага
 
@@ -1709,11 +1717,13 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql
 # 3. Сформировать SQL отключения входа setup и применить через postgres к нужной БД.
 python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+# 4. Проверить атрибуты роли настройки и убедиться, что вход отключён.
+sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 ```
 
 **Ожидаемый результат и его смысл:**
 
-Появляется `ALTER ROLE`. Вход `catalog_practice_setup` отключён, а приложение продолжает подключаться как `catalog_practice_app`.
+После применения SQL появляется `ALTER ROLE`. Выполните команду 4 в том же терминале сервера БД. Если в поле `Attributes` у `catalog_practice_setup` указано **`Cannot login`**, вход отключён.
 
 #### P5.3 Убрать временные файлы настройки на Web
 

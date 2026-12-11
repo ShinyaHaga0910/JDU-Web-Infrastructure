@@ -44,11 +44,15 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 \q
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p><code>catalog_practice_app</code> に備品の読み取り・追加・変更・削除の権限がある。備品の表の所有権や一括消去（TRUNCATE）の権限も与えていないことを確認する。</p>
+<p><code>\du catalog_practice_*</code> の一覧に <code>catalog_practice_app</code> と <code>catalog_practice_setup</code> の2行が表示され、<code>catalog_practice_app</code> の <code>Attributes</code> は空欄です。<code>\dp public.*</code> の一覧では、<code>Name</code> が <code>catalog_item</code> の行を探します。<code>Access privileges</code> に <code>catalog_practice_app=arwd/catalog_practice_setup</code> と出れば正解です。<code>a</code> は追加（INSERT）、<code>r</code> は読取り（SELECT）、<code>w</code> は変更（UPDATE）、<code>d</code> は削除（DELETE）です。アプリ用ロールの権限文字に一括消去（TRUNCATE）の <code>D</code> がないことも確認します。画面下に <code>:</code> や <code>(END)</code> が出たら、一覧を閉じるために <code>q</code> キーを押し、psqlに戻ってから <code>\q</code> を入力します。</p>
+<p><img src="../../../assets/shared/p5-1-role-list.png" alt="ロール一覧の例。catalog_practice_app と catalog_practice_setup の行を確認する。" width="507" height="140" loading="lazy"></p>
+<p>ロール一覧の例。catalog_practice_app と catalog_practice_setup の行を確認する。</p>
+<p><img src="../../../assets/shared/p5-1-table-privileges.png" alt="テーブル権限の表示例（抜粋）。catalog_item のアプリ用ロールに arwd がある。" width="1248" height="88" loading="lazy"></p>
+<p>テーブル権限の表示例（抜粋）。catalog_item のアプリ用ロールに arwd がある。</p>
 <h3>P5.2 初期設定用のDBロールでログインできないようにする</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</p>
-<p>テーブル作成に使った <code>catalog_practice_setup</code> でログインできる状態を残すと、そのパスワードを知られたときに高い権限を使われるおそれがある。SQLを表示して <code>NOLOGIN</code> の指定を確認し、<code>psql</code> で適用する。</p>
+<p><code>catalog_practice_setup</code> は、テーブル作成などの初期設定に使うDBロールです。セットアップ完了後の日常運用では <code>catalog_practice_app</code> で接続します。構築用ロールはテーブルの所有者として保持し、<code>NOLOGIN</code> を設定して、このロールでのログインを止めます。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -57,9 +61,11 @@ python3 -B profile_sql.py --profile practice 04_disable_setup.sql
 # 3. 構築用roleのログインを無効にするSQLを生成し、postgres経由で指定DBへ適用する。
 python3 -B profile_sql.py --profile practice 04_disable_setup.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
+# 4. 初期設定用DBロールの属性を読み、ログイン不可を確認する。
+sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 </code></pre>
 <p><strong>期待する結果と読み方:</strong></p>
-<p><code>ALTER ROLE</code> が表示される。<code>catalog_practice_setup</code> のログインが無効になり、アプリは通常用の <code>catalog_practice_app</code> で引き続き接続できる。</p>
+<p>SQLを適用すると <code>ALTER ROLE</code> が表示されます。続けて同じDBサーバーの端末で手順4を実行し、<code>catalog_practice_setup</code> の <code>Attributes</code> 欄に <strong><code>Cannot login</code></strong> と出れば成功です。</p>
 <h3>P5.3 Webサーバーの初期設定用ファイルを片付ける</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>

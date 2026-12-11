@@ -95,6 +95,8 @@ def explanation(command, lang):
                      'Найти файлы и каталоги приложения, доступные на запись пользователю catalog.',
                      'Catalog foydalanuvchisi yoza oladigan ilova fayl va kataloglarini qidirish.')
         if args[1:3]==['-u','postgres']:
+            if '-c' in args and args[args.index('-c')+1]==r'\du catalog_practice_setup':
+                return a('初期設定用DBロールの属性を読み、ログイン不可を確認する。','Проверить атрибуты роли настройки и убедиться, что вход отключён.','Sozlash uchun DB roli atributlarini o‘qib, login yopilganini tekshirish.')
             if '-c' not in args:return a('DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。','В терминале DB открыть psql от postgres; следующие действия внутри psql.','DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.')
             sql=args[-1]
             if 'pg_hba_file_rules' in sql:return a(
