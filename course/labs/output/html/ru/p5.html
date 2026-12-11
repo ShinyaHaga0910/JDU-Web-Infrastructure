@@ -97,22 +97,45 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Если активен другой профиль, остановитесь. Не повторяйте удаление отсутствующих файлов. При ошибке остановки, выбора профиля или проверки выясните причину до запуска приложения.</p>
 <h3>P5.4 Проверить, что видно через публичный порт 80</h3>
 <p><strong>Среда выполнения:</strong></p>
-<p><strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
-<p>Из терминала бастиона отправьте запросы на порт 80 Web. Проверьте доступ к списку и отсутствие публичного доступа к админке и внутренним настройкам. Админку откройте на бастионе через RDP в Firefox по <code>http://admin.lab.test:8080/admin/</code>.</p>
-<p>Команды: нумерация внутри этого шага</p>
-<pre><code class="language-bash"># 1. Отправить HTTP к http://web.lab.test/; показать статус, заголовки и тело.
-curl -i http://web.lab.test/
-# 2. Отправить HTTP к http://web.lab.test/admin/; показать статус, заголовки и тело.
-curl -i http://web.lab.test/admin/
-# 3. Отправить HTTP к http://web.lab.test/app.env; показать статус, заголовки и тело.
-curl -i http://web.lab.test/app.env
-# 4. Отправить HTTP к http://web.lab.test/static/app.env; показать статус, заголовки и тело.
-curl -i http://web.lab.test/static/app.env
-</code></pre>
+<p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
+<p>На рабочем столе бастиона, открытом через RDP, выберите <strong>Applications → Internet → FireFox</strong>. Если Firefox уже открыт, воспользуйтесь его окном.</p>
+<p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Откройте Firefox из меню Applications на бастионе." width="840" height="660" loading="lazy"></p>
+<p>Откройте Firefox из меню Applications на бастионе.</p>
+<p>По очереди вводите адреса из таблицы целиком, начиная с <code>http://</code>, в адресную строку Firefox и нажимайте Enter. Если вы уже вошли в панель управления, выйдите из неё перед проверкой последнего адреса.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Адрес для ввода</th>
+<th scope="col">Что должно появиться</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://web.lab.test/</code></td>
+<td>Открывается список опубликованного оборудования.</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/admin/</code></td>
+<td>Появляется страница ошибки.</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/app.env</code></td>
+<td>Появляется страница ошибки.</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/static/app.env</code></td>
+<td>Появляется страница ошибки.</td>
+</tr>
+<tr>
+<td><code>http://admin.lab.test:8080/admin/</code></td>
+<td>Открывается форма входа в панель управления.</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
-<p>Список возвращает HTTP <code>200</code>, адреса <code>/admin/</code> и файлов настроек - <code>403</code> или <code>404</code>. На 8080 видна форма входа в админку.</p>
+<p>Сверьте экраны с таблицей. По публичному адресу открывается список оборудования, по административному - форма входа.</p>
 <p><strong>Если не получилось:</strong></p>
-<p>Если виден текст env, не распространяйте его: сообщите преподавателю и исправьте публикацию.</p>
+<p>Если содержимое файла настроек отобразилось или файл загрузился, сообщите преподавателю и не распространяйте его.</p>
 <h3>P5.5 Проверить ограничения доступа на странице оценок</h3>
 <p><strong>Среда выполнения:</strong></p>
 <p>Браузер на своём PC: Web Portal</p>

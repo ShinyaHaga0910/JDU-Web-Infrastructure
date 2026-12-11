@@ -28,7 +28,7 @@
     },
     {
       "file": "web_lab_practice_ja.pdf",
-      "sha256": "244195ada19defd2a82b3b63c379d8eced78bc84e766b97fe76b5472e48feebb",
+      "sha256": "43e04bdf18e853476c070ba9ccaba3eb033aa7b2fe5b2c9fb469db19aace219b",
       "pages": 61,
       "rendered_pages": 61,
       "out_of_bounds_words": 0,
@@ -36,23 +36,23 @@
     },
     {
       "file": "web_lab_practice_ru.pdf",
-      "sha256": "a392631fd71658929c2ba22298b6be1f06d92f225b947b220db93d3ef5094318",
-      "pages": 60,
-      "rendered_pages": 60,
+      "sha256": "de50a5eb7e27d148954bf88a45c601b16463b81181e33e84adcf78a0fea2d4e5",
+      "pages": 61,
+      "rendered_pages": 61,
       "out_of_bounds_words": 0,
       "issues": []
     },
     {
       "file": "web_lab_practice_uz.pdf",
-      "sha256": "333519b04ba908ef168183049f6014840b3674365d764a12c62d9bf5ca07f589",
-      "pages": 58,
-      "rendered_pages": 58,
+      "sha256": "43e896a8a8c2d20b192e32cb11a0d206ee779c917d156fa5c88956fbf899447a",
+      "pages": 59,
+      "rendered_pages": 59,
       "out_of_bounds_words": 0,
       "issues": []
     }
   ],
-  "pdf_pages_checked": 221,
-  "rendered_pages": 221,
+  "pdf_pages_checked": 223,
+  "rendered_pages": 223,
   "out_of_bounds_words": 0,
   "teacher_visual_review": false,
   "native_language_review": false,

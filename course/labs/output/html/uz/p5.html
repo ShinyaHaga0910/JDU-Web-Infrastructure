@@ -97,22 +97,45 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirmang. To‘xtatish, profilni tanlash yoki tekshirishda xato bo‘lsa, ilovani ishga tushirishdan oldin sababini aniqlang.</p>
 <h3>P5.4 Ochiq 80-portdan nimalar ko‘rinishini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)</p>
-<p>Bastion terminalidan Web ning 80-portiga HTTP so‘rovlarini yuboring. Ro‘yxat ochilishini, boshqaruv sahifasi va ichki sozlamalar yopiq ekanini tekshiring. Boshqaruv sahifasini RDP orqali Bastion Firefox brauzerida <code>http://admin.lab.test:8080/admin/</code> bilan oching.</p>
-<p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
-<pre><code class="language-bash"># 1. http://web.lab.test/ ga HTTP yuborib status, header va matnni ko‘rsatish.
-curl -i http://web.lab.test/
-# 2. http://web.lab.test/admin/ ga HTTP yuborib status, header va matnni ko‘rsatish.
-curl -i http://web.lab.test/admin/
-# 3. http://web.lab.test/app.env ga HTTP yuborib status, header va matnni ko‘rsatish.
-curl -i http://web.lab.test/app.env
-# 4. http://web.lab.test/static/app.env ga HTTP yuborib status, header va matnni ko‘rsatish.
-curl -i http://web.lab.test/static/app.env
-</code></pre>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p>RDP orqali ochilgan Bastion ish stolida <strong>Applications → Internet → FireFox</strong> ni tanlang. Firefox ochiq bo‘lsa, shu oynadan foydalaning.</p>
+<p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Bastiondagi Applications menyusidan Firefox ni oching." width="840" height="660" loading="lazy"></p>
+<p>Bastiondagi Applications menyusidan Firefox ni oching.</p>
+<p>Jadvaldagi har bir URL ni <code>http://</code> dan boshlab Firefox manzil qatoriga to‘liq kiriting va Enter tugmasini bosing. Agar boshqaruv sahifasiga avval kirgan bo‘lsangiz, oxirgi URL ni tekshirishdan oldin tizimdan chiqing.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Kiritiladigan URL</th>
+<th scope="col">Ekranda nimani tekshirish kerak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://web.lab.test/</code></td>
+<td>Ochiq jihozlar ro‘yxati ochiladi.</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/admin/</code></td>
+<td>Xato sahifasi chiqadi.</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/app.env</code></td>
+<td>Xato sahifasi chiqadi.</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/static/app.env</code></td>
+<td>Xato sahifasi chiqadi.</td>
+</tr>
+<tr>
+<td><code>http://admin.lab.test:8080/admin/</code></td>
+<td>Boshqaruv sahifasining login oynasi ochiladi.</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p>Ro‘yxat HTTP <code>200</code> qaytaradi. <code>/admin/</code> va sozlama fayli URL manzillari uchun <code>403</code> yoki <code>404</code> qaytadi. 8080-portda boshqaruv tizimiga kirish sahifasi chiqadi.</p>
+<p>Ekrandagi natijalarni jadval bilan solishtiring. Ochiq manzilda jihozlar ro‘yxati, boshqaruv manzilida login sahifasi ochiladi.</p>
 <p><strong>Ishlamasa:</strong></p>
-<p>Env matni ko‘rinsa uni ulashmang; o‘qituvchiga aytib ochiq sozlamani tuzating.</p>
+<p>Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.</p>
 <h3>P5.5 Baholash sahifasida kirish cheklovlarini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>

@@ -357,6 +357,27 @@ def make_markdown(reg, lang, kind):
                     continue
                 if step_id=='P0.2':
                     out += session_connect_guide(lang)
+                if step_id=='P6.4':
+                    out += shared_image('firefox-launch-menu', T(
+                        '踏み台のApplicationsメニューからFirefoxを開く。',
+                        'Откройте Firefox из меню Applications на бастионе.',
+                        'Bastiondagi Applications menyusidan Firefox ni oching.'), lang)
+                    out += [T(
+                        'Firefoxのアドレスバーに、次のURLを `http://` から1つずつ入力し、Enterを押す。管理画面にログイン済みの場合は、ログアウトしてから最後のURLを開く。',
+                        'По очереди вводите адреса из таблицы целиком, начиная с `http://`, в адресную строку Firefox и нажимайте Enter. Если вы уже вошли в панель управления, выйдите из неё перед проверкой последнего адреса.',
+                        'Jadvaldagi har bir URL ni `http://` dan boshlab Firefox manzil qatoriga to‘liq kiriting va Enter tugmasini bosing. Agar boshqaruv sahifasiga avval kirgan bo‘lsangiz, oxirgi URL ni tekshirishdan oldin tizimdan chiqing.')[lang], '',
+                        T('| 入力するURL | 画面で確かめること |',
+                          '| Адрес для ввода | Что должно появиться |',
+                          '| Kiritiladigan URL | Ekranda nimani tekshirish kerak |')[lang], '| --- | --- |']
+                    for url, result in (
+                        ('http://web.lab.test/', T('公開備品の一覧が表示される。', 'Открывается список опубликованного оборудования.', 'Ochiq jihozlar ro‘yxati ochiladi.')),
+                        ('http://web.lab.test/admin/', T('エラーページが表示される。', 'Появляется страница ошибки.', 'Xato sahifasi chiqadi.')),
+                        ('http://web.lab.test/app.env', T('エラーページが表示される。', 'Появляется страница ошибки.', 'Xato sahifasi chiqadi.')),
+                        ('http://web.lab.test/static/app.env', T('エラーページが表示される。', 'Появляется страница ошибки.', 'Xato sahifasi chiqadi.')),
+                        ('http://admin.lab.test:8080/admin/', T('管理画面のログインページが表示される。', 'Открывается форма входа в панель управления.', 'Boshqaruv sahifasining login oynasi ochiladi.')),
+                    ):
+                        out.append(f'| `{url}` | {result[lang]} |')
+                    out.append('')
                 if m['id']=='P1' and i in P1_STEP_DIAGRAMS:
                     out += [f'![{P1_STEP_DIAGRAMS[i][lang]}](../../assets/{lang}/p1-step-{i}.png)', '']
                 if m['id']=='P2' and i in P2_STEP_DIAGRAMS:

@@ -97,22 +97,45 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>練習用以外の設定が有効なら、ここで止める。既に削除済みのファイルは削除し直さない。停止・設定の選択・設定チェックが失敗したら、原因を確認してからアプリを起動する。</p>
 <h3>P5.4 公開用の80番ポートから見える範囲を確かめる</h3>
 <p><strong>実行環境:</strong></p>
-<p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）</p>
-<p>踏み台サーバーの端末からWebサーバーの80番ポートへHTTPリクエストを送る。備品一覧が表示され、管理画面や内部設定ファイルが公開されていないことを確かめる。管理画面は、RDPで開いた踏み台サーバーのFirefoxから <code>http://admin.lab.test:8080/admin/</code> で確認する。</p>
-<p>入力するコマンド（番号はこの手順内の順番）</p>
-<pre><code class="language-bash"># 1. http://web.lab.test/ へHTTP要求し、status・header・本文を表示する。
-curl -i http://web.lab.test/
-# 2. http://web.lab.test/admin/ へHTTP要求し、status・header・本文を表示する。
-curl -i http://web.lab.test/admin/
-# 3. http://web.lab.test/app.env へHTTP要求し、status・header・本文を表示する。
-curl -i http://web.lab.test/app.env
-# 4. http://web.lab.test/static/app.env へHTTP要求し、status・header・本文を表示する。
-curl -i http://web.lab.test/static/app.env
-</code></pre>
+<p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</p>
+<p>RDPで開いた踏み台のデスクトップで <strong>Applications → Internet → FireFox</strong> を選ぶ。Firefoxが開いていれば、そのウィンドウを使う。</p>
+<p><img src="../../../assets/shared/firefox-launch-menu.png" alt="踏み台のApplicationsメニューからFirefoxを開く。" width="840" height="660" loading="lazy"></p>
+<p>踏み台のApplicationsメニューからFirefoxを開く。</p>
+<p>Firefoxのアドレスバーに、次のURLを <code>http://</code> から1つずつ入力し、Enterを押す。管理画面にログイン済みの場合は、ログアウトしてから最後のURLを開く。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">入力するURL</th>
+<th scope="col">画面で確かめること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http://web.lab.test/</code></td>
+<td>公開備品の一覧が表示される。</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/admin/</code></td>
+<td>エラーページが表示される。</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/app.env</code></td>
+<td>エラーページが表示される。</td>
+</tr>
+<tr>
+<td><code>http://web.lab.test/static/app.env</code></td>
+<td>エラーページが表示される。</td>
+</tr>
+<tr>
+<td><code>http://admin.lab.test:8080/admin/</code></td>
+<td>管理画面のログインページが表示される。</td>
+</tr>
+</tbody>
+</table>
 <p><strong>期待する結果と読み方:</strong></p>
-<p>一覧はHTTP <code>200</code>。<code>/admin/</code> と設定ファイルのURLには <code>403</code> や <code>404</code> が返る。8080番ポートでは管理画面のログインページが表示される。</p>
+<p>この表のとおり、公開側では備品一覧が表示され、管理用のアドレスではログイン画面が表示されることを確かめる。</p>
 <p><strong>うまくいかないとき:</strong></p>
-<p>もしenv本文が見えたら共有せず、その場で教師へ知らせ公開設定を修正する。</p>
+<p>設定ファイルの内容が表示されたり、ファイルがダウンロードされたりしたら、共有せず、その場で教師に知らせる。</p>
 <h3>P5.5 採点ページでアクセス制御を確かめる</h3>
 <p><strong>実行環境:</strong></p>
 <p>自分のPCのブラウザ：Web Portal</p>

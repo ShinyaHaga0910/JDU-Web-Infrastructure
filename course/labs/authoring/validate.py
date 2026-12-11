@@ -102,7 +102,7 @@ def main():
             ok(f'{lang}_{kind}_pdf_A4',all(abs(float(p.mediabox.width)-595.276)<1 and abs(float(p.mediabox.height)-841.890)<1 for p in pdf.pages))
             ok(f'{lang}_{kind}_pdf_text',len(text)>5000 and all(display_task(prefix+str(n)) in text for n in ACTIVE_NUMBERS) and '\ufffd' not in text and '\x00' not in text)
             images=sum(sum(obj.get_object().get('/Subtype')=='/Image' for obj in p.get('/Resources',{}).get('/XObject',{}).values()) for p in pdf.pages)
-            ok(f'{lang}_{kind}_pdf_figures',images==(24+len(P2_STEP_DIAGRAMS)+1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS)+len(P4_STEP_DIAGRAMS) if kind=='practice' else 9))
+            ok(f'{lang}_{kind}_pdf_figures',images==(25+len(P2_STEP_DIAGRAMS)+1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS)+len(P4_STEP_DIAGRAMS) if kind=='practice' else 9))
             if kind=='practice':
                 expected=sum(sum(active for active,_ in command_groups(s['code'])) for m in MODULES for i,s in enumerate(m['steps'],1) if s['code'] and (m['id'],i) not in CONFIG_STEPS)
                 # P2.3 has four editor operations; P3.2/P3.3 add two each.
@@ -168,7 +168,7 @@ def main():
                 md=(ROOT/'docs'/lang/task_page(task)).read_text(encoding='utf-8')
                 images=[c for t in parser.parse(md) for c in t.children or [] if c.type=='image']
                 expected_images={'P0': 10, 'M0': 3, 'P1': 5, 'P2': 7, 'P4': 1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS),
-                                 'P5': 4+len(P4_STEP_DIAGRAMS), 'M4': 2, 'P6': 3}.get(task, 1)
+                                 'P5': 4+len(P4_STEP_DIAGRAMS), 'M4': 2, 'P6': 4}.get(task, 1)
                 diagram_link=f'../../assets/{lang}/{diagram_stem(task)}.png'
                 ok(f'{lang}_{task}_diagram_in_page',len(images)==expected_images
                    and images[0].attrGet('src')==diagram_link and bool(images[0].content.strip()))
