@@ -117,7 +117,8 @@
 | ロール | role | role | роль | 8–9 |
 | ログインロール | login role | login role | роль с правом входа | 9 |
 | 所有権 | ownership | ownership | право владения | 9 |
-| 最小権限 | least privilege | least privilege | принцип наименьших привилегий | 9 |
+| 最小権限 | least privilege | least privilege | принцип наименьших привилегий | 9, 12 |
+| 多層防御 | defense in depth | ko‘p qatlamli himoya | многоуровневая защита | 12 |
 | OSユーザー | OS user | OS foydalanuvchisi | пользователь ОС | 9 |
 | ローカル接続 | local connection | local connection | локальное подключение | 8–9 |
 | ソケット | Unix-domain socket | Unix-domain socket | сокет Unix | 9 |

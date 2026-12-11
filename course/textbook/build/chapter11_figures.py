@@ -12,12 +12,12 @@ FILLS = {BLUE: '#ebf4ff', GREEN: '#eaf7f1', AMBER: '#fff5df'}
 
 
 class Diagram(Scene):
-    def __init__(self, number, stem, title, height, lang):
+    def __init__(self, number, stem, title, height, lang, *, chapter=11):
         self.lang = lang
-        self.stem = f'ch11-fig{number:02}-{stem}'
+        self.stem = f'ch{chapter:02}-fig{number:02}-{stem}'
         prefix = ('図', 'Рис. ', '')[LANGUAGES.index(lang)]
         suffix = '-rasm' if lang == 'uz' else ''
-        heading = f'{prefix}11-{number}{suffix}  {self.local(title)}'
+        heading = f'{prefix}{chapter}-{number}{suffix}  {self.local(title)}'
         super().__init__(1280, height, heading)
         self.label(36, 21, heading, width=1208, size=37)
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="536" viewBox="0 0 1280 536" role="img">
+<title>12-2-rasm  PostgreSQL ga ulanishni cheklash</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">12-2-rasm  PostgreSQL ga ulanishni cheklash</text>
+<rect x="24" y="120" width="350" height="157" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="199.0" y="131" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: Web server</text>
+<text x="199.0" y="172" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">SG-Web chiqish qoidasi</text>
+<text x="199.0" y="207" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">→ SG-DB, TCP 5432</text>
+<rect x="897" y="120" width="359" height="157" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1076.5" y="131" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: DB server</text>
+<text x="1076.5" y="172" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">SG-DB kirish qoidasi</text>
+<text x="1076.5" y="207" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">← SG-Web, TCP 5432</text>
+<polyline points="374,198 897,198" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="897,198 882.5928463623571,204.95944854577968 882.5928463623571,191.04055145422032" fill="#16745b"/>
+<text x="636" y="146" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL / TCP 5432</text>
+<rect x="24" y="316" width="550" height="144" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="299.0" y="327" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Bastion server</text>
+<text x="299.0" y="368" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">DB server OS iga SSH (TCP 22)</text>
+<rect x="690" y="316" width="566" height="144" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="973.0" y="327" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Bastiondan ruxsat berilmaydi</text>
+<text x="973.0" y="368" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">PostgreSQL / TCP 5432</text>
+<text x="640" y="484" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">SG har bir maqsad uchun manba va portni tekshiradi</text>
+</svg>

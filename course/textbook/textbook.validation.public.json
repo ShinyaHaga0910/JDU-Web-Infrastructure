@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-11",
   "chapters": [
     {
       "chapter": 1,
@@ -315,9 +315,9 @@
       "chapter": 10,
       "title": "第10章 WebサーバーとアプリとDBの連携",
       "source": "docs/ja/10-web-app-and-database.md",
-      "source_sha256": "dc3aa85df0643aa6c5ba6dda02f1451110e5349ebe612b22b326ed038c33da72",
+      "source_sha256": "73c274fd28f0d0366d7f35b1e8c94749ab7f5ebde650796f391d21975a5a1771",
       "pdf": "output/pdf/web_textbook_ch10_ja.pdf",
-      "pdf_sha256": "9807f1e50cf0e2888083030983a5f73580fcb069cf1c69e31343047847070ea9",
+      "pdf_sha256": "276a2a30e95184dfae210904e3ae50cb6a3fd46e330499533291209e0a0113ea",
       "pages": 11,
       "start_page": 129,
       "end_page": 139,
@@ -345,9 +345,9 @@
       "chapter": 11,
       "title": "第11章 提供アプリの配置と初期設定",
       "source": "docs/ja/11-application-deployment.md",
-      "source_sha256": "aec9e3a28cc60314af9815bf74c38a07189665b0c7e1c9c40c7a2345fbab61fb",
+      "source_sha256": "0e11d953bf826c31f9ca54b2feced515dabc5257293a009429bb15b29e0253b2",
       "pdf": "output/pdf/web_textbook_ch11_ja.pdf",
-      "pdf_sha256": "4af3b05d63bded5d9fdde9fe827c78db18612e04d2d9fa5689f0f5b2bc5a4e8c",
+      "pdf_sha256": "8abcc110018bae71cdb85f37110a4e36958f84756f7e6ecd7cc915847b8307c2",
       "pages": 12,
       "start_page": 140,
       "end_page": 151,
@@ -395,23 +395,43 @@
       "chapter": 12,
       "title": "第12章 公開範囲と最小権限",
       "source": "docs/ja/12-access-and-least-privilege.md",
-      "source_sha256": "e328013d47846d9c3ebc07b628dfe0cf834cdd8c1767cbcd8940c8880e118e96",
+      "source_sha256": "b92b058634863b08faf09139a07ce0c96e54d1f8ecd4ab2999c36f073b3540cf",
       "pdf": "output/pdf/web_textbook_ch12_ja.pdf",
-      "pdf_sha256": "b938a17a183a3cb7895b5473608ff835055a949dac5c243829847d378b3832ac",
-      "pages": 9,
+      "pdf_sha256": "ea4deca0c7e6990d4cd7678cfd08cc186ac5db1be45931611828d5596f4b4e8e",
+      "pages": 14,
       "start_page": 152,
-      "end_page": 160,
+      "end_page": 165,
       "figures": [
         {
           "path": "assets/figures/ch12-fig01-boundaries.png",
-          "sha256": "d9a768448fa4df3f882c4fe00067b0f23ede493ca2e516c8432077a2b6f15695"
+          "sha256": "4c35aae6bb5c63176536151ffb0faad5a8222c1f2225de639b3cdbbc3e5ca3c1"
         },
         {
-          "path": "assets/figures/ch12-fig02-retirement.png",
-          "sha256": "7c47c8ae2d3a5c8968369e8928915a971ac95648737527d893e4b494463fce64"
+          "path": "assets/figures/ch12-fig02-security-groups.png",
+          "sha256": "a0fdeccbeef054072768169603208e4c23ee00c9e15cd9e33c1f4dfa3f9b3d8d"
+        },
+        {
+          "path": "assets/figures/ch12-fig03-subnet-routes.png",
+          "sha256": "1d4f7e7de0a32a7e7b76281c20c37882ae2f23d2ee074c095b268b8194a8c452"
+        },
+        {
+          "path": "assets/figures/ch12-fig04-nginx-entry.png",
+          "sha256": "4f37cf80853a23ca409ad96841cdc29d605969f4abbab2db3911f001c9fc6803"
+        },
+        {
+          "path": "assets/figures/ch12-fig05-os-permissions.png",
+          "sha256": "e73f3488aa454485ae85adb46a391a661ba55ab1ae0cc993ee65ad10a4604395"
+        },
+        {
+          "path": "assets/figures/ch12-fig06-postgresql.png",
+          "sha256": "ad9fa41d7c885ed2123348227dda34ee56ba05fd9b9e081a859c232f60c3348e"
+        },
+        {
+          "path": "assets/figures/ch12-fig07-setup-retirement.png",
+          "sha256": "739c500c319d393bbc20ef87bcf3f4b45ee7fd485408881b8eb17fb33a656a63"
         }
       ],
-      "text_blocks": 126
+      "text_blocks": 234
     },
     {
       "chapter": 13,
@@ -421,13 +441,13 @@
       "pdf": "output/pdf/web_textbook_ch13_ja.pdf",
       "pdf_sha256": "cdc980b69b0c299309d75296403565a8579d68000b7f407c71e8944aa1b78c88",
       "pages": 9,
-      "start_page": 161,
-      "end_page": 169,
+      "start_page": 166,
+      "end_page": 174,
       "figures": [],
       "text_blocks": 130
     }
   ],
-  "total_pages": 169,
+  "total_pages": 174,
   "front_matter_pages": 2,
   "chapter_count": 13,
   "contents_links": 13,
@@ -446,8 +466,9 @@
     "build\\build_chapter12.py": "324d5146b129d69a2e5aeddeb129d804a14d4c77b27c3060b7f6532a2e621b2c",
     "build\\build_chapter13.py": "4ee8642e0cca71017f3dabe87a2a3ef9c00ad3b60b64987b4d6a44f5459e13a5",
     "build\\build_textbook.py": "b75904a5cc997702901330475c6592884043447f6ef5a4fbfcfdeff8ff95ef06",
-    "build\\chapter11_figures.py": "d737b13a1d87f9e94d969700721add1d0df1576717b3318b4205ea106fad32f2",
-    "build\\chapter_figures_07_13.py": "b700d4f9214b7a9aa4d7f40527f3ea3a25ff60bdeb0cda73a2faac738c2309fc",
+    "build\\chapter11_figures.py": "0a13fb358630afaaad1f1773339afb7871df62d5f1ddd316cccce135220ff246",
+    "build\\chapter12_figures.py": "3139cd89f4ae28734e152cd58b7d79adc7549d7043751822dcb0018c1f4fcd65",
+    "build\\chapter_figures_07_13.py": "0c2336e2bcf95db419c397ce83f08bbd6791c60e09cba6f4fe3674a7f4c75fdd",
     "docs\\ja\\01-web-system.md": "18a5631811aeb3a58de42bf222d1c0d55085f959eaa09cea2a57ab94d00d63b9",
     "docs\\ja\\02-network-paths.md": "007762641e6bf3cc307796bb23ce190de9cf591788e494c04a4e76b7ee8ea3de",
     "docs\\ja\\03-connecting-and-working.md": "6715a5ebcb9ae251a3ba80320df9b9bce07ef118d7e8c2b91a20a7589984c7c7",
@@ -457,16 +478,16 @@
     "docs\\ja\\07-internal-dns-configuration.md": "0215c872af20e93f139537028c9f723ab45d6e91ce5c3642a208abbfa333e5bc",
     "docs\\ja\\08-databases-and-sql.md": "d042d00b3ae2c8fcd4eb76885baaa4c0c5bfd4f33fd1033332b093d51cdd1e6f",
     "docs\\ja\\09-postgresql-connections.md": "cbb7861d412fbeda2da206587ea43fef069c19e3685dc68f15309103b0687124",
-    "docs\\ja\\10-web-app-and-database.md": "dc3aa85df0643aa6c5ba6dda02f1451110e5349ebe612b22b326ed038c33da72",
-    "docs\\ja\\11-application-deployment.md": "aec9e3a28cc60314af9815bf74c38a07189665b0c7e1c9c40c7a2345fbab61fb",
-    "docs\\ja\\12-access-and-least-privilege.md": "e328013d47846d9c3ebc07b628dfe0cf834cdd8c1767cbcd8940c8880e118e96",
+    "docs\\ja\\10-web-app-and-database.md": "73c274fd28f0d0366d7f35b1e8c94749ab7f5ebde650796f391d21975a5a1771",
+    "docs\\ja\\11-application-deployment.md": "0e11d953bf826c31f9ca54b2feced515dabc5257293a009429bb15b29e0253b2",
+    "docs\\ja\\12-access-and-least-privilege.md": "b92b058634863b08faf09139a07ce0c96e54d1f8ecd4ab2999c36f073b3540cf",
     "docs\\ja\\13-observation-and-recovery.md": "1ee92f91a1f4897b30ec284efa62ced84030e0ac832ffb77e82bfacda88b537f"
   },
   "fonts": {
     "C:\\Windows\\Fonts\\NotoSansJP-VF.ttf": "5113756f8a3b5d01b2211025e267c50121e3b36f465b7bbaf3cdaf4c3430bfd0",
     "C:\\Windows\\Fonts\\NotoSerifJP-VF.ttf": "b7e0d299a21bd2009eff27aca5e9508c75ab494de222f96bd0bbe355a8d8ced5"
   },
-  "sha256": "f3c8af3c2be61b80fd7b78fc5e1ecfef58f1f6834dade65c5ae481099e0ccc8a",
+  "sha256": "b86437760a424cce99480f3089b643b053af8b92b76686911937e54efd5af6cd",
   "all_chapters_rebuilt": true,
   "source_inputs_unchanged_during_build": true,
   "chapter_text_preserved": true,

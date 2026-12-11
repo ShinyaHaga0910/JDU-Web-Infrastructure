@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" role="img">
+<title>12-3-rasm  Public va Private Subnet yo‘llari</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">12-3-rasm  Public va Private Subnet yo‘llari</text>
+<rect x="24" y="84" width="1232" height="104" rx="11" fill="#ffffff" stroke="#9d651a" stroke-width="2"/>
+<text x="640.0" y="95" fill="#9d651a" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Internet Gateway</text>
+<text x="640.0" y="136" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">0.0.0.0/0 → IGW</text>
+<rect x="24" y="245" width="1232" height="203" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="42" y="257" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Public Subnet 10.20.1.0/24</text>
+<rect x="46" y="307" width="554" height="116" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="323.0" y="318" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: Bastion server</text>
+<text x="323.0" y="359" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">RDP / TCP 3389</text>
+<rect x="679" y="307" width="554" height="116" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="956.0" y="318" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: Web server</text>
+<text x="956.0" y="359" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">HTTP / TCP 80</text>
+<polyline points="323,188 323,307" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="323,307 316.0405514542203,292.5928463623572 329.9594485457797,292.5928463623572" fill="#2165a7"/>
+<polyline points="956,188 956,307" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="956,307 949.0405514542203,292.5928463623572 962.9594485457797,292.5928463623572" fill="#2165a7"/>
+<rect x="24" y="505" width="1232" height="252" rx="18" fill="#eaf7f1" stroke="#16745b" stroke-width="2"/>
+<text x="42" y="517" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Private Subnet 10.20.2.0/24</text>
+<rect x="46" y="561" width="394" height="117" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="243.0" y="572" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: DNS server</text>
+<text x="243.0" y="613" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.2.10</text>
+<rect x="443" y="561" width="394" height="117" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="640.0" y="572" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: DB server</text>
+<text x="640.0" y="613" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.2.20</text>
+<rect x="840" y="561" width="394" height="117" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1037.0" y="572" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">EC2: Paket serveri</text>
+<text x="1037.0" y="613" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.2.30</text>
+<text x="640" y="699" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Ommaviy IPv4 va Internet Gateway ga bevosita route yo‘q</text>
+</svg>

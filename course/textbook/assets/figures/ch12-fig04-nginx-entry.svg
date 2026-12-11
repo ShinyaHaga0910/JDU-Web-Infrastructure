@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img">
+<title>図12-4  Nginxが入口を区別してアプリへ渡す</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="36" y="21" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="37" dominant-baseline="text-before-edge" text-anchor="start">図12-4  Nginxが入口を区別してアプリへ渡す</text>
+<rect x="317" y="85" width="938" height="530" rx="18" fill="#ebf4ff" stroke="#2165a7" stroke-width="2"/>
+<text x="335" y="97" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="30" dominant-baseline="text-before-edge" text-anchor="start">Webサーバー</text>
+<rect x="24" y="183" width="248" height="115" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="148.0" y="194" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">利用者PC</text>
+<text x="148.0" y="235" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">HTTP / TCP 80</text>
+<rect x="24" y="403" width="248" height="115" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="148.0" y="414" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">踏み台サーバー</text>
+<text x="148.0" y="455" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">HTTP / TCP 8080</text>
+<rect x="344" y="152" width="414" height="178" rx="11" fill="#ffffff" stroke="#2165a7" stroke-width="2"/>
+<text x="551.0" y="163" fill="#2165a7" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Nginx：公開の入口</text>
+<text x="551.0" y="204" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: public</text>
+<text x="551.0" y="239" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">/admin/ → HTTP 404</text>
+<rect x="344" y="372" width="414" height="178" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="551.0" y="383" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Nginx：管理の入口</text>
+<text x="551.0" y="424" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: admin</text>
+<text x="551.0" y="459" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">10.20.1.10 → /admin/</text>
+<rect x="891" y="184" width="334" height="348" rx="11" fill="#ffffff" stroke="#16745b" stroke-width="2"/>
+<text x="1058.0" y="195" fill="#16745b" font-family="Noto Sans JP, sans-serif" font-size="31" dominant-baseline="text-before-edge" text-anchor="middle">Gunicorn / Django</text>
+<text x="1058.0" y="236" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">127.0.0.1:8000</text>
+<text x="1058.0" y="271" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">管理URLの入口を確認</text>
+<text x="1058.0" y="306" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">127.0.0.1</text>
+<text x="1058.0" y="341" fill="#193047" font-family="Noto Sans JP, sans-serif" font-size="28" dominant-baseline="text-before-edge" text-anchor="middle">X-JDU-Entry: admin</text>
+<polyline points="272,240 344,240" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="344,240 329.5928463623572,246.95944854577968 329.5928463623572,233.04055145422032" fill="#2165a7"/>
+<polyline points="272,460 344,460" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="344,460 329.5928463623572,466.9594485457797 329.5928463623572,453.0405514542203" fill="#16745b"/>
+<polyline points="758,240 891,240" fill="none" stroke="#2165a7" stroke-width="5"/><polygon points="891,240 876.5928463623571,246.95944854577968 876.5928463623571,233.04055145422032" fill="#2165a7"/>
+<polyline points="758,460 891,460" fill="none" stroke="#16745b" stroke-width="5"/><polygon points="891,460 876.5928463623571,466.9594485457797 876.5928463623571,453.0405514542203" fill="#16745b"/>
+</svg>

@@ -2,12 +2,12 @@
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12-bob. Ochiq kirish doirasi va eng kam huquq</title><style>:root{font:16px/1.65 system-ui,sans-serif;color:#183044;background:#f0f4f8}*{box-sizing:border-box}body{margin:0}.bar,main{max-width:1050px;margin:auto}.bar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px;color:#435367}.bar a,.bar span{padding:4px 0}main{background:#fff;padding:clamp(15px,5vw,56px);border-top:5px solid #306494;min-height:65vh}h1,h2,h3,h4{line-height:1.22;color:#132d45}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-top:0}h2{margin-top:2.1em;border-bottom:1px solid #dbe4ee;padding-bottom:.32em}h3{margin-top:1.6em}h4{margin-top:1.2em}a{color:#07568e;text-underline-offset:.16em;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #0a736d;outline-offset:3px}img{display:block;width:auto;max-width:100%;max-height:640px;height:auto;margin:1.8rem auto .65rem;object-fit:contain}img+p{font-size:.94rem}pre{padding:.85em 1em;border:1px solid #cfdeec;border-radius:5px;background:#f4f7fa;overflow-x:auto;tab-size:4}code{font:0.92em/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}td,th{border:1px solid #cedae5;padding:.4em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#e9f2f8}table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.93rem}.section-list{padding:.8rem 1.3rem;border:1px solid #dddfe8;background:#f5f8fb}.section-list summary{font-weight:650;cursor:pointer}.section-list ol{margin:.6rem 0;padding-left:1.5rem}footer{padding-bottom:1rem}@media print{@page{size:A4;margin:16mm 16mm 19mm}html,body,main{background:#fff}main{border:0;padding:0;min-height:0}nav,footer,details{display:none}img{max-height:135mm;break-inside:avoid}h1,h2,h3,h4,thead{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit}}</style></head>
 <body><nav class="bar" aria-label="Mundarija"><strong>JDU</strong><a href="index_uz.html">Mundarija</a><a href="web_textbook_ch11_uz.html">← Oldingi bob</a><a href="web_textbook_ch13_uz.html">Keyingi bob →</a><a lang="ru" href="web_textbook_ch12_ru.html">Русский</a><a lang="ja" href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/course/textbook/docs/ja/12-access-and-least-privilege.md">日本語</a></nav>
 <main>
-<h1 id="bob.ochiq-kirish-doirasi-va-eng-kam-huquq">12-bob. Ochiq kirish doirasi va eng kam huquq</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">12.1 Kirishni boshqarish joylari</a></li><li><a href="#section-3">12.2 Huquqlarni rejalash</a></li><li><a href="#section-4">12.3 Web server va ilova xavfsizligi</a></li><li><a href="#section-5">12.4 PostgreSQL xavfsizligi</a></li><li><a href="#section-6">12.5 Ishga tushgach sozlash huquqlarini yopish</a></li><li><a href="#section-7">Bob yakunidagi savollar</a></li><li><a href="#section-8">Bob savollariga javoblar</a></li><li><a href="#section-9">Manbalar</a></li></ol></details>
+<h1 id="section">12-bob. Ochiq kirish doirasi va eng kam huquq</h1><details class="section-list"><summary>Bo‘limlar</summary><ol><li><a href="#section-1">Bu bobda nimalarni o‘rganamiz</a></li><li><a href="#section-2">12.1 Kirishni boshqarish joylari</a></li><li><a href="#section-3">12.2 Huquqlarni rejalash</a></li><li><a href="#section-4">12.3 Tarmoqda faqat kerakli ulanishlarga ruxsat berish</a></li><li><a href="#section-5">12.4 Nginx kirishlari va Gunicorn ga uzatiladigan header</a></li><li><a href="#section-6">12.5 Web serverdagi OS user va fayl huquqlari</a></li><li><a href="#section-7">12.6 PostgreSQL da ulanish autentifikatsiyasi va amal huquqlari</a></li><li><a href="#section-8">12.7 Ilova user’lari va amal huquqlari</a></li><li><a href="#section-9">Bob yakunidagi savollar</a></li><li><a href="#section-10">Bob savollariga javoblar</a></li><li><a href="#section-11">Manbalar</a></li></ol></details>
 <h2 id="section-1">Bu bobda nimalarni o‘rganamiz</h2>
-<p>Jihozlar ilovasida oddiy foydalanuvchi ro‘yxatni ko‘radi. Administrator alohida kirishdan jihozlarni qo‘shib, o‘zgartiradi. Buning uchun tarmoq ruxsatlari, ilovani ishga tushiradigan OS foydalanuvchisi, DB amallari va boshqaruv sahifasi huquqlari o‘z joylarida sozlanadi.</p>
+<p>Jihozlar ilovasida oddiy foydalanuvchi ro‘yxatni ko‘radi. Administrator alohida boshqaruv sahifasida jihozlarni ko‘radi, qo‘shadi, o‘zgartiradi va o‘chiradi. Buning uchun tarmoq ruxsatlari, ilovani ishga tushiradigan OS foydalanuvchisi, DB amallari va boshqaruv sahifasi huquqlari o‘z joylarida sozlanadi.</p>
 <p>Huquq yetishmasa, kerakli funksiya ishlamaydi. Ortiqcha huquqlar esa nosozlik yoki zararli amal oqibatini kengaytiradi. Bu bobda nimaga qayerda ruxsat berish ko‘rsatiladi.</p>
 <h2 id="section-2">12.1 Kirishni boshqarish joylari</h2>
-<p>Foydalanuvchi PC sidan DB yozuvigacha turli server va dasturlar qatnashadi. Har biri o‘zi nazorat qiladigan obyektga mos cheklovni qo‘llaydi.</p>
+<p>Foydalanuvchi kompyuteridan DB dagi jihoz yozuvigacha bir nechta server va dastur ishlaydi. <strong>Ko‘p qatlamli himoya</strong> (defense in depth) tarmoq, OS, ilova va boshqa qatlamlarda alohida nazorat o‘rnatishni anglatadi. So‘rov bir nazoratdan o‘tsa, keyingi qatlam amalni cheklashi mumkin. Har bir qatlamda faqat kerakli ulanish va amallarga ruxsat berish — <strong>least privilege</strong> prinsipi va xavfsizlikning asosidir.</p>
 <table>
 <thead>
 <tr>
@@ -17,23 +17,23 @@
 </thead>
 <tbody>
 <tr>
-<td>AWS tarmog‘i</td>
+<td>AWS tarmog‘i (12.3)</td>
 <td>Qaysi manba qaysi EC2 portiga ulana olishi</td>
 </tr>
 <tr>
-<td>Nginx</td>
+<td>Nginx (12.4)</td>
 <td>Qaysi kirish va URL ni qabul qilish, qaysi so‘rovni ilovaga uzatish</td>
 </tr>
 <tr>
-<td>OS</td>
+<td>OS (12.5)</td>
 <td>Qaysi OS foydalanuvchisi jarayonni ishga tushirishi va fayllarni o‘qib yozishi</td>
 </tr>
 <tr>
-<td>DBMS (PostgreSQL)</td>
+<td>DBMS (PostgreSQL) (12.6)</td>
 <td>Ulanishni autentifikatsiya qilish, DB rollari bo‘yicha jadval amallariga ruxsat berish</td>
 </tr>
 <tr>
-<td>Jihozlar ilovasi</td>
+<td>Jihozlar ilovasi (12.7)</td>
 <td>Kim kirishi, jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi</td>
 </tr>
 </tbody>
@@ -47,37 +47,196 @@
 <p>Ro‘yxat uchun SELECT, qo‘shish uchun INSERT, miqdor yoki joyni o‘zgartirish uchun UPDATE, yozuvni o‘chirish uchun DELETE kerak. Faqat o‘qish huquqi ro‘yxatni chiqaradi, lekin qo‘shish va o‘zgartirish ishlamaydi.</p>
 <p>Miqdorni yangilaydigan jarayonga butun jadvalni o‘chirish huquqi kerak emas. Ortiqcha huquqlar nosozlik yoki hujum vaqtida zarar doirasini oshiradi.</p>
 <p>Kerakli funksiyalar ishlashi uchun yetarli eng kam huquq berish <strong>eng kam huquq tamoyili</strong> deyiladi. Amal va undan ko‘zlangan maqsadni birga ko‘rib chiqing.</p>
-<h2 id="section-4">12.3 Web server va ilova xavfsizligi</h2>
-<p>Oddiy foydalanuvchi ro‘yxatni Web serverning 80-portida ko‘radi. Administrator bastion brauzeridan ichki IP ning 8080-portidagi boshqaruv sahifasini ochadi.</p>
-<p>Ommaviy 80-portga kelgan <code>/admin/</code> so‘roviga Nginx 404 qaytaradi. 8080-port faqat bastionning ichki IP manzilidan ulanishni qabul qiladi.</p>
-<p>Nginx ilovaga yuboradigan HTTP so‘roviga kirishni bildiruvchi <strong>header</strong> qo‘shadi. Bu tizimda <code>X-JDU-Entry</code> ishlatiladi.</p>
+<h2 id="section-4">12.3 Tarmoqda faqat kerakli ulanishlarga ruxsat berish</h2>
+<p>AWS da Subnet route’i trafik qayergacha yetib borishini belgilaydi. <strong>Security Group (SG)</strong> esa har bir EC2 qaysi trafikni qabul qilishi va yuborishini belgilaydi. DB server Private Subnet’da turadi. Hatto bir VPC ichida ham PostgreSQL ga faqat Web server ulana oladi.</p>
+<h3>1. SG da manba, nishon va portni cheklash</h3>
+<p>SG qoidalarida protokol (TCP yoki UDP), port hamda manba yoki nishon ko‘rsatiladi. Tashqi RDP uchun ruxsat berilgan IP diapazoni (CIDR), VPC ichidagi aloqa uchun esa boshqa serverning SG si ko‘rsatilishi mumkin. DB serverga TCP 5432 kirishi faqat SG-Web orqali, Web serverdan shu portga chiqish esa faqat SG-DB tomon ruxsat etilgan. SG ulanish holatini kuzatadi va ruxsat etilgan so‘rov javobini qaytaradi.</p>
 <table>
 <thead>
 <tr>
-<th>Nginx kirishi</th>
-<th>Uzatishda qo‘yiladigan qiymat</th>
-<th>Ma’nosi</th>
+<th>Maqsad</th>
+<th>Manba → nishon</th>
+<th>Ruxsat berilgan aloqa</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>80-port</td>
-<td>X-JDU-Entry: public</td>
-<td>Ommaviy kirish</td>
+<td>Ochiq sahifani ko‘rish</td>
+<td>Internet → Web server</td>
+<td>HTTP, TCP 80, tashqi IPv4 lar (<code>0.0.0.0/0</code>)</td>
 </tr>
 <tr>
-<td>8080-port</td>
-<td>X-JDU-Entry: admin</td>
-<td>Boshqaruv kirishi</td>
+<td>Bastionga masofadan kirish</td>
+<td>Ruxsat berilgan tarmoq → Bastion</td>
+<td>RDP, TCP 3389, faqat belgilangan manba CIDR lari</td>
+</tr>
+<tr>
+<td>Serverlarni ichkaridan boshqarish</td>
+<td>Bastion → Web, DNS, DB, paket serveri</td>
+<td>SSH, TCP 22, nishon SG-Bastion dan qabul qiladi</td>
+</tr>
+<tr>
+<td>Boshqaruv sahifasidan foydalanish</td>
+<td>Bastion → Web server</td>
+<td>HTTP, TCP 8080, Web server SG-Bastion dan qabul qiladi</td>
+</tr>
+<tr>
+<td>Ichki nomni yechish</td>
+<td>Bastion va Web → DNS server</td>
+<td>DNS, UDP/TCP 53</td>
+</tr>
+<tr>
+<td>PostgreSQL ga ulanish</td>
+<td>Web server → DB server</td>
+<td>TCP 5432, DB server SG-Web dan qabul qiladi</td>
+</tr>
+<tr>
+<td>Dars fayllarini olish</td>
+<td>Bastion, Web, DNS va DB → paket serveri</td>
+<td>HTTP, TCP 80, VPC ichidagi aloqa</td>
+</tr>
+<tr>
+<td>Session Manager</td>
+<td>Barcha beshta EC2 dagi SSM Agent → VPC ichidagi SSM endpoint’lari</td>
+<td>HTTPS, TCP 443, ulanishni EC2 boshlaydi</td>
+</tr>
+<tr>
+<td>Belgilangan baholash tizimiga ulanish</td>
+<td>Bastion → belgilangan tashqi IPv4</td>
+<td>HTTPS, TCP 443, bitta nishon manzili (<code>/32</code>)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Qiymatni Web serverdagi Nginx qayta belgilaydi.</strong> Klient yuborgan qiymat o‘rniga haqiqiy kirish belgisi yoziladi. Bu jihoz nomi yoki miqdor kabi forma qiymatlarini o‘zgartirmaydi. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginx proxy_set_header</a></p>
-<p><strong>Ilova kirish belgisini tekshiradi.</strong> Boshqaruv so‘rovi shu Web serverdagi Nginx orqali va boshqaruv belgisi bilan kelishi kerak. Keyin ilova administratorning login holati va amal huquqini tekshiradi.</p>
-<p>11-bobdagi kabi ilova catalog nomidan ishlaydi, kod va venv ni root boshqaradi. Catalog kodni o‘zgartirmaydi. Root ga tegishli maxfiy fayl 0600 bilan himoyalanadi va HTTP uzatish katalogiga qo‘yilmaydi.</p>
-<p>Ilova administratori jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkin. Foydalanuvchilar va guruhlarni boshqarish uchun alohida ruxsatlar kerak. Odamga berilgan ilova huquqlari bilan DB roliga berilgan SQL huquqlari alohida sozlanadi.</p>
-<h2 id="section-5">12.4 PostgreSQL xavfsizligi</h2>
+<p><img src="../../assets/figures/ch12-fig02-security-groups-uz.svg" alt="TCP 5432 uchun Web serverning chiqish qoidasi va DB serverning kirish qoidasi birga ishlaydi. Boshqa manbalar DB dagi shu portga ulana olmaydi." /></p>
+<p><strong>12-2-rasm.</strong> Web va DB Security Group qoidalari PostgreSQL ga TCP 5432 orqali ulanishni cheklaydi. Bastiondan DB ga SSH ruxsati faqat TCP 22 uchun.</p>
+<h3>2. Public va Private Subnet marshrutlarini ajratish</h3>
+<table>
+<thead>
+<tr>
+<th>Joylashuv</th>
+<th>EC2 serverlar</th>
+<th>Route va manzillar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public Subnet <code>10.20.1.0/24</code></td>
+<td>Bastion va Web</td>
+<td>Internet Gateway ga default route bor va ikkala serverda ommaviy IPv4 mavjud. Kirish portlarini SG cheklaydi</td>
+</tr>
+<tr>
+<td>Private Subnet <code>10.20.2.0/24</code></td>
+<td>DNS, DB va paket serveri</td>
+<td>Ommaviy IPv4 hamda Internet Gateway ga bevosita route yo‘q. Kerakli aloqa VPC ichida ishlaydi</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../../assets/figures/ch12-fig03-subnet-routes-uz.svg" alt="Tashqi trafik Internet Gateway orqali Public Subnet ga kiradi. DNS, DB va paket serveri Private Subnet da joylashgan." /></p>
+<p><strong>12-3-rasm.</strong> Tashqi HTTP 80 va RDP 3389 Public Subnet tomon boradi. DNS, DB va paket serveriga VPC ichida murojaat qilinadi.</p>
+<p>P4.10 da o‘z kompyuteringizdan Web serverning ommaviy IPv4 manziliga HTTP 80 orqali ulanasiz. Shu Web serverdagi 8080-port boshqaruv sahifasiga Bastiondan kirasiz. DB ga Internet orqali bevosita route yo‘q va hatto VPC ichida ham uning 5432-portiga faqat Web server ulana oladi. Kirish mumkinligini bilish uchun <strong>route va SG ni birga</strong> tekshiring. Private Subnet dagi terminalga Session Manager orqali VPC endpoint’idan yoki Bastion orqali ichki SSH’dan ulanish mumkin. <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html">AWS Subnet</a> · <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security Group</a></p>
+<h2 id="section-5">12.4 Nginx kirishlari va Gunicorn ga uzatiladigan header</h2>
+<p>Web serverda Nginx ommaviy va boshqaruv HTTP so‘rovlarini turli kirishlarda qabul qiladi. Ommaviy TCP 80 orqali <code>/admin/</code> so‘ralsa, Nginx HTTP 404 qaytaradi. Boshqaruv kirishi ichki IPv4 <code>10.20.1.20:8080</code> da tinglaydi va Bastionning ichki IPv4 manzili <code>10.20.1.10</code> dan ulanishga ruxsat beradi.</p>
+<p><img src="../../assets/figures/ch12-fig04-nginx-entry-uz.svg" alt="Nginx 80 va 8080 portlarini ajratadi, X-JDU-Entry ni qo‘yadi va so‘rovni shu serverdagi Gunicorn ga uzatadi." /></p>
+<p><strong>12-4-rasm.</strong> Nginx so‘rovni uzatishda kirish qiymatini belgilaydi. Gunicorn shu Web serverdagi <code>127.0.0.1:8000</code> da tinglaydi.</p>
+<table>
+<thead>
+<tr>
+<th>Nginx kirishi</th>
+<th>Uzatishdagi header</th>
+<th>Asosiy so‘rovlar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ommaviy TCP 80</td>
+<td><code>X-JDU-Entry: public</code></td>
+<td>Ochiq jihozlar ro‘yxati. <code>/admin/</code> uchun 404</td>
+</tr>
+<tr>
+<td>Boshqaruv TCP 8080</td>
+<td><code>X-JDU-Entry: admin</code></td>
+<td>Bastiondan <code>/admin/</code> ga so‘rov</td>
+</tr>
+</tbody>
+</table>
+<p>HTTP <strong>header</strong> so‘rovga oid qo‘shimcha ma’lumotni uzatadi. <code>X-JDU-Entry</code> so‘rov qaysi kirishdan o‘tganini ko‘rsatadi. Nginx qiymatni <code>proxy_set_header</code> orqali belgilaydi. Mijoz shu nomdagi header yuborgan bo‘lsa ham, ilovaga Nginx belgilagan qiymat keladi. Jihoz nomi va miqdor kabi forma maydonlari o‘zgarishsiz uzatiladi.</p>
+<p>Gunicorn faqat loopback manzilida tinglaydi. Tashqi HTTP so‘rovlarini Nginx qabul qiladi. Django boshqaruv URL iga kelgan so‘rovning <code>127.0.0.1</code> dan uzatilgani va <code>X-JDU-Entry: admin</code> qiymatiga egaligini tekshiradi. Administrator kimligi va qaysi amallarga ruxsat borligi 12.7 da tushuntiriladi. <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginx proxy_set_header</a></p>
+<h2 id="section-6">12.5 Web serverdagi OS user va fayl huquqlari</h2>
+<p>Misol sifatida bitta Web serverni olamiz. Odam ish bajaradigan hisoblar Nginx va jihozlar ilovasini ishlatadigan servis hisoblaridan ajratiladi. Ilova doimiy ishlashi uchun odamning administrator huquqlari kerak emas.</p>
+<table>
+<thead>
+<tr>
+<th>OS user</th>
+<th>Turi</th>
+<th>Lab dagi vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ssm-user</code></td>
+<td>Odam foydalanadigan hisob</td>
+<td>Session Manager terminalida ishlaydi, kerak bo‘lsa <code>sudo</code> ishlatadi</td>
+</tr>
+<tr>
+<td><code>ubuntu</code></td>
+<td>Odam foydalanadigan hisob</td>
+<td>Bastiondan ichki SSH orqali kirishda ishlatiladi</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td>OS boshqaruv hisobi</td>
+<td><code>sudo</code> orqali o‘zgarish, kod va sozlamalar egaligi, systemd boshqaruv amallari</td>
+</tr>
+<tr>
+<td><code>www-data</code></td>
+<td>Nginx servis user’i</td>
+<td>Nginx worker jarayoni HTTP bilan ishlaydi va CSS kabi tarqatiladigan fayllarni o‘qiydi</td>
+</tr>
+<tr>
+<td><code>catalog</code></td>
+<td>Ilova servis user’i</td>
+<td>Gunicorn orqali Django ni ishlatadi. <code>/usr/sbin/nologin</code> interaktiv loginni yopadi</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Web serverdagi joy</th>
+<th>Egasi va mode</th>
+<th>Sozlama nimaga ruxsat beradi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/opt/jdu-catalog/app</code></td>
+<td><code>root:root</code>, katalog <code>0755</code></td>
+<td><code>catalog</code> katalogni o‘qiydi va ichiga kira oladi, lekin yoza olmaydi. Kod va <code>venv</code> ni <code>root</code> boshqaradi</td>
+</tr>
+<tr>
+<td><code>/var/lib/jdu-catalog/static</code></td>
+<td><code>catalog:catalog</code>, katalog <code>0755</code></td>
+<td>Tayyorlashda <code>catalog</code> CSS va boshqa statik fayllarni yig‘adi. Nginx worker o‘qish mumkin bo‘lgan fayllarni tarqatadi</td>
+</tr>
+<tr>
+<td><code>/etc/jdu-catalog/app.env</code></td>
+<td><code>root:root</code>, fayl <code>0600</code></td>
+<td>Faqat egasi faylni o‘qiydi va yozadi. systemd faylni o‘qib, qiymatlarni ilova ishga tushganda uzatadi</td>
+</tr>
+<tr>
+<td>Nginx sayt sozlamasi va <code>jdu-catalog.service</code></td>
+<td><code>root:root</code>, fayllar <code>0644</code></td>
+<td>User’lar o‘qiy oladi, faqat egasi o‘zgartira oladi. Maxfiy qiymatlar alohida faylda turadi</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../../assets/figures/ch12-fig05-os-permissions-uz.svg" alt="systemd faqat root o‘qiy oladigan app.env faylini o‘qib, qiymatlarni catalog sifatida ishlaydigan Gunicorn ga beradi." /></p>
+<p><strong>12-5-rasm.</strong> systemd <code>app.env</code> ni o‘qiydi va ilovaga muhit o‘zgaruvchilarini beradi. <code>catalog</code> user’iga faylni bevosita o‘qish huquqi kerak emas.</p>
+<p>Katalogdagi <code>x</code> ichidagi fayllarga o‘tishga, <code>w</code> esa uning ichida yozuv yaratish yoki o‘chirishga xizmat qiladi. P5.3 da <code>catalog</code> uchun ilova kodi ichida yozish mumkin bo‘lgan joylar qidiriladi va natija bo‘sh bo‘lishi tekshiriladi. Statik fayllar va maxfiy sozlamalar joyi hamda huquqlari bilan ajratiladi. <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html">systemd ish muhiti</a></p>
+<h2 id="section-7">12.6 PostgreSQL da ulanish autentifikatsiyasi va amal huquqlari</h2>
 <p>PostgreSQL manba, DB va rolni HBA qoidalari bilan solishtirib, belgilangan usulda autentifikatsiya qiladi. Ulanishdan keyin SQL faqat rolga ruxsat etilgan doirada bajariladi. Ulanish sozlamalari 9-bobda ko‘rilgan.</p>
+<p><img src="../../assets/figures/ch12-fig06-postgresql-uz.svg" alt="PostgreSQL Web serverdan TCP 5432 ulanishini pg_hba.conf va SCRAM orqali tasdiqlaydi, so‘ng SQL amaliga rol huquqini tekshiradi." /></p>
+<p><strong>12-6-rasm.</strong> PostgreSQL ulanishda manba, DB nomi, rol va parolni tekshiradi. Ulangandan keyin rol qaysi SQL amallarini bajara olishini tekshiradi.</p>
 <p>DB da jihozlardan tashqari autentifikatsiya ma’lumotlari va boshqaruv amallari yozuvi ham bor. Har jadval uchun saqlangan ma’lumot maqsadiga mos amallar tanlanadi.</p>
 <table>
 <thead>
@@ -128,7 +287,7 @@
 <p>DELETE muddati tugagan seans yozuvlarini yoki tanlangan jihoz yozuvlarini o‘chiradi. TRUNCATE bilan butun jadvalni bo‘shatish uchun alohida ruxsat kerak.</p>
 <p>Foydalanuvchi jadvalida faqat zarur ustunlar, masalan oxirgi kirish vaqti, yangilanadi. Butun jadvalga UPDATE berilsa administrator xususiyatlari va huquqlariga ta’sir qilishi mumkin. Migratsiya tarixi sozlash uchun ishlatiladi va odatiy jihoz amallarida yangilanmaydi.</p>
 <p><strong>Sequence</strong> yangi qatorlarga ketma-ket raqam beradi, masalan yangi jihoz ID sini. Odatiy rol kerakli raqamni olish uchun USAGE oladi. Raqam holatini erkin o‘zgartirish huquqi kerak emas. Tekshirishda raqamni o‘zgartirish o‘rniga ruxsat ma’lumotini o‘qing. <a href="https://www.postgresql.org/docs/16/sql-grant.html">PostgreSQL GRANT</a></p>
-<h3 id="db-dagi-amaldagi-huquqlar">DB dagi amaldagi huquqlar</h3>
+<h3>DB dagi amaldagi huquqlar</h3>
 <p>Rolga bevosita berilgan ruxsatlar doim yetarli dalil bo‘lavermaydi. Jadval egasi uni o‘zgartirish va o‘chirish huquqiga ega. A’zo bo‘lgan rol orqali ham huquq olinishi mumkin.</p>
 <p>PostgreSQL dagi <strong>PUBLIC</strong> barcha DB rollarini bildiradi. Bu Internetga ochiqlik emas. Bevosita ruxsat bo‘lmasa ham PUBLIC orqali amal mumkin bo‘lishi mumkin.</p>
 <p>Ulanishda haqiqatan mavjud ruxsatlar <strong>amaldagi huquqlar</strong> deyiladi. Berilgan SQL odatiy rol egasi yoki superuser emasligini tekshiradi, PUBLIC va oldingi ustun darajasidagi ortiqcha huquqlarni tartibga soladi va keraklisini beradi.</p>
@@ -137,7 +296,7 @@
 \dp public.*
 </code></pre>
 <p><code>\du</code> rol atributlarini, <code>\dp</code> obyekt huquqlarini ko‘rsatadi. <code>r</code> — SELECT, <code>a</code> — INSERT, <code>w</code> — UPDATE, <code>d</code> — DELETE. Jadval va ustun ruxsatlarini ajrating, egalik hamda boshqa ruxsat manbalarini ham hisobga oling. <a href="https://www.postgresql.org/docs/16/ddl-priv.html">Egalik va huquqlar</a>, <a href="https://www.postgresql.org/docs/16/app-psql.html">psql</a></p>
-<h2 id="section-6">12.5 Ishga tushgach sozlash huquqlarini yopish</h2>
+<h3>Sozlash rolining login huquqini yopish</h3>
 <p><strong>Sozlash roli ulanishi ochiq qolsa, parol sizib chiqishida uning keng huquqlari ishlatilishi mumkin.</strong> Rol jadvallar egasi va ularni yaratishi, o‘zgartirishi yoki o‘chirishi mumkin.</p>
 <p>Faqat tayyorlashda kerak bo‘lgan hisob va rollardan foydalanish tugatiladi. Keraksizlari olib tashlanadi. Egalik uchun qoldiriladigan rollarning kirishi yopiladi. Ilova zarur amallarga ega <strong>odatiy rol</strong> bilan ishlaydi.</p>
 <p>Bu DB da setup roli DB va jadvallar egasi. Rol egalik uchun qoladi. Ulanish va paroldan foydalanishni tugatish uchun quyidagi choralar birga qo‘llanadi.</p>
@@ -168,31 +327,69 @@
 </tbody>
 </table>
 <p><strong>NOLOGIN</strong> mavjud seansni avtomatik tugatmaydi. Uni alohida yoping. Odatiy rol sozlash huquqlarini meros olmasligi uchun rol a’zoligini ham tekshiring. <a href="https://www.postgresql.org/docs/16/sql-alterrole.html">ALTER ROLE</a></p>
-<p><img src="../../assets/figures/ch12-fig02-retirement-uz.svg" alt="Sozlash huquqlari bilan bog‘liq xavf, ularni yopish va odatiy rolga o‘tish." /></p>
-<p><strong>12-2-rasm. Odatiy ishga o‘tishda xavfni kamaytirish.</strong> Chapda sozlash, o‘ngda ish rejimi, o‘rtadagi strelkada o‘tish choralari. Vaqtinchalik fayl olib tashlanadi, rol esa egasi sifatida qoladi. Uning kirishi yopiladi va paroli o‘chiriladi.</p>
+<p><img src="../../assets/figures/ch12-fig07-setup-retirement-uz.svg" alt="Sozlash roli egasi sifatida qoladi. Yangi login yopiladi, parol o‘chiriladi, mavjud ulanishlar tugatiladi va vaqtinchalik sozlama tozalanadi." /></p>
+<p><strong>12-7-rasm.</strong> Sozlash rolidan foydalanish tugatiladi. Ilova ishchi rol bilan ulanadi.</p>
 <p>Odatiy ulanish sozlamasi, DB, jadvallar, jihozlar va kod saqlanadi. Vaqtinchalik faylni tozalashda odatiy sozlamaga tegmang. Egalik odatiy rolga o‘tkazilmaydi, chunki unga ortiqcha keng huquqlar berilgan bo‘lardi.</p>
-<p>Oltinchi mashq va topshiriq mavzusida odatiy funksiyalar saqlangan holda sozlash ulanishi va vaqtinchalik sozlamalar tugatiladi.</p>
-<h2 id="section-7">Bob yakunidagi savollar</h2>
-<h3 id="savol-1">Savol 1</h3>
+<h2 id="section-8">12.7 Ilova user’lari va amal huquqlari</h2>
+<p>Jihozlarni boshqarish ilovasi <strong>oddiy foydalanuvchi</strong> va <strong>ilova administratori</strong> imkoniyatlarini ajratadi. Oddiy foydalanuvchi tizimga kirmasdan ochiq ro‘yxatni ko‘radi. Ilova faqat ochiq belgilangan jihozlarni ko‘rsatadi. Administrator Bastion brauzeridan boshqaruv sahifasini ochadi va ilova hisobi bilan kiradi.</p>
+<table>
+<thead>
+<tr>
+<th>Foydalanuvchi</th>
+<th>Kirish va autentifikatsiya</th>
+<th>Ilovada mumkin bo‘lgan amallar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oddiy foydalanuvchi</td>
+<td>Ochiq sahifa, HTTP 80, login kerak emas</td>
+<td>E’lon qilingan jihozlar ro‘yxatini ko‘rish</td>
+</tr>
+<tr>
+<td>Ilova administratori</td>
+<td>Bastiondan boshqaruv sahifasi, HTTP 8080, <code>practice_admin</code> yoki <code>lab_admin</code> orqali login</td>
+<td>Ochiq va yopiq jihozlarni ko‘rish, qo‘shish, o‘zgartirish va o‘chirish</td>
+</tr>
+</tbody>
+</table>
+<p>Bu huquqlar ilovaning o‘zida amalga oshirilgan. Django server tomonda boshqaruv sahifasiga kirishni va jihozni ko‘rish, qo‘shish, o‘zgartirish yoki o‘chirish huquqini tekshiradi. Masalan, miqdorni o‘zgartirish uchun tahrirlash huquqi kerak. Server tugma ko‘rinishidan qat’i nazar ruxsatni tekshiradi.</p>
+<p>Ikkala kirishda ham bitta ishchi DB roli ishlatiladi. Ochiq ro‘yxat faqat e’lon qilingan yozuvlarni oladi, boshqaruv sahifasi esa tizimga kirgan administratorga ruxsat etilgan amallarni bajaradi. <code>practice_admin</code> va <code>lab_admin</code> — ilova user’lari, <code>catalog</code> — OS user’i, <code>catalog_app</code> — topshiriq DB siga ulanuvchi rol.</p>
+<p>P5 va M5 da ochiq kirish chegaralari va inventar funksiyalari tekshiriladi. Odatiy ishga o‘tishdan oldin sozlash ulanishlari va vaqtinchalik sozlamalar olib tashlanadi. <a href="https://docs.djangoproject.com/en/5.2/topics/auth/default/">Django autentifikatsiyasi va huquqlari</a></p>
+<h2 id="section-9">Bob yakunidagi savollar</h2>
+<h3>Savol 1</h3>
 <p>Odatiy DB roli faqat o‘qisa, barcha kerakli funksiyalar ishlaydimi?</p>
-<h3 id="savol-2">Savol 2</h3>
+<h3>Savol 2</h3>
 <p>Rolga bevosita GRANT da DELETE bo‘lmasa, o‘chirish mutlaqo mumkin emasmi?</p>
-<h3 id="savol-3">Savol 3</h3>
+<h3>Savol 3</h3>
 <p>Sozlash rolining kirishi qolsa qanday xavf bor? NOLOGIN oldingi ulanishni uzadimi?</p>
-<h3 id="savol-4">Savol 4</h3>
+<h3>Savol 4</h3>
 <p>Kirish header’ini qaysi dastur qayta yozadi? Ilova nimani tekshiradi?</p>
-<h2 id="section-8">Bob savollariga javoblar</h2>
-<h3 id="savol-1-1">Savol 1</h3>
+<h3>Savol 5</h3>
+<p>Web serverning 80-portiga tashqaridan ulansa bo‘ladi. 8080-port ham tashqaridan ochiqmi?</p>
+<h3>Savol 6</h3>
+<p>app.env root ga tegishli va mode 0600 bo‘lsa, catalog sifatida ishlaydigan ilova DB qiymatlarini qanday oladi?</p>
+<h3>Savol 7</h3>
+<p>Bitta ilovada oddiy foydalanuvchi va administrator nimalar qila oladi?</p>
+<h2 id="section-10">Bob savollariga javoblar</h2>
+<h3>Savol 1</h3>
 <p>Yo‘q. Qo‘shish, o‘zgartirish va yordamchi amallar ham bor. Huquqlar jadval va vazifaga mos bo‘ladi.</p>
-<h3 id="savol-2-1">Savol 2</h3>
+<h3>Savol 2</h3>
 <p>Yo‘q. Egalik, PUBLIC va boshqa rollardan kelgan amaldagi huquqlarni ham tekshiring.</p>
-<h3 id="savol-3-1">Savol 3</h3>
+<h3>Savol 3</h3>
 <p>Parol sizib chiqsa, kuchli huquqlar bilan jadvallarni o‘zgartirish yoki o‘chirish mumkin. NOLOGIN faqat yangi bevosita kirishni yopadi, mavjud seanslarni alohida tugatish kerak.</p>
-<h3 id="savol-4-1">Savol 4</h3>
+<h3>Savol 4</h3>
 <p>Nginx haqiqiy kirishga qarab qayta yozadi. Ilova boshqaruv kirishi orqali Nginx dan kelganini, administrator kirganini va amalga huquqi borligini tekshiradi.</p>
-<h2 id="section-9">Manbalar</h2>
-<p>Asl matn tekshirilgan sana: 2026-11-17. Sozlamalar Nginx, kirish tekshiruvi, DB huquqlari SQL i va sozlash ulanishini tugatish amali bilan solishtirilgan.</p>
+<h3>Savol 5</h3>
+<p>SG portlarni alohida tekshiradi. Ommaviy IPv4 va Internet Gateway ga route bo‘lsa ham, 8080-portga faqat Bastiondan ruxsat etiladi.</p>
+<h3>Savol 6</h3>
+<p>systemd ishga tushirishda faylni o‘qib, qiymatlarni ilova jarayoniga muhit o‘zgaruvchilari sifatida uzatadi.</p>
+<h3>Savol 7</h3>
+<p>Oddiy foydalanuvchi login qilmasdan ochiq ro‘yxatni ko‘radi. Administrator tizimga kirib, ochiq va yopiq jihozlarni ko‘radi, qo‘shadi, o‘zgartiradi va o‘chiradi.</p>
+<h2 id="section-11">Manbalar</h2>
+<p>Misollar 2026-12-11 kuni laboratoriya sozlamalari bilan solishtirildi.</p>
 <ul>
+<li><a href="https://csrc.nist.gov/glossary/term/defense_in_depth">NIST: ko‘p qatlamli himoya (Defense in Depth)</a></li>
 <li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html">AWS Security Group</a></li>
 <li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header">Nginx proxy_set_header</a></li>
 <li><a href="https://www.postgresql.org/docs/16/ddl-priv.html">PostgreSQL huquqlari</a></li>

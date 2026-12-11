@@ -1,6 +1,7 @@
 """Editable diagrams for the second half of the textbook; no AWS operations."""
 from build_chapter01 import Scene, BLUE, GREEN, AMBER
 from chapter11_figures import chapter11
+from chapter12_figures import chapter12_details
 
 
 def stack(ch,number,stem,title,entries,note):
@@ -589,7 +590,6 @@ def chapter10():
 
 def chapter12():
     purple='#7354a0'
-    red='#ad3842'
     s=Scene(2400,1900,'クライアントPCからAWSのIGW、踏み台・Web・DBサーバーへの経路と、SG・Nginx・OS・アプリ・DBMSのアクセス制御を境界へ向く注釈矢印で示す')
     s.text(40,20,'図12-1  どのコンポーネントで、何を制限するか',43)
     s.rect(390,145,1970,1680,'#fafbfe','#8298ad')
@@ -684,39 +684,7 @@ def chapter12():
     s.text(55,1845,'紫の枠：SG　　紫の破線矢印：注釈から制御する境界へ　　実線矢印：利用する通信',32)
     s.save('ch12-fig01-boundaries')
 
-    s=Scene(2400,1340,'構築時と通常運用時は四角、移行時の対策は矢印形で示す。構築用の高い権限の悪用リスクと、ログイン無効化・認証情報消去・接続終了・一時設定削除を示す')
-    s.text(40,20,'図12-2  構築用の強い権限を、通常運用へ残さない',43)
-    s.rect(40,210,620,870,'#f7f9fc',BLUE)
-    s.text(350,240,'構築時',43,BLUE,center=True)
-    s.text(350,350,'構築用の高い権限で接続',35,center=True)
-    s.text(350,440,'表の作成・変更ができる',34,center=True)
-    s.text(350,515,'DB・表の所有者になる',34,center=True)
-    s.rect(80,650,540,355,'#fff1f2',red,36)
-    s.text(350,676,'接続できる状態を残すリスク',31,red,center=True)
-    s.text(350,760,'認証情報を盗まれると、',31,center=True)
-    s.text(350,828,'攻撃者にも強い操作を許す',31,center=True)
-    s.text(350,905,'表の変更・削除などの被害',31,red,center=True)
-    points=[(730,320),(1480,320),(1725,645),(1480,970),(730,970),(850,645)]
-    s.draw.polygon(points,fill='#fff1d2',outline=AMBER,width=3)
-    poly=' '.join(f'{x},{y}' for x,y in points)
-    s.svg.append(f'<polygon points="{poly}" fill="#fff1d2" stroke="{AMBER}" stroke-width="3"/>')
-    s.text(1200,368,'構築用の強い権限の利用を終了',32,AMBER,center=True)
-    s.text(1200,485,'DBロールのログインを無効化',31,center=True)
-    s.text(1200,590,'パスワードを消去',32,center=True)
-    s.text(1200,675,'既存の構築用接続を終了',31,center=True)
-    s.text(1200,790,'構築用の一時設定を削除',31,center=True)
-    s.text(1200,878,'使える経路と認証情報を残さない',29,AMBER,center=True)
-    s.rect(1770,210,590,870,'#edf7f0',GREEN)
-    s.text(2065,240,'通常運用時',43,GREEN,center=True)
-    s.text(2065,350,'通常運用用ロールで接続',34,center=True)
-    s.text(2065,440,'備品の閲覧・追加・変更・削除',34,center=True)
-    s.text(2065,560,'必要な権限だけを利用する',32,GREEN,center=True)
-    s.text(2065,730,'構築用のDBロールでは',31,center=True)
-    s.text(2065,800,'新しい直接ログインをしない',30,center=True)
-    s.text(2065,930,'通常の設定とデータは保持',31,GREEN,center=True)
-    s.text(55,1140,'今回のDB：構築用ロールはDB・表の所有者として残し、ログインを無効化する。',34)
-    s.text(55,1225,'通常運用用ロールへ所有権を移したり、DB・表を削除したりして終了する構成ではない。',32)
-    s.save('ch12-fig02-retirement')
+    chapter12_details()
 
 
 def chapter13():
