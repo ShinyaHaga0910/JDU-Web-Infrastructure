@@ -83,6 +83,22 @@ curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastruc
 
 学生側のスクリプトは、CloudFormationで課題確認Lambdaと結果保存先も作成します。初期化後に同じ版の採点コードをLambdaへ転送し、5台への接続状態をLambdaから検査します。教師側では、Google Cloudの設定後に課題画面を有効にし、学生Labとの連携を準備します。学生は教師から案内された課題画面をP0から使います。新手順のLearner Labでの通し確認は未完了です。
 
+#### 学生側の採点接続を確認する
+
+**学生用Learner Lab** を開始し、AWS CloudShell（`us-east-1`）で実行します。Lab IDの入力は不要です。同じAWSアカウントに複数のLabがあるときは、表示された一覧から番号で選びます。
+
+```bash
+setup=$(mktemp)
+curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &&
+  bash "$setup" student-check
+```
+
+- `STUDENT_CHECK=ready` · 学生側の採点Lambdaが応答し、5台のSSM接続などの環境確認が通りました。
+- `STUDENT_CHECK=unavailable` · 採点Lambdaは応答しました。Learner Labが開始済みで、5台が稼働中か確認してください。
+- `STUDENT_CHECK=no_checker` · 採点Lambdaが見つかりません。演習環境を作成した学生用AWSアカウントを開いているか確認してください。
+
+この操作は接続状態を読み取ります。教師側の採点ポータルから学生側に届くかは、学生が採点サイトのトップを開き、**Labのバージョン**欄に現在のバージョンが表示されるかで確認できます。
+
 #### RDPパスワードを忘れたとき
 
 新手順で構築した踏み台サーバーを起動し、環境構築に使った学生用CloudShell（`us-east-1`）に次を貼り付けます。

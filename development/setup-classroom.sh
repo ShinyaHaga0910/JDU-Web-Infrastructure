@@ -1,6 +1,63 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "${1:-}" == student-check ]]; then
+  if (( $# != 1 )); then
+    printf 'Usage: bash setup-classroom.sh student-check\n' >&2
+    exit 2
+  fi
+
+  # Look only in the signed-in AWS account. Each row is one function name.
+  functions=$(aws lambda list-functions --region us-east-1 --no-cli-pager \
+    --query 'Functions[?starts_with(FunctionName, `jdu-web-check-lab-`)].[FunctionName]' --output text)
+  checkers=()
+  while IFS= read -r name; do
+    if [[ "$name" =~ ^jdu-web-check-lab-[a-z0-9-]{1,28}$ ]]; then
+      checkers+=("$name")
+    fi
+  done <<< "$functions"
+  case "${#checkers[@]}" in
+    0) printf 'STUDENT_CHECK=no_checker\n'; exit 1 ;;
+    1) checker=${checkers[0]} ;;
+    *)
+      printf 'STUDENT_CHECK=multiple_checkers\n'
+      if [[ ! -t 0 ]]; then exit 1; fi
+      PS3='Select a Lab by number: '
+      select checker in "${checkers[@]}"; do
+        if [[ -n "$checker" ]]; then break; fi
+      done
+      if [[ -z "${checker:-}" ]]; then exit 1; fi
+      ;;
+  esac
+
+  result=$(mktemp)
+  trap 'rm -f -- "$result"' EXIT
+  metadata=$(aws lambda invoke --region us-east-1 --function-name "$checker" \
+    --cli-binary-format raw-in-base64-out --payload '{"operation":"installation-check"}' \
+    --cli-read-timeout 125 \
+    --query '{StatusCode:StatusCode,FunctionError:FunctionError}' --output json --no-cli-pager "$result")
+  python3 -B - "$metadata" "$result" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+status = "function_error"
+try:
+    metadata = json.loads(sys.argv[1])
+    if metadata.get("StatusCode") == 200 and not metadata.get("FunctionError"):
+        response = json.loads(Path(sys.argv[2]).read_bytes())
+        if response == {"status": "ready"}:
+            status = "ready"
+        elif response == {"status": "unavailable"}:
+            status = "unavailable"
+except (AttributeError, ValueError):
+    pass
+print(f"STUDENT_CHECK={status}")
+sys.exit(0 if status == "ready" else 1)
+PY
+  exit
+fi
+
 # Published build artifacts replace the empty ref with their source commit.
 ref=''
 repo='https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure.git'

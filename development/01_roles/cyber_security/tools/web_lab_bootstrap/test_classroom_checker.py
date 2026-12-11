@@ -4,6 +4,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,52 @@ from zipfile import ZipFile
 from classroom_checker import checker_archive, provision
 
 ROOT = Path(__file__).resolve().parents[5]
+
+
+@unittest.skipUnless(sys.platform.startswith('linux'), 'Requires Bash')
+class StudentConnectionTests(unittest.TestCase):
+    def test_student_check_selects_only_its_checker_and_requires_ready_response(self):
+        checker = 'jdu-web-check-lab-demo'
+        cases = (
+            ('', '', '', 'no_checker', False),
+            (checker + '\njdu-web-check-lab-other', '', '', 'multiple_checkers', False),
+            (checker, '{"StatusCode":200}', '{"status":"ready"}', 'ready', True),
+            (checker, '{"StatusCode":200}', '{"status":"unavailable"}', 'unavailable', True),
+            (checker, '{"StatusCode":200,"FunctionError":"Unhandled"}',
+             '{"status":"ready"}', 'function_error', True),
+            (checker, '{"StatusCode":200}', 'invalid response', 'function_error', True),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            aws = Path(directory, 'aws')
+            aws.write_text(r"""#!/usr/bin/env bash
+set -eu
+[[ "$1" == lambda && "$3" == --region && "$4" == us-east-1 ]]
+case "$2" in
+  list-functions) printf '%s\n' "$TEST_CHECKERS" ;;
+  invoke)
+    [[ "$5" == --function-name && "$6" == jdu-web-check-lab-demo ]]
+    [[ "$9" == --payload && "${10}" == '{"operation":"installation-check"}' ]]
+    touch "$TEST_INVOKED"
+    printf '%s' "$TEST_RESPONSE" > "${@: -1}"
+    printf '%s\n' "$TEST_METADATA"
+    ;;
+  *) exit 2 ;;
+esac
+""", encoding='utf-8')
+            aws.chmod(0o700)
+            marker = Path(directory, 'invoked')
+            for names, metadata, response, status, invoked in cases:
+                with self.subTest(status=status, response=response):
+                    marker.unlink(missing_ok=True)
+                    result = subprocess.run(
+                        ['bash', str(ROOT / 'development/setup-classroom.sh'), 'student-check'],
+                        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10,
+                        env=dict(os.environ, PATH=directory + os.pathsep + os.environ['PATH'],
+                                 TEST_CHECKERS=names, TEST_METADATA=metadata, TEST_RESPONSE=response,
+                                 TEST_INVOKED=str(marker)))
+                    self.assertEqual(result.stdout.strip(), f'STUDENT_CHECK={status}', result.stderr)
+                    self.assertEqual(result.returncode, 0 if status == 'ready' else 1)
+                    self.assertEqual(marker.exists(), invoked)
 
 
 class CheckerSetupTests(unittest.TestCase):

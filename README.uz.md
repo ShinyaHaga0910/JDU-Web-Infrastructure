@@ -50,6 +50,22 @@ O‘qituvchining yangi steki `jdu-web-infrastructure-teacher`, talabaniki esa `j
 
 Yangi tartib Learner Lab’da boshidan oxirigacha hali tekshirilmagan. Google orqali kirish va baholash ayni `teacher` ishga tushirishida sozlanadi.
 
+#### Talaba tomonidan baholash tizimiga ulanishni tekshirish
+
+**Talaba Learner Lab** muhitini ishga tushiring va AWS CloudShell’da (`us-east-1`) quyidagi buyruqni bajaring. Lab ID’ni kiritish shart emas. Bitta AWS hisobida bir nechta Lab bo‘lsa, ro‘yxatdan keraklisini raqam orqali tanlang.
+
+```bash
+setup=$(mktemp)
+curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &&
+  bash "$setup" student-check
+```
+
+- `STUDENT_CHECK=ready` · Baholash uchun Lambda funksiyasi javob berdi. Muhit tekshiruvlari, jumladan beshta serverning SSM’ga ulanishi muvaffaqiyatli o‘tdi.
+- `STUDENT_CHECK=unavailable` · Lambda funksiyasi javob berdi. Learner Lab va barcha beshta server ishga tushirilganini tekshiring.
+- `STUDENT_CHECK=no_checker` · Baholash uchun Lambda funksiyasi topilmadi. O‘quv muhiti yaratilgan talaba AWS hisobini ochganingizni tekshiring.
+
+Buyruq ulanish holatini o‘qiydi. Portal talabaning Lab muhitiga ulanishini tekshirish uchun portalning bosh sahifasini oching va **Lab versiyasi** bo‘limida o‘rnatilgan versiya ko‘rsatilganini tekshiring.
+
 #### RDP parolini unutganingizda
 
 Yangi tartibda yaratilgan oraliq server ishlayotganiga ishonch hosil qiling. Quyidagi buyruqlarni talaba muhitini sozlagan CloudShell’ga (`us-east-1`) joylang.
