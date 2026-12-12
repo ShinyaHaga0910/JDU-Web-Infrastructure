@@ -19,7 +19,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
-</style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Как пользоваться пособием</a> · <a href="#section-2">Среда и подготовка</a> · <a href="#section-3">Как читать шаги</a> · <a href="#section-4">Система и пути соединений</a> · <a href="#section-5">P0 Своя среда и место выполнения команд</a> · <a href="#section-6">P1 Выдача статического файла по HTTP</a> · <a href="#section-7">P2 Внутренний DNS и системное разрешение имён</a> · <a href="#section-8">P3 Подключение к PostgreSQL с аутентификацией</a> · <a href="#section-9">P4 Соединить предоставленное приложение с Web и DB</a> · <a href="#section-10">P5 Минимальные права и границы публикации</a> · <a href="#section-11">Продолжение и результаты</a> · <a href="#section-12">Справочные материалы</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: практика P0-P5 с подробными шагами</h1>
+</style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Как пользоваться пособием</a> · <a href="#section-2">Среда и подготовка</a> · <a href="#section-3">Как читать шаги</a> · <a href="#section-4">Система и пути соединений</a> · <a href="#section-5">P0 Своя среда и место выполнения команд</a> · <a href="#section-6">P1 Выдача статического файла по HTTP</a> · <a href="#section-7">P2 Внутренний DNS и системное разрешение имён</a> · <a href="#section-8">P3 Подключение к PostgreSQL с аутентификацией</a> · <a href="#section-9">P4 Соединить предоставленное приложение с Web и DB</a> · <a href="#section-10">P5 Убрать временные настройки, ограничить права и публичный доступ</a> · <a href="#section-11">Продолжение и результаты</a> · <a href="#section-12">Справочные материалы</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: практика P0-P5 с подробными шагами</h1>
 <p>Первая редакция для проверки преподавателем. Полное прохождение по пособию студентом ещё не проверено.</p>
 <p>Русский и узбекский тексты синхронизированы с японским оригиналом. Редактура носителями языка ещё не выполнена.</p>
 <p><a href="../ja/practice-full.html">日本語</a> · <a href="../ru/practice-full.html">Русский</a> · <a href="../uz/practice-full.html">O‘zbekcha</a></p>
@@ -1175,9 +1175,11 @@ curl -i http://127.0.0.1/practice.txt
 <p>На своём компьютере откройте <strong>P4</strong> на странице оценок и запустите проверку функций и прав.</p>
 <p><strong>Ожидаемый результат и его смысл:</strong></p>
 <p>Посмотрите результат на странице задания.</p>
-<h2 id="section-10">P5 Минимальные права и границы публикации</h2>
+<h2 id="section-10">P5 Убрать временные настройки, ограничить права и публичный доступ</h2>
 <p><strong>Что сделать в Practice5</strong></p>
-<p>Отключите вход роли настройки БД. Проверьте работу приложения с обычными правами и закрытие админки и настроек с публичного входа.</p>
+<p>Для создания таблиц в БД вы использовали роль <code>catalog_practice_setup</code> с расширенными правами. Для повседневного учёта оборудования право создавать таблицы не требуется.</p>
+<p>Оставьте эту роль владельцем таблиц, но <strong>запретите вход под этой ролью</strong>. На веб-сервере <strong>удалите два файла начальной настройки</strong>.</p>
+<p>Проверьте, что приложение работает с минимальными правами роли <code>catalog_practice_app</code>, а через публичный сайт нельзя открыть панель управления и файлы настроек.</p>
 <h3>Схема задания</h3>
 <p><img src="../../../assets/ru/p5.png" alt="Web-сервер и бастион находятся в публичной подсети, БД - в приватной. Доступ к администрированию снаружи запрещён; роль настройки БД переведена в NOLOGIN." width="1040" height="680" loading="lazy"></p>
 <h3>Пример решения (порядок действий)</h3>

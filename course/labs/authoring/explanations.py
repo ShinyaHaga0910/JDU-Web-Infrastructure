@@ -80,7 +80,26 @@ MODULE_NOTES = {
 - **`configuration.py` (P5.4–P5.5, Web server)** mashq DB nomi va rolini tanlaydi, P4 da belgilangan parolni yashirin kiritishni so‘raydi. Django uchun maxfiy kalit yaratadi va odatiy ish hamda dastlabki sozlash uchun ulanish sozlamalarini faqat `root` o‘qiy oladigan fayllarga yozadi.
 - **`manage_secure.py` (P5.5, P5.7, Web server)** sozlama faylini `root` huquqi bilan o‘qiydi, so‘ng `catalog` OS foydalanuvchisiga o‘tib, ko‘rsatilgan Django amalini bajaradi.
 - **`profile_sql.py` (P5.6, DB server)** tayyor `03_runtime_grants.sql` faylini tanlangan profilning DB va rol nomlariga moslab chiqaradi. Chiqarilgan SQLni `psql` qabul qilib, DBga qo‘llaydi.''')),
- 'P6': dict(after=T("DBの初期設定用ロールのログインを止める。アプリが通常の権限で動き、公開側から管理画面や内部設定を開けないことを確かめる。", "Отключите вход роли настройки БД. Проверьте работу приложения с обычными правами и закрытие админки и настроек с публичного входа.", "DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va ochiq tomondan boshqaruv hamda sozlamalar yopilganini tekshiring.")),
+ 'P6': dict(
+    title=T('構築用の設定を片付け、権限と公開範囲を最小限に絞る',
+            'Убрать временные настройки, ограничить права и публичный доступ',
+            'Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash'),
+    after=T(
+        '''DBにテーブルを作るときは、構築用ロール `catalog_practice_setup` の強い権限を使った。通常の備品管理には、テーブルを作る権限は必要ない。
+
+そこで、構築用ロールはテーブルの所有者として残し、**このロールでのログインを止める**。Webサーバーからは、**初期設定用のファイルを2つ削除する**。
+
+アプリが `catalog_practice_app` の最小権限で動くことと、公開ページから管理画面や設定ファイルを開けないことを確認する。''',
+        '''Для создания таблиц в БД вы использовали роль `catalog_practice_setup` с расширенными правами. Для повседневного учёта оборудования право создавать таблицы не требуется.
+
+Оставьте эту роль владельцем таблиц, но **запретите вход под этой ролью**. На веб-сервере **удалите два файла начальной настройки**.
+
+Проверьте, что приложение работает с минимальными правами роли `catalog_practice_app`, а через публичный сайт нельзя открыть панель управления и файлы настроек.''',
+        '''DB da jadvallar yaratish uchun keng huquqlarga ega `catalog_practice_setup` rolidan foydalandingiz. Jihozlarni kundalik boshqarish uchun jadval yaratish huquqi kerak emas.
+
+Bu rolni jadvallar egasi sifatida saqlang va **shu rol bilan DB ga kirishni taqiqlang**. Web serverdan **dastlabki sozlash uchun ishlatilgan ikkita faylni o‘chiring**.
+
+Ilova `catalog_practice_app` roliga berilgan eng kam huquqlar bilan ishlashini tekshiring. Ochiq sayt orqali boshqaruv sahifasi va sozlama fayllarini ochib bo‘lmasligini ham tekshiring.''')),
 }
 
 STEP_NOTES = {}

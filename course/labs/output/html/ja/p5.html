@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 最小権限と公開範囲</title><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 構築用の設定を片付け、権限と公開範囲を最小限に絞る</title><style>
 :root{color-scheme:light;font:17px/1.85 system-ui,sans-serif;color:#172637;background:#eef2f6}
 *{box-sizing:border-box}body{margin:0}header,main,footer{max-width:900px;margin:auto;padding:1.5rem 2rem;background:white}
 header{border-bottom:5px solid #126e70}header p{margin:0;color:#415569}nav{display:flex;flex-wrap:wrap;gap:1rem}
@@ -18,12 +18,14 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
-</style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">今回の見取り図</a> · <a href="#section-2">解答例（操作手順）</a></nav></header><main id="content" tabindex="-1"><h1>P5 最小権限と公開範囲</h1>
+</style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">今回の見取り図</a> · <a href="#section-2">解答例（操作手順）</a></nav></header><main id="content" tabindex="-1"><h1>P5 構築用の設定を片付け、権限と公開範囲を最小限に絞る</h1>
 <p><a href="practice.html">練習 P0〜P5</a> · <a href="missions.html">課題 M0〜M5</a></p>
 <p><a href="../ja/p5.html">日本語</a> · <a href="../ru/p5.html">Русский</a> · <a href="../uz/p5.html">O‘zbekcha</a></p>
 <p>対応する自力課題は<a href="m5.html">M5</a>。</p>
 <p><strong>このPractice5で作業すること</strong></p>
-<p>DBの初期設定用ロールのログインを止める。アプリが通常の権限で動き、公開側から管理画面や内部設定を開けないことを確かめる。</p>
+<p>DBにテーブルを作るときは、構築用ロール <code>catalog_practice_setup</code> の強い権限を使った。通常の備品管理には、テーブルを作る権限は必要ない。</p>
+<p>そこで、構築用ロールはテーブルの所有者として残し、<strong>このロールでのログインを止める</strong>。Webサーバーからは、<strong>初期設定用のファイルを2つ削除する</strong>。</p>
+<p>アプリが <code>catalog_practice_app</code> の最小権限で動くことと、公開ページから管理画面や設定ファイルを開けないことを確認する。</p>
 <h2 id="section-1">今回の見取り図</h2>
 <p><img src="../../../assets/ja/p5.png" alt="公開サブネットのWeb・踏み台と、非公開サブネットのDBを示す。公開側から管理画面へのアクセスを拒否し、構築用DBロールをNOLOGINにする。" width="1040" height="680" loading="lazy"></p>
 <h2 id="section-2">解答例（操作手順）</h2>

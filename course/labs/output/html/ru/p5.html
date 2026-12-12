@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 Минимальные права и границы публикации</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 Убрать временные настройки, ограничить права и публичный доступ</title><style>
 :root{color-scheme:light;font:17px/1.85 system-ui,sans-serif;color:#172637;background:#eef2f6}
 *{box-sizing:border-box}body{margin:0}header,main,footer{max-width:900px;margin:auto;padding:1.5rem 2rem;background:white}
 header{border-bottom:5px solid #126e70}header p{margin:0;color:#415569}nav{display:flex;flex-wrap:wrap;gap:1rem}
@@ -18,12 +18,14 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
-</style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Схема задания</a> · <a href="#section-2">Пример решения (порядок действий)</a></nav></header><main id="content" tabindex="-1"><h1>P5 Минимальные права и границы публикации</h1>
+</style></head><body><a class="skip" href="#content">Как пользоваться пособием</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Схема задания</a> · <a href="#section-2">Пример решения (порядок действий)</a></nav></header><main id="content" tabindex="-1"><h1>P5 Убрать временные настройки, ограничить права и публичный доступ</h1>
 <p><a href="practice.html">Практика P0–P5</a> · <a href="missions.html">Задания M0–M5</a></p>
 <p><a href="../ja/p5.html">日本語</a> · <a href="../ru/p5.html">Русский</a> · <a href="../uz/p5.html">O‘zbekcha</a></p>
 <p>Связанное задание: <a href="m5.html">M5</a>.</p>
 <p><strong>Что сделать в Practice5</strong></p>
-<p>Отключите вход роли настройки БД. Проверьте работу приложения с обычными правами и закрытие админки и настроек с публичного входа.</p>
+<p>Для создания таблиц в БД вы использовали роль <code>catalog_practice_setup</code> с расширенными правами. Для повседневного учёта оборудования право создавать таблицы не требуется.</p>
+<p>Оставьте эту роль владельцем таблиц, но <strong>запретите вход под этой ролью</strong>. На веб-сервере <strong>удалите два файла начальной настройки</strong>.</p>
+<p>Проверьте, что приложение работает с минимальными правами роли <code>catalog_practice_app</code>, а через публичный сайт нельзя открыть панель управления и файлы настроек.</p>
 <h2 id="section-1">Схема задания</h2>
 <p><img src="../../../assets/ru/p5.png" alt="Web-сервер и бастион находятся в публичной подсети, БД - в приватной. Доступ к администрированию снаружи запрещён; роль настройки БД переведена в NOLOGIN." width="1040" height="680" loading="lazy"></p>
 <h2 id="section-2">Пример решения (порядок действий)</h2>

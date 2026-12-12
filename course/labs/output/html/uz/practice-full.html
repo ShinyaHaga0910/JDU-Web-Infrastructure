@@ -19,7 +19,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
-</style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Qo‘llanmadan foydalanish</a> · <a href="#section-2">Muhit va tayyorgarlik</a> · <a href="#section-3">Qadamlarni qanday o‘qish kerak</a> · <a href="#section-4">Tayyor tizim va ulanish yo‘llari</a> · <a href="#section-5">P0 Shaxsiy muhit va buyruqlarni bajarish joyi</a> · <a href="#section-6">P1 HTTP orqali statik faylni qaytarish</a> · <a href="#section-7">P2 Ichki DNS va odatiy nom yechimi</a> · <a href="#section-8">P3 PostgreSQL ga autentifikatsiya bilan ulanish</a> · <a href="#section-9">P4 Berilgan app ni Web va DB bilan bog‘lash</a> · <a href="#section-10">P5 Eng kam huquq va ochiq kirish chegarasi</a> · <a href="#section-11">Davom ettirish va natijalar</a> · <a href="#section-12">Ma’lumot manbalari</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: P0-P5 mashqlar va batafsil qadamlar</h1>
+</style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Qo‘llanmadan foydalanish</a> · <a href="#section-2">Muhit va tayyorgarlik</a> · <a href="#section-3">Qadamlarni qanday o‘qish kerak</a> · <a href="#section-4">Tayyor tizim va ulanish yo‘llari</a> · <a href="#section-5">P0 Shaxsiy muhit va buyruqlarni bajarish joyi</a> · <a href="#section-6">P1 HTTP orqali statik faylni qaytarish</a> · <a href="#section-7">P2 Ichki DNS va odatiy nom yechimi</a> · <a href="#section-8">P3 PostgreSQL ga autentifikatsiya bilan ulanish</a> · <a href="#section-9">P4 Berilgan app ni Web va DB bilan bog‘lash</a> · <a href="#section-10">P5 Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash</a> · <a href="#section-11">Davom ettirish va natijalar</a> · <a href="#section-12">Ma’lumot manbalari</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: P0-P5 mashqlar va batafsil qadamlar</h1>
 <p>O‘qituvchi tekshiruvi uchun birinchi nashr. Talabaning qo‘llanma bo‘yicha boshidan oxirigacha o‘tishi hali tekshirilmagan.</p>
 <p>Ruscha va o‘zbekcha matn yaponcha asl nusxa bilan bir xil qadam va shartlarga ega. Ona tili mutaxassisi tahriri hali bajarilmagan.</p>
 <p><a href="../ja/practice-full.html">日本語</a> · <a href="../ru/practice-full.html">Русский</a> · <a href="../uz/practice-full.html">O‘zbekcha</a></p>
@@ -1175,9 +1175,11 @@ curl -i http://127.0.0.1/practice.txt
 <p>O‘z kompyuteringizda baholash sahifasidan <strong>P4</strong> ni oching va funksiya hamda huquqlarni tekshirishni tanlang.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>Natijani topshiriq sahifasida ko‘ring.</p>
-<h2 id="section-10">P5 Eng kam huquq va ochiq kirish chegarasi</h2>
+<h2 id="section-10">P5 Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash</h2>
 <p><strong>Practice5 da bajariladigan ishlar</strong></p>
-<p>DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va ochiq tomondan boshqaruv hamda sozlamalar yopilganini tekshiring.</p>
+<p>DB da jadvallar yaratish uchun keng huquqlarga ega <code>catalog_practice_setup</code> rolidan foydalandingiz. Jihozlarni kundalik boshqarish uchun jadval yaratish huquqi kerak emas.</p>
+<p>Bu rolni jadvallar egasi sifatida saqlang va <strong>shu rol bilan DB ga kirishni taqiqlang</strong>. Web serverdan <strong>dastlabki sozlash uchun ishlatilgan ikkita faylni o‘chiring</strong>.</p>
+<p>Ilova <code>catalog_practice_app</code> roliga berilgan eng kam huquqlar bilan ishlashini tekshiring. Ochiq sayt orqali boshqaruv sahifasi va sozlama fayllarini ochib bo‘lmasligini ham tekshiring.</p>
 <h3>Topshiriq diagrammasi</h3>
 <p><img src="../../../assets/uz/p5.png" alt="Web va Bastion ochiq subnetda, DB yopiq subnetda joylashgan. Tashqaridan boshqaruv sahifasiga kirish rad etiladi; DB ni sozlash roli NOLOGIN qilinadi." width="1040" height="680" loading="lazy"></p>
 <h3>Yechim namunasi (bajarish tartibi)</h3>

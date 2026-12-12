@@ -1,4 +1,4 @@
-<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 Eng kam huquq va ochiq kirish chegarasi</title><style>
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P5 Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash</title><style>
 :root{color-scheme:light;font:17px/1.85 system-ui,sans-serif;color:#172637;background:#eef2f6}
 *{box-sizing:border-box}body{margin:0}header,main,footer{max-width:900px;margin:auto;padding:1.5rem 2rem;background:white}
 header{border-bottom:5px solid #126e70}header p{margin:0;color:#415569}nav{display:flex;flex-wrap:wrap;gap:1rem}
@@ -18,12 +18,14 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
-</style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Topshiriq diagrammasi</a> · <a href="#section-2">Yechim namunasi (bajarish tartibi)</a></nav></header><main id="content" tabindex="-1"><h1>P5 Eng kam huquq va ochiq kirish chegarasi</h1>
+</style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Topshiriq diagrammasi</a> · <a href="#section-2">Yechim namunasi (bajarish tartibi)</a></nav></header><main id="content" tabindex="-1"><h1>P5 Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash</h1>
 <p><a href="practice.html">Mashqlar P0–P5</a> · <a href="missions.html">Topshiriqlar M0–M5</a></p>
 <p><a href="../ja/p5.html">日本語</a> · <a href="../ru/p5.html">Русский</a> · <a href="../uz/p5.html">O‘zbekcha</a></p>
 <p>Mos topshiriq: <a href="m5.html">M5</a>.</p>
 <p><strong>Practice5 da bajariladigan ishlar</strong></p>
-<p>DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va ochiq tomondan boshqaruv hamda sozlamalar yopilganini tekshiring.</p>
+<p>DB da jadvallar yaratish uchun keng huquqlarga ega <code>catalog_practice_setup</code> rolidan foydalandingiz. Jihozlarni kundalik boshqarish uchun jadval yaratish huquqi kerak emas.</p>
+<p>Bu rolni jadvallar egasi sifatida saqlang va <strong>shu rol bilan DB ga kirishni taqiqlang</strong>. Web serverdan <strong>dastlabki sozlash uchun ishlatilgan ikkita faylni o‘chiring</strong>.</p>
+<p>Ilova <code>catalog_practice_app</code> roliga berilgan eng kam huquqlar bilan ishlashini tekshiring. Ochiq sayt orqali boshqaruv sahifasi va sozlama fayllarini ochib bo‘lmasligini ham tekshiring.</p>
 <h2 id="section-1">Topshiriq diagrammasi</h2>
 <p><img src="../../../assets/uz/p5.png" alt="Web va Bastion ochiq subnetda, DB yopiq subnetda joylashgan. Tashqaridan boshqaruv sahifasiga kirish rad etiladi; DB ni sozlash roli NOLOGIN qilinadi." width="1040" height="680" loading="lazy"></p>
 <h2 id="section-2">Yechim namunasi (bajarish tartibi)</h2>

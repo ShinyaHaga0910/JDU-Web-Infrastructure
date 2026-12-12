@@ -1649,11 +1649,15 @@ O‘z kompyuteringizda baholash sahifasidan **P4** ni oching va funksiya hamda h
 
 Natijani topshiriq sahifasida ko‘ring.
 
-## P5 Eng kam huquq va ochiq kirish chegarasi
+## P5 Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash
 
 **Practice5 da bajariladigan ishlar**
 
-DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va ochiq tomondan boshqaruv hamda sozlamalar yopilganini tekshiring.
+DB da jadvallar yaratish uchun keng huquqlarga ega `catalog_practice_setup` rolidan foydalandingiz. Jihozlarni kundalik boshqarish uchun jadval yaratish huquqi kerak emas.
+
+Bu rolni jadvallar egasi sifatida saqlang va **shu rol bilan DB ga kirishni taqiqlang**. Web serverdan **dastlabki sozlash uchun ishlatilgan ikkita faylni o‘chiring**.
+
+Ilova `catalog_practice_app` roliga berilgan eng kam huquqlar bilan ishlashini tekshiring. Ochiq sayt orqali boshqaruv sahifasi va sozlama fayllarini ochib bo‘lmasligini ham tekshiring.
 
 ### Topshiriq diagrammasi
 

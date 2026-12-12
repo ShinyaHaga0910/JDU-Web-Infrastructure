@@ -330,7 +330,7 @@ def make_markdown(reg, lang, kind):
     if kind == 'practice':
         for m in MODULES:
             notes=MODULE_NOTES[m['id']]
-            out += ['## ' + m['id'] + ' ' + m['title'][lang], '']
+            out += ['## ' + m['id'] + ' ' + notes.get('title', m['title'])[lang], '']
             if m['id'] in ('P0', 'P1'):
                 out += ['### ' + L['goal'][lang], '', m['goals'][lang], '', '### ' + L['problem'][lang], '', m['problem'][lang], '']
                 out += diagram_markdown(m['id'],lang)

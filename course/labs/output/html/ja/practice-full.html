@@ -19,7 +19,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
 pre:has(> .language-copy-value){white-space:pre;overflow:auto}
-</style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">使い方と共通の約束</a> · <a href="#section-2">対象・前提・準備</a> · <a href="#section-3">操作例の読み方</a> · <a href="#section-4">完成像と通信経路</a> · <a href="#section-5">P0 サーバーの確認と接続</a> · <a href="#section-6">P1 HTTPで静的ファイルを返す</a> · <a href="#section-7">P2 内部DNSと通常の名前解決</a> · <a href="#section-8">P3 PostgreSQLへの認証接続</a> · <a href="#section-9">P4 教員アプリをWeb・DBへ接続する</a> · <a href="#section-10">P5 最小権限と公開範囲</a> · <a href="#section-11">次回の再開・結果の確認</a> · <a href="#section-12">参考資料</a></nav></header><main id="content" tabindex="-1"><h1>Web演習：練習P0〜P5と詳しい操作例</h1>
+</style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">使い方と共通の約束</a> · <a href="#section-2">対象・前提・準備</a> · <a href="#section-3">操作例の読み方</a> · <a href="#section-4">完成像と通信経路</a> · <a href="#section-5">P0 サーバーの確認と接続</a> · <a href="#section-6">P1 HTTPで静的ファイルを返す</a> · <a href="#section-7">P2 内部DNSと通常の名前解決</a> · <a href="#section-8">P3 PostgreSQLへの認証接続</a> · <a href="#section-9">P4 教員アプリをWeb・DBへ接続する</a> · <a href="#section-10">P5 構築用の設定を片付け、権限と公開範囲を最小限に絞る</a> · <a href="#section-11">次回の再開・結果の確認</a> · <a href="#section-12">参考資料</a></nav></header><main id="content" tabindex="-1"><h1>Web演習：練習P0〜P5と詳しい操作例</h1>
 <p>教材初版・教師確認用。学生の最初からの通し試読は未実施。</p>
 <p>ロシア語・ウズベク語は日本語原稿と同じ手順・条件の翻訳初稿。母語話者校閲は未実施。</p>
 <p><a href="../ja/practice-full.html">日本語</a> · <a href="../ru/practice-full.html">Русский</a> · <a href="../uz/practice-full.html">O‘zbekcha</a></p>
@@ -1175,9 +1175,11 @@ curl -i http://127.0.0.1/practice.txt
 <p>自分のPCで採点ページの <strong>P4</strong> を開き、<strong>機能・権限を含めて確認する</strong> を選ぶ。</p>
 <p><strong>期待する結果と読み方:</strong></p>
 <p>結果を課題画面で確認する。</p>
-<h2 id="section-10">P5 最小権限と公開範囲</h2>
+<h2 id="section-10">P5 構築用の設定を片付け、権限と公開範囲を最小限に絞る</h2>
 <p><strong>このPractice5で作業すること</strong></p>
-<p>DBの初期設定用ロールのログインを止める。アプリが通常の権限で動き、公開側から管理画面や内部設定を開けないことを確かめる。</p>
+<p>DBにテーブルを作るときは、構築用ロール <code>catalog_practice_setup</code> の強い権限を使った。通常の備品管理には、テーブルを作る権限は必要ない。</p>
+<p>そこで、構築用ロールはテーブルの所有者として残し、<strong>このロールでのログインを止める</strong>。Webサーバーからは、<strong>初期設定用のファイルを2つ削除する</strong>。</p>
+<p>アプリが <code>catalog_practice_app</code> の最小権限で動くことと、公開ページから管理画面や設定ファイルを開けないことを確認する。</p>
 <h3>今回の見取り図</h3>
 <p><img src="../../../assets/ja/p5.png" alt="公開サブネットのWeb・踏み台と、非公開サブネットのDBを示す。公開側から管理画面へのアクセスを拒否し、構築用DBロールをNOLOGINにする。" width="1040" height="680" loading="lazy"></p>
 <h3>解答例（操作手順）</h3>
