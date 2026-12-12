@@ -23,7 +23,7 @@ ROOT=Path(__file__).resolve().parents[1]
 PROJECT=Path(os.environ.get('JDU_WEB_PROJECT_ROOT', str(Path(__file__).resolve().parents[3] / 'development')))
 from markdown_it import MarkdownIt
 from pypdf import PdfReader
-from content import MODULES,LANGS
+from content import MODULES,LANGS,PLACES
 from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, POLICY, active_registry, display_task, display_task_references, task_page
 MODULES_BY_NUMBER = {int(m["id"][1:]): m for m in MODULES}
 MODULES = [MODULES_BY_NUMBER[n] for n in ACTIVE_NUMBERS]
@@ -104,7 +104,7 @@ def main():
             ok(f'{lang}_{kind}_pdf_A4',all(abs(float(p.mediabox.width)-595.276)<1 and abs(float(p.mediabox.height)-841.890)<1 for p in pdf.pages))
             ok(f'{lang}_{kind}_pdf_text',len(text)>5000 and all(display_task(prefix+str(n)) in text for n in ACTIVE_NUMBERS) and '\ufffd' not in text and '\x00' not in text)
             images=sum(sum(obj.get_object().get('/Subtype')=='/Image' for obj in p.get('/Resources',{}).get('/XObject',{}).values()) for p in pdf.pages)
-            ok(f'{lang}_{kind}_pdf_figures',images==(26+len(P2_STEP_DIAGRAMS)+1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS)+len(P4_STEP_DIAGRAMS) if kind=='practice' else 9))
+            ok(f'{lang}_{kind}_pdf_figures',images==(28+len(P2_STEP_DIAGRAMS)+1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS)+len(P4_STEP_DIAGRAMS) if kind=='practice' else 9))
             if kind=='practice':
                 expected=sum(sum(active for active,_ in command_groups(s['code'])) for m in MODULES for i,s in enumerate(m['steps'],1) if s['code'] and (m['id'],i) not in CONFIG_STEPS)
                 # P2.3 has four editor operations; P3.2/P3.3 add two each.
@@ -134,9 +134,13 @@ def main():
                            and all(f'-**{role}**' in steps[n-1] for n, role in
                                    ((5, 'db'), (6, 'web'), (7, 'db'), (8, 'bastion')))
                            and 'sudo cat /etc/nginx/sites-available/jdu-catalog' not in value)
+                        ok(f'{lang}_p5_sg_server',
+                           steps[4].split('\n\n')[2] == PLACES['db'][lang])
                         ok(f'{lang}_p5_sg_guide', all(term in steps[4] for term in (
                             'p5-db-security-groups.png', 'BootstrapSg', 'Description', 'JDU-P5-exercise',
+                            'p5-db-outbound-rules.png', 'p5-db-inbound-m5.png', 'JDU-M5-exercise',
                             'TCP 8080 · Source = `DbSg`', 'TCP 8080 · Destination = `WebSg`'))
+                            and not re.search(r'[PM]4', steps[4])
                             and 'STUDENT-UPDATE' not in steps[4] and 'C12' not in steps[4])
                         ok(f'{lang}_p5_sg_exercise',all(term in value for term in (
                                'JDU-P5-exercise', 'curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/',
@@ -189,7 +193,7 @@ def main():
                 md=(ROOT/'docs'/lang/task_page(task)).read_text(encoding='utf-8')
                 images=[c for t in parser.parse(md) for c in t.children or [] if c.type=='image']
                 expected_images={'P0': 10, 'M0': 3, 'P1': 5, 'P2': 7, 'P4': 1+len(SCREENSHOTS)+len(P3_STEP_DIAGRAMS),
-                                 'P5': 4+len(P4_STEP_DIAGRAMS), 'M4': 2, 'P6': 5}.get(task, 1)
+                                 'P5': 4+len(P4_STEP_DIAGRAMS), 'M4': 2, 'P6': 7}.get(task, 1)
                 diagram_link=f'../../assets/{lang}/{diagram_stem(task)}.png'
                 ok(f'{lang}_{task}_diagram_in_page',len(images)==expected_images
                    and images[0].attrGet('src')==diagram_link and bool(images[0].content.strip()))

@@ -130,18 +130,19 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Если содержимое файла настроек отобразилось или файл загрузился, сообщите преподавателю и не распространяйте его.</p>
 <h3>P5.5 Заблокируйте ненужное соединение с помощью групп безопасности</h3>
 <p><strong>Среда выполнения:</strong></p>
-<ul>
-<li>AWS Console своего студенческого аккаунта</li>
-<li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) - Session Manager</li>
-</ul>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Администратор открывает панель управления веб-сервера (TCP 8080) в Firefox на бастионе. Сервер БД обрабатывает запросы веб-сервера на поиск и добавление оборудования. Ему не нужно подключаться к панели управления.</p>
-<p>Два правила с описанием <code>JDU-P5-exercise</code> разрешают <strong>серверу БД подключаться к порту 8080 веб-сервера</strong>. Следуя принципу минимальных привилегий, удалите только эти два правила.</p>
+<p>Поэтому удалите два правила групп безопасности (SG), разрешающие <strong>подключение с сервера БД к порту 8080 веб-сервера</strong>. У исходящего и входящего правил в описании указано <code>JDU-P5-exercise</code>.</p>
 <ol>
-<li>В <strong>EC2 → Instances</strong> выберите свой сервер БД (<code>-db</code>) и откройте <strong>Security → Security groups</strong>. Найдите ссылку с <strong>DbSg</strong> в длинном имени в скобках. Запишите ID в начале ссылки, он начинается с <code>sg-</code>. Так же найдите ID <strong>WebSg</strong> на веб-сервере (<code>-web</code>).</li>
+<li>В <strong>EC2 → Instances</strong> выберите свой сервер БД (<code>-db</code>). На вкладке <strong>Security</strong> в разделе <strong>Security groups</strong> нажмите ссылку, в названии которой в скобках есть <strong>DbSg</strong>. Откроется страница настроек группы безопасности сервера БД.</li>
 </ol>
 <p><img src="../../../assets/shared/p5-db-security-groups.png" alt="Раздел Security groups сервера БД. Откройте ссылку с выделенным красной рамкой DbSg." width="1369" height="1149" loading="lazy"></p>
-<p>В примере <strong>DbSg</strong> выделено красной рамкой. ID и порядок ссылок могут отличаться. Оставьте <code>BootstrapSg</code> для Session Manager без изменений.</p>
-<p>Откройте ссылки групп безопасности (SG). Найдите строки по таблице и проверьте, что в поле <strong>Description</strong> стоит <code>JDU-P5-exercise</code>. Удалите их на шагах 3 и 4.</p>
+<p>Оставьте <code>BootstrapSg</code> для Session Manager без изменений. На вкладке <strong>Inbound rules</strong> показаны входящие правила, на <strong>Outbound rules</strong> - исходящие. Нажмите <strong>Outbound rules</strong>, чтобы найти соединение, которое открывает сервер БД.</p>
+<p><img src="../../../assets/shared/p5-db-outbound-rules.png" alt="Вкладки входящих и исходящих правил DbSg и описание JDU-P5-exercise выделены красными рамками." width="2172" height="724" loading="lazy"></p>
+<p><strong>Строка для удаления в P5</strong> находится на вкладке <strong>Outbound rules</strong> группы <code>DbSg</code>. В поле <strong>Port range</strong> указано <code>8080</code>, в <strong>Description</strong> - <code>JDU-P5-exercise</code>. Пока только найдите эту строку.</p>
+<p><strong>Сохраните следующее правило до M5.</strong> На снимке ниже на вкладке <strong>Inbound rules</strong> группы <code>DbSg</code> выбрана строка <code>JDU-M5-exercise</code> (TCP 5432). В P5 её не удаляйте.</p>
+<p><img src="../../../assets/shared/p5-db-inbound-m5.png" alt="Выбранное входящее правило DbSg с описанием JDU-M5-exercise в красной рамке оставьте до M5." width="2194" height="717" loading="lazy"></p>
+<p>Затем в <strong>EC2 → Instances</strong> выберите веб-сервер (<code>-web</code>) и так же нажмите ссылку с <strong>WebSg</strong>. На вкладке <strong>Inbound rules</strong> найдите входящее правило для сервера БД. Проверьте, что у обеих строк из таблицы в поле <strong>Description</strong> указано <code>JDU-P5-exercise</code>. Удалите их на шагах 3 и 4.</p>
 <table>
 <thead>
 <tr>

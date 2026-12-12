@@ -1797,20 +1797,27 @@ Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahot
 
 **Bajarish muhiti:**
 
-- Talabaning shaxsiy AWS Console oynasi
-- **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)dagi Session Manager terminali
+**DB server** (jdu-web-infrastructure-student-xxxxx-**db**)
 
 Administrator Web serverdagi boshqaruv sahifasini (TCP 8080) Bastion serverdagi Firefox orqali ochadi. DB server Web serverdan kelgan jihozlarni qidirish va qo‘shish so‘rovlariga javob beradi. DB serverdan boshqaruv sahifasiga ulanish kerak emas.
 
-Tavsifi `JDU-P5-exercise` bo‘lgan ikkita qoida **DB serverdan Web serverning 8080 portiga** yangi ulanishga ruxsat beradi. Eng kam huquq tamoyiliga amal qilib, faqat shu ikki qoidani o‘chiring.
+Shuning uchun **DB serverdan Web serverning 8080 portiga ulanishga** ruxsat beruvchi ikkita Security Group (SG) qoidasini o‘chiring. Chiqish va kirish qoidalarining ikkalasida ham tavsif `JDU-P5-exercise` deb yozilgan.
 
-1. **EC2 → Instances** da o‘z DB serveringizni (`-db`) tanlab, **Security → Security groups** bo‘limini oching. Qavs ichidagi uzun nomida **DbSg** bo‘lgan havolani toping. Havola boshidagi `sg-` bilan boshlanadigan ID ni yozib oling. Web serverda (`-web`) ham **WebSg** ID sini shu tarzda toping.
+1. **EC2 → Instances** da o‘z DB serveringizni (`-db`) tanlang. **Security** varag‘idagi **Security groups** bo‘limida qavs ichidagi nomida **DbSg** bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.
 
 ![DB serverning Security groups bo‘limi. Qizil ramkada DbSg ko‘rsatilgan havolani oching.](../../assets/shared/p5-db-security-groups.png)
 
-Misolda **DbSg** qizil ramka bilan ajratilgan. ID va havolalar tartibi har bir Lab da farq qilishi mumkin. Session Manager uchun ishlatiladigan `BootstrapSg` ni o‘zgartirmang.
+Session Manager uchun ishlatiladigan `BootstrapSg` ni o‘zgartirmang. **Inbound rules** varag‘ida kirish, **Outbound rules** varag‘ida chiqish qoidalari ko‘rsatiladi. DB serverdan boshlanadigan ulanishni topish uchun **Outbound rules** ni bosing.
 
-Har bir Security Group (SG) havolasini oching. Jadvalga mos qatorlarni toping va **Description** ustunida `JDU-P5-exercise` yozilganini tekshiring. Bu qatorlarni 3- va 4-qadamlarda o‘chiring.
+![DbSg kirish va chiqish qoidalari varaqlari hamda JDU-P5-exercise tavsifi qizil ramkalar bilan ajratilgan.](../../assets/shared/p5-db-outbound-rules.png)
+
+**P5 da o‘chiriladigan qator** `DbSg` guruhining **Outbound rules** varag‘ida joylashgan. **Port range** ustunida `8080`, **Description** ustunida `JDU-P5-exercise` yozilgan. Hozircha faqat shu qatorni toping.
+
+**Keyingi qatorni M5 gacha saqlang.** Quyidagi rasmda `DbSg` guruhining **Inbound rules** varag‘idagi `JDU-M5-exercise` (TCP 5432) qatori tanlangan. P5 da bu qatorni o‘chirmang.
+
+![DbSg guruhida tanlangan kirish qoidasining JDU-M5-exercise tavsifi qizil ramkada. Bu qoidani M5 gacha saqlang.](../../assets/shared/p5-db-inbound-m5.png)
+
+Keyin **EC2 → Instances** da Web serverni (`-web`) tanlab, xuddi shu tarzda nomida **WebSg** bo‘lgan havolani bosing. **Inbound rules** varag‘ida DB serverdan keladigan trafik uchun kirish qoidasini toping. Jadvaldagi ikkala qatorda ham **Description** ustunida `JDU-P5-exercise` yozilganini tekshiring. Bu qatorlarni 3- va 4-qadamlarda o‘chiring.
 
 | SG | Bo‘lim | Tekshiriladigan qiymatlar |
 | --- | --- | --- |

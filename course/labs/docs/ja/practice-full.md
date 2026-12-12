@@ -1797,20 +1797,27 @@ RDPで開いた踏み台のデスクトップで **Applications → Internet →
 
 **実行環境:**
 
-- 学生本人のAWSコンソール
-- **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）のSession Manager
+**DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
 
 管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。
 
-説明欄が `JDU-P5-exercise` の2つのルールは、**DBサーバーからWebサーバーの8080番へ** 新しい接続を許可している。最小権限の原則に従い、この通信を許可する2行だけを削除する。
+そこで、**DBサーバーからWebサーバーの8080番への接続**を許可するセキュリティグループ（SG）のルールを削除する。対象は、説明欄が `JDU-P5-exercise` の送信ルールと受信ルールの2つだ。
 
-1. **EC2 → Instances** で自分のDBサーバー（`-db`）を選び、**Security → Security groups** を見る。括弧内の長い名前に **DbSg** が含まれるリンクを探し、先頭の `sg-` で始まるIDを控える。Webサーバー（`-web`）でも同じように **WebSg** のIDを控える。
+1. **EC2 → Instances** で自分のDBサーバー（`-db`）を選ぶ。**Security** タブの **Security groups** 欄で、括弧内の名前に **DbSg** を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。
 
 ![DBサーバーのSecurity groups欄。赤枠のDbSgを含むリンクを開く。](../../assets/shared/p5-db-security-groups.png)
 
-画面例では赤枠の **DbSg** が目印。IDと表示順はLabごとに異なる。Session Manager用の `BootstrapSg` はそのままにする。
+Session Manager用の `BootstrapSg` はそのままにする。**Inbound rules** は受信、**Outbound rules** は送信のルールを表示する。DBサーバーから送る通信を調べるため、**Outbound rules** をクリックする。
 
-各セキュリティグループ（SG）のリンクを開き、表に一致する行を探す。どちらの行も **Description** が `JDU-P5-exercise` であることを確認する。削除は手順3と4で行う。
+![DbSgの受信・送信タブと、送信ルールのJDU-P5-exerciseを赤枠で示した画面例。](../../assets/shared/p5-db-outbound-rules.png)
+
+**P5で削除する行**は、`DbSg` の **Outbound rules** で **Port range** が `8080`、**Description** が `JDU-P5-exercise` の行だ。今は場所だけを確認する。
+
+**M5まで残す行**も見ておこう。次の画面例で選択しているのは、`DbSg` の **Inbound rules** にある `JDU-M5-exercise`（TCP 5432）。P5ではこの行を削除しない。
+
+![DbSgの受信ルールで選択した行。赤枠のJDU-M5-exerciseはM5まで残す。](../../assets/shared/p5-db-inbound-m5.png)
+
+次に、**EC2 → Instances** でWebサーバー（`-web`）を選び、同じように **WebSg** を含むリンクをクリックする。**Inbound rules** を開き、DBサーバーからの受信ルールを探す。下の2行の **Description** がどちらも `JDU-P5-exercise` であることを確認し、手順3と4で削除する。
 
 | 開くSG | ルールの一覧 | 照合する値 |
 | --- | --- | --- |

@@ -1284,18 +1284,19 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>設定ファイルの内容が表示されたり、ファイルがダウンロードされたりしたら、共有せず、その場で教師に知らせる。</p>
 <h4>P5.5 セキュリティグループで不要な通信を禁止する</h4>
 <p><strong>実行環境:</strong></p>
-<ul>
-<li>学生本人のAWSコンソール</li>
-<li><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）のSession Manager</li>
-</ul>
+<p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</p>
 <p>管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。</p>
-<p>説明欄が <code>JDU-P5-exercise</code> の2つのルールは、<strong>DBサーバーからWebサーバーの8080番へ</strong> 新しい接続を許可している。最小権限の原則に従い、この通信を許可する2行だけを削除する。</p>
+<p>そこで、<strong>DBサーバーからWebサーバーの8080番への接続</strong>を許可するセキュリティグループ（SG）のルールを削除する。対象は、説明欄が <code>JDU-P5-exercise</code> の送信ルールと受信ルールの2つだ。</p>
 <ol>
-<li><strong>EC2 → Instances</strong> で自分のDBサーバー（<code>-db</code>）を選び、<strong>Security → Security groups</strong> を見る。括弧内の長い名前に <strong>DbSg</strong> が含まれるリンクを探し、先頭の <code>sg-</code> で始まるIDを控える。Webサーバー（<code>-web</code>）でも同じように <strong>WebSg</strong> のIDを控える。</li>
+<li><strong>EC2 → Instances</strong> で自分のDBサーバー（<code>-db</code>）を選ぶ。<strong>Security</strong> タブの <strong>Security groups</strong> 欄で、括弧内の名前に <strong>DbSg</strong> を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。</li>
 </ol>
 <p><img src="../../../assets/shared/p5-db-security-groups.png" alt="DBサーバーのSecurity groups欄。赤枠のDbSgを含むリンクを開く。" width="1369" height="1149" loading="lazy"></p>
-<p>画面例では赤枠の <strong>DbSg</strong> が目印。IDと表示順はLabごとに異なる。Session Manager用の <code>BootstrapSg</code> はそのままにする。</p>
-<p>各セキュリティグループ（SG）のリンクを開き、表に一致する行を探す。どちらの行も <strong>Description</strong> が <code>JDU-P5-exercise</code> であることを確認する。削除は手順3と4で行う。</p>
+<p>Session Manager用の <code>BootstrapSg</code> はそのままにする。<strong>Inbound rules</strong> は受信、<strong>Outbound rules</strong> は送信のルールを表示する。DBサーバーから送る通信を調べるため、<strong>Outbound rules</strong> をクリックする。</p>
+<p><img src="../../../assets/shared/p5-db-outbound-rules.png" alt="DbSgの受信・送信タブと、送信ルールのJDU-P5-exerciseを赤枠で示した画面例。" width="2172" height="724" loading="lazy"></p>
+<p><strong>P5で削除する行</strong>は、<code>DbSg</code> の <strong>Outbound rules</strong> で <strong>Port range</strong> が <code>8080</code>、<strong>Description</strong> が <code>JDU-P5-exercise</code> の行だ。今は場所だけを確認する。</p>
+<p><strong>M5まで残す行</strong>も見ておこう。次の画面例で選択しているのは、<code>DbSg</code> の <strong>Inbound rules</strong> にある <code>JDU-M5-exercise</code>（TCP 5432）。P5ではこの行を削除しない。</p>
+<p><img src="../../../assets/shared/p5-db-inbound-m5.png" alt="DbSgの受信ルールで選択した行。赤枠のJDU-M5-exerciseはM5まで残す。" width="2194" height="717" loading="lazy"></p>
+<p>次に、<strong>EC2 → Instances</strong> でWebサーバー（<code>-web</code>）を選び、同じように <strong>WebSg</strong> を含むリンクをクリックする。<strong>Inbound rules</strong> を開き、DBサーバーからの受信ルールを探す。下の2行の <strong>Description</strong> がどちらも <code>JDU-P5-exercise</code> であることを確認し、手順3と4で削除する。</p>
 <table>
 <thead>
 <tr>
