@@ -16,7 +16,7 @@ P4.5・M4で、備品管理画面のパスワードは4文字以上で設定で�
 
 ```bash
 setup=$(mktemp)
-curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/tags/v1.2.6/development/setup-classroom.sh -o "$setup" &&
+curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &&
   bash "$setup" student-update &&
   bash "$setup" student-check
 ```

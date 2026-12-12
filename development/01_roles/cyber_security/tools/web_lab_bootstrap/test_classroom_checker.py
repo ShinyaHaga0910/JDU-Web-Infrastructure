@@ -20,6 +20,39 @@ ROOT = Path(__file__).resolve().parents[5]
 
 @unittest.skipUnless(sys.platform.startswith('linux'), 'Requires Bash')
 class StudentConnectionTests(unittest.TestCase):
+    def test_launcher_uses_commit_for_annotated_and_lightweight_tags_and_main(self):
+        launcher = ROOT / 'development/setup-classroom.sh'
+        release = json.loads((ROOT / 'development/classroom-release.json').read_text())['version']
+        tag = 'refs/tags/' + release
+        commit = 'a' * 40
+        annotated = f'{"b"*40}\t{tag}\n{commit}\t{tag}^{{}}'
+        with tempfile.TemporaryDirectory() as directory:
+            env = dict(os.environ, PATH=directory + os.pathsep + os.environ['PATH'])
+            for tool, script in {
+                'git': '[[ "$1" == ls-remote && "$4" == "$EXPECTED" && "$5" == "$EXPECTED^{}" ]] || exit 1\necho "$REFS"',
+                'curl': 'echo "$@"',
+                'python3': 'echo "$@"',
+            }.items():
+                path = Path(directory, tool)
+                path.write_text('#!/usr/bin/env bash\n' + script + '\n')
+                path.chmod(0o700)
+            for action, expected, refs in (
+                ('student-update', tag, annotated),
+                ('student-update', tag, f'{commit}\t{tag}'),
+                ('student', 'refs/heads/main', f'{commit}\trefs/heads/main'),
+                ('student-update', tag, f'{commit}\trefs/heads/main'),
+            ):
+                with self.subTest(action=action, refs=refs):
+                    result = subprocess.run(['bash', str(launcher), action],
+                        env=dict(env, EXPECTED=expected, REFS=refs), text=True, capture_output=True, timeout=10)
+                    if expected not in refs:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(result.stdout, '')
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn('/' + commit + '/development/', result.stdout)
+                        self.assertIn('--ref ' + commit, result.stdout)
+
     def test_portal_guidance_uses_the_shared_class_url_even_when_checker_is_missing(self):
         origin = 'https://testportal1.v1.lambda-web.us-east-1.on.aws'
         command = ['bash', str(ROOT / 'development/setup-classroom.sh'), 'student-check']

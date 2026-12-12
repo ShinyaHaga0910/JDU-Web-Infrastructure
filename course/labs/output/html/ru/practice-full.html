@@ -1288,24 +1288,48 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <li>AWS Console своего студенческого аккаунта</li>
 <li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) - Session Manager</li>
 </ul>
-<p>Закройте доступ с сервера БД к порту администрирования веб-сервера (TCP 8080). Удалите два правила групп безопасности (SG) с описанием <code>JDU-P5-exercise</code>, добавленные при создании Lab или <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md">обновлении до v1.2.6</a>. Сравните результаты подключения до и после изменения.</p>
+<p>Администратор открывает панель управления веб-сервера (TCP 8080) в Firefox на бастионе. Сервер БД обрабатывает запросы веб-сервера на поиск и добавление оборудования. Ему не нужно подключаться к панели управления.</p>
+<p>Два правила с описанием <code>JDU-P5-exercise</code> разрешают <strong>серверу БД подключаться к порту 8080 веб-сервера</strong>. Следуя принципу минимальных привилегий, удалите только эти два правила.</p>
 <ol>
-<li>
-<p>В <strong>EC2 → Instances</strong> откройте свои <code>-web</code> и <code>-db</code>. На вкладке <strong>Security</strong> запишите ID групп <code>WebSg</code> и <code>DbSg</code>. В <strong>Inbound rules</strong> веб-сервера найдите TCP 8080 с группой БД в поле <strong>Source</strong>. В <strong>Outbound rules</strong> сервера БД найдите TCP 8080 с группой Web в поле <strong>Destination</strong>. Описание обоих правил - <code>JDU-P5-exercise</code>.</p>
-</li>
-<li>
-<p>В <strong>EC2 → Instances</strong> выберите сервер БД и откройте <strong>Connect → Session Manager → Connect</strong>. Выполните команду в открывшемся терминале.</p>
-</li>
+<li>В <strong>EC2 → Instances</strong> выберите свой сервер БД (<code>-db</code>) и откройте <strong>Security → Security groups</strong>. Найдите ссылку с <strong>DbSg</strong> в длинном имени в скобках. Запишите ID в начале ссылки, он начинается с <code>sg-</code>. Так же найдите ID <strong>WebSg</strong> на веб-сервере (<code>-web</code>).</li>
+</ol>
+<p><img src="../../../assets/shared/p5-db-security-groups.png" alt="Раздел Security groups сервера БД. Откройте ссылку с выделенным красной рамкой DbSg." width="1369" height="1149" loading="lazy"></p>
+<p>В примере <strong>DbSg</strong> выделено красной рамкой. ID и порядок ссылок могут отличаться. Оставьте <code>BootstrapSg</code> для Session Manager без изменений.</p>
+<p>Откройте ссылки групп безопасности (SG). Найдите строки по таблице и проверьте, что в поле <strong>Description</strong> стоит <code>JDU-P5-exercise</code>. Удалите их на шагах 3 и 4.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Группа</th>
+<th scope="col">Вкладка</th>
+<th scope="col">Что проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WebSg</code></td>
+<td>Inbound rules</td>
+<td>TCP 8080 · Source = <code>DbSg</code></td>
+</tr>
+<tr>
+<td><code>DbSg</code></td>
+<td>Outbound rules</td>
+<td>TCP 8080 · Destination = <code>WebSg</code></td>
+</tr>
+</tbody>
+</table>
+<p>Если вы выполняете упражнение впервые и не видите нужных строк, оставьте остальные правила без изменений и попросите преподавателя проверить версию Lab.</p>
+<ol start="2">
+<li>В <strong>EC2 → Instances</strong> выберите сервер БД и откройте <strong>Connect → Session Manager → Connect</strong>. Выполните команду в открывшемся терминале.</li>
 </ol>
 <pre><code class="language-bash">curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 </code></pre>
 <p>До удаления правила появится <code>HTTP/1.1 403 Forbidden</code>. Запрос с сервера БД дошёл до порта 8080 веб-сервера, а Nginx запретил доступ к панели управления.</p>
 <ol start="3">
 <li>
-<p>В группе Web выберите <strong>Edit inbound rules</strong>, нажмите <strong>Delete</strong> только у входящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Повторите команду на сервере БД. Строка <code>curl: (28)</code> и тайм-аут подключения примерно через три секунды показывают, что SG блокирует соединение. Если HTTP-ответ ещё приходит, повторите проверку через несколько секунд.</p>
+<p>В группе <code>WebSg</code> выберите <strong>Edit inbound rules</strong>, нажмите <strong>Delete</strong> только у входящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Повторите команду на сервере БД. Строка <code>curl: (28)</code> и тайм-аут подключения примерно через три секунды показывают, что SG блокирует соединение. Если HTTP-ответ ещё приходит, повторите проверку через несколько секунд.</p>
 </li>
 <li>
-<p>В группе БД выберите <strong>Edit outbound rules</strong>, нажмите <strong>Delete</strong> только у исходящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Оставьте TCP 8080 с бастиона к Web и TCP 5432 с Web к БД. Правила <code>JDU-M5-exercise</code> понадобятся в следующем задании.</p>
+<p>В группе <code>DbSg</code> выберите <strong>Edit outbound rules</strong>, нажмите <strong>Delete</strong> только у исходящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Оставьте TCP 8080 с бастиона к Web и TCP 5432 с Web к БД. Правила <code>JDU-M5-exercise</code> понадобятся в следующем задании.</p>
 </li>
 </ol>
 <p>Если оба правила уже удалены, проверьте их отсутствие в консоли и тайм-аут подключения. Если тайм-аут возникает до удаления, проверьте оба временных правила и доступность панели управления с бастиона.</p>

@@ -110,11 +110,18 @@ fi
 ref=''
 repo='https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure.git'
 if [[ -z "$ref" ]]; then
-  # Resolve main once so a push during setup cannot mix versions.
+  # Resolve once. For annotated tags the raw file URL needs the commit, not the tag object.
   source_ref=refs/heads/main
   if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.6; fi
-  head=$(git ls-remote --refs --exit-code "$repo" "$source_ref")
-  ref=${head%%$'\t'*}
+  head=$(git ls-remote --exit-code "$repo" "$source_ref" "$source_ref^{}")
+  while IFS=$'\t' read -r sha name; do
+    if [[ "$name" == "$source_ref^{}" ]]; then
+      ref=$sha
+      break
+    elif [[ "$name" == "$source_ref" ]]; then
+      ref=$sha
+    fi
+  done <<< "$head"
 fi
 [[ "$ref" =~ ^[a-f0-9]{40}$ ]]
 if [[ "${1:-}" =~ ^portal-(setup|prepare|init|connect|enable|refresh|approve|teacher|classroom-teacher|secret)$ ]]; then

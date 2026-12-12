@@ -134,24 +134,48 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <li>学生本人のAWSコンソール</li>
 <li><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）のSession Manager</li>
 </ul>
-<p>DBサーバーからWebサーバーの管理ポート（TCP 8080）への通信を止める。Labの初回構築または <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md">v1.2.6への更新</a> で追加されたセキュリティグループ（SG）のルール <code>JDU-P5-exercise</code> を2つ削除し、変更前後の接続結果を比べる。</p>
+<p>管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。</p>
+<p>説明欄が <code>JDU-P5-exercise</code> の2つのルールは、<strong>DBサーバーからWebサーバーの8080番へ</strong> 新しい接続を許可している。最小権限の原則に従い、この通信を許可する2行だけを削除する。</p>
 <ol>
-<li>
-<p><strong>EC2 → Instances</strong> で自分の <code>-web</code> と <code>-db</code> を選び、各 <strong>Security</strong> タブで <code>WebSg</code> と <code>DbSg</code> に対応するSG IDを控える。Webの <strong>Inbound rules</strong> に「TCP 8080・SourceはDBのSG」、DBの <strong>Outbound rules</strong> に「TCP 8080・DestinationはWebのSG」があることを確認する。両方の説明欄が <code>JDU-P5-exercise</code> であることも確かめる。</p>
-</li>
-<li>
-<p><strong>EC2 → Instances</strong> でDBサーバーを選び、<strong>Connect → Session Manager → Connect</strong> を押す。開いた端末で次を実行する。</p>
-</li>
+<li><strong>EC2 → Instances</strong> で自分のDBサーバー（<code>-db</code>）を選び、<strong>Security → Security groups</strong> を見る。括弧内の長い名前に <strong>DbSg</strong> が含まれるリンクを探し、先頭の <code>sg-</code> で始まるIDを控える。Webサーバー（<code>-web</code>）でも同じように <strong>WebSg</strong> のIDを控える。</li>
+</ol>
+<p><img src="../../../assets/shared/p5-db-security-groups.png" alt="DBサーバーのSecurity groups欄。赤枠のDbSgを含むリンクを開く。" width="1369" height="1149" loading="lazy"></p>
+<p>画面例では赤枠の <strong>DbSg</strong> が目印。IDと表示順はLabごとに異なる。Session Manager用の <code>BootstrapSg</code> はそのままにする。</p>
+<p>各セキュリティグループ（SG）のリンクを開き、表に一致する行を探す。どちらの行も <strong>Description</strong> が <code>JDU-P5-exercise</code> であることを確認する。削除は手順3と4で行う。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">開くSG</th>
+<th scope="col">ルールの一覧</th>
+<th scope="col">照合する値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WebSg</code></td>
+<td>Inbound rules</td>
+<td>TCP 8080 · Source = <code>DbSg</code></td>
+</tr>
+<tr>
+<td><code>DbSg</code></td>
+<td>Outbound rules</td>
+<td>TCP 8080 · Destination = <code>WebSg</code></td>
+</tr>
+</tbody>
+</table>
+<p>初めての作業で該当する行が見つからないときは、ほかの行を削除せず、教師にLabの更新状況を確認してもらう。</p>
+<ol start="2">
+<li><strong>EC2 → Instances</strong> でDBサーバーを選び、<strong>Connect → Session Manager → Connect</strong> を押す。開いた端末で次を実行する。</li>
 </ol>
 <pre><code class="language-bash">curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 </code></pre>
 <p>削除前は <code>HTTP/1.1 403 Forbidden</code> が返る。DBサーバーからの通信がWebサーバーの8080番に届き、Nginxが管理画面へのアクセスを拒否している。</p>
 <ol start="3">
 <li>
-<p>WebのSGで <strong>Edit inbound rules</strong> を開き、手順1で特定した演習用の受信ルールだけを <strong>Delete</strong> し、<strong>Save rules</strong> を押す。DBから同じコマンドを再実行する。約3秒後に <code>curl: (28)</code> と接続のタイムアウトが表示されれば、SGで通信を止められている。まだHTTP応答が返る場合は、数秒後にもう一度試す。</p>
+<p><code>WebSg</code> で <strong>Edit inbound rules</strong> を開き、手順1で特定した演習用の受信ルールだけを <strong>Delete</strong> し、<strong>Save rules</strong> を押す。DBから同じコマンドを再実行する。約3秒後に <code>curl: (28)</code> と接続のタイムアウトが表示されれば、SGで通信を止められている。まだHTTP応答が返る場合は、数秒後にもう一度試す。</p>
 </li>
 <li>
-<p>DBのSGで <strong>Edit outbound rules</strong> を開き、手順1で特定した演習用の送信ルールだけを <strong>Delete</strong> して <strong>Save rules</strong> を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。<code>JDU-M5-exercise</code> は後の課題で扱う。</p>
+<p><code>DbSg</code> で <strong>Edit outbound rules</strong> を開き、手順1で特定した演習用の送信ルールだけを <strong>Delete</strong> して <strong>Save rules</strong> を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。<code>JDU-M5-exercise</code> は後の課題で扱う。</p>
 </li>
 </ol>
 <p>すでに演習用ルールを削除済みなら、両方の画面にルールがなく、接続がタイムアウトすることを確認する。削除前にタイムアウトする場合は、演習用ルール2本と、踏み台から管理画面が開くことを確認する。</p>

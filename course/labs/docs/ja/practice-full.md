@@ -1800,9 +1800,24 @@ RDPで開いた踏み台のデスクトップで **Applications → Internet →
 - 学生本人のAWSコンソール
 - **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）のSession Manager
 
-DBサーバーからWebサーバーの管理ポート（TCP 8080）への通信を止める。Labの初回構築または [v1.2.6への更新](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md) で追加されたセキュリティグループ（SG）のルール `JDU-P5-exercise` を2つ削除し、変更前後の接続結果を比べる。
+管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。
 
-1. **EC2 → Instances** で自分の `-web` と `-db` を選び、各 **Security** タブで `WebSg` と `DbSg` に対応するSG IDを控える。Webの **Inbound rules** に「TCP 8080・SourceはDBのSG」、DBの **Outbound rules** に「TCP 8080・DestinationはWebのSG」があることを確認する。両方の説明欄が `JDU-P5-exercise` であることも確かめる。
+説明欄が `JDU-P5-exercise` の2つのルールは、**DBサーバーからWebサーバーの8080番へ** 新しい接続を許可している。最小権限の原則に従い、この通信を許可する2行だけを削除する。
+
+1. **EC2 → Instances** で自分のDBサーバー（`-db`）を選び、**Security → Security groups** を見る。括弧内の長い名前に **DbSg** が含まれるリンクを探し、先頭の `sg-` で始まるIDを控える。Webサーバー（`-web`）でも同じように **WebSg** のIDを控える。
+
+![DBサーバーのSecurity groups欄。赤枠のDbSgを含むリンクを開く。](../../assets/shared/p5-db-security-groups.png)
+
+画面例では赤枠の **DbSg** が目印。IDと表示順はLabごとに異なる。Session Manager用の `BootstrapSg` はそのままにする。
+
+各セキュリティグループ（SG）のリンクを開き、表に一致する行を探す。どちらの行も **Description** が `JDU-P5-exercise` であることを確認する。削除は手順3と4で行う。
+
+| 開くSG | ルールの一覧 | 照合する値 |
+| --- | --- | --- |
+| `WebSg` | Inbound rules | TCP 8080 · Source = `DbSg` |
+| `DbSg` | Outbound rules | TCP 8080 · Destination = `WebSg` |
+
+初めての作業で該当する行が見つからないときは、ほかの行を削除せず、教師にLabの更新状況を確認してもらう。
 
 2. **EC2 → Instances** でDBサーバーを選び、**Connect → Session Manager → Connect** を押す。開いた端末で次を実行する。
 
@@ -1812,9 +1827,9 @@ curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 
 削除前は `HTTP/1.1 403 Forbidden` が返る。DBサーバーからの通信がWebサーバーの8080番に届き、Nginxが管理画面へのアクセスを拒否している。
 
-3. WebのSGで **Edit inbound rules** を開き、手順1で特定した演習用の受信ルールだけを **Delete** し、**Save rules** を押す。DBから同じコマンドを再実行する。約3秒後に `curl: (28)` と接続のタイムアウトが表示されれば、SGで通信を止められている。まだHTTP応答が返る場合は、数秒後にもう一度試す。
+3. `WebSg` で **Edit inbound rules** を開き、手順1で特定した演習用の受信ルールだけを **Delete** し、**Save rules** を押す。DBから同じコマンドを再実行する。約3秒後に `curl: (28)` と接続のタイムアウトが表示されれば、SGで通信を止められている。まだHTTP応答が返る場合は、数秒後にもう一度試す。
 
-4. DBのSGで **Edit outbound rules** を開き、手順1で特定した演習用の送信ルールだけを **Delete** して **Save rules** を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。`JDU-M5-exercise` は後の課題で扱う。
+4. `DbSg` で **Edit outbound rules** を開き、手順1で特定した演習用の送信ルールだけを **Delete** して **Save rules** を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。`JDU-M5-exercise` は後の課題で扱う。
 
 すでに演習用ルールを削除済みなら、両方の画面にルールがなく、接続がタイムアウトすることを確認する。削除前にタイムアウトする場合は、演習用ルール2本と、踏み台から管理画面が開くことを確認する。
 

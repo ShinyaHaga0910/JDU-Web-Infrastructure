@@ -1800,9 +1800,24 @@ Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahot
 - Talabaning shaxsiy AWS Console oynasi
 - **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)dagi Session Manager terminali
 
-DB serverdan Web serverning boshqaruv portiga (TCP 8080) ulanishni bloklang. Lab yaratilganda yoki [v1.2.6 ga yangilanganda](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md) qo‘shilgan, tavsifi `JDU-P5-exercise` bo‘lgan ikkita Security Group (SG) qoidasini o‘chiring. O‘zgarishdan oldingi va keyingi ulanish natijalarini solishtiring.
+Administrator Web serverdagi boshqaruv sahifasini (TCP 8080) Bastion serverdagi Firefox orqali ochadi. DB server Web serverdan kelgan jihozlarni qidirish va qo‘shish so‘rovlariga javob beradi. DB serverdan boshqaruv sahifasiga ulanish kerak emas.
 
-1. **EC2 → Instances** da o‘z `-web` va `-db` serverlaringizni oching. Har birining **Security** bo‘limida `WebSg` va `DbSg` ID sini yozib oling. Web serverning **Inbound rules** bo‘limida TCP 8080 va **Source** sifatida DB SG ni toping. DB serverning **Outbound rules** bo‘limida TCP 8080 va **Destination** sifatida Web SG ni toping. Ikkala qoida tavsifi `JDU-P5-exercise` bo‘lishi kerak.
+Tavsifi `JDU-P5-exercise` bo‘lgan ikkita qoida **DB serverdan Web serverning 8080 portiga** yangi ulanishga ruxsat beradi. Eng kam huquq tamoyiliga amal qilib, faqat shu ikki qoidani o‘chiring.
+
+1. **EC2 → Instances** da o‘z DB serveringizni (`-db`) tanlab, **Security → Security groups** bo‘limini oching. Qavs ichidagi uzun nomida **DbSg** bo‘lgan havolani toping. Havola boshidagi `sg-` bilan boshlanadigan ID ni yozib oling. Web serverda (`-web`) ham **WebSg** ID sini shu tarzda toping.
+
+![DB serverning Security groups bo‘limi. Qizil ramkada DbSg ko‘rsatilgan havolani oching.](../../assets/shared/p5-db-security-groups.png)
+
+Misolda **DbSg** qizil ramka bilan ajratilgan. ID va havolalar tartibi har bir Lab da farq qilishi mumkin. Session Manager uchun ishlatiladigan `BootstrapSg` ni o‘zgartirmang.
+
+Har bir Security Group (SG) havolasini oching. Jadvalga mos qatorlarni toping va **Description** ustunida `JDU-P5-exercise` yozilganini tekshiring. Bu qatorlarni 3- va 4-qadamlarda o‘chiring.
+
+| SG | Bo‘lim | Tekshiriladigan qiymatlar |
+| --- | --- | --- |
+| `WebSg` | Inbound rules | TCP 8080 · Source = `DbSg` |
+| `DbSg` | Outbound rules | TCP 8080 · Destination = `WebSg` |
+
+Mashqni birinchi marta bajarayotganda kerakli qatorlar topilmasa, boshqa qoidalarni o‘chirmang. O‘qituvchidan Lab yangilanganini tekshirishni so‘rang.
 
 2. **EC2 → Instances** da DB serverni tanlang va **Connect → Session Manager → Connect** tugmalarini bosing. Ochilgan terminalda quyidagi buyruqni bajaring.
 
@@ -1812,9 +1827,9 @@ curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 
 Qoidani o‘chirishdan oldin `HTTP/1.1 403 Forbidden` javobi keladi. DB serverdan so‘rov Web serverning 8080 portiga yetib bordi va Nginx boshqaruv sahifasiga kirishni rad etdi.
 
-3. Web SG da **Edit inbound rules** ni oching, faqat 1-qadamdagi kirish qoidasini **Delete** qiling va **Save rules** ni bosing. DB serverda o‘sha buyruqni qayta bajaring. Taxminan 3 soniyadan keyin `curl: (28)` va ulanish vaqti tugagani chiqsa, SG ulanishni to‘xtatgan. HTTP javobi hali kelayotgan bo‘lsa, bir necha soniyadan keyin yana tekshiring.
+3. `WebSg` da **Edit inbound rules** ni oching, faqat 1-qadamdagi kirish qoidasini **Delete** qiling va **Save rules** ni bosing. DB serverda o‘sha buyruqni qayta bajaring. Taxminan 3 soniyadan keyin `curl: (28)` va ulanish vaqti tugagani chiqsa, SG ulanishni to‘xtatgan. HTTP javobi hali kelayotgan bo‘lsa, bir necha soniyadan keyin yana tekshiring.
 
-4. DB SG da **Edit outbound rules** ni oching, faqat 1-qadamdagi chiqish qoidasini **Delete** qiling va **Save rules** ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. `JDU-M5-exercise` qoidalari keyingi topshiriqda ishlatiladi.
+4. `DbSg` da **Edit outbound rules** ni oching, faqat 1-qadamdagi chiqish qoidasini **Delete** qiling va **Save rules** ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. `JDU-M5-exercise` qoidalari keyingi topshiriqda ishlatiladi.
 
 Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va ulanish vaqti tugashini tekshiring. O‘chirishdan oldin ulanish vaqti tugasa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.
 
