@@ -2,7 +2,7 @@
 from content import T
 from diagrams import INK, RED, SCALE, TEAL
 
-STEPS = (1, 2, 3, 4, 5, 6, 8)
+STEPS = (2, 3, 4, 5, 6, 8)
 WIDTH = 1040
 HEIGHT = {n: 440 for n in STEPS}
 HEIGHT[5] = 640
@@ -12,16 +12,13 @@ PUBLIC, PUBLIC_EDGE = '#edf5fc', '#86a6bf'
 PRIVATE, PRIVATE_EDGE = '#fcf6ec', '#b1956c'
 MINT = '#e7f4f2'
 DB, WEB, BST = '10.20.2.20', '10.20.1.20', '10.20.1.10'
-APP, SETUP, DATABASE = 'catalog_practice_app', 'catalog_practice_setup', 'jdu_catalog_practice'
+APP, SETUP = 'catalog_practice_app', 'catalog_practice_setup'
 SERVER = {
     'db': T('DBサーバー', 'Сервер БД', 'DB server'),
     'web': T('Webサーバー', 'Веб-сервер', 'Web server'),
     'bastion': T('踏み台サーバー', 'Бастион', 'Bastion server'),
 }
 ALT = {
-    1: T('権限の確認表。アプリ用ロールのAttributesは空欄で、catalog_itemの権限はarwd。',
-         'Проверка прав. У роли приложения поле Attributes пустое, а права на catalog_item — arwd.',
-         'Huquqlarni tekshirish. Ilova rolida Attributes bo‘sh, catalog_item uchun huquqlar arwd.'),
     2: T('変更前後の比較。catalog_practice_setupだけをLOGINからNOLOGINに変更し、catalog_practice_appはLOGINのままにする。',
          'До и после. Для catalog_practice_setup замените LOGIN на NOLOGIN. Для catalog_practice_app оставьте LOGIN.',
          'Oldin va keyin. catalog_practice_setup uchun LOGIN o‘rniga NOLOGIN belgilang. catalog_practice_app uchun LOGIN saqlanadi.'),
@@ -116,19 +113,7 @@ def draw(s, n):
             s.rect(24, y+111, 992, 1, FRAME, FRAME)
         text(42, 379, note, 956, 21, TEAL, False)
 
-    if n == 1:
-        header(t('権限の確認表', 'Проверка прав', 'Huquqlarni tekshirish') + '    /    psql    /    ' + DATABASE)
-        comparison([(42, 279), (347, 274), (651, 349)], [
-            t('入力するコマンド', 'Команда', 'Buyruq'),
-            t('確認する行', 'Строка', 'Tekshiriladigan qator'),
-            t('確認する欄と値', 'Поле и значение', 'Ustun va qiymat'),
-        ], [
-            [(r'\du catalog_practice_*', '', INK), (APP, '', INK),
-             ('Attributes', t('空欄', 'Пустое поле', 'Bo‘sh'), TEAL)],
-            [(r'\dp public.*', '', INK), ('catalog_item', APP, INK),
-             ('Access privileges', 'catalog_practice_app=arwd/…', TEAL)],
-        ], 'arwd    =    INSERT   /   SELECT   /   UPDATE   /   DELETE')
-    elif n == 2:
+    if n == 2:
         header(t('新規ログインの可否を比較する', 'Сравнение прав на вход', 'Tizimga kirish huquqlarini solishtirish')
                + '    /    04_disable_setup.sql')
         comparison([(42, 349), (418, 224), (676, 320)], [

@@ -354,7 +354,7 @@ def make_markdown(reg, lang, kind):
                 out += [f"#### {heading} {s['title'][lang]}", '', *execution_environment(places, lang)]
                 out += (['**' + L['why'][lang] + ':** ' + s['why'][lang], ''] if m['id'] in ('P0', 'P1')
                         else [s['why'][lang], ''])
-                if m['id'] == 'P6' and i <= 4:
+                if m['id'] == 'P6' and i in (2, 3, 4):
                     out += p5_step_image(i, lang)
                 if step_id=='P0.1':
                     out += [INSTANCE_NAME_NOTE[lang], '']

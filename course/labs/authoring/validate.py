@@ -137,7 +137,6 @@ def main():
                            and 'sudo cat /etc/nginx/sites-available/jdu-catalog' not in value)
                         sg = steps[4]
                         focus = {
-                            1: ('catalog_item', 'arwd', 'catalog_practice_app', r'\du', r'\dp', 'Attributes', 'Access privileges'),
                             2: ('catalog_practice_setup', 'catalog_practice_app', 'NOLOGIN', 'Cannot login'),
                             3: ('setup.env', 'profiles/practice.setup.env', 'app.env', 'VALID', 'active', 'find'),
                             4: ('/admin/', '404 Not Found', 'TCP 80'),
@@ -155,7 +154,7 @@ def main():
                             graphic=ET.parse(path.with_suffix('.svg')).getroot()
                             labels=' '.join(graphic.itertext())
                             arrows = graphic.findall('{http://www.w3.org/2000/svg}polygon')
-                            if n in (1, 2, 3, 6):
+                            if n in (2, 3, 6):
                                 fields = [el.text for el in graphic.findall('{http://www.w3.org/2000/svg}text')]
                                 ok(f'{lang}_p5_{n}_no_network_symbols',
                                    not arrows and (n == 6 or not re.search(r'10\.20\.|EC2|TCP', labels)))
@@ -168,12 +167,15 @@ def main():
                             ok(f'{lang}_p5_{n}_figure_content',
                                all(term in labels for term in focus[n])
                                and graphic.attrib['viewBox']==f'0 0 {P5_WIDTH} {P5_HEIGHT[n]}'
-                               and (n in (1, 2, 3, 6) or len(arrows)>=1))
+                               and (n in (2, 3, 6) or len(arrows)>=1))
                             if n == 6:
                                 ok(f'{lang}_p5_web_permissions',
                                    '10.20.1.20' in labels and '-web' in labels and
                                    any(int(el.get('width',0))>=1000 and int(el.get('height',0))>=420 and el.get('stroke')
                                        for el in graphic.findall('{http://www.w3.org/2000/svg}rect')))
+                        ok(f'{lang}_p5_permissions_screenshots_only',
+                           steps[0].count('![') == 2 and all(name in steps[0] for name in
+                           ('p5-1-role-list.png', 'p5-1-table-privileges.png')))
                         ok(f'{lang}_p5_db_text_only',
                            '![' not in steps[6] and all(v in steps[6] for v in
                            ('pg_hba.conf', '10.20.1.20/32', 'scram-sha-256', 'arwd')))

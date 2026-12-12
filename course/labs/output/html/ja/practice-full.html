@@ -1185,7 +1185,6 @@ curl -i http://127.0.0.1/practice.txt
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>\du</code> で練習用ロールの属性、<code>\dp</code> でテーブルごとのアクセス権限を確認する。</p>
-<p><img src="../../../assets/ja/p5-step-1.png" alt="権限の確認表。アプリ用ロールのAttributesは空欄で、catalog_itemの権限はarwd。" width="2080" height="880" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
 sudo -u postgres psql -X -d jdu_catalog_practice

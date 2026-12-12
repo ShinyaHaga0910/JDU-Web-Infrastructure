@@ -1185,7 +1185,6 @@ curl -i http://127.0.0.1/practice.txt
 <p><strong>Среда выполнения:</strong></p>
 <p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Откройте <code>psql</code> в терминале DB. <code>\du</code> показывает атрибуты учебных ролей, <code>\dp</code> - права по таблицам.</p>
-<p><img src="../../../assets/ru/p5-step-1.png" alt="Проверка прав. У роли приложения поле Attributes пустое, а права на catalog_item - arwd." width="2080" height="880" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. В терминале DB открыть psql от postgres; следующие действия внутри psql.
 sudo -u postgres psql -X -d jdu_catalog_practice
