@@ -1866,13 +1866,31 @@ curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 
 **操作**
 
-EC2の画面に戻り、**Instances** でWebサーバー（`-web`）を選ぶ。**Security → Security groups** で名前に **WebSg** を含むリンクをクリックし、**Inbound rules → Edit inbound rules** を開く。
+**EC2 → Instances** に戻る。**Name** の末尾が `-web` の行で、**Instance ID** をクリックする。
 
-**Description** が `JDU-P5-exercise`、**Source** が `DbSg`、ポートが TCP 8080 の行にある **Delete** を押し、**Save rules** で保存する。
+![Webサーバーの名前の末尾とインスタンスID](../../assets/shared/p5-web-list.jpg)
+
+下にスクロールして **Security** タブを開く。**Security groups** で名前に **WebSg** を含むリンクをクリックする。
+
+![SecurityタブとWebSgのリンク](../../assets/shared/p5-web-groups.jpg)
+
+**Inbound rules** の表を右にスクロールする。TCP `8080` のうち、**Source** が `DbSg` のID、**Description** が `JDU-P5-exercise` の行を確認し、**Edit inbound rules** を押す。
+
+![DBからの受信ルールとEdit inbound rulesボタン](../../assets/shared/p5-web-source.jpg)
+
+編集画面で **Description** が `JDU-P5-exercise` のルールを探し、**そのルールの Delete** だけを押す。
+
+![JDU-P5-exerciseのポート、送信元、説明欄とDeleteボタン](../../assets/shared/p5-web-delete.jpg)
+
+踏み台サーバー（`BastionSg`）からの TCP `8080` のルールが残っていることを確認し、**Save rules** を押す。確認用の文字を入力する必要はない。
+
+![踏み台からの受信ルールとSave rulesボタン](../../assets/shared/p5-web-save.jpg)
 
 **期待する結果と読み方**
 
-`WebSg` の **Inbound rules** から `JDU-P5-exercise` の行が消える。同じTCP 8080でも、踏み台サーバー（`BastionSg`）からの受信を許可する行は残っている。
+画面上部に緑色の完了メッセージが出る。`WebSg` の **Inbound rules** から `JDU-P5-exercise` の行が消える。同じTCP 8080でも、踏み台サーバー（`BastionSg`）からの受信を許可する行は残っている。
+
+![保存後のWebSg。TCP 8080の受信は踏み台からの1行だけが残る。](../../assets/shared/p5-web-result.jpg)
 
 ##### 4. DBサーバーの端末で、削除後の結果を比べる
 

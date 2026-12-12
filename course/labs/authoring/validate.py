@@ -199,8 +199,10 @@ def main():
                             and not re.search(r'[PM]4|JDU-M5|p5-db-inbound-m5|STUDENT-UPDATE|C12', sg))
                         parts = re.split(r'^#### [1-5]\. ', sg, flags=re.M)[1:]
                         probe = 'curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/'
-                        ok(f'{lang}_p5_screens_in_order', 'Instance ID' in parts[0]
-                           and re.findall(r'/shared/(p5-db-[\w-]+\.(?:jpg|png))', parts[0]) == list(P5_SCREENS))
+                        ok(f'{lang}_p5_screens_in_order',
+                           all('Instance ID' in part and re.findall(r'/shared/(p5-[\w-]+\.(?:jpg|png))', part)
+                               == [name for name in P5_SCREENS if name.startswith(prefix)]
+                               for part,prefix in ((parts[0], 'p5-db-'), (parts[2], 'p5-web-'))))
                         for filename,screen in P5_SCREENS.items():
                             with Image.open(ROOT/'assets/shared'/filename) as photo:
                                 w,h = photo.size
@@ -212,7 +214,7 @@ def main():
                            and all(all(term in part for term in terms) for part, terms in zip(parts, (
                                ('DbSg', 'Outbound rules', 'WebSg'),
                                (probe, 'HTTP/1.1 403 Forbidden', '10.20.1.10', 'Nginx'),
-                               ('WebSg', 'Edit inbound rules', 'Source', 'DbSg', 'Save rules'),
+                               ('WebSg', 'Edit inbound rules', 'Source', 'DbSg', 'JDU-P5-exercise', 'Delete', 'BastionSg', 'Save rules'),
                                (probe, 'curl: (28)', 'Nginx'),
                                ('DbSg', 'Edit outbound rules', 'Destination', 'WebSg', 'Save rules'))))
                            and sg.count(probe) == 2)

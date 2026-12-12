@@ -654,6 +654,11 @@ def make_pdf(md, lang, target):
                     if source.name in P5_SCREENS:
                         if flow and isinstance(flow[-1], Paragraph):
                             flow[-1].keepWithNext = True
+                        # Keep the WebSg step title and result label with their screenshots.
+                        if source.name in ('p5-web-list.jpg', 'p5-web-result.jpg'):
+                            flow[-2].keepWithNext = True
+                            if source.name == 'p5-web-list.jpg':
+                                flow[-3].keepWithNext = True
                         picture = EC2Screen(str(source))
                     else:
                         picture = Image(str(source))

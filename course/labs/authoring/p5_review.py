@@ -12,6 +12,9 @@ def p5_access_review(lang, execution_environment):
     def step(number, title):
         return [f'##### {number}. {title[lang]}', '', f'**{action}**', '']
 
+    def web_screen(name, caption):
+        return [f'![{caption[lang]}](../../assets/shared/p5-web-{name}.jpg)', '']
+
     def expected(text):
         return [f'**{result}**', '', text[lang], '']
 
@@ -114,19 +117,64 @@ def p5_access_review(lang, execution_environment):
                    'Удалите входящее правило веб-сервера в EC2',
                    'EC2 oynasida Web serverning kirish qoidasini o‘chiring')),
         T(
-            'EC2の画面に戻り、**Instances** でWebサーバー（`-web`）を選ぶ。**Security → Security groups** で名前に **WebSg** を含むリンクをクリックし、**Inbound rules → Edit inbound rules** を開く。',
-            'Вернитесь в консоль EC2. В разделе **Instances** выберите веб-сервер (`-web`). В **Security → Security groups** нажмите ссылку с **WebSg** в названии и откройте **Inbound rules → Edit inbound rules**.',
-            'EC2 oynasiga qayting va **Instances** bo‘limida Web serverni (`-web`) tanlang. **Security → Security groups** bo‘limida nomida **WebSg** bo‘lgan havolani bosing. **Inbound rules → Edit inbound rules** ni oching.',
+            '**EC2 → Instances** に戻る。**Name** の末尾が `-web` の行で、**Instance ID** をクリックする。',
+            'Вернитесь в **EC2 → Instances**. В строке, где **Name** оканчивается на `-web`, нажмите **Instance ID**.',
+            '**EC2 → Instances** ga qayting. **Name** ustunida nomi `-web` bilan tugaydigan qatorni toping va shu qatordagi **Instance ID** ni bosing.',
         )[lang], '',
+        *web_screen('list', T(
+            'Webサーバーの名前の末尾とインスタンスID',
+            'Окончание имени и идентификатор веб-сервера',
+            'Web server nomining oxiri va instansiya ID raqami',
+        )),
         T(
-            '**Description** が `JDU-P5-exercise`、**Source** が `DbSg`、ポートが TCP 8080 の行にある **Delete** を押し、**Save rules** で保存する。',
-            'Нажмите **Delete** только в строке с описанием `JDU-P5-exercise` в **Description**, группой `DbSg` в **Source** и портом TCP 8080. Нажмите **Save rules**.',
-            'Faqat **Description** ustunida `JDU-P5-exercise`, **Source** ustunida `DbSg` va porti TCP 8080 bo‘lgan qatorda **Delete** ni bosing. **Save rules** bilan saqlang.',
+            '下にスクロールして **Security** タブを開く。**Security groups** で名前に **WebSg** を含むリンクをクリックする。',
+            'Прокрутите страницу вниз и откройте вкладку **Security**. В разделе **Security groups** нажмите ссылку с **WebSg** в названии.',
+            'Pastga aylantirib, **Security** varag‘ini oching. **Security groups** bo‘limida nomida **WebSg** bo‘lgan havolani bosing.',
         )[lang], '',
+        *web_screen('groups', T(
+            'SecurityタブとWebSgのリンク',
+            'Вкладка Security и ссылка на WebSg',
+            'Security varag‘i va WebSg havolasi',
+        )),
+        T(
+            '**Inbound rules** の表を右にスクロールする。TCP `8080` のうち、**Source** が `DbSg` のID、**Description** が `JDU-P5-exercise` の行を確認し、**Edit inbound rules** を押す。',
+            'На вкладке **Inbound rules** прокрутите таблицу вправо. Среди правил для TCP `8080` найдите строку с идентификатором `DbSg` в **Source** и `JDU-P5-exercise` в **Description**. Нажмите **Edit inbound rules**.',
+            '**Inbound rules** varag‘ida jadvalni o‘ngga suring. TCP `8080` qoidalari orasidan **Source** ustunida `DbSg` ID raqami, **Description** ustunida `JDU-P5-exercise` yozilgan qatorni toping. **Edit inbound rules** ni bosing.',
+        )[lang], '',
+        *web_screen('source', T(
+            'DBからの受信ルールとEdit inbound rulesボタン',
+            'Входящее правило для сервера БД и кнопка Edit inbound rules',
+            'DB serverdan kirish qoidasi va Edit inbound rules tugmasi',
+        )),
+        T(
+            '編集画面で **Description** が `JDU-P5-exercise` のルールを探し、**そのルールの Delete** だけを押す。',
+            'На странице редактирования найдите правило с `JDU-P5-exercise` в поле **Description**. Нажмите **Delete** только у этого правила.',
+            'Tahrirlash oynasida **Description** maydonida `JDU-P5-exercise` yozilgan qoidani toping. Faqat shu qoidaning **Delete** tugmasini bosing.',
+        )[lang], '',
+        *web_screen('delete', T(
+            'JDU-P5-exerciseのポート、送信元、説明欄とDeleteボタン',
+            'Порт, источник, описание и кнопка Delete для JDU-P5-exercise',
+            'JDU-P5-exercise qoidasi uchun port, manba, tavsif va Delete tugmasi',
+        )),
+        T(
+            '踏み台サーバー（`BastionSg`）からの TCP `8080` のルールが残っていることを確認し、**Save rules** を押す。確認用の文字を入力する必要はない。',
+            'Убедитесь, что правило для подключений с бастиона (`BastionSg`) по TCP на порт `8080` осталось. Нажмите **Save rules**. Вводить текст для подтверждения не нужно.',
+            'Bastion serverdan (`BastionSg`) TCP `8080` portiga ulanish qoidasi qolganini tekshiring va **Save rules** ni bosing. Tasdiqlash uchun matn kiritish shart emas.',
+        )[lang], '',
+        *web_screen('save', T(
+            '踏み台からの受信ルールとSave rulesボタン',
+            'Правило для бастиона и кнопка Save rules',
+            'Bastion serverdan kirish qoidasi va Save rules tugmasi',
+        )),
         *expected(T(
-            '`WebSg` の **Inbound rules** から `JDU-P5-exercise` の行が消える。同じTCP 8080でも、踏み台サーバー（`BastionSg`）からの受信を許可する行は残っている。',
-            'На вкладке **Inbound rules** группы `WebSg` исчезнет строка `JDU-P5-exercise`. Правило для бастиона (`BastionSg`) на том же порту TCP 8080 останется.',
-            '`WebSg` guruhining **Inbound rules** varag‘idan `JDU-P5-exercise` qatori yo‘qoladi. Xuddi shu TCP 8080 portiga Bastion serverdan (`BastionSg`) ulanishga ruxsat beruvchi qoida qoladi.',
+            '画面上部に緑色の完了メッセージが出る。`WebSg` の **Inbound rules** から `JDU-P5-exercise` の行が消える。同じTCP 8080でも、踏み台サーバー（`BastionSg`）からの受信を許可する行は残っている。',
+            'Вверху появится зелёное сообщение об успешном сохранении. На вкладке **Inbound rules** группы `WebSg` исчезнет строка `JDU-P5-exercise`. Правило для бастиона (`BastionSg`) на том же порту TCP 8080 останется.',
+            'Sahifaning yuqorisida o‘zgarishlar saqlangani haqida yashil xabar chiqadi. `WebSg` guruhining **Inbound rules** varag‘idan `JDU-P5-exercise` qatori yo‘qoladi. Xuddi shu TCP 8080 portiga Bastion serverdan (`BastionSg`) ulanishga ruxsat beruvchi qoida qoladi.',
+        )),
+        *web_screen('result', T(
+            '保存後のWebSg。TCP 8080の受信は踏み台からの1行だけが残る。',
+            'WebSg после сохранения. Для TCP 8080 осталось только правило для бастиона.',
+            'Saqlangan WebSg qoidalari. TCP 8080 uchun faqat Bastion serverdan kirish qoidasi qoldi.',
         )),
         *step(4, T('DBサーバーの端末で、削除後の結果を比べる',
                    'Сравните результаты после удаления правила в терминале сервера БД',

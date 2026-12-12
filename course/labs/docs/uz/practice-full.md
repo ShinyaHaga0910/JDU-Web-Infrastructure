@@ -1866,13 +1866,31 @@ Birinchi qatorda **`HTTP/1.1 403 Forbidden`** chiqsa, qoida o‘chirilishidan ol
 
 **Amallar**
 
-EC2 oynasiga qayting va **Instances** bo‘limida Web serverni (`-web`) tanlang. **Security → Security groups** bo‘limida nomida **WebSg** bo‘lgan havolani bosing. **Inbound rules → Edit inbound rules** ni oching.
+**EC2 → Instances** ga qayting. **Name** ustunida nomi `-web` bilan tugaydigan qatorni toping va shu qatordagi **Instance ID** ni bosing.
 
-Faqat **Description** ustunida `JDU-P5-exercise`, **Source** ustunida `DbSg` va porti TCP 8080 bo‘lgan qatorda **Delete** ni bosing. **Save rules** bilan saqlang.
+![Web server nomining oxiri va instansiya ID raqami](../../assets/shared/p5-web-list.jpg)
+
+Pastga aylantirib, **Security** varag‘ini oching. **Security groups** bo‘limida nomida **WebSg** bo‘lgan havolani bosing.
+
+![Security varag‘i va WebSg havolasi](../../assets/shared/p5-web-groups.jpg)
+
+**Inbound rules** varag‘ida jadvalni o‘ngga suring. TCP `8080` qoidalari orasidan **Source** ustunida `DbSg` ID raqami, **Description** ustunida `JDU-P5-exercise` yozilgan qatorni toping. **Edit inbound rules** ni bosing.
+
+![DB serverdan kirish qoidasi va Edit inbound rules tugmasi](../../assets/shared/p5-web-source.jpg)
+
+Tahrirlash oynasida **Description** maydonida `JDU-P5-exercise` yozilgan qoidani toping. Faqat shu qoidaning **Delete** tugmasini bosing.
+
+![JDU-P5-exercise qoidasi uchun port, manba, tavsif va Delete tugmasi](../../assets/shared/p5-web-delete.jpg)
+
+Bastion serverdan (`BastionSg`) TCP `8080` portiga ulanish qoidasi qolganini tekshiring va **Save rules** ni bosing. Tasdiqlash uchun matn kiritish shart emas.
+
+![Bastion serverdan kirish qoidasi va Save rules tugmasi](../../assets/shared/p5-web-save.jpg)
 
 **Kutilgan natija va ma’nosi**
 
-`WebSg` guruhining **Inbound rules** varag‘idan `JDU-P5-exercise` qatori yo‘qoladi. Xuddi shu TCP 8080 portiga Bastion serverdan (`BastionSg`) ulanishga ruxsat beruvchi qoida qoladi.
+Sahifaning yuqorisida o‘zgarishlar saqlangani haqida yashil xabar chiqadi. `WebSg` guruhining **Inbound rules** varag‘idan `JDU-P5-exercise` qatori yo‘qoladi. Xuddi shu TCP 8080 portiga Bastion serverdan (`BastionSg`) ulanishga ruxsat beruvchi qoida qoladi.
+
+![Saqlangan WebSg qoidalari. TCP 8080 uchun faqat Bastion serverdan kirish qoidasi qoldi.](../../assets/shared/p5-web-result.jpg)
 
 ##### 4. Qoida o‘chirilgach, DB server terminalida natijalarni solishtiring
 
