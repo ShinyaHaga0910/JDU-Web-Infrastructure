@@ -128,7 +128,9 @@ def main():
                         ok(f'{lang}_{key}_page_step',f'### {heading} ' in value and (key not in STEP_NOTES or published(STEP_NOTES[key][lang]) in value))
                     if name == 'P6':
                         ok(f'{lang}_p5_sg_exercise',all(f'### P5.{n} ' in value for n in range(5, 11))
-                           and 'JDU-P5-exercise' in value and '10.20.1.20/8080' in value)
+                           and all(term in value for term in (
+                               'JDU-P5-exercise', 'curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/',
+                               'HTTP/1.1 403 Forbidden', 'curl: (28)')))
                 else:
                     if name == 'M6':
                         ok(f'{lang}_m5_sg_exercise',

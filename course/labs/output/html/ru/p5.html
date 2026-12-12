@@ -136,24 +136,21 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>В <strong>EC2 → Instances</strong> откройте свои <code>-web</code> и <code>-db</code>. На вкладке <strong>Security</strong> запишите ID групп <code>WebSg</code> и <code>DbSg</code>. В <strong>Inbound rules</strong> веб-сервера найдите TCP 8080 с группой БД в поле <strong>Source</strong>. В <strong>Outbound rules</strong> сервера БД найдите TCP 8080 с группой Web в поле <strong>Destination</strong>. Описание обоих правил - <code>JDU-P5-exercise</code>.</p>
 </li>
 <li>
-<p>Выполните команду в Session Manager сервера БД. До удаления правил появится <code>TCP_OPEN</code>.</p>
+<p>В <strong>EC2 → Instances</strong> выберите сервер БД и откройте <strong>Connect → Session Manager → Connect</strong>. Выполните команду в открывшемся терминале.</p>
 </li>
 </ol>
-<pre><code class="language-bash">if timeout 3 bash -c 'true &lt;/dev/tcp/10.20.1.20/8080' 2&gt;/dev/null; then
-  echo TCP_OPEN
-else
-  echo TCP_BLOCKED
-fi
+<pre><code class="language-bash">curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 </code></pre>
+<p>До удаления правила появится <code>HTTP/1.1 403 Forbidden</code>. Запрос с сервера БД дошёл до порта 8080 веб-сервера, а Nginx запретил доступ к панели управления.</p>
 <ol start="3">
 <li>
-<p>В группе Web выберите <strong>Edit inbound rules</strong>, нажмите <strong>Delete</strong> только у входящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Повторите команду на сервере БД. Должно появиться <code>TCP_BLOCKED</code>. Если изменение ещё не вступило в силу, повторите проверку через несколько секунд.</p>
+<p>В группе Web выберите <strong>Edit inbound rules</strong>, нажмите <strong>Delete</strong> только у входящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Повторите команду на сервере БД. Строка <code>curl: (28)</code> и тайм-аут подключения примерно через три секунды показывают, что SG блокирует соединение. Если HTTP-ответ ещё приходит, повторите проверку через несколько секунд.</p>
 </li>
 <li>
 <p>В группе БД выберите <strong>Edit outbound rules</strong>, нажмите <strong>Delete</strong> только у исходящего правила из шага 1 и сохраните через <strong>Save rules</strong>. Оставьте TCP 8080 с бастиона к Web и TCP 5432 с Web к БД. Правила <code>JDU-M5-exercise</code> понадобятся в следующем задании.</p>
 </li>
 </ol>
-<p>Если оба правила уже удалены, проверьте их отсутствие в консоли и результат <code>TCP_BLOCKED</code>. Если <code>TCP_BLOCKED</code> появился до удаления, проверьте оба временных правила и доступность панели управления с бастиона.</p>
+<p>Если оба правила уже удалены, проверьте их отсутствие в консоли и тайм-аут подключения. Если тайм-аут возникает до удаления, проверьте оба временных правила и доступность панели управления с бастиона.</p>
 <h3>P5.6 Nginx</h3>
 <p>Файл настроек <code>/etc/nginx/sites-available/jdu-catalog</code> на веб-сервере был включён в P4.8. В Session Manager веб-сервера выполните команду ниже. В секции <code>listen 80</code> найдите правило <code>return 404</code> для запроса <code>/admin</code>. В секции <code>8080</code> найдите разрешение для внутреннего IP бастиона <code>10.20.1.10</code>. В P5.4 вы проверили, что правило публичного входа срабатывает.</p>
 <pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog

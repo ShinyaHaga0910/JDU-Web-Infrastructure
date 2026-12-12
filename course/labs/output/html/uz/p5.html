@@ -136,24 +136,21 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><strong>EC2 → Instances</strong> da o‘z <code>-web</code> va <code>-db</code> serverlaringizni oching. Har birining <strong>Security</strong> bo‘limida <code>WebSg</code> va <code>DbSg</code> ID sini yozib oling. Web serverning <strong>Inbound rules</strong> bo‘limida TCP 8080 va <strong>Source</strong> sifatida DB SG ni toping. DB serverning <strong>Outbound rules</strong> bo‘limida TCP 8080 va <strong>Destination</strong> sifatida Web SG ni toping. Ikkala qoida tavsifi <code>JDU-P5-exercise</code> bo‘lishi kerak.</p>
 </li>
 <li>
-<p>Quyidagi buyruqni DB server Session Manager terminalida bajaring. Qoidalarni o‘chirishdan oldin <code>TCP_OPEN</code> chiqadi.</p>
+<p><strong>EC2 → Instances</strong> da DB serverni tanlang va <strong>Connect → Session Manager → Connect</strong> tugmalarini bosing. Ochilgan terminalda quyidagi buyruqni bajaring.</p>
 </li>
 </ol>
-<pre><code class="language-bash">if timeout 3 bash -c 'true &lt;/dev/tcp/10.20.1.20/8080' 2&gt;/dev/null; then
-  echo TCP_OPEN
-else
-  echo TCP_BLOCKED
-fi
+<pre><code class="language-bash">curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 </code></pre>
+<p>Qoidani o‘chirishdan oldin <code>HTTP/1.1 403 Forbidden</code> javobi keladi. DB serverdan so‘rov Web serverning 8080 portiga yetib bordi va Nginx boshqaruv sahifasiga kirishni rad etdi.</p>
 <ol start="3">
 <li>
-<p>Web SG da <strong>Edit inbound rules</strong> ni oching, faqat 1-qadamdagi kirish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. DB serverda o‘sha buyruqni qayta bajaring. <code>TCP_BLOCKED</code> chiqishi kerak. O‘zgarish hali kuchga kirmagan bo‘lsa, bir necha soniyadan keyin yana tekshiring.</p>
+<p>Web SG da <strong>Edit inbound rules</strong> ni oching, faqat 1-qadamdagi kirish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. DB serverda o‘sha buyruqni qayta bajaring. Taxminan 3 soniyadan keyin <code>curl: (28)</code> va ulanish vaqti tugagani chiqsa, SG ulanishni to‘xtatgan. HTTP javobi hali kelayotgan bo‘lsa, bir necha soniyadan keyin yana tekshiring.</p>
 </li>
 <li>
 <p>DB SG da <strong>Edit outbound rules</strong> ni oching, faqat 1-qadamdagi chiqish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. <code>JDU-M5-exercise</code> qoidalari keyingi topshiriqda ishlatiladi.</p>
 </li>
 </ol>
-<p>Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va <code>TCP_BLOCKED</code> chiqishini tekshiring. O‘chirishdan oldin <code>TCP_BLOCKED</code> chiqsa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.</p>
+<p>Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va ulanish vaqti tugashini tekshiring. O‘chirishdan oldin ulanish vaqti tugasa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.</p>
 <h3>P5.6 Nginx</h3>
 <p>P4.8 da yoqilgan Web serverdagi <code>/etc/nginx/sites-available/jdu-catalog</code> sozlama tahrirlanadigan fayl. Web server Session Manager terminalida quyidagi buyruqni bajaring. <code>listen 80</code> qismida <code>/admin</code> so‘rovi uchun <code>return 404</code> qatorini, <code>8080</code> qismida esa Bastionning <code>10.20.1.10</code> ichki IP manziliga ruxsat beruvchi qatorni toping. P5.4 da ochiq kirish qoidasi ishlashini tekshirdingiz.</p>
 <pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
