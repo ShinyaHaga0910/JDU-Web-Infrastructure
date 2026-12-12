@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from './router.mjs';
 import { createTeacherClient } from './teacher-progress.mjs';
-import { tasks, CHECK_MAXIMA, displayTask } from './checks.mjs';
+import { tasks, CHECK_MAXIMA } from './checks.mjs';
 
 const env={PORTAL_MODE:'enabled',PUBLIC_ORIGIN:'https://portal.example',GOOGLE_CLIENT_ID:'1234-example.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'synthetic-test-only-no-real-key'};
 const claims={sub:'1234567890',email:'teacher@jdu.uz',email_verified:true,hd:'jdu.uz'};
@@ -14,7 +14,8 @@ const maxima={M1:8,M2:13,M4:9,M5:13,M6:16};
 const grade={lab_id:'course-student',raw_earned:59,raw_maximum:59,current_unresolved:['M5'],missing_or_unresolved:[],
   current:{M5:{evaluable:false,checked_at:'2026-10-30T04:00:00Z',received_at:'2026-10-30T04:01:00Z'}},
   selected:Object.fromEntries(Object.entries(maxima).map(([m,n])=>[m,{raw_earned:n,received_at:'2026-10-23T00:00:00Z'}]))};
-const progress={classroom:true,context:'course',students:[{lab_id:'course-student',context:'course',status:'ok',grade}],next_after:null};
+const progress={classroom:true,context:'course',students:[
+  {lab_id:'course-student',student_email:'student@jdu.uz',context:'course',status:'ok',grade}],next_after:null};
 function app(getTeacher,extra={}){return createApp({env,verify,sessions,getTeacher,...extra});}
 
 test('teacher list uses only verified claims and canonical selected grades',async()=>{
@@ -24,8 +25,12 @@ test('teacher list uses only verified claims and canonical selected grades',asyn
   assert.deepEqual(calls,[{subject:claims.sub,email:claims.email,operation:'teacher_list',context:'course',after:''}]);
   assert.match(html,/59 \/ 59/);assert.match(html,/13 \/ 13/);assert.match(html,/M5/);assert.match(html,/2026-10-30 04:01 UTC/);
   assert.doesNotMatch(html,/teacher@jdu|attacker@jdu|1234567890/);
-  assert.match(html,/tabindex="0" role="region" aria-labelledby="teacher-caption"/);
-  assert.match(html,/<caption id="teacher-caption">授業用/);assert.match(html,/<th scope="col">M1/);
+  assert.match(html,/tabindex="0" role="region" aria-labelledby="teacher-title"/);
+  assert.match(html,/<h1 id="teacher-title">学生の進捗一覧/);assert.match(html,/<th scope="col">M1/);
+  assert.match(html,/<th scope="row">student@jdu\.uz<small class="teacher-lab-id">course-student/);
+  assert.doesNotMatch(html,/<a\b|検証用|次のページ/);
+  assert.equal((html.match(/<button\b/g)||[]).length,1);
+  assert.match(html,/<form action="\/auth\/logout" method="post">/);
   assert.match(response.headers.get('cache-control'),/no-store/);
 });
 
@@ -46,22 +51,19 @@ test('only operator-granted teachers get a home link and expiry precedes backend
   assert.equal((await denied(req('/teacher'))).status,403);assert.equal(calls,0);
 });
 
-test('course view and explicit verification view remain separate in all three languages',async()=>{
-  const calls=[];const instance=app(async e=>{calls.push(e);return {status:'ok',teacher:{...progress,context:e.context,students:[]}};});
+test('older verification URLs return to the course roster in all three languages',async()=>{
+  const calls=[];const instance=app(async e=>{calls.push(e);return {status:'ok',teacher:{classroom:true}};});
   for(const lang of ['ja','ru','uz']) {
     const response=await instance(req('/teacher?lang='+lang+'&context=verification'));
-    assert.equal(response.status,200);const html=await response.text();
-    assert.match(html,/context=verification/);assert.match(html,new RegExp(`lang=${lang}`));
-    assert.doesNotMatch(html,/59 \/ 59/);
+    assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/teacher?lang='+lang);
   }
-  assert.ok(calls.every(e=>e.context==='verification'));
+  assert.ok(calls.every(e=>e.operation==='teacher_access'));
 });
 
-test('teacher detail respects backend authorization and preserves the Lab when switching language',async()=>{
+test('an authorized old student bookmark returns to the localized roster',async()=>{
   const instance=app(async e=>e.lab_id==='course-student'?{status:'ok',teacher:{class_id:'193548',student:progress.students[0]}}:{status:'unauthorized'});
   const response=await instance(req('/teacher/student?lang=ru&lab_id=course-student'));
-  assert.equal(response.status,200);const html=await response.text();
-  assert.match(html,/59 \/ 59/);assert.match(html,/lang=uz&amp;lab_id=course-student/);
+  assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/teacher?lang=ru');
   assert.equal((await instance(req('/teacher/student?lab_id=not-assigned'))).status,403);
 });
 
@@ -71,8 +73,38 @@ test('never-submitted students show zero points while unavailable students show 
   const response=await app(async()=>({status:'ok',teacher:value}))(req('/teacher'));
   assert.equal(response.status,200);const html=await response.text();
   assert.match(html,/0 \/ 59/);assert.match(html,/取得できません/);
-  for(const n of [1,4,8,9,13,16]) assert.ok(html.includes(`0 / ${n}`));
+  assert.equal((html.match(/class="teacher-no-record"/g)||[]).length,12);
   assert.match(html,/<th scope="col">P5<\/th>/);
+});
+
+test('the course roster joins every backend page and keeps only logout in every language',async()=>{
+  const rows=Array.from({length:23},(_,i)=>{
+    const lab_id='lab-'+String(i).padStart(2,'0');
+    return {...progress.students[0],lab_id,grade:{...grade,lab_id}};
+  });
+  const cursors=[];
+  const instance=app(async e=>{
+    assert.equal(e.context,'course');
+    cursors.push(e.after);
+    const remaining=rows.filter(row=>row.lab_id>e.after);
+    const page=remaining.slice(0,10);
+    return {status:'ok',teacher:{...progress,students:page,next_after:remaining.length>10?page.at(-1).lab_id:null}};
+  });
+  for(const lang of ['ja','ru','uz']) {
+    const response=await instance(req('/teacher?lang='+lang));
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.match(html,/<small class="teacher-lab-id">lab-22<\/small>/);
+    assert.equal((html.match(/<th scope="row">/g)||[]).length,23);
+    assert.doesNotMatch(html,/<a\b/);
+    assert.equal((html.match(/<button\b/g)||[]).length,1);
+  }
+  assert.deepEqual(cursors,['','lab-09','lab-19','','lab-09','lab-19','','lab-09','lab-19']);
+  const revoked=app(async e=>e.after?{status:'unauthorized'}:
+    {status:'ok',teacher:{...progress,students:rows.slice(0,10),next_after:'lab-09'}});
+  const denied=await revoked(req('/teacher'));
+  assert.equal(denied.status,403);
+  assert.doesNotMatch(await denied.text(),/student@jdu\.uz/);
 });
 
 test('extra caller privileges, invalid cursors and malformed score data are rejected',async()=>{
@@ -93,18 +125,18 @@ test('teacher reader client accepts only fixed same-account operations and bound
   assert.equal(calls.length,1);
 });
 
-test('selected teacher task reads only the authorized student detail',async()=>{
+test('old teacher-task URLs retain the original scope checks then return to the roster',async()=>{
   const calls=[];
   const instance=app(async e=>{calls.push(e);return {status:'ok',teacher:{class_id:'193548',student:progress.students[0]}};});
   const result=await instance(req('/teacher/student?lang=ja&lab_id=course-student&task_id=M1'));
-  assert.equal(result.status,200);
-  assert.match(await result.text(),/<h2>M1<\/h2>/);
+  assert.equal(result.status,303);
+  assert.equal(result.headers.get('location'),'/teacher?lang=ja');
   assert.equal(calls[0].task_id,'M1');
   assert.equal(calls[0].lab_id,'course-student');
   for(const task of tasks) {
     const response=await instance(req(`/teacher/student?lab_id=course-student&task_id=${task}`));
-    assert.equal(response.status,200,task);
-    assert.match(await response.text(),new RegExp(`<h2>${displayTask(task)}</h2>`));
+    assert.equal(response.status,303,task);
+    assert.equal(response.headers.get('location'),'/teacher?lang=ja');
     assert.equal(calls.at(-1).task_id,task);
   }
   const count=calls.length;
@@ -127,13 +159,13 @@ test('teacher overview displays the saved P2 and M2 scores in every language',as
     const response=await instance(req(`/teacher?lang=${lang}`));
     const html=await response.text();
     assert.equal(response.status,200);
-    assert.match(html,/task_id=P2[\s\S]*?>12 \/ 13<\/a>/);
-    assert.match(html,/task_id=M2[\s\S]*?>11 \/ 13<\/a>/);
+    assert.match(html,/<td class="score-partial">12 \/ 13<\/td>/);
+    assert.match(html,/<td class="score-partial">11 \/ 13<\/td>/);
     assert.equal(CHECK_MAXIMA.P2,13);assert.equal(CHECK_MAXIMA.M2,13);
   }
 });
 
-test('teacher overview and student detail count P1 in the 21/123 course total',async()=>{
+test('the one-page teacher view counts P1 in the 21/123 course total',async()=>{
   const counted={P0:{raw_earned:1},M0:{raw_earned:4},P1:{raw_earned:8},M1:{raw_earned:8}};
   const currentGrade={...grade,raw_earned:21,raw_maximum:123,selected:counted,current:counted};
   const currentProgress={...progress,students:[{...progress.students[0],grade:currentGrade}]};
@@ -141,8 +173,9 @@ test('teacher overview and student detail count P1 in the 21/123 course total',a
     ?{classroom:true,student:currentProgress.students[0]}:currentProgress}));
   for(const lang of ['ja','ru','uz']) {
     const list=await instance(req(`/teacher?lang=${lang}`));
-    assert.equal(list.status,200);assert.match(await list.text(),/21 \/ 123/);
-    const detail=await instance(req(`/teacher/student?lang=${lang}&lab_id=course-student&task_id=P1`));
-    assert.equal(detail.status,200);assert.match(await detail.text(),/<strong>8 \/ 8<\/strong>/);
+    assert.equal(list.status,200);
+    const html=await list.text();
+    assert.match(html,/21 \/ 123/);
+    assert.match(html,/<td class="score-full">8 \/ 8<\/td>/);
   }
 });
