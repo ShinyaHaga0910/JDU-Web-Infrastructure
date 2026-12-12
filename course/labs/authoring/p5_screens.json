@@ -7,7 +7,10 @@
   {"file":"p5-web-list.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[439,293,40,25],[522,293,146,25]]},
   {"file":"p5-web-groups.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[363,217,97,43],[30,428,223,85]]},
   {"file":"p5-web-source.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[17,360,125,45],[293,616,450,26],[678,444,139,33]]},
-  {"file":"p5-web-delete.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[31,370,258,35],[559,404,191,33],[31,466,258,38],[744,234,74,36]]},
-  {"file":"p5-web-save.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[31,369,258,37],[559,404,189,33],[743,645,95,36]]},
-  {"file":"p5-web-result.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[27,101,470,32],[292,616,355,26]]}
+  {"file":"p5-web-delete.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[31,370,258,35],[559,404,191,33],[31,466,258,38],[744,234,74,36],[743,645,95,36]]},
+  {"file":"p5-web-result.jpg","pdf_max_height":282,"size":[866,757],"boxes":[[27,101,470,32],[292,616,355,26]]},
+  {"file":"p5-egress-rules.jpg","pdf_max_height":278,"size":[844,762],"boxes":[[140,392,142,43],[646,473,150,36],[269,569,455,26]]},
+  {"file":"p5-egress-delete.jpg","pdf_max_height":278,"size":[844,762],"boxes":[[721,199,75,36],[32,334,251,38],[544,369,194,35],[32,432,251,38]]},
+  {"file":"p5-egress-save.jpg","pdf_max_height":278,"size":[844,762],"boxes":[[720,649,97,38]]},
+  {"file":"p5-egress-result.jpg","pdf_max_height":278,"size":[844,762],"boxes":[[27,101,483,34],[29,499,174,36],[26,594,744,53]]}
 ]

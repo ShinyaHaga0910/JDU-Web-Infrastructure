@@ -1866,6 +1866,8 @@ Birinchi qatorda **`HTTP/1.1 403 Forbidden`** chiqsa, qoida o‘chirilishidan ol
 
 **Amallar**
 
+![WebSg da DB serverdan TCP 8080 orqali kirish ruxsatini o‘chiring. DbSg da chiqishga hali ruxsat bor.](../../assets/uz/p5-step-5-sg-3.png)
+
 **EC2 → Instances** ga qayting. **Name** ustunida nomi `-web` bilan tugaydigan qatorni toping va shu qatordagi **Instance ID** ni bosing.
 
 ![Web server nomining oxiri va instansiya ID raqami](../../assets/shared/p5-web-list.jpg)
@@ -1878,13 +1880,9 @@ Pastga aylantirib, **Security** varag‘ini oching. **Security groups** bo‘lim
 
 ![DB serverdan kirish qoidasi va Edit inbound rules tugmasi](../../assets/shared/p5-web-source.jpg)
 
-Tahrirlash oynasida **Description** maydonida `JDU-P5-exercise` yozilgan qoidani toping. Faqat shu qoidaning **Delete** tugmasini bosing.
+Tahrirlash oynasida **Description** maydonida `JDU-P5-exercise` yozilgan qoidani toping. Faqat shu qoida uchun **Delete** ni, so‘ng sahifa pastidagi **Save rules** ni bosing.
 
 ![JDU-P5-exercise qoidasi uchun port, manba, tavsif va Delete tugmasi](../../assets/shared/p5-web-delete.jpg)
-
-Bastion serverdan (`BastionSg`) TCP `8080` portiga ulanish qoidasi qolganini tekshiring va **Save rules** ni bosing. Tasdiqlash uchun matn kiritish shart emas.
-
-![Bastion serverdan kirish qoidasi va Save rules tugmasi](../../assets/shared/p5-web-save.jpg)
 
 **Kutilgan natija va ma’nosi**
 
@@ -1895,6 +1893,8 @@ Sahifaning yuqorisida o‘zgarishlar saqlangani haqida yashil xabar chiqadi. `We
 ##### 4. Qoida o‘chirilgach, DB server terminalida natijalarni solishtiring
 
 **Amallar**
+
+![DB serverdan curl orqali ulanish DbSg dan o‘tadi. WebSg uni bloklaydi va Nginx ga yetmasdan kutish vaqti tugaydi.](../../assets/uz/p5-step-5-sg-4.png)
 
 2-qadamda ochgan DB serverning Session Manager terminaliga qayting va o‘sha buyruqni yana bajaring.
 
@@ -1910,11 +1910,25 @@ Taxminan 3 soniyadan keyin **`curl: (28)`** chiqadi. Ulanishni kutish vaqti tuga
 
 **Amallar**
 
-EC2 oynasiga qayting va 1-qadamdagi kabi DB serverning `DbSg` guruhini oching. **Outbound rules → Edit outbound rules** ni tanlang. Faqat **Description** ustunida `JDU-P5-exercise`, **Destination** ustunida `WebSg` va porti TCP 8080 bo‘lgan qatorda **Delete** ni bosing. **Save rules** bilan saqlang.
+![DbSg da Web serverga TCP 8080 orqali chiqish ruxsatini ham o‘chiring. Yangi ulanish DB server tomonida bloklanadi.](../../assets/uz/p5-step-5-sg-5.png)
+
+EC2 oynasiga qayting va 1-qadamdagi kabi DB serverning **DbSg** guruhini oching. **Outbound rules** varag‘ida **Edit outbound rules** ni bosing.
+
+![DbSg chiqish qoidalari. WebSg uchun 8080-port va tahrirlash tugmasi.](../../assets/shared/p5-egress-rules.jpg)
+
+**Description** maydonida `JDU-P5-exercise` yozilgan qoidani toping. **Destination** maydonida `WebSg` ID raqami, **Port range** maydonida `8080` ko‘rsatilganini tekshiring. Shu qoida uchun **Delete** ni bosing.
+
+![WebSg ga chiqish qoidasi va shu qoida uchun Delete tugmasi.](../../assets/shared/p5-egress-delete.jpg)
+
+Sahifa pastidagi **Save rules** ni bosing.
+
+![O‘zgarishlarni saqlash uchun Save rules tugmasi.](../../assets/shared/p5-egress-save.jpg)
 
 **Kutilgan natija va ma’nosi**
 
 `DbSg` guruhining **Outbound rules** varag‘idan ham `JDU-P5-exercise` qatori yo‘qoladi. Endi DB serverdagi chiqish va Web serverdagi kirish uchun keraksiz ruxsatlar olib tashlandi.
+
+![Saqlash tugagani haqidagi xabar. DbSg chiqish qoidalari ro‘yxatida JDU-P5-exercise endi yo‘q.](../../assets/shared/p5-egress-result.jpg)
 
 **Ishlamasa**
 

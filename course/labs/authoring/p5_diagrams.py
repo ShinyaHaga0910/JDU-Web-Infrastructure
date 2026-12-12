@@ -223,7 +223,95 @@ def draw(s, n):
         text(520, 201, t('許可', 'Разрешено', 'Ruxsat berilgan'), 208, 20, TEAL)
 
 
+SG_HEIGHT = 316
+SG_STAGES = {
+    3: T('WebSgでDBからのTCP 8080の受信許可を削除する。DbSgの送信許可は残る。',
+         'Удалите в WebSg разрешение на вход с сервера БД по TCP 8080. Выход через DbSg пока разрешён.',
+         'WebSg da DB serverdan TCP 8080 orqali kirish ruxsatini o‘chiring. DbSg da chiqishga hali ruxsat bor.'),
+    4: T('DBのcurlによる接続はDbSgを通過し、WebSgで止まる。Nginxに届かずタイムアウトする。',
+         'Соединение curl с сервера БД проходит через DbSg, но WebSg блокирует его до Nginx. Время ожидания истекает.',
+         'DB serverdan curl orqali ulanish DbSg dan o‘tadi. WebSg uni bloklaydi va Nginx ga yetmasdan kutish vaqti tugaydi.'),
+    5: T('DbSgでWebへのTCP 8080の送信許可も削除する。新しい接続はDB側で止まる。',
+         'В DbSg удалите разрешение на выход к веб-серверу по TCP 8080. Новые подключения блокируются на стороне БД.',
+         'DbSg da Web serverga TCP 8080 orqali chiqish ruxsatini ham o‘chiring. Yangi ulanish DB server tomonida bloklanadi.'),
+}
+
+
+def sg_image(stage, lang):
+    return [f'![{SG_STAGES[stage][lang]}](../../assets/{lang}/p5-step-5-sg-{stage}.png)', '']
+
+
+def draw_sg_stage(s, stage):
+    '''Keep Web on the left and DB on the right, as in the P5.5 overview.'''
+    def t(ja, ru, uz):
+        return T(ja, ru, uz)[s.lang]
+
+    def label(x, y, value, width, size=21, color=INK):
+        while size > 16 and s.draw.textlength(value, font=s.font(size)) > width*SCALE:
+            size -= 1
+        s.text(x, y, value, size, color, True, width)
+
+    title = {
+        3: t('Web側の受信許可を削除', 'Удаляем разрешение на вход в WebSg', 'WebSg da kirish ruxsatini o‘chirish'),
+        4: t('DBから接続を試す', 'Проверяем подключение с сервера БД', 'DB serverdan ulanishni tekshirish'),
+        5: t('DB側の送信許可も削除', 'Удаляем разрешение на выход из DbSg', 'DbSg da chiqish ruxsatini ham o‘chirish'),
+    }[stage]
+    label(520, 10, f'P5.5   /   {stage}     {title}', 1000, 25)
+    for x, role, ip, fill, edge in [(14, 'web', WEB, PUBLIC, PUBLIC_EDGE), (632, 'db', DB, PRIVATE, PRIVATE_EDGE)]:
+        s.rect(x, 56, 394, 194, fill, edge, 2)
+        label(x+197, 65, SERVER[role][s.lang]+'    '+ip, 370)
+    for x, name, detail in [(29, 'Nginx', '/admin/'), (858, 'curl', 'Session Manager')]:
+        s.rect(x, 111, 153, 119, 'white', FRAME, 2)
+        label(x+76, 137, name, 142, 24)
+        label(x+76, 175, detail, 144, 17)
+
+    for x, sg, direction, closed, active in [
+            (222, 'WebSg', 'Inbound rules', True, stage in (3, 4)),
+            (647, 'DbSg', 'Outbound rules', stage == 5, stage == 5)]:
+        edge = RED if active else FRAME if closed else TEAL
+        s.rect(x, 111, 171, 119, '#fff1ef' if active else 'white' if closed else MINT, edge, 3 if active else 2)
+        label(x+85, 120, sg, 154, 23)
+        label(x+85, 153, direction, 160, 18)
+        status = (t('許可を削除', 'Удаляем правило', 'Ruxsatni o‘chirish') if active and stage != 4
+                  else t('許可なし', 'Нет разрешения', 'Ruxsat yo‘q') if closed
+                  else t('許可あり', 'Разрешено', 'Ruxsat bor'))
+        label(x+85, 189, status, 158, 20, RED if closed else TEAL)
+
+    # A new TCP connection travels from right to left, only as far as the first closed SG.
+    label(520, 123, 'TCP 8080', 184, 21)
+    if stage == 5:
+        for x in range(424, 617, 19):
+            s.rect(x, 169, 10, 2, FRAME, FRAME)
+        stop = 838
+    else:
+        s.path([(858, 170), (818, 170)], color=TEAL)
+        s.path([(647, 170), (433, 170)], color=TEAL)
+        stop = 412
+    s.rect(stop-15, 155, 30, 30, 'white', RED, 2, ellipse=True)
+    for sign in (-1, 1):
+        s.parts.append(f'<line x1="{stop-7}" y1="{170-7*sign}" x2="{stop+7}" y2="{170+7*sign}" stroke="{RED}" stroke-width="4"/>')
+        s.draw.line(((stop-7)*SCALE,(170-7*sign)*SCALE,(stop+7)*SCALE,(170+7*sign)*SCALE),fill=RED,width=4*SCALE)
+    if stage == 4:
+        label(520, 191, 'curl: (28)', 190, 20, RED)
+    note = {
+        3: 'WebSg   /   JDU-P5-exercise     ·     Source = DbSg',
+        4: t('WebSgで遮断。Nginxに届かず、約3秒でタイムアウト',
+             'WebSg блокирует соединение до Nginx. Через 3 секунды время ожидания истекает.',
+             'WebSg ulanishni bloklaydi. So‘rov Nginx ga yetmaydi. 3 soniyada kutish vaqti tugaydi.'),
+        5: 'DbSg   /   JDU-P5-exercise     ·     Destination = WebSg',
+    }[stage]
+    label(520, 267, note, 999, 22, RED if stage == 4 else INK)
+
+
+def write_sg_stages(root, scene_class, lang):
+    for stage, alt in SG_STAGES.items():
+        scene = scene_class(lang, f'P6.5 / {stage}', width=WIDTH, height=SG_HEIGHT)
+        draw_sg_stage(scene, stage)
+        scene.finish(root/'assets'/lang/f'p5-step-5-sg-{stage}', alt[lang])
+
+
 def write_p5_diagrams(root, scene_class, lang):
+    write_sg_stages(root, scene_class, lang)
     for step in STEPS:
         scene = scene_class(lang, f'P6.{step}', width=WIDTH, height=HEIGHT[step])
         draw(scene, step)
