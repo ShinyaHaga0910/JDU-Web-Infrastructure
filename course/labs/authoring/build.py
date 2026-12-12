@@ -435,7 +435,7 @@ def make_markdown(reg, lang, kind):
                 if s['trouble'] is not None:
                     out += ['**' + L['trouble'][lang] + ':** ' + s['trouble'][lang], '']
                 if step_id=='P6.4':
-                    out += p5_access_review(lang)
+                    out += p5_access_review(lang, execution_environment)
             if m['id']=='P0':
                 out += ['### '+T('確認・提出','Проверка и сдача','Tekshirish va topshirish')[lang], '', T(
                     '教師が案内する採点ページのURLを自分のPCのブラウザで開き、学校のGoogleアカウントでログインする。初回だけ「自分のAWS環境を登録」を選び、画面の手順で連携する。',
@@ -531,7 +531,7 @@ def render_html(md, lang, kind):
     body = color_server_labels(parser.render(md))
     body = body.replace('<th>', '<th scope="col">')
     # Generated output preserves the same folder hierarchy as Markdown.
-    body = re.sub(r'href="([^"#]+)\.md(#[^"]*)?"', lambda m: 'href="' + m[1] + '.html' + (m[2] or '') + '"', body)
+    body = re.sub(r'href="(?!https?://)([^"#]+)\.md(#[^"]*)?"', lambda m: 'href="' + m[1] + '.html' + (m[2] or '') + '"', body)
     body = body.replace('href="../../output/pdf/', 'href="../../pdf/')
     body = body.replace('src="../../assets/', 'src="../../../assets/').replace('href="../../assets/', 'href="../../../assets/')
     def html_image(match):

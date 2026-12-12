@@ -1793,11 +1793,14 @@ Web server uchala URL uchun xato sahifasini qaytarsa, tekshiruv muvaffaqiyatli. 
 
 Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.
 
-#### P5.5 Security Group orqali DB dan Web boshqaruv portiga ulanishni yoping
+#### P5.5 Security Group orqali keraksiz ulanishni bloklang
 
-[C12](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html) dagi beshta himoya qatlamidan avval AWS Security Group (SG) ni ko‘rib chiqing. Qoidalarni o‘zgartirib, ulanish qanday o‘zgarishini tekshiring.
+**Bajarish muhiti:**
 
-O‘z **kompyuteringizdagi AWS konsoli** va **DB server** (jdu-web-infrastructure-student-xxxxx-**db**) Session Manager terminalidan foydalaning. Lab yaratilganda yoki [v1.2.6 ga yangilanganda](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md) qo‘shilgan `JDU-P5-exercise` vaqtinchalik qoidalarini toping. DB serverdan Web serverning TCP 8080 portiga ulanishni yoping.
+- Talabaning shaxsiy AWS Console oynasi
+- **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)dagi Session Manager terminali
+
+DB serverdan Web serverning boshqaruv portiga (TCP 8080) ulanishni bloklang. Lab yaratilganda yoki [v1.2.6 ga yangilanganda](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md) qo‘shilgan, tavsifi `JDU-P5-exercise` bo‘lgan ikkita Security Group (SG) qoidasini o‘chiring. O‘zgarishdan oldingi va keyingi ulanish natijalarini solishtiring.
 
 1. **EC2 → Instances** da o‘z `-web` va `-db` serverlaringizni oching. Har birining **Security** bo‘limida `WebSg` va `DbSg` ID sini yozib oling. Web serverning **Inbound rules** bo‘limida TCP 8080 va **Source** sifatida DB SG ni toping. DB serverning **Outbound rules** bo‘limida TCP 8080 va **Destination** sifatida Web SG ni toping. Ikkala qoida tavsifi `JDU-P5-exercise` bo‘lishi kerak.
 
@@ -1815,19 +1818,26 @@ Qoidani o‘chirishdan oldin `HTTP/1.1 403 Forbidden` javobi keladi. DB serverda
 
 Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va ulanish vaqti tugashini tekshiring. O‘chirishdan oldin ulanish vaqti tugasa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.
 
-#### P5.6 Nginx
+#### P5.6 Parol saqlangan faylga kirish huquqlarini tekshiring
 
-P4.8 da yoqilgan Web serverdagi `/etc/nginx/sites-available/jdu-catalog` sozlama tahrirlanadigan fayl. Web server Session Manager terminalida quyidagi buyruqni bajaring. `listen 80` qismida `/admin` so‘rovi uchun `return 404` qatorini, `8080` qismida esa Bastionning `10.20.1.10` ichki IP manziliga ruxsat beruvchi qatorni toping. P5.4 da ochiq kirish qoidasi ishlashini tekshirdingiz.
+**Bajarish muhiti:**
+
+**Web server** (jdu-web-infrastructure-student-xxxxx-**web**)dagi Session Manager terminali
+
+P5.3 da ko‘rgan `app.env` sozlamalar fayliga kirish huquqlarini yana tekshiring. Web server terminalida quyidagi ikkita buyruqni bajaring.
 
 ```bash
-sudo cat /etc/nginx/sites-available/jdu-catalog
+sudo ls -la /etc/jdu-catalog/app.env
+sudo -u catalog find /opt/jdu-catalog/app -writable -print
 ```
 
-#### P5.7 OS user va fayl huquqlari
+Birinchi buyruq natijasi `-rw-------` bilan boshlansa va fayl egasi hamda guruhi `root root` bo‘lsa, faylni faqat egasi `root` o‘qishi va o‘zgartirishi mumkin. Ikkinchi buyruq hech narsa chiqarmasa, ilova ishga tushadigan `catalog` foydalanuvchisi ilova katalogidagi hech bir fayl yoki katalogga yoza olmaydi.
 
-P4 da Web serverdagi fayl egasi va huquqlari `chown`, `chmod` va sozlama yaratish buyruqlari bilan belgilangan. P5.3 natijasida `app.env` huquqi `-rw-------`, egasi va guruhi `root root` ekanini, `catalog` bilan bajarilgan oxirgi `find` hech narsa chiqarmaganini tekshiring. Huquqlar shu Web server terminalida o‘zgartiriladi.
+#### P5.7 PostgreSQL ulanish qoidalari va rollarning huquqlarini tekshiring
 
-#### P5.8 PostgreSQL
+**Bajarish muhiti:**
+
+**DB server** (jdu-web-infrastructure-student-xxxxx-**db**)dagi Session Manager terminali
 
 Ulanish qoidalari P3.3 da sozlangan DB serverdagi `pg_hba.conf` faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. `#` bilan boshlanmagan qatorda `jdu_catalog_practice` DB si, `catalog_practice_app` roli, Web serverning `10.20.1.20/32` IP manzili va `scram-sha-256` usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi `psql` orqali berilgan. `arwd` ni P5.1 natijasidan, sozlash rolining `Cannot login` holatini P5.2 natijasidan tekshiring.
 
@@ -1835,11 +1845,15 @@ Ulanish qoidalari P3.3 da sozlangan DB serverdagi `pg_hba.conf` faylida tahrirla
 sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 ```
 
-#### P5.9 Jihozlarni boshqarish ilovasi
+#### P5.8 Jihozlarni boshqarish ilovasida e’lon qilish sozlamalari va administrator huquqlarini tekshiring
 
-Oddiy foydalanuvchi faqat ochiq jihozlarni ko‘radi. Bastiondagi Firefox da `http://admin.lab.test:8080/admin/` ni oching va P4.5 da yaratilgan `practice_admin` bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.
+**Bajarish muhiti:**
 
-#### P5.10 Baholash sahifasida kirish cheklovlarini tekshirish
+**Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
+
+Bastiondagi Firefox da `http://web.lab.test/` ni oching va faqat ochiq jihozlar ko‘rinishini tekshiring. Keyin `http://admin.lab.test:8080/admin/` ni oching va P4.5 da yaratilgan `practice_admin` bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.
+
+#### P5.9 Baholash sahifasida kirish cheklovlarini tekshirish
 
 **Bajarish muhiti:**
 

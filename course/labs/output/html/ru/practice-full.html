@@ -1282,9 +1282,13 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Проверка пройдена, если веб-сервер возвращает страницу ошибки для всех трёх адресов. Если Firefox сообщает, что сервер не найден, проверьте, открывается ли публичный список.</p>
 <p><strong>Если не получилось:</strong></p>
 <p>Если содержимое файла настроек отобразилось или файл загрузился, сообщите преподавателю и не распространяйте его.</p>
-<h4>P5.5 Закрыть доступ с сервера БД к порту администрирования веб-сервера в SG</h4>
-<p>Начните с групп безопасности AWS (SG), одного из пяти уровней из <a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ru-c12.html">C12</a>. Измените правила и проверьте, как изменилось соединение.</p>
-<p>Работайте в <strong>консоли AWS на своём ПК</strong> и в Session Manager <strong class="server-role-db">сервера БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>). Найдите временные правила <code>JDU-P5-exercise</code>, добавленные при создании Lab или <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.html">обновлении до v1.2.6</a>. Закройте соединения с сервера БД к TCP 8080 веб-сервера.</p>
+<h4>P5.5 Заблокируйте ненужное соединение с помощью групп безопасности</h4>
+<p><strong>Среда выполнения:</strong></p>
+<ul>
+<li>AWS Console своего студенческого аккаунта</li>
+<li><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) - Session Manager</li>
+</ul>
+<p>Закройте доступ с сервера БД к порту администрирования веб-сервера (TCP 8080). Удалите два правила групп безопасности (SG) с описанием <code>JDU-P5-exercise</code>, добавленные при создании Lab или <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md">обновлении до v1.2.6</a>. Сравните результаты подключения до и после изменения.</p>
 <ol>
 <li>
 <p>В <strong>EC2 → Instances</strong> откройте свои <code>-web</code> и <code>-db</code>. На вкладке <strong>Security</strong> запишите ID групп <code>WebSg</code> и <code>DbSg</code>. В <strong>Inbound rules</strong> веб-сервера найдите TCP 8080 с группой БД в поле <strong>Source</strong>. В <strong>Outbound rules</strong> сервера БД найдите TCP 8080 с группой Web в поле <strong>Destination</strong>. Описание обоих правил - <code>JDU-P5-exercise</code>.</p>
@@ -1305,19 +1309,25 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </li>
 </ol>
 <p>Если оба правила уже удалены, проверьте их отсутствие в консоли и тайм-аут подключения. Если тайм-аут возникает до удаления, проверьте оба временных правила и доступность панели управления с бастиона.</p>
-<h4>P5.6 Nginx</h4>
-<p>Файл настроек <code>/etc/nginx/sites-available/jdu-catalog</code> на веб-сервере был включён в P4.8. В Session Manager веб-сервера выполните команду ниже. В секции <code>listen 80</code> найдите правило <code>return 404</code> для запроса <code>/admin</code>. В секции <code>8080</code> найдите разрешение для внутреннего IP бастиона <code>10.20.1.10</code>. В P5.4 вы проверили, что правило публичного входа срабатывает.</p>
-<pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
+<h4>P5.6 Проверьте права доступа к файлу с паролем</h4>
+<p><strong>Среда выполнения:</strong></p>
+<p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>) - Session Manager</p>
+<p>Ещё раз проверьте права доступа к файлу рабочих настроек <code>app.env</code> из P5.3. Выполните обе команды в терминале веб-сервера.</p>
+<pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
+sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </code></pre>
-<h4>P5.7 Пользователи ОС и права файлов</h4>
-<p>В P4 вы задали владельцев и права файлов на веб-сервере через <code>chown</code>, <code>chmod</code> и команды создания конфигурации. По результатам P5.3 убедитесь, что <code>app.env</code> имеет права <code>-rw-------</code> и владельца с группой <code>root root</code>, а последняя команда <code>find</code> от <code>catalog</code> ничего не вывела. Права меняются в терминале этого же веб-сервера.</p>
-<h4>P5.8 PostgreSQL</h4>
+<p>В первой строке вывода найдите <code>-rw-------</code> и <code>root root</code>. Только владелец <code>root</code> может читать и изменять файл. Если вторая команда ничего не выводит, у пользователя приложения <code>catalog</code> нет прав на запись ни в один файл или каталог в дереве приложения.</p>
+<h4>P5.7 Проверьте правила подключения и права ролей в PostgreSQL</h4>
+<p><strong>Среда выполнения:</strong></p>
+<p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) - Session Manager</p>
 <p>Правила подключения меняются в файле <code>pg_hba.conf</code>, который вы настроили в P3.3. Выполните команду ниже в Session Manager сервера БД. Найдите строку без <code>#</code>, где указаны БД <code>jdu_catalog_practice</code>, роль <code>catalog_practice_app</code>, IP веб-сервера <code>10.20.1.20/32</code> и метод <code>scram-sha-256</code>. Права на SQL после подключения вы задали в P4.6 через <code>psql</code> сервера БД. Проверьте <code>arwd</code> по выводу P5.1 и <code>Cannot login</code> у роли настройки по выводу P5.2.</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<h4>P5.9 Приложение учёта оборудования</h4>
-<p>Обычный посетитель видит только опубликованные позиции. В Firefox на бастионе откройте <code>http://admin.lab.test:8080/admin/</code> и войдите как <code>practice_admin</code>, созданный в P4.5. Убедитесь, что видны опубликованная и скрытая позиции из P4.9 и кнопка добавления. Нажмите название позиции, чтобы открыть форму редактирования и найти кнопку удаления. Права администратора задаёт команда создания в P4.5. Публичность позиции меняется флажком в форме редактирования.</p>
-<h4>P5.10 Проверить ограничения доступа на странице оценок</h4>
+<h4>P5.8 Проверьте настройки публикации и права администратора в приложении учёта оборудования</h4>
+<p><strong>Среда выполнения:</strong></p>
+<p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
+<p>В Firefox на бастионе откройте <code>http://web.lab.test/</code> и убедитесь, что видны только опубликованные позиции. Затем откройте <code>http://admin.lab.test:8080/admin/</code> и войдите как <code>practice_admin</code>, созданный в P4.5. Убедитесь, что видны опубликованная и скрытая позиции из P4.9 и кнопка добавления. Нажмите название позиции, чтобы открыть форму редактирования и найти кнопку удаления. Права администратора задаёт команда создания в P4.5. Публичность позиции меняется флажком в форме редактирования.</p>
+<h4>P5.9 Проверить ограничения доступа на странице оценок</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>Браузер на своём PC: Web Portal</p>
 <p>Откройте P5 на странице оценок и выберите проверку функций и прав. Введите пароль <code>practice_admin</code> и запустите её. Проверка сравнит успешный вход и отказ добавить или изменить оборудование без входа.</p>

@@ -127,8 +127,14 @@ def main():
                         heading = published(P5_GRADING_HEADING if key == 'P6.5' else key)
                         ok(f'{lang}_{key}_page_step',f'### {heading} ' in value and (key not in STEP_NOTES or published(STEP_NOTES[key][lang]) in value))
                     if name == 'P6':
-                        ok(f'{lang}_p5_sg_exercise',all(f'### P5.{n} ' in value for n in range(5, 11))
-                           and all(term in value for term in (
+                        steps = re.split(r'^### P5\.\d+ ', value, flags=re.M)[1:]
+                        ok(f'{lang}_p5_environments',
+                           re.findall(r'^### P5\.(\d+) ', value, re.M) == list('123456789')
+                           and all(f'**{L["place"][lang]}:**' in step for step in steps)
+                           and all(f'-**{role}**' in steps[n-1] for n, role in
+                                   ((5, 'db'), (6, 'web'), (7, 'db'), (8, 'bastion')))
+                           and 'sudo cat /etc/nginx/sites-available/jdu-catalog' not in value)
+                        ok(f'{lang}_p5_sg_exercise',all(term in value for term in (
                                'JDU-P5-exercise', 'curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/',
                                'HTTP/1.1 403 Forbidden', 'curl: (28)')))
                 else:

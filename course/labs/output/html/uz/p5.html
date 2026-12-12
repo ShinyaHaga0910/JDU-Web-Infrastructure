@@ -128,9 +128,13 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Web server uchala URL uchun xato sahifasini qaytarsa, tekshiruv muvaffaqiyatli. Firefox server topilmaganini bildirsa, avval ochiq ro‘yxat ochilishini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.</p>
-<h3>P5.5 Security Group orqali DB dan Web boshqaruv portiga ulanishni yoping</h3>
-<p><a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html">C12</a> dagi beshta himoya qatlamidan avval AWS Security Group (SG) ni ko‘rib chiqing. Qoidalarni o‘zgartirib, ulanish qanday o‘zgarishini tekshiring.</p>
-<p>O‘z <strong>kompyuteringizdagi AWS konsoli</strong> va <strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) Session Manager terminalidan foydalaning. Lab yaratilganda yoki <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.html">v1.2.6 ga yangilanganda</a> qo‘shilgan <code>JDU-P5-exercise</code> vaqtinchalik qoidalarini toping. DB serverdan Web serverning TCP 8080 portiga ulanishni yoping.</p>
+<h3>P5.5 Security Group orqali keraksiz ulanishni bloklang</h3>
+<p><strong>Bajarish muhiti:</strong></p>
+<ul>
+<li>Talabaning shaxsiy AWS Console oynasi</li>
+<li><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)dagi Session Manager terminali</li>
+</ul>
+<p>DB serverdan Web serverning boshqaruv portiga (TCP 8080) ulanishni bloklang. Lab yaratilganda yoki <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md">v1.2.6 ga yangilanganda</a> qo‘shilgan, tavsifi <code>JDU-P5-exercise</code> bo‘lgan ikkita Security Group (SG) qoidasini o‘chiring. O‘zgarishdan oldingi va keyingi ulanish natijalarini solishtiring.</p>
 <ol>
 <li>
 <p><strong>EC2 → Instances</strong> da o‘z <code>-web</code> va <code>-db</code> serverlaringizni oching. Har birining <strong>Security</strong> bo‘limida <code>WebSg</code> va <code>DbSg</code> ID sini yozib oling. Web serverning <strong>Inbound rules</strong> bo‘limida TCP 8080 va <strong>Source</strong> sifatida DB SG ni toping. DB serverning <strong>Outbound rules</strong> bo‘limida TCP 8080 va <strong>Destination</strong> sifatida Web SG ni toping. Ikkala qoida tavsifi <code>JDU-P5-exercise</code> bo‘lishi kerak.</p>
@@ -151,19 +155,25 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </li>
 </ol>
 <p>Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va ulanish vaqti tugashini tekshiring. O‘chirishdan oldin ulanish vaqti tugasa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.</p>
-<h3>P5.6 Nginx</h3>
-<p>P4.8 da yoqilgan Web serverdagi <code>/etc/nginx/sites-available/jdu-catalog</code> sozlama tahrirlanadigan fayl. Web server Session Manager terminalida quyidagi buyruqni bajaring. <code>listen 80</code> qismida <code>/admin</code> so‘rovi uchun <code>return 404</code> qatorini, <code>8080</code> qismida esa Bastionning <code>10.20.1.10</code> ichki IP manziliga ruxsat beruvchi qatorni toping. P5.4 da ochiq kirish qoidasi ishlashini tekshirdingiz.</p>
-<pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
+<h3>P5.6 Parol saqlangan faylga kirish huquqlarini tekshiring</h3>
+<p><strong>Bajarish muhiti:</strong></p>
+<p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)dagi Session Manager terminali</p>
+<p>P5.3 da ko‘rgan <code>app.env</code> sozlamalar fayliga kirish huquqlarini yana tekshiring. Web server terminalida quyidagi ikkita buyruqni bajaring.</p>
+<pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
+sudo -u catalog find /opt/jdu-catalog/app -writable -print
 </code></pre>
-<h3>P5.7 OS user va fayl huquqlari</h3>
-<p>P4 da Web serverdagi fayl egasi va huquqlari <code>chown</code>, <code>chmod</code> va sozlama yaratish buyruqlari bilan belgilangan. P5.3 natijasida <code>app.env</code> huquqi <code>-rw-------</code>, egasi va guruhi <code>root root</code> ekanini, <code>catalog</code> bilan bajarilgan oxirgi <code>find</code> hech narsa chiqarmaganini tekshiring. Huquqlar shu Web server terminalida o‘zgartiriladi.</p>
-<h3>P5.8 PostgreSQL</h3>
+<p>Birinchi buyruq natijasi <code>-rw-------</code> bilan boshlansa va fayl egasi hamda guruhi <code>root root</code> bo‘lsa, faylni faqat egasi <code>root</code> o‘qishi va o‘zgartirishi mumkin. Ikkinchi buyruq hech narsa chiqarmasa, ilova ishga tushadigan <code>catalog</code> foydalanuvchisi ilova katalogidagi hech bir fayl yoki katalogga yoza olmaydi.</p>
+<h3>P5.7 PostgreSQL ulanish qoidalari va rollarning huquqlarini tekshiring</h3>
+<p><strong>Bajarish muhiti:</strong></p>
+<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)dagi Session Manager terminali</p>
 <p>Ulanish qoidalari P3.3 da sozlangan DB serverdagi <code>pg_hba.conf</code> faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. <code>#</code> bilan boshlanmagan qatorda <code>jdu_catalog_practice</code> DB si, <code>catalog_practice_app</code> roli, Web serverning <code>10.20.1.20/32</code> IP manzili va <code>scram-sha-256</code> usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi <code>psql</code> orqali berilgan. <code>arwd</code> ni P5.1 natijasidan, sozlash rolining <code>Cannot login</code> holatini P5.2 natijasidan tekshiring.</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<h3>P5.9 Jihozlarni boshqarish ilovasi</h3>
-<p>Oddiy foydalanuvchi faqat ochiq jihozlarni ko‘radi. Bastiondagi Firefox da <code>http://admin.lab.test:8080/admin/</code> ni oching va P4.5 da yaratilgan <code>practice_admin</code> bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.</p>
-<h3>P5.10 Baholash sahifasida kirish cheklovlarini tekshirish</h3>
+<h3>P5.8 Jihozlarni boshqarish ilovasida e’lon qilish sozlamalari va administrator huquqlarini tekshiring</h3>
+<p><strong>Bajarish muhiti:</strong></p>
+<p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p>Bastiondagi Firefox da <code>http://web.lab.test/</code> ni oching va faqat ochiq jihozlar ko‘rinishini tekshiring. Keyin <code>http://admin.lab.test:8080/admin/</code> ni oching va P4.5 da yaratilgan <code>practice_admin</code> bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.</p>
+<h3>P5.9 Baholash sahifasida kirish cheklovlarini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>
 <p>Baholash sahifasida P5 ni ochib, funksiya va huquqlarni tekshirishni tanlang. <code>practice_admin</code> parolini kiriting. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi.</p>
