@@ -1669,7 +1669,7 @@ DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va
 
 DB terminalida `psql` ni oching. `\du` mashq rollari atributlarini, `\dp` jadval huquqlarini ko‘rsatadi.
 
-![DB serverdagi psql orqali rollar atributlari va catalog_item huquqlarini tekshiring.](../../assets/uz/p5-step-1.png)
+![Huquqlarni tekshirish. Ilova rolida Attributes bo‘sh, catalog_item uchun huquqlar arwd.](../../assets/uz/p5-step-1.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1709,7 +1709,7 @@ Jadval huquqlari namunasi (parcha). catalog_item qatorida ilova roli uchun arwd 
 
 `catalog_practice_setup` DB roli dastlabki sozlashda, masalan jadval yaratishda ishlatiladi. Sozlash tugagach, ilova odatiy ishda `catalog_practice_app` bilan ulanadi. Sozlash roli jadvallar egasi bo‘lib qoladi. Bu rol bilan login qilishni `NOLOGIN` orqali yoping.
 
-![Sozlash roli uchun yangi kirishni yoping, ilova roliga kirish huquqini qoldiring.](../../assets/uz/p5-step-2.png)
+![Oldin va keyin. catalog_practice_setup uchun LOGIN o‘rniga NOLOGIN belgilang. catalog_practice_app uchun LOGIN saqlanadi.](../../assets/uz/p5-step-2.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1737,7 +1737,7 @@ SQL qo‘llanganda `ALTER ROLE` chiqadi. Shu DB server terminalida 4-buyruqni ba
 
 Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi `practice` sozlamasini tanlang va ilovani ishga tushiring. `catalog` OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.
 
-![Web serverdan ikki vaqtinchalik faylni o‘chiring va ilovani odatiy sozlamalar bilan ishga tushiring.](../../assets/uz/p5-step-3.png)
+![Amallar tartibi. Ikki vaqtinchalik faylni o‘chiring, ilovani to‘xtating, practice profilini tanlang va tekshiring. Ilovani ishga tushirib, yozish huquqlarini tekshiring.](../../assets/uz/p5-step-3.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 

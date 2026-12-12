@@ -137,9 +137,9 @@ def main():
                            and 'sudo cat /etc/nginx/sites-available/jdu-catalog' not in value)
                         sg = steps[4]
                         focus = {
-                            1: ('catalog_item', 'arwd', 'catalog_practice_app'),
-                            2: ('catalog_practice_setup', 'NOLOGIN', 'Cannot login'),
-                            3: ('setup.env', 'profiles/practice.setup.env', 'app.env'),
+                            1: ('catalog_item', 'arwd', 'catalog_practice_app', r'\du', r'\dp', 'Attributes', 'Access privileges'),
+                            2: ('catalog_practice_setup', 'catalog_practice_app', 'NOLOGIN', 'Cannot login'),
+                            3: ('setup.env', 'profiles/practice.setup.env', 'app.env', 'VALID', 'active', 'find'),
                             4: ('/admin/', '404 Not Found', 'TCP 80'),
                             5: ('WebSg', 'DbSg', 'BastionSg', 'JDU-P5-exercise', 'TCP 8080', 'TCP 5432'),
                             6: ('/etc/jdu-catalog/app.env', '-rw-------', 'catalog'),
@@ -155,10 +155,21 @@ def main():
                                 ok(f'{lang}_p5_{n}_figure_size', img.size==(P5_WIDTH*2, P5_HEIGHT[n]*2))
                             graphic=ET.parse(path.with_suffix('.svg')).getroot()
                             labels=' '.join(graphic.itertext())
+                            arrows = graphic.findall('{http://www.w3.org/2000/svg}polygon')
+                            if n <= 3:
+                                fields = [el.text for el in graphic.findall('{http://www.w3.org/2000/svg}text')]
+                                ok(f'{lang}_p5_{n}_no_network_symbols',
+                                   not arrows and not re.search(r'10\.20\.|EC2|TCP', labels))
+                                if n == 2:
+                                    ok(f'{lang}_p5_login_comparison',
+                                       [v for v in fields if v in ('LOGIN','NOLOGIN')] == ['LOGIN','NOLOGIN','LOGIN','LOGIN'])
+                                if n == 3:
+                                    ok(f'{lang}_p5_timeline',
+                                       [v for v in fields if re.fullmatch(r'[0-9–]+', v)] == ['1–3','4','5–6','7–8','9'])
                             ok(f'{lang}_p5_{n}_figure_content',
                                all(term in labels for term in focus[n])
                                and graphic.attrib['viewBox']==f'0 0 {P5_WIDTH} {P5_HEIGHT[n]}'
-                               and len(graphic.findall('{http://www.w3.org/2000/svg}polygon'))>=1)
+                               and (n <= 3 or len(arrows)>=1))
                         ok(f'{lang}_p5_sg_servers', sg.split('\n\n')[2].splitlines() ==
                            ['- ' + PLACES[role][lang] for role in ('db', 'web')])
                         ok(f'{lang}_p5_sg_guide', all(term in sg for term in (

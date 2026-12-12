@@ -1,4 +1,4 @@
-"""Focused component diagrams for the eight operations in the last practice."""
+"""Checks, state changes and component diagrams for the eight operations in the last practice."""
 from content import T
 from diagrams import INK, RED, SCALE, TEAL
 
@@ -18,15 +18,15 @@ SERVER = {
     'bastion': T('踏み台サーバー', 'Бастион', 'Bastion server'),
 }
 ALT = {
-    1: T('DBサーバーのpsqlでロール属性とcatalog_itemの操作権限を確認する。',
-         'В psql на сервере БД проверьте атрибуты ролей и права на catalog_item.',
-         'DB serverdagi psql orqali rollar atributlari va catalog_item huquqlarini tekshiring.'),
-    2: T('構築用ロールの新規ログインを止め、アプリ用ロールの接続を残す。',
-         'Запретите новый вход роли настройки и сохраните доступ для роли приложения.',
-         'Sozlash roli uchun yangi kirishni yoping, ilova roliga kirish huquqini qoldiring.'),
-    3: T('Webサーバーで初期設定用の2ファイルを削除し、通常用の設定でアプリを起動する。',
-         'На веб-сервере удалите два временных файла и запустите приложение с рабочими настройками.',
-         'Web serverdan ikki vaqtinchalik faylni o‘chiring va ilovani odatiy sozlamalar bilan ishga tushiring.'),
+    1: T('権限の確認表。アプリ用ロールのAttributesは空欄で、catalog_itemの権限はarwd。',
+         'Проверка прав. У роли приложения поле Attributes пустое, а права на catalog_item — arwd.',
+         'Huquqlarni tekshirish. Ilova rolida Attributes bo‘sh, catalog_item uchun huquqlar arwd.'),
+    2: T('変更前後の比較。catalog_practice_setupだけをLOGINからNOLOGINに変更し、catalog_practice_appはLOGINのままにする。',
+         'До и после. Для catalog_practice_setup замените LOGIN на NOLOGIN. Для catalog_practice_app оставьте LOGIN.',
+         'Oldin va keyin. catalog_practice_setup uchun LOGIN o‘rniga NOLOGIN belgilang. catalog_practice_app uchun LOGIN saqlanadi.'),
+    3: T('作業の順序。初期設定用の2ファイルを削除し、アプリを停止する。practiceの設定を確認して起動し、書き込み権限を調べる。',
+         'Порядок действий. Удалите два временных файла, остановите приложение, выберите и проверьте профиль practice. Запустите приложение и проверьте права записи.',
+         'Amallar tartibi. Ikki vaqtinchalik faylni o‘chiring, ilovani to‘xtating, practice profilini tanlang va tekshiring. Ilovani ishga tushirib, yozish huquqlarini tekshiring.'),
     4: T('踏み台のFirefoxからWebの80番へ接続し、公開一覧だけが開くことを確認する。',
          'Из Firefox на бастионе через порт 80 веб-сервера открывается только публичный список.',
          'Bastiondagi Firefox orqali Web serverning 80-portida faqat ochiq ro‘yxat ochiladi.'),
@@ -102,34 +102,75 @@ def draw(s, n):
             y = 128+i*143
             cell(33, y, 356, 113, source)
             cell(651, y, 356, 113, dest, RED if stop else TEAL, 'white' if stop else MINT)
-            link(389, 651, y+63, label, stop and n in (2, 6))
+            link(389, 651, y+63, label, stop and n == 6)
+
+    def comparison(columns, headings, rows, note):
+        # A shared header and horizontal rules distinguish these tables from EC2 nodes.
+        s.rect(24, 73, 992, 56, PANEL, PANEL)
+        for (x, width), label in zip(columns, headings):
+            text(x, 86, label, width, 21, INK, False)
+        for i, row in enumerate(rows):
+            y = 129 + 112*i
+            for (x, width), (value, detail, color) in zip(columns, row):
+                text(x, y + (19 if detail else 37), value, width, 24, color, False)
+                if detail:
+                    text(x, y+59, detail, width, 20, INK, False)
+            s.rect(24, y+111, 992, 1, FRAME, FRAME)
+        text(42, 379, note, 956, 21, TEAL, False)
 
     if n == 1:
-        header(server('db') + '    /    PostgreSQL    /    ' + DATABASE)
-        lanes(t('DBの端末', 'Терминал БД', 'DB terminali') + '  ·  psql',
-              t('PostgreSQLで確認する場所', 'Что проверить в PostgreSQL', 'PostgreSQL da tekshiriladi'), [
-            ([r'\du catalog_practice_*'], t('ロールの属性', 'Атрибуты ролей', 'Rol atributlari'), [APP, SETUP], False),
-            ([r'\dp public.*', APP], t('テーブル権限', 'Права на таблицу', 'Jadval huquqlari'),
-             ['public.catalog_item', 'arwd', 'INSERT · SELECT · UPDATE · DELETE'], False),
-        ])
+        header(t('権限の確認表', 'Проверка прав', 'Huquqlarni tekshirish') + '    /    psql    /    ' + DATABASE)
+        comparison([(42, 279), (347, 274), (651, 349)], [
+            t('入力するコマンド', 'Команда', 'Buyruq'),
+            t('確認する行', 'Строка', 'Tekshiriladigan qator'),
+            t('確認する欄と値', 'Поле и значение', 'Ustun va qiymat'),
+        ], [
+            [(r'\du catalog_practice_*', '', INK), (APP, '', INK),
+             ('Attributes', t('空欄', 'Пустое поле', 'Bo‘sh'), TEAL)],
+            [(r'\dp public.*', '', INK), ('catalog_item', APP, INK),
+             ('Access privileges', 'catalog_practice_app=arwd/…', TEAL)],
+        ], 'arwd    =    INSERT   /   SELECT   /   UPDATE   /   DELETE')
     elif n == 2:
-        header(server('db') + '    /    PostgreSQL    /    ' + t('新規ログイン', 'Новые подключения', 'Yangi ulanishlar'))
-        lanes(t('DBロール', 'Роли БД', 'DB rollari'), DATABASE, [
-            ([SETUP, '04_disable_setup.sql'], 'NOLOGIN',
-             ['Cannot login', t('テーブルの所有者のまま', 'Остаётся владельцем таблицы', 'Jadval egasi bo‘lib qoladi')], True),
-            ([APP, t('通常運用', 'Работа приложения', 'Odatiy ish')], 'LOGIN',
-             [t('アプリから接続できる', 'Приложение подключается', 'Ilova ulana oladi'), 'catalog_item'], False),
-        ])
+        header(t('新規ログインの可否を比較する', 'Сравнение прав на вход', 'Tizimga kirish huquqlarini solishtirish')
+               + '    /    04_disable_setup.sql')
+        comparison([(42, 349), (418, 224), (676, 320)], [
+            t('DBロール', 'Роль БД', 'DB roli'),
+            t('SQL適用前', 'До выполнения SQL', 'SQL bajarilishidan oldin'),
+            t('SQL適用後', 'После выполнения SQL', 'SQL bajarilgandan keyin'),
+        ], [
+            [(SETUP, t('初期設定用', 'Для настройки', 'Sozlash uchun'), INK),
+             ('LOGIN', '', INK), ('NOLOGIN', 'Attributes    Cannot login', RED)],
+            [(APP, t('アプリ用', 'Для приложения', 'Ilova uchun'), INK),
+             ('LOGIN', '', INK), ('LOGIN', t('変更なし', 'Без изменений', 'O‘zgarmaydi'), TEAL)],
+        ], t('テーブルの所有者は catalog_practice_setup のままです。',
+             'Владельцем таблицы остаётся catalog_practice_setup.',
+             'Jadval egasi catalog_practice_setup bo‘lib qoladi.'))
     elif n == 3:
-        header(server('web') + '    /    /etc/jdu-catalog/')
-        lanes(t('設定ファイル', 'Файлы настроек', 'Sozlama fayllari'),
-              t('作業後の状態', 'После настройки', 'Ish yakunida'), [
-            (['setup.env', 'profiles/practice.setup.env'], t('2つ削除', 'Удалить оба файла', 'Ikkalasini o‘chirish'),
-             [t('初期設定は完了', 'Настройка завершена', 'Sozlash tugadi'),
-              t('一時ファイルは残さない', 'Временные файлы удалены', 'Vaqtinchalik fayllar o‘chirildi')], True),
-            (['profiles/practice.app.env', 'practice'], 'activate',
-             ['app.env', 'jdu-catalog   ·   active'], False),
-        ])
+        header(t('作業の順序と各手順の結果', 'Этапы работы и результаты', 'Amallar tartibi va natijalari')
+               + '    /    jdu-catalog')
+        stages = [
+            ('1–3', t('初期設定用の2ファイルを削除', 'Удалите два временных файла', 'Ikki vaqtinchalik faylni o‘chiring'),
+             'setup.env   ·   profiles/practice.setup.env'),
+            ('4', t('アプリを停止', 'Остановите приложение', 'Ilovani to‘xtating'),
+             t('jdu-catalog が停止', 'Служба jdu-catalog остановлена', 'jdu-catalog to‘xtaydi')),
+            ('5–6', t('通常用の設定を選んで検査', 'Выберите и проверьте профиль', 'Profilni tanlang va tekshiring'),
+             'practice   ·   app.env   ·   VALID'),
+            ('7–8', t('アプリを起動して状態を確認', 'Запустите и проверьте приложение', 'Ilovani ishga tushirib, holatini tekshiring'),
+             'jdu-catalog   ·   active'),
+            ('9', t('書き込み権限を確認', 'Проверьте права записи', 'Yozish huquqlarini tekshiring'),
+             t('find の出力は空', 'Команда find ничего не выводит', 'find hech narsa chiqarmaydi')),
+        ]
+        text(40, 61, t('手順', 'Шаги', 'Qadam'), 86, 19, TEAL, False)
+        text(185, 61, t('操作', 'Действие', 'Amal'), 345, 19, TEAL, False)
+        text(580, 61, t('対象ファイル・確認する結果', 'Файлы и результаты', 'Fayllar va natijalar'), 430, 19, TEAL, False)
+        s.rect(146, 121, 3, 272, FRAME, FRAME)
+        for i, (steps, action, result) in enumerate(stages):
+            y = 121 + i*68
+            color = RED if i == 0 else TEAL
+            s.rect(139, y-8, 17, 17, color, color, ellipse=True)
+            text(40, y-15, steps, 85, 23, INK, False)
+            text(185, y-15, action, 373, 22, INK, False)
+            text(580, y-15, result, 440, 22, color, False)
     elif n == 4:
         header('Firefox    /    http://web.lab.test/    /    HTTP  ·  TCP 80')
         lanes(server('bastion'), server('web') + '  ·  Nginx', [
