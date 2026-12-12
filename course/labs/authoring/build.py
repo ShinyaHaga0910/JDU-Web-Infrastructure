@@ -21,6 +21,7 @@ from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS 
 from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
 from postgres_steps import mission_hba_example, postgres_editor
 from postgres_diagrams import P3_STEP_DIAGRAMS
+from p5_diagrams import step_image as p5_step_image
 from p5_review import P5_GRADING_HEADING, m5_sg_requirements, p5_access_review
 from catalog_diagrams import P4_STEP_DIAGRAMS, diagram_alt as catalog_diagram_alt
 from content import LANGS, T, PLACES, INSTANCE_NAME_EXAMPLE_PREFIX, INSTANCE_NAME_NOTE, MODULES, MISSION_GUIDANCE, RDP_STEPS
@@ -353,6 +354,8 @@ def make_markdown(reg, lang, kind):
                 out += [f"#### {heading} {s['title'][lang]}", '', *execution_environment(places, lang)]
                 out += (['**' + L['why'][lang] + ':** ' + s['why'][lang], ''] if m['id'] in ('P0', 'P1')
                         else [s['why'][lang], ''])
+                if m['id'] == 'P6' and i <= 4:
+                    out += p5_step_image(i, lang)
                 if step_id=='P0.1':
                     out += [INSTANCE_NAME_NOTE[lang], '']
                     out += instance_id_guide(lang)
@@ -537,7 +540,7 @@ def render_html(md, lang, kind):
     def html_image(match):
         source, alt = match.groups()
         width, height = 1040, 680
-        if source.startswith('../../../assets/shared/'):
+        if source.startswith('../../../assets/shared/') or '/p5-step-' in source:
             from PIL import Image
             with Image.open(ROOT / source.removeprefix('../../../')) as picture:
                 width, height = picture.size

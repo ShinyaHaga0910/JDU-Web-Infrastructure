@@ -1669,6 +1669,8 @@ DB sozlash roliga kirishni yoping. Ilovaning odatiy huquqlar bilan ishlashini va
 
 DB terminalida `psql` ni oching. `\du` mashq rollari atributlarini, `\dp` jadval huquqlarini ko‘rsatadi.
 
+![DB serverdagi psql orqali rollar atributlari va catalog_item huquqlarini tekshiring.](../../assets/uz/p5-step-1.png)
+
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
 ```bash
@@ -1707,6 +1709,8 @@ Jadval huquqlari namunasi (parcha). catalog_item qatorida ilova roli uchun arwd 
 
 `catalog_practice_setup` DB roli dastlabki sozlashda, masalan jadval yaratishda ishlatiladi. Sozlash tugagach, ilova odatiy ishda `catalog_practice_app` bilan ulanadi. Sozlash roli jadvallar egasi bo‘lib qoladi. Bu rol bilan login qilishni `NOLOGIN` orqali yoping.
 
+![Sozlash roli uchun yangi kirishni yoping, ilova roliga kirish huquqini qoldiring.](../../assets/uz/p5-step-2.png)
+
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
 ```bash
@@ -1732,6 +1736,8 @@ SQL qo‘llanganda `ALTER ROLE` chiqadi. Shu DB server terminalida 4-buyruqni ba
 **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)
 
 Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi `practice` sozlamasini tanlang va ilovani ishga tushiring. `catalog` OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.
+
+![Web serverdan ikki vaqtinchalik faylni o‘chiring va ilovani odatiy sozlamalar bilan ishga tushiring.](../../assets/uz/p5-step-3.png)
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1773,6 +1779,8 @@ Boshqa profil faol bo‘lsa, to‘xtang. O‘chirilgan fayllarni qayta o‘chirm
 
 RDP orqali ochilgan Bastion ish stolida **Applications → Internet → FireFox** ni tanlang. Firefox ochiq bo‘lsa, shu oynadan foydalaning.
 
+![Bastiondagi Firefox orqali Web serverning 80-portida faqat ochiq ro‘yxat ochiladi.](../../assets/uz/p5-step-4.png)
+
 ![Bastiondagi Applications menyusidan Firefox ni oching.](../../assets/shared/firefox-launch-menu.png)
 
 Bastiondagi Applications menyusidan Firefox ni oching.
@@ -1805,6 +1813,8 @@ Ikkala serverning Security Group (SG) sozlamalarini EC2 oynasida o‘zgartirasiz
 Administrator Web serverdagi boshqaruv sahifasini (TCP 8080) Bastion serverdagi Firefox orqali ochadi. DB server Web serverdan kelgan jihozlarni qidirish va qo‘shish so‘rovlariga javob beradi. DB serverdan boshqaruv sahifasiga ulanish kerak emas.
 
 Shuning uchun **DB serverdan Web serverning 8080 portiga ulanishga** ruxsat beruvchi ikkita Security Group (SG) qoidasini o‘chiring. Chiqish va kirish qoidalarining ikkalasida ham tavsif `JDU-P5-exercise` deb yozilgan.
+
+![DB dan Web ga TCP 8080 ni yoping. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ni saqlang.](../../assets/uz/p5-step-5.png)
 
 ##### 1. EC2 oynasida DB serverning chiqish qoidasini tekshiring
 
@@ -1884,6 +1894,8 @@ Mashqni birinchi marta bajarayotganda kerakli qator topilmasa yoki 2-qadamda kut
 
 **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)dagi Session Manager terminali
 
+![Web serverda app.env egasini va catalog foydalanuvchisi ilovani o‘zgartira olmasligini tekshiring.](../../assets/uz/p5-step-6.png)
+
 P5.3 da ko‘rgan `app.env` sozlamalar fayliga kirish huquqlarini yana tekshiring. Web server terminalida quyidagi ikkita buyruqni bajaring.
 
 ```bash
@@ -1899,6 +1911,8 @@ Birinchi buyruq natijasi `-rw-------` bilan boshlansa va fayl egasi hamda guruhi
 
 **DB server** (jdu-web-infrastructure-student-xxxxx-**db**)dagi Session Manager terminali
 
+![Web dan DB ning 5432-portiga ulanish pg_hba.conf orqali tekshiriladi, keyin jadval huquqlari amal qiladi.](../../assets/uz/p5-step-7.png)
+
 Ulanish qoidalari P3.3 da sozlangan DB serverdagi `pg_hba.conf` faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. `#` bilan boshlanmagan qatorda `jdu_catalog_practice` DB si, `catalog_practice_app` roli, Web serverning `10.20.1.20/32` IP manzili va `scram-sha-256` usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi `psql` orqali berilgan. `arwd` ni P5.1 natijasidan, sozlash rolining `Cannot login` holatini P5.2 natijasidan tekshiring.
 
 ```bash
@@ -1910,6 +1924,8 @@ sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 **Bajarish muhiti:**
 
 **Bastion server** (jdu-web-infrastructure-student-xxxxx-**bastion**)dagi Firefox (RDP orqali)
+
+![Bastiondagi Firefox orqali ochiq va boshqaruv sahifalaridagi jihozlar hamda amallarni solishtiring.](../../assets/uz/p5-step-8.png)
 
 Bastiondagi Firefox da `http://web.lab.test/` ni oching va faqat ochiq jihozlar ko‘rinishini tekshiring. Keyin `http://admin.lab.test:8080/admin/` ni oching va P4.5 da yaratilgan `practice_admin` bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.
 

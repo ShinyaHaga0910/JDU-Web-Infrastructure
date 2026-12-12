@@ -31,6 +31,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</p>
 <p>DBサーバーの端末で <code>psql</code> を開く。<code>\du</code> で練習用ロールの属性、<code>\dp</code> でテーブルごとのアクセス権限を確認する。</p>
+<p><img src="../../../assets/ja/p5-step-1.png" alt="DBサーバーのpsqlでロール属性とcatalog_itemの操作権限を確認する。" width="2080" height="880" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. DBのOS端末からpostgresとしてpsqlを開く。以降はpsql内で操作する。
 sudo -u postgres psql -X -d jdu_catalog_practice
@@ -53,6 +54,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）</p>
 <p><code>catalog_practice_setup</code> は、テーブル作成などの初期設定に使うDBロールです。セットアップ完了後の日常運用では <code>catalog_practice_app</code> で接続します。構築用ロールはテーブルの所有者として保持し、<code>NOLOGIN</code> を設定して、このロールでのログインを止めます。</p>
+<p><img src="../../../assets/ja/p5-step-2.png" alt="構築用ロールの新規ログインを止め、アプリ用ロールの接続を残す。" width="2080" height="880" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -70,6 +72,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p>練習用の初期設定ファイル2つを削除する。次にアプリを停止し、P4で作った通常用の設定 <code>practice</code> を選んでから起動する。最後に、アプリのOSユーザー <code>catalog</code> がコードを書き換えられないことを確かめる。</p>
+<p><img src="../../../assets/ja/p5-step-3.png" alt="Webサーバーで初期設定用の2ファイルを削除し、通常用の設定でアプリを起動する。" width="2080" height="880" loading="lazy"></p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. 指定したファイルの権限・所有者・グループ・名前を表示する。
 sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
@@ -99,6 +102,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</p>
 <p>RDPで開いた踏み台のデスクトップで <strong>Applications → Internet → FireFox</strong> を選ぶ。Firefoxが開いていれば、そのウィンドウを使う。</p>
+<p><img src="../../../assets/ja/p5-step-4.png" alt="踏み台のFirefoxからWebの80番へ接続し、公開一覧だけが開くことを確認する。" width="2080" height="880" loading="lazy"></p>
 <p><img src="../../../assets/shared/firefox-launch-menu.png" alt="踏み台のApplicationsメニューからFirefoxを開く。" width="840" height="660" loading="lazy"></p>
 <p>踏み台のApplicationsメニューからFirefoxを開く。</p>
 <p>まずFirefoxのアドレスバーに <code>http://web.lab.test/</code> を入力し、公開備品の一覧が開くことを確かめる。続けて表のURLを <code>http://</code> から1つずつ入力し、Enterを押す。</p>
@@ -137,6 +141,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>両方のサーバーのセキュリティグループ（SG）はEC2の画面で操作する。Session Managerでコマンドを実行するのは <strong>DBサーバーだけ</strong>。</p>
 <p>管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。</p>
 <p>そこで、<strong>DBサーバーからWebサーバーの8080番への接続</strong>を許可するSGのルールを削除する。対象は、説明欄が <code>JDU-P5-exercise</code> の送信ルールと受信ルールの2つだ。</p>
+<p><img src="../../../assets/ja/p5-step-5.png" alt="DBからWebへのTCP 8080を遮断する。踏み台からWebへのTCP 8080とWebからDBへのTCP 5432は残す。" width="2080" height="1280" loading="lazy"></p>
 <h4>1. EC2でDBサーバーの送信ルールを確認する</h4>
 <p><strong>操作</strong></p>
 <p><strong>EC2 → Instances</strong> で自分のDBサーバー（<code>-db</code>）を選ぶ。<strong>Security</strong> タブの <strong>Security groups</strong> 欄で、括弧内の名前に <strong>DbSg</strong> を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。</p>
@@ -176,6 +181,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h3>P5.6 秘密情報を保存したファイルの権限を確認する</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）のSession Manager</p>
+<p><img src="../../../assets/ja/p5-step-6.png" alt="Webサーバーのapp.envの所有者と、catalogユーザーがアプリを書き換えられないことを確認する。" width="2080" height="880" loading="lazy"></p>
 <p>P5.3で確認したアプリの設定ファイル <code>app.env</code> の権限をもう一度調べる。Webサーバーの端末で次の2行を実行する。</p>
 <pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
 sudo -u catalog find /opt/jdu-catalog/app -writable -print
@@ -184,12 +190,14 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h3>P5.7 PostgreSQLの接続ルールとロールの権限を確認する</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）のSession Manager</p>
+<p><img src="../../../assets/ja/p5-step-7.png" alt="WebからDBの5432番への接続をpg_hba.confで認証し、接続後の操作はテーブル権限で制限する。" width="2080" height="880" loading="lazy"></p>
 <p>P3.3で設定したDBサーバーの <code>pg_hba.conf</code> が接続ルールの編集先。DBサーバーのSession Managerで下のコマンドを実行する。コメント記号 <code>#</code> のない行に、練習用DB <code>jdu_catalog_practice</code>、ロール <code>catalog_practice_app</code>、WebサーバーのIP <code>10.20.1.20/32</code>、認証方式 <code>scram-sha-256</code> が並ぶことを確認する。接続後のSQL権限はP4.6でDBサーバーの <code>psql</code> から設定した。<code>arwd</code> はP5.1、構築用ロールの <code>Cannot login</code> はP5.2の結果で確認する。</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
 <h3>P5.8 備品管理アプリの公開設定と管理者の権限を確認する</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のFirefox（RDP）</p>
+<p><img src="../../../assets/ja/p5-step-8.png" alt="踏み台のFirefoxで一般ページと管理画面を開き、見える備品と使える操作を比べる。" width="2080" height="880" loading="lazy"></p>
 <p>踏み台のFirefoxで <code>http://web.lab.test/</code> を開き、公開備品だけが表示されることを確認する。次に <code>http://admin.lab.test:8080/admin/</code> を開き、P4.5で作った <code>practice_admin</code> でログインする。P4.9で登録した公開・非公開の備品が両方見えることと、一覧に追加ボタンがあり、備品名から変更画面を開くと削除ボタンがあることを確かめる。管理者の操作権限はP4.5の管理者作成コマンドが設定し、備品を公開するかは管理画面の <strong>公開する</strong> で変更できる。</p>
 <h3>P5.9 採点ページでアクセス制御を確かめる</h3>
 <p><strong>実行環境:</strong></p>

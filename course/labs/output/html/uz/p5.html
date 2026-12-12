@@ -31,6 +31,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>DB terminalida <code>psql</code> ni oching. <code>\du</code> mashq rollari atributlarini, <code>\dp</code> jadval huquqlarini ko‘rsatadi.</p>
+<p><img src="../../../assets/uz/p5-step-1.png" alt="DB serverdagi psql orqali rollar atributlari va catalog_item huquqlarini tekshiring." width="2080" height="880" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. DB OS terminalida postgres sifatida psql ochish; keyingi amallar psql ichida.
 sudo -u postgres psql -X -d jdu_catalog_practice
@@ -53,6 +54,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>catalog_practice_setup</code> DB roli dastlabki sozlashda, masalan jadval yaratishda ishlatiladi. Sozlash tugagach, ilova odatiy ishda <code>catalog_practice_app</code> bilan ulanadi. Sozlash roli jadvallar egasi bo‘lib qoladi. Bu rol bilan login qilishni <code>NOLOGIN</code> orqali yoping.</p>
+<p><img src="../../../assets/uz/p5-step-2.png" alt="Sozlash roli uchun yangi kirishni yoping, ilova roliga kirish huquqini qoldiring." width="2080" height="880" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -70,6 +72,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi <code>practice</code> sozlamasini tanlang va ilovani ishga tushiring. <code>catalog</code> OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.</p>
+<p><img src="../../../assets/uz/p5-step-3.png" alt="Web serverdan ikki vaqtinchalik faylni o‘chiring va ilovani odatiy sozlamalar bilan ishga tushiring." width="2080" height="880" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ko‘rsatilgan fayllarning huquqlari, egasi, guruhi va nomini ko‘rsatish.
 sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env
@@ -99,6 +102,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
 <p>RDP orqali ochilgan Bastion ish stolida <strong>Applications → Internet → FireFox</strong> ni tanlang. Firefox ochiq bo‘lsa, shu oynadan foydalaning.</p>
+<p><img src="../../../assets/uz/p5-step-4.png" alt="Bastiondagi Firefox orqali Web serverning 80-portida faqat ochiq ro‘yxat ochiladi." width="2080" height="880" loading="lazy"></p>
 <p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Bastiondagi Applications menyusidan Firefox ni oching." width="840" height="660" loading="lazy"></p>
 <p>Bastiondagi Applications menyusidan Firefox ni oching.</p>
 <p>Avval Firefox manzil qatoriga <code>http://web.lab.test/</code> ni kiritib, ochiq jihozlar ro‘yxatini tekshiring. Keyin jadvaldagi har bir URL ni <code>http://</code> dan boshlab to‘liq kiriting va Enter tugmasini bosing.</p>
@@ -137,6 +141,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Ikkala serverning Security Group (SG) sozlamalarini EC2 oynasida o‘zgartirasiz. Session Manager orqali buyruqlarni <strong>faqat DB serverda</strong> bajarasiz.</p>
 <p>Administrator Web serverdagi boshqaruv sahifasini (TCP 8080) Bastion serverdagi Firefox orqali ochadi. DB server Web serverdan kelgan jihozlarni qidirish va qo‘shish so‘rovlariga javob beradi. DB serverdan boshqaruv sahifasiga ulanish kerak emas.</p>
 <p>Shuning uchun <strong>DB serverdan Web serverning 8080 portiga ulanishga</strong> ruxsat beruvchi ikkita Security Group (SG) qoidasini o‘chiring. Chiqish va kirish qoidalarining ikkalasida ham tavsif <code>JDU-P5-exercise</code> deb yozilgan.</p>
+<p><img src="../../../assets/uz/p5-step-5.png" alt="DB dan Web ga TCP 8080 ni yoping. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ni saqlang." width="2080" height="1280" loading="lazy"></p>
 <h4>1. EC2 oynasida DB serverning chiqish qoidasini tekshiring</h4>
 <p><strong>Amallar</strong></p>
 <p><strong>EC2 → Instances</strong> da o‘z DB serveringizni (<code>-db</code>) tanlang. <strong>Security</strong> varag‘idagi <strong>Security groups</strong> bo‘limida qavs ichidagi nomida <strong>DbSg</strong> bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.</p>
@@ -176,6 +181,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h3>P5.6 Parol saqlangan faylga kirish huquqlarini tekshiring</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)dagi Session Manager terminali</p>
+<p><img src="../../../assets/uz/p5-step-6.png" alt="Web serverda app.env egasini va catalog foydalanuvchisi ilovani o‘zgartira olmasligini tekshiring." width="2080" height="880" loading="lazy"></p>
 <p>P5.3 da ko‘rgan <code>app.env</code> sozlamalar fayliga kirish huquqlarini yana tekshiring. Web server terminalida quyidagi ikkita buyruqni bajaring.</p>
 <pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
 sudo -u catalog find /opt/jdu-catalog/app -writable -print
@@ -184,12 +190,14 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h3>P5.7 PostgreSQL ulanish qoidalari va rollarning huquqlarini tekshiring</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)dagi Session Manager terminali</p>
+<p><img src="../../../assets/uz/p5-step-7.png" alt="Web dan DB ning 5432-portiga ulanish pg_hba.conf orqali tekshiriladi, keyin jadval huquqlari amal qiladi." width="2080" height="880" loading="lazy"></p>
 <p>Ulanish qoidalari P3.3 da sozlangan DB serverdagi <code>pg_hba.conf</code> faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. <code>#</code> bilan boshlanmagan qatorda <code>jdu_catalog_practice</code> DB si, <code>catalog_practice_app</code> roli, Web serverning <code>10.20.1.20/32</code> IP manzili va <code>scram-sha-256</code> usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi <code>psql</code> orqali berilgan. <code>arwd</code> ni P5.1 natijasidan, sozlash rolining <code>Cannot login</code> holatini P5.2 natijasidan tekshiring.</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
 <h3>P5.8 Jihozlarni boshqarish ilovasida e’lon qilish sozlamalari va administrator huquqlarini tekshiring</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-bastion">Bastion server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>)dagi Firefox (RDP orqali)</p>
+<p><img src="../../../assets/uz/p5-step-8.png" alt="Bastiondagi Firefox orqali ochiq va boshqaruv sahifalaridagi jihozlar hamda amallarni solishtiring." width="2080" height="880" loading="lazy"></p>
 <p>Bastiondagi Firefox da <code>http://web.lab.test/</code> ni oching va faqat ochiq jihozlar ko‘rinishini tekshiring. Keyin <code>http://admin.lab.test:8080/admin/</code> ni oching va P4.5 da yaratilgan <code>practice_admin</code> bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.</p>
 <h3>P5.9 Baholash sahifasida kirish cheklovlarini tekshirish</h3>
 <p><strong>Bajarish muhiti:</strong></p>

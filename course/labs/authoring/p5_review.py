@@ -1,5 +1,6 @@
 """P5 and M5 activities for the five access controls introduced in C12."""
 from content import T
+from p5_diagrams import step_image
 
 P5_GRADING_HEADING = 'P6.9'
 
@@ -34,6 +35,7 @@ def p5_access_review(lang, execution_environment):
             'Поэтому удалите два правила групп безопасности (SG), разрешающие **подключение с сервера БД к порту 8080 веб-сервера**. У исходящего и входящего правил в описании указано `JDU-P5-exercise`.',
             'Shuning uchun **DB serverdan Web serverning 8080 portiga ulanishga** ruxsat beruvchi ikkita Security Group (SG) qoidasini o‘chiring. Chiqish va kirish qoidalarining ikkalasida ham tavsif `JDU-P5-exercise` deb yozilgan.',
         )[lang], '',
+        *step_image(5, lang),
         *step(1, T('EC2でDBサーバーの送信ルールを確認する',
                    'Найдите исходящее правило сервера БД в EC2',
                    'EC2 oynasida DB serverning chiqish qoidasini tekshiring')),
@@ -140,6 +142,7 @@ def p5_access_review(lang, execution_environment):
                          'Проверьте права доступа к файлу с паролем',
                          'Parol saqlangan faylga kirish huquqlarini tekshiring')[lang], '',
         *execution_environment(('web_ssm',), lang),
+        *step_image(6, lang),
         T(
             'P6.3で確認したアプリの設定ファイル `app.env` の権限をもう一度調べる。Webサーバーの端末で次の2行を実行する。',
             'Ещё раз проверьте права доступа к файлу рабочих настроек `app.env` из P6.3. Выполните обе команды в терминале веб-сервера.',
@@ -156,6 +159,7 @@ def p5_access_review(lang, execution_environment):
                          'Проверьте правила подключения и права ролей в PostgreSQL',
                          'PostgreSQL ulanish qoidalari va rollarning huquqlarini tekshiring')[lang], '',
         *execution_environment(('db_ssm',), lang),
+        *step_image(7, lang),
         T(
             'P4.3で設定したDBサーバーの `pg_hba.conf` が接続ルールの編集先。DBサーバーのSession Managerで下のコマンドを実行する。コメント記号 `#` のない行に、練習用DB `jdu_catalog_practice`、ロール `catalog_practice_app`、WebサーバーのIP `10.20.1.20/32`、認証方式 `scram-sha-256` が並ぶことを確認する。接続後のSQL権限はP5.6でDBサーバーの `psql` から設定した。`arwd` はP6.1、構築用ロールの `Cannot login` はP6.2の結果で確認する。',
             'Правила подключения меняются в файле `pg_hba.conf`, который вы настроили в P4.3. Выполните команду ниже в Session Manager сервера БД. Найдите строку без `#`, где указаны БД `jdu_catalog_practice`, роль `catalog_practice_app`, IP веб-сервера `10.20.1.20/32` и метод `scram-sha-256`. Права на SQL после подключения вы задали в P5.6 через `psql` сервера БД. Проверьте `arwd` по выводу P6.1 и `Cannot login` у роли настройки по выводу P6.2.',
@@ -166,6 +170,7 @@ def p5_access_review(lang, execution_environment):
                          'Проверьте настройки публикации и права администратора в приложении учёта оборудования',
                          'Jihozlarni boshqarish ilovasida e’lon qilish sozlamalari va administrator huquqlarini tekshiring')[lang], '',
         *execution_environment(('gui',), lang),
+        *step_image(8, lang),
         T(
             '踏み台のFirefoxで `http://web.lab.test/` を開き、公開備品だけが表示されることを確認する。次に `http://admin.lab.test:8080/admin/` を開き、P5.5で作った `practice_admin` でログインする。P5.9で登録した公開・非公開の備品が両方見えることと、一覧に追加ボタンがあり、備品名から変更画面を開くと削除ボタンがあることを確かめる。管理者の操作権限はP5.5の管理者作成コマンドが設定し、備品を公開するかは管理画面の **公開する** で変更できる。',
             'В Firefox на бастионе откройте `http://web.lab.test/` и убедитесь, что видны только опубликованные позиции. Затем откройте `http://admin.lab.test:8080/admin/` и войдите как `practice_admin`, созданный в P5.5. Убедитесь, что видны опубликованная и скрытая позиции из P5.9 и кнопка добавления. Нажмите название позиции, чтобы открыть форму редактирования и найти кнопку удаления. Права администратора задаёт команда создания в P5.5. Публичность позиции меняется флажком в форме редактирования.',

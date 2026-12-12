@@ -344,11 +344,13 @@ def mission_diagram(s):
         s.text(840,382,'127.0.0.1:80',17,color=MUTED,center=True)
 
 def write_diagrams(root):
+    from p5_diagrams import write_p5_diagrams
     from catalog_diagrams import P4_STEP_DIAGRAMS, WIDTH as CATALOG_WIDTH, diagram_alt, diagram_height, draw_catalog_step
     from dns_steps import draw_dns_step, P2_STEP_DIAGRAMS
     from postgres_diagrams import draw_postgres_step, P3_STEP_DIAGRAMS
     counts={}
     for lang in LANGS:
+        write_p5_diagrams(root, Scene, lang)
         for step in P4_STEP_DIAGRAMS:
             s=Scene(lang,f'P5.{step}',width=CATALOG_WIDTH,height=diagram_height(step))
             draw_catalog_step(s,step)
