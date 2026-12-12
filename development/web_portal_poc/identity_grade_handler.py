@@ -29,7 +29,7 @@ def serve(event, pepper, bindings, grades, student_lambda=None):
         return {'status': 'unauthorized'}
     try:
         if event.get('operation', '').startswith('teacher_'):
-            return {'status': 'ok', 'teacher': read_teacher(event, pepper, bindings, grades)}
+            return {'status': 'ok', 'teacher': read_teacher(event, pepper, bindings, grades, student_lambda)}
         if event.get('operation') == 'status':
             if student_lambda is None:
                 return {'status': 'unavailable'}
@@ -68,7 +68,13 @@ def handler(event, context):
         pepper = bytes.fromhex(encoded)
         bindings = legacy.DynamoStore(os.environ['PORTAL_BINDING_TABLE'])
         grades = AssessmentStore(os.environ['GRADE_TABLE'])
-        student_lambda = boto3.client('lambda', region_name='us-east-1') if event.get('operation') == 'status' else None
+        student_lambda = None
+        if event.get('operation') == 'status':
+            student_lambda = boto3.client('lambda', region_name='us-east-1')
+        elif event.get('operation') == 'teacher_list' and event['context'] == 'course':
+            from botocore.config import Config
+            student_lambda = boto3.client('lambda', region_name='us-east-1',
+                config=Config(connect_timeout=1, read_timeout=2, retries={'total_max_attempts': 1}))
         return serve(event, pepper, bindings, grades, student_lambda)
     except Exception:
         # No input, secrets, AWS errors or stack traces in the response or log.

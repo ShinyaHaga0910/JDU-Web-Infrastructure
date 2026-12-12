@@ -1,6 +1,13 @@
 const releaseUrl='https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/classroom-release.json';
 export const isClassroomVersion=value=>typeof value==='string' && /^v[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}$/.test(value);
 
+export function compareClassroomVersions(left,right) {
+  const parts=value=>value.slice(1).split('.').map(Number);
+  const [major,minor,patch=0]=parts(left);
+  const [otherMajor,otherMinor,otherPatch=0]=parts(right);
+  return major-otherMajor || minor-otherMinor || patch-otherPatch;
+}
+
 // This reader runs on the teacher portal. It sends no account or Lab data to
 // GitHub and shares each refresh among requests to the same web process.
 export function createReleaseReader(fetcher=fetch,clock=Date.now) {

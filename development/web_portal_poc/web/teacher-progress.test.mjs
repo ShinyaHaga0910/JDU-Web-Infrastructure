@@ -107,6 +107,35 @@ test('the course roster joins every backend page and keeps only logout in every 
   assert.doesNotMatch(await denied.text(),/student@jdu\.uz/);
 });
 
+test('installed versions are compared in place without adding any teacher controls',async()=>{
+  const versions=[
+    {status:'ok',installed:'v1.2.4'}, {status:'ok',installed:'v1.2.5'},
+    {status:'unlinked'}, {status:'unavailable'}, {status:'ok',installed:'v1.3'},
+  ];
+  const students=versions.map((version,i)=>{
+    const lab_id='lab-'+i;
+    return {...progress.students[0],lab_id,grade:{...grade,lab_id},version};
+  });
+  const getTeacher=async()=>({status:'ok',teacher:{...progress,students}});
+  const instance=app(getTeacher,{getLatestRelease:async()=> 'v1.2.5'});
+  for(const lang of ['ja','ru','uz']){
+    const html=await (await instance(req('/teacher?lang='+lang))).text();
+    assert.match(html,/<th scope="col">[^<]+v1\.2\.5\)<\/th>/);
+    assert.match(html,/<td class="teacher-version-outdated">v1\.2\.4<span class="teacher-visually-hidden">/);
+    assert.match(html,/<td class="teacher-version-current">v1\.2\.5<span class="teacher-visually-hidden">/);
+    assert.match(html,/<td>v1\.3<\/td>/);
+    assert.equal((html.match(/<button\b/g)||[]).length,1);
+    assert.doesNotMatch(html,/<a\b/);
+  }
+  const offline=app(getTeacher,{getLatestRelease:async()=>null});
+  const text=await (await offline(req('/teacher'))).text();
+  assert.match(text,/最新版を確認できません/);
+  assert.match(text,/<td>v1\.2\.4<\/td>/);
+  assert.match(text,/<td>未連携<\/td>/);
+  assert.match(text,/<td>確認不可<\/td>/);
+  assert.doesNotMatch(text,/<td class="teacher-version-(?:current|outdated)"/);
+});
+
 test('extra caller privileges, invalid cursors and malformed score data are rejected',async()=>{
   let calls=0;const instance=app(async()=>{calls++;return {status:'ok',teacher:progress};});
   for(const path of ['/teacher?role=teacher','/teacher?after=../../','/teacher?context=course&context=verification'])assert.equal((await instance(req(path))).status,403);

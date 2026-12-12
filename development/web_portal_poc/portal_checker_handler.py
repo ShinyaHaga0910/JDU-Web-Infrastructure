@@ -10,7 +10,7 @@ from identity_grade import resolve_student
 from identity_keys import subject_key
 from assessment_command_jobs import checked_spec, JobDenied
 from registry import COURSE_TASKS as TASKS, CONTRACT_SHA256
-from classroom_version import BASELINE, CURRENT, VERSION_PATTERN
+from classroom_version import CURRENT, read_lab_version
 
 
 def serve(event, pepper, bindings, grades, client, submissions=None):
@@ -111,19 +111,10 @@ def classroom_version(subject, pepper, bindings, grades, client):
         person = bindings.get(subject_key(subject, pepper), 'BINDING')
         if not person or not person.get('approval_pk'):
             return {'status': 'unauthorized'}
-        arn = f"arn:aws:lambda:us-east-1:{context['account']}:function:jdu-web-check-{context['lab_id']}"
-        reply = client.invoke(FunctionName=arn, InvocationType='RequestResponse', Payload=json.dumps({
-            'operation': 'classroom-version', 'lab_id': context['lab_id'],
-            'deployment_id': meta['deployment_id']}).encode())
-        if reply.get('StatusCode') != 200 or reply.get('FunctionError'):
-            return {'status': 'unavailable'}
-        body = json.loads(reply['Payload'].read(256))
+        version = read_lab_version(client, context['account'], context['lab_id'], meta['deployment_id'])
         if resolve_student(subject, pepper, bindings, grades)[0] != context:
             return {'status': 'unauthorized'}
-        if body == {'status': 'unauthorized'}:
-            return {'status': 'ok', 'installed': BASELINE, 'latest': CURRENT}
-        version = body.get('version') if isinstance(body, dict) and body.get('status') == 'ok' else None
-        if isinstance(version, str) and re.fullmatch(VERSION_PATTERN, version):
+        if version:
             return {'status': 'ok', 'installed': version, 'latest': CURRENT}
     except legacy.ApiError:
         return {'status': 'unauthorized'}

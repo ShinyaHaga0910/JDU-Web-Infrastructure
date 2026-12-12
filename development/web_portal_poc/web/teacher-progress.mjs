@@ -1,9 +1,15 @@
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 import { displayTask, CHECK_MAXIMA, taskScore, tasks } from './checks.mjs';
+import { compareClassroomVersions, isClassroomVersion } from './classroom-release.mjs';
 
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labId=v=>typeof v==='string' && /^[a-z0-9][a-z0-9-]{2,31}$/.test(v);
 const schoolEmail=v=>typeof v==='string' && /^[^@\s]{1,64}@jdu\.uz$/i.test(v);
+const versions={
+  ja:{column:'Labの版',latest:'最新',latestUnknown:'最新版を確認できません',unlinked:'未連携',unknown:'確認不可',outdated:'更新が必要',current:'最新版'},
+  ru:{column:'Версия Lab',latest:'актуальная',latestUnknown:'актуальная версия неизвестна',unlinked:'Не привязана',unknown:'Недоступна',outdated:'Требуется обновление',current:'Актуальная версия'},
+  uz:{column:'Lab versiyasi',latest:'so‘nggi',latestUnknown:'so‘nggi versiya noma’lum',unlinked:'Bog‘lanmagan',unknown:'Tekshirilmadi',outdated:'Yangilash kerak',current:'So‘nggi versiya'},
+};
 export const teacherText={
   ja:{title:'学生の進捗一覧',student:'学内メール・Lab ID',total:'合計点',unknown:'未確認の課題',latest:'最終提出',none:'記録なし',ok:'なし',emailPending:'連携待ち',unavailable:'取得できません',denied:'教師用の閲覧許可がありません。',error:'進捗を取得できません。教師Labの状態を確認してください。',empty:'担当の学生Labはまだありません。',logout:'ログアウト'},
   ru:{title:'Прогресс студентов',student:'Почта и ID Lab',total:'Сумма баллов',unknown:'Непроверенные задания',latest:'Последняя отправка',none:'Нет записи',ok:'Нет',emailPending:'Ожидает привязки',unavailable:'Недоступно',denied:'Нет разрешения преподавателя на просмотр.',error:'Не удалось получить прогресс. Проверьте Lab преподавателя.',empty:'Назначенных студенческих Lab пока нет.',logout:'Выйти'},
@@ -49,7 +55,9 @@ export function checkedTeacher(value,{detail=false,context,after='' }={}) {
   let cursor=after;
   for(const row of rows) {
     if(!row || !labId(row.lab_id) || !['course','verification'].includes(row.context) || (!detail && (row.context!==context || row.lab_id<=cursor)) || !['ok','unavailable'].includes(row.status)
-        || (row.student_email!==undefined && !schoolEmail(row.student_email)))throw Error('Invalid student progress');
+        || (row.student_email!==undefined && !schoolEmail(row.student_email))
+        || (row.version!==undefined && (!['ok','unlinked','unavailable'].includes(row.version?.status)
+          || (row.version.status==='ok' && !isClassroomVersion(row.version.installed)))))throw Error('Invalid student progress');
     cursor=row.lab_id;
   }
   if(!detail && (value.next_after!==null && (!rows.length || value.next_after!==rows.at(-1).lab_id)))throw Error('Invalid next page');
@@ -82,14 +90,26 @@ export function teacherLogoutHtml(lang) {
   return `<div class="page-toolbar"><form action="/auth/logout" method="post"><button type="submit">${teacherText[lang].logout}</button></form></div>`;
 }
 
-export function teacherListHtml(lang,students,{validateGrade,maxima}) {
+function versionCell(value,latest,t) {
+  if(value?.status!=='ok')return `<td>${value?.status==='unlinked'?t.unlinked:t.unknown}</td>`;
+  const number=escape(value.installed);
+  if(!isClassroomVersion(latest))return `<td>${number}</td>`;
+  const comparison=compareClassroomVersions(value.installed,latest);
+  if(comparison>0)return `<td>${number}</td>`;
+  const [style,label]=comparison<0?['teacher-version-outdated',t.outdated]:['teacher-version-current',t.current];
+  return `<td class="${style}">${number}<span class="teacher-visually-hidden"> · ${label}</span></td>`;
+}
+
+export function teacherListHtml(lang,students,{validateGrade,maxima,latest}) {
   maxima={...CHECK_MAXIMA,...maxima};
   const t=teacherText[lang],missions=Object.keys(maxima);
+  const v=versions[lang];
+  const versionHeading=`${v.column} (${isClassroomVersion(latest)?v.latest+' '+latest:v.latestUnknown})`;
   const stamp=v=>typeof v==='string' && v.length<=40 && Number.isFinite(Date.parse(v))?new Date(v).toISOString().slice(0,16).replace('T',' ')+' UTC':t.none;
   const rows=students.map(row=>{
     const label=row.status==='ok'?row.student_email||t.emailPending:t.unavailable;
     const name=`<th scope="row">${escape(label)}<small class="teacher-lab-id">${escape(row.lab_id)}</small></th>`;
-    if(row.status!=='ok')return `<tr>${name}<td colspan="${missions.length+3}">${escape(t.unavailable)}</td></tr>`;
+    if(row.status!=='ok')return `<tr>${name}${versionCell(row.version,latest,v)}<td colspan="${missions.length+3}">${escape(t.unavailable)}</td></tr>`;
     const grade=validateGrade(row.grade);
     const cells=missions.map(m=>{
       const saved=taskScore(grade,m);
@@ -98,9 +118,9 @@ export function teacherListHtml(lang,students,{validateGrade,maxima}) {
       return `<td class="${className}">${saved.raw_earned} / ${maxima[m]}</td>`;
     }).join('');
     const dates=[...Object.values(grade.current||{}),...Object.values(grade.selected)].map(r=>r?.received_at).filter(v=>typeof v==='string' && Number.isFinite(Date.parse(v)));
-    const latest=dates.sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1);
-    return `<tr>${name}<td class="teacher-total">${grade.raw_earned} / ${grade.raw_maximum}</td>${cells}<td>${escape(grade.current_unresolved.length?grade.current_unresolved.map(displayTask).join(', '):t.ok)}</td><td>${escape(stamp(latest))}</td></tr>`;
+    const submitted=dates.sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1);
+    return `<tr>${name}${versionCell(row.version,latest,v)}<td class="teacher-total">${grade.raw_earned} / ${grade.raw_maximum}</td>${cells}<td>${escape(grade.current_unresolved.length?grade.current_unresolved.map(displayTask).join(', '):t.ok)}</td><td>${escape(stamp(submitted))}</td></tr>`;
   }).join('');
-  const table=rows?`<div class="table-wrap teacher-table" tabindex="0" role="region" aria-labelledby="teacher-title"><table><thead><tr><th scope="col">${escape(t.student)}</th><th scope="col">${escape(t.total)}</th>${missions.map(m=>`<th scope="col">${displayTask(m)}</th>`).join('')}<th scope="col">${escape(t.unknown)}</th><th scope="col">${escape(t.latest)}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p>${escape(t.empty)}</p>`;
+  const table=rows?`<div class="table-wrap teacher-table" tabindex="0" role="region" aria-labelledby="teacher-title"><table><thead><tr><th scope="col">${escape(t.student)}</th><th scope="col">${escape(versionHeading)}</th><th scope="col">${escape(t.total)}</th>${missions.map(m=>`<th scope="col">${displayTask(m)}</th>`).join('')}<th scope="col">${escape(t.unknown)}</th><th scope="col">${escape(t.latest)}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p>${escape(t.empty)}</p>`;
   return teacherLogoutHtml(lang)+table;
 }

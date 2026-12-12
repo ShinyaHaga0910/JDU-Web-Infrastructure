@@ -1,5 +1,8 @@
 import copy
+import json
+from io import BytesIO
 import unittest
+from unittest.mock import Mock
 
 import test_grade_reader as fixture
 from teacher_progress import read_teacher, teacher_key
@@ -90,8 +93,38 @@ class TeacherProgressTest(unittest.TestCase):
         original = self.bindings.get
         self.bindings.get = lambda pk, sk: original(pk, sk) or copy.deepcopy(records.get((pk, sk)))
         self.assertEqual(self.call()['students'][0]['student_email'], email)
+
+        client = Mock()
+        del records[(student, 'BINDING')]['student_email']
+        for body, expected in (
+                ({'status': 'ok', 'version': 'v1.2.5'}, {'status': 'ok', 'installed': 'v1.2.5'}),
+                ({'status': 'unauthorized'}, {'status': 'ok', 'installed': 'v1.0'}),
+                ({'status': 'unavailable'}, {'status': 'unavailable'})):
+            client.invoke.return_value = {'StatusCode': 200, 'Payload': BytesIO(json.dumps(body).encode())}
+            row = serve(self.event(), self.pepper, self.bindings, self.grades, client)['teacher']['students'][0]
+            self.assertEqual(row['version'], expected)
+            self.assertNotIn('student_email', row)
+            self.assertEqual(row['grade']['raw_earned'], 59)
+            invocation = client.invoke.call_args.kwargs
+            self.assertEqual(invocation['FunctionName'], 'arn:aws:lambda:us-east-1:123456789012:function:jdu-web-check-course-student')
+            self.assertEqual(json.loads(invocation['Payload']), {'operation': 'classroom-version',
+                'lab_id': 'course-student', 'deployment_id': meta['deployment_id']})
+        client.invoke.side_effect = TimeoutError()
+        row = serve(self.event(), self.pepper, self.bindings, self.grades, client)['teacher']['students'][0]
+        self.assertEqual(row['version'], {'status': 'unavailable'})
+        self.assertEqual(row['grade']['raw_earned'], 59)
+
         records[(key, 'LAB')]['active'] = False
         self.assertNotIn('student_email', self.call()['students'][0])
+        client.reset_mock()
+        row = serve(self.event(), self.pepper, self.bindings, self.grades, client)['teacher']['students'][0]
+        self.assertEqual(row['version'], {'status': 'unavailable'})
+        self.assertEqual(serve(self.event(email='wrong@jdu.uz'), self.pepper, self.bindings, self.grades, client),
+                         {'status': 'unauthorized'})
+        del records[('LAB#course-student', 'SUBJECT')]
+        row = serve(self.event(), self.pepper, self.bindings, self.grades, client)['teacher']['students'][0]
+        self.assertEqual(row['version'], {'status': 'unlinked'})
+        client.invoke.assert_not_called()
 
     def test_every_active_task_has_an_authorized_teacher_detail_route(self):
         for task in fixture.registry.COURSE_TASKS:

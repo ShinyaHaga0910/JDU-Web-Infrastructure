@@ -51,11 +51,11 @@ def build(output):
     grade_sources = ('registry.py', 'assessment-registry.json', 'grading.py', 'progress_api_v2.py')
     for filename, sources in (
         ('checker.zip', grade_sources + ('remote_guest.py', 'system_observer.py', 'transport.py', 'http_guest_v2.py', 'http_task_current.py')),
-        ('portal-services.zip', grade_sources + ('grade_reader.py', 'teacher_progress.py')),
+        ('portal-services.zip', grade_sources + ('grade_reader.py', 'teacher_progress.py', 'classroom_version.py')),
     ):
         with ZipFile(output / filename) as package:
             for source in sources:
-                source_path = (PORTAL if source in ('grade_reader.py', 'teacher_progress.py') else ASSESSMENT) / source
+                source_path = (PORTAL if source in ('grade_reader.py', 'teacher_progress.py', 'classroom_version.py') else ASSESSMENT) / source
                 if package.read(source) != source_path.read_bytes():
                     raise ValueError(f'{filename} does not contain the current {source}')
     with ZipFile(output / 'portal-web.zip') as package:

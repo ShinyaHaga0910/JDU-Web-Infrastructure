@@ -7,8 +7,10 @@ write is used. Verification Labs remain separate from course grades.
 import hashlib
 import hmac
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 import progress_api as legacy
+from classroom_version import read_lab_version
 from grade_reader import project_student
 from registry import COURSE_TASKS
 from identity_keys import email_key, subject_key
@@ -52,26 +54,35 @@ def classroom_assignment(scope, lab_id, grades):
             'context': meta.get('assessment_context', 'course')}
 
 
-def linked_school_email(bindings, meta, pepper):
-    link = bindings.get('LAB#' + meta['lab_id'], 'SUBJECT') or {}
+def linked_student(bindings, meta):
+    link = bindings.get('LAB#' + meta['lab_id'], 'SUBJECT')
+    if link is None:
+        return None
     subject = link.get('subject_pk', '')
     if not isinstance(subject, str) or not re.fullmatch(r'SUBJECT#[a-f0-9]{64}', subject):
-        return None
+        raise ValueError('Student link unavailable')
     person = bindings.get(subject, 'BINDING') or {}
     if (person.get('active') is not True or any(person.get(k) != meta.get(k)
             for k in ('lab_id', 'deployment_id', 'token_hash'))):
-        return None
-    email = person.get('student_email')
-    if not isinstance(email, str) or not email.isascii() or not re.fullmatch(r'[^@\s]{1,64}@jdu\.uz', email, re.I):
-        return None
-    pk = email_key(email, pepper)
-    approval = bindings.get(pk, 'LAB') if person.get('approval_pk') == pk else None
+        raise ValueError('Student link unavailable')
+    approval_pk = person.get('approval_pk')
+    if not isinstance(approval_pk, str) or not re.fullmatch(r'APPROVAL#[a-f0-9]{64}', approval_pk):
+        raise ValueError('Student link unavailable')
+    approval = bindings.get(approval_pk, 'LAB')
     grant = (approval or {}).get('grant') or {}
     if (not approval or approval.get('active') is not True or approval.get('bound_subject') != subject
             or any(grant.get(k) != meta.get(k) for k in ('lab_id', 'deployment_id', 'token_hash', 'instances'))
             or grant.get('account') != person.get('account')):
-        return None
-    return email
+        raise ValueError('Student link unavailable')
+    return person
+
+
+def school_email(person, pepper):
+    email = person.get('student_email')
+    if (isinstance(email, str) and email.isascii() and re.fullmatch(r'[^@\s]{1,64}@jdu\.uz', email, re.I)
+            and email_key(email, pepper) == person['approval_pk']):
+        return email
+    return None
 
 
 def valid(event):
@@ -98,7 +109,7 @@ def valid(event):
             and (op != 'teacher_detail' or (isinstance(event['lab_id'], str) and legacy.LAB_RE.fullmatch(event['lab_id']))))
 
 
-def read_teacher(event, pepper, bindings, grades):
+def read_teacher(event, pepper, bindings, grades, student_lambda=None):
     if not valid(event):
         raise legacy.ApiError(401, 'unauthorized')
     pk = teacher_key(event['email'], pepper)
@@ -147,13 +158,34 @@ def read_teacher(event, pepper, bindings, grades):
             if not current or current.get('active') is not True or any(current.get(k) != meta.get(k)
                     for k in ('lab_id', 'deployment_id', 'assessment_context', 'classroom_scope')):
                 return base
+            result = {**base, 'status': 'ok', 'grade': grade}
+            if student_lambda is not None:
+                result['version'] = {'status': 'unavailable'}
             try:
-                email = linked_school_email(bindings, current, pepper)
+                person = linked_student(bindings, current)
+                if person is None:
+                    if student_lambda is not None:
+                        result['version'] = {'status': 'unlinked'}
+                else:
+                    email = school_email(person, pepper)
+                    if email:
+                        result['student_email'] = email
+                    if student_lambda is not None:
+                        installed = read_lab_version(student_lambda, person['account'], lab_id, current['deployment_id'])
+                        if installed:
+                            result['version'] = {'status': 'ok', 'installed': installed}
             except Exception:
-                email = None  # Contact information must not hide a saved grade.
-            return {**base, 'status': 'ok', 'grade': grade, **({'student_email': email} if email else {})}
+                pass  # Contact information and Lambda health must not hide a saved grade.
+            return result
         except Exception:
             return base  # Unavailable is not an invented zero or missing submission.
+
+    def project_page(assigned):
+        if student_lambda is None or not assigned:
+            return [project(r) for r in assigned]
+        # Preserve list order and bound concurrent version reads to one page.
+        with ThreadPoolExecutor(max_workers=PAGE_SIZE) as executor:
+            return list(executor.map(project, assigned))
 
     if scope:
         if event['operation'] == 'teacher_detail':
@@ -169,7 +201,7 @@ def read_teacher(event, pepper, bindings, grades):
                 if len(page) > PAGE_SIZE:
                     break
         return finish({**label, 'context': event['context'],
-                       'students': [project(r) for r in page[:PAGE_SIZE]],
+                       'students': project_page(page[:PAGE_SIZE]),
                        'next_after': page[PAGE_SIZE - 1]['lab_id'] if len(page) > PAGE_SIZE else None})
 
     assigned = sorted(row['labs'], key=lambda r: r['lab_id'])
@@ -185,5 +217,5 @@ def read_teacher(event, pepper, bindings, grades):
     remaining = [r for r in selected if r['lab_id'] > after]
     page = remaining[:PAGE_SIZE]
     return finish({**label, 'context': event['context'],
-                   'students': [project(r) for r in page],
+                   'students': project_page(page),
                    'next_after': page[-1]['lab_id'] if len(remaining) > PAGE_SIZE else None})
