@@ -1,6 +1,6 @@
 """Checks, state changes and component diagrams for the eight operations in the last practice."""
 from content import T
-from diagrams import INK, RED, SCALE, TEAL
+from diagrams import INK, MUTED, RED, SCALE, TEAL
 
 STEPS = (2, 3, 4, 5, 6, 8)
 WIDTH = 1040
@@ -159,18 +159,20 @@ def draw(s, n):
         panel(526, 88, 498, 466, t('非公開サブネット', 'Приватная подсеть', 'Yopiq subnet') + '    10.20.2.0/24', PRIVATE_EDGE, PRIVATE)
         keep = t('残す', 'Оставить', 'Saqlash')
         remove = t('該当する1行を削除', 'Удалить одну строку', 'Bitta qatorni o‘chirish')
-        cell(40, 151, 334, 80, [server('bastion'), 'Firefox   /   BastionSg'])
-        s.path([(104,231),(104,314)], color=TEAL)
-        text(126, 242, 'HTTP   TCP 8080', 240, 21, TEAL, False)
-        text(126, 273, keep + '   /admin/', 242, 19, TEAL, False)
+        s.rect(40, 135, 334, 112, MINT, TEAL, 3)
+        text(207, 140, 'BastionSg', 308, 21, TEAL)
+        cell(53, 170, 308, 66, [server('bastion'), 'Firefox'], FRAME)
+        s.path([(104,247),(104,314)], color=TEAL)
+        text(126, 251, 'HTTP   TCP 8080', 240, 20, TEAL, False)
+        text(126, 279, keep + '   /admin/', 242, 19, TEAL, False)
         cell(563, 158, 425, 123, ['JDU-P5-exercise',
               t('DBからWebへの8080番を遮断', 'Закрыть TCP 8080 с БД к Web', 'DB dan Web ga TCP 8080 ni yoping'),
               t('手順3で受信、手順5で送信を削除', 'Шаг 3 — вход, шаг 5 — выход', '3-qadamda kirish, 5-qadamda chiqish')], RED, 'white')
         for x, role, sg, rule in [(40,'web','WebSg','3. Inbound rules'), (666,'db','DbSg','5. Outbound rules')]:
-            panel(x,314,334,222,server(role), TEAL, MINT)
-            text(x+167,368,sg,300,24)
-            text(x+167,404,'Nginx  /  Django' if role=='web' else 'PostgreSQL',300,20)
-            cell(x+10,450,314,70,[rule, remove],RED,'white')
+            s.rect(x, 314, 334, 222, MINT, TEAL, 3)
+            text(x+167, 321, sg, 308, 22, TEAL)
+            cell(x+13, 356, 308, 82, [server(role), 'Nginx  /  Django' if role == 'web' else 'PostgreSQL'], FRAME)
+            cell(x+13, 450, 308, 73, [rule, remove], RED, 'white')
         # Leave the port labels unobscured across the subnet boundary.
         s.rect(376, 356, 288, 188, 'white', 'white')
         link(374,666,404,'SQL   TCP 5432')
@@ -257,36 +259,31 @@ def draw_sg_stage(s, stage):
         5: t('DB側の送信許可も削除', 'Удаляем разрешение на выход из DbSg', 'DbSg da chiqish ruxsatini ham o‘chirish'),
     }[stage]
     label(520, 10, f'P5.5   /   {stage}     {title}', 1000, 25)
-    for x, role, ip, fill, edge in [(14, 'web', WEB, PUBLIC, PUBLIC_EDGE), (632, 'db', DB, PRIVATE, PRIVATE_EDGE)]:
-        s.rect(x, 56, 394, 194, fill, edge, 2)
-        label(x+197, 65, SERVER[role][s.lang]+'    '+ip, 370)
-    for x, name, detail in [(29, 'Nginx', '/admin/'), (858, 'curl', 'Session Manager')]:
-        s.rect(x, 111, 153, 119, 'white', FRAME, 2)
-        label(x+76, 137, name, 142, 24)
-        label(x+76, 175, detail, 144, 17)
-
-    for x, sg, direction, closed, active in [
-            (222, 'WebSg', 'Inbound rules', True, stage in (3, 4)),
-            (647, 'DbSg', 'Outbound rules', stage == 5, stage == 5)]:
-        edge = RED if active else FRAME if closed else TEAL
-        s.rect(x, 111, 171, 119, '#fff1ef' if active else 'white' if closed else MINT, edge, 3 if active else 2)
-        label(x+85, 120, sg, 154, 23)
-        label(x+85, 153, direction, 160, 18)
+    # Each SG surrounds its server. The facing edges mark the two rule checks.
+    web_edge, db_edge = 394, 646
+    for x, role, ip, sg, direction, closed, active in [
+            (14, 'web', WEB, 'WebSg', 'Inbound rules', True, stage in (3, 4)),
+            (db_edge, 'db', DB, 'DbSg', 'Outbound rules', stage == 5, stage == 5)]:
+        edge = RED if active else MUTED if closed else TEAL
+        s.rect(x, 56, 380, 194, '#fff1ef' if active else PANEL if closed else MINT, edge, 3)
+        label(x+190, 65, sg + '   /   ' + direction, 352, 22, edge)
+        # Leave space for the connection between the server and the SG boundary.
+        left = x + (18 if role == 'web' else 56)
+        fill, border = (PUBLIC, PUBLIC_EDGE) if role == 'web' else (PRIVATE, PRIVATE_EDGE)
+        s.rect(left, 104, 306, 96, fill, border, 2)
+        label(left+153, 116, SERVER[role][s.lang]+'   '+ip, 288, 21)
+        label(left+153, 156, 'Nginx   /admin/' if role == 'web' else 'Session Manager   /   curl', 288, 20)
         status = (t('許可を削除', 'Удаляем правило', 'Ruxsatni o‘chirish') if active and stage != 4
                   else t('許可なし', 'Нет разрешения', 'Ruxsat yo‘q') if closed
                   else t('許可あり', 'Разрешено', 'Ruxsat bor'))
-        label(x+85, 189, status, 158, 20, RED if closed else TEAL)
+        label(x+190, 211, 'TCP 8080   ·   ' + status, 354, 20, edge)
 
-    # A new TCP connection travels from right to left, only as far as the first closed SG.
-    label(520, 123, 'TCP 8080', 184, 21)
+    label(520, 116, 'TCP 8080', 192, 21)
+    stop = db_edge if stage == 5 else web_edge
     if stage == 5:
-        for x in range(424, 617, 19):
+        for x in range(web_edge+10, db_edge-28, 19):
             s.rect(x, 169, 10, 2, FRAME, FRAME)
-        stop = 838
-    else:
-        s.path([(858, 170), (818, 170)], color=TEAL)
-        s.path([(647, 170), (433, 170)], color=TEAL)
-        stop = 412
+    s.path([(db_edge+56, 170), (stop+18, 170)], color=TEAL)
     s.rect(stop-15, 155, 30, 30, 'white', RED, 2, ellipse=True)
     for sign in (-1, 1):
         s.parts.append(f'<line x1="{stop-7}" y1="{170-7*sign}" x2="{stop+7}" y2="{170+7*sign}" stroke="{RED}" stroke-width="4"/>')
