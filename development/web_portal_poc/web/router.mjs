@@ -90,6 +90,12 @@ const firstRegistration={
   uz:{title:'Birinchi ro‘yxatdan o‘tish',run:'Buyruqni talaba CloudShell muhitida bajaring',paste:'Bog‘lash kodini kiriting'},
 };
 
+const registrationRecovery={
+  ja:{retry:'もう一度読み込む',hint:'初回登録がまだの場合は、初回登録ページで連携を完了してください。',link:'初回登録を開く'},
+  ru:{retry:'Загрузить страницу снова',hint:'Если вы ещё не завершили первичную регистрацию, привяжите Lab на странице регистрации.',link:'Открыть первичную регистрацию'},
+  uz:{retry:'Sahifani qayta yuklash',hint:'Birinchi ro‘yxatdan o‘tishni hali tugatmagan bo‘lsangiz, ro‘yxatdan o‘tish sahifasida Labni bog‘lang.',link:'Birinchi ro‘yxatdan o‘tish sahifasini ochish'},
+};
+
 export function portalExpired(env) {
   const limit=env.PORTAL_EXPIRES_AT;
   if (limit===undefined || limit==='') return false;
@@ -364,6 +370,13 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
           <p><strong>${grade.raw_earned}</strong> <span>/ ${grade.raw_maximum}</span></p>
         </section>` : '';
         const bar=`<div class="page-toolbar"><form action="/auth/logout" method="post"><button type="submit">${escape(t.logout)}</button></form></div>`;
+        if (!selected && registration && warning===t.unavailable) {
+          const recovery=registrationRecovery[lang];
+          const retry=`/checks?lang=${lang}${detailTask ? `&amp;task_id=${detailTask}` : ''}`;
+          const content=`<p role="alert">${escape(warning)}</p><p><a href="${retry}">${recovery.retry}</a></p>
+            <p>${recovery.hint} <a href="${registration}?lang=${lang}">${recovery.link}</a></p>`;
+          return response(page(lang,ct.title,bar+content,detailTask?{task:detailTask}:undefined),503,extras);
+        }
         const report=selected ? `<section class="check-report" aria-label="${escape(ct.done)}">${checkHtml(lang,{config,session,token,selected,result})}</section>` : '';
         const notice=warning?`<p role="status">${escape(warning)}</p>`:'';
         if (detailTask) {

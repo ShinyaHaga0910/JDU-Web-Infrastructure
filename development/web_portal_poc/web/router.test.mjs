@@ -227,7 +227,10 @@ test('unregistered school students are redirected to registration before grading
   const app=createApp({env:{...env,PORTAL_CHECKER_ENABLED:'true',PORTAL_SELF_LINK_ENABLED:'true'},
     verify:async()=>({sub:subject,email:'student@jdu.uz',email_verified:true,hd:'jdu.uz'}),
     sessions:{...sessions,check:async(id,token)=>id===access && token==='valid'},
-    getGrade:async()=>({status,grade:sample}),getStatus:async()=>({status}),
+    getGrade:async()=>{
+      if (status==='request_failed') throw Error('Grade service request failed');
+      return {status,grade:sample};
+    },getStatus:async()=>({status}),
     enroll:async()=>assert.fail('Registration executes only after submission'),
     checker:async()=>assert.fail('Checking executes only after submission')});
   for(const lang of ['ja','ru','uz']){
@@ -245,10 +248,19 @@ test('unregistered school students are redirected to registration before grading
   status='ok';
   const registered=await (await app(req('/checks',{headers:{cookie}}))).text();
   assert.match(registered,/<table/);
-  assert.doesNotMatch(registered,/初回登録を始める/);
-  status='unavailable';
-  const unavailable=await app(req('/checks',{headers:{cookie}}));
-  assert.equal(unavailable.status,200);
+  assert.doesNotMatch(registered,/href="\/link\?/);
+  for (status of ['unavailable','request_failed']) {
+    for (const lang of ['ja','ru','uz']) {
+      for (const task of ['', '&task_id=M1']) {
+        const unavailable=await app(req(`/checks?lang=${lang}${task}`,{headers:{cookie}}));
+        assert.equal(unavailable.status,503);
+        const body=await unavailable.text();
+        assert.ok(body.includes(`href="/link?lang=${lang}"`));
+        assert.ok(body.includes(`href="/checks?lang=${lang}${task.replace('&','&amp;')}"`));
+        assert.doesNotMatch(body,/<table|<form action="\/checks/);
+      }
+    }
+  }
 });
 
 test('an existing student opening the task list backfills only the verified school email',async()=>{
