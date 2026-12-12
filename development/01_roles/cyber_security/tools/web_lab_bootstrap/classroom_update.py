@@ -41,23 +41,26 @@ def apply(session, account, lab, stack, deployment, source, command):
         return json.load(reply['Payload'])
 
     current = installed_version()
+    app_current = False
     if current != {'status': 'unauthorized'}:
         version = current.get('version') if current.get('status') == 'ok' else None
         if not isinstance(version, str) or not re.fullmatch(VERSION_PATTERN, version):
             raise ValueError('UPDATE_CHECKER_VERSION_UNKNOWN')
         if tuple(map(int, version[1:].split('.'))) > tuple(map(int, CURRENT[1:].split('.'))):
             raise ValueError('UPDATE_NEWER_VERSION_ALREADY_INSTALLED')
+        app_current = version in ('v1.2.3', CURRENT)
     archive = checker_archive(source)
-    helper = base64.b64encode(zlib.compress(source('course/labs/resources/offline_assets.py'))).decode()
-    guest = base64.b64encode(source(BOOT + 'classroom_update_guest.py')).decode()
-    launcher = 'import base64;exec(base64.b64decode(' + repr(guest) + '))'
-    for role in ('web', 'db'):
-        instance = nodes[role]['instance_id']
-        payload = json.dumps(dict(lab_id=lab, deployment_id=deployment, instance_id=instance,
-                                  role=role, helper=helper))
-        shell = 'printf %s ' + shlex.quote(payload) + ' | python3 -B -c ' + shlex.quote(launcher)
-        if json.loads(command(ssm, instance, shell, seconds=60)) != {'updated': True, 'role': role}:
-            raise ValueError('UPDATE_SERVER_VERIFICATION')
+    if not app_current:
+        helper = base64.b64encode(zlib.compress(source('course/labs/resources/offline_assets.py'))).decode()
+        guest = base64.b64encode(source(BOOT + 'classroom_update_guest.py')).decode()
+        launcher = 'import base64;exec(base64.b64decode(' + repr(guest) + '))'
+        for role in ('web', 'db'):
+            instance = nodes[role]['instance_id']
+            payload = json.dumps(dict(lab_id=lab, deployment_id=deployment, instance_id=instance,
+                                      role=role, helper=helper))
+            shell = 'printf %s ' + shlex.quote(payload) + ' | python3 -B -c ' + shlex.quote(launcher)
+            if json.loads(command(ssm, instance, shell, seconds=60)) != {'updated': True, 'role': role}:
+                raise ValueError('UPDATE_SERVER_VERIFICATION')
     install_code(functions, name, archive)
     if installed_version() != {'status': 'ok', 'version': CURRENT}:
         raise ValueError('UPDATE_VERSION_NOT_CONFIRMED')

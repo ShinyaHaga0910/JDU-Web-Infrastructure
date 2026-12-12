@@ -15,7 +15,7 @@ from moto import mock_aws
 ROOT = Path(__file__).resolve().parents[1] / '01_roles/cyber_security/tools'
 sys.path.insert(0, str(ROOT / 'web_lab_assessment'))
 from registry import CONTRACT_SHA256, build_report, canonical_checks
-from assessment_command_jobs import CommandJobs, JobDenied, JobBusy, canonical, encoded, key, sha
+from assessment_command_jobs import CommandJobs, JobDenied, JobBusy, JOB_TIMEOUT, canonical, encoded, key, sha
 
 
 class Ssm:
@@ -128,10 +128,43 @@ class CommandJobsTest(unittest.TestCase):
         self.ssm.send_error = True
         self.jobs.enqueue(self.spec)
         self.jobs.advance(self.spec)
-        for elapsed in (1, 100, 10000):
-            self.now += elapsed
-            self.assertEqual(self.new_worker().advance(self.spec)['phase'], 'dispatching')
+        self.now += JOB_TIMEOUT - 1
+        self.assertEqual(self.new_worker().advance(self.spec)['phase'], 'dispatching')
+        self.now += 1
+        self.assertEqual(self.new_worker().advance(self.spec)['phase'], 'failed')
+        self.assertEqual(self.new_worker().advance(self.spec)['phase'], 'failed')
         self.assertEqual(len(self.ssm.sends), 1)
+
+    def test_new_check_releases_expired_lab_lock_even_if_the_old_tab_is_gone(self):
+        self.start()
+        old = self.jobs.get(self.spec)
+        self.ssm.read_error = True
+        other = {**self.spec, 'job_id': str(uuid.uuid4())}
+        self.now += JOB_TIMEOUT - 1
+        with self.assertRaises(JobBusy):
+            self.new_worker().enqueue(other)
+        self.now += 1
+        self.assertEqual(self.new_worker().enqueue(other)['phase'], 'queued')
+        self.assertIsNone(self.jobs.transition(self.spec, old, 'report_ready'))
+        self.assertEqual(self.new_worker().advance(self.spec)['phase'], 'failed')
+        self.assertEqual(len(self.ssm.sends), 1)
+        self.assertNotIn('report', self.jobs.get(self.spec))
+        with self.assertRaises(JobBusy):
+            self.jobs.enqueue({**other, 'job_id': str(uuid.uuid4())})
+
+    def test_expired_queued_job_cannot_dispatch_through_an_old_browser_link(self):
+        self.jobs.enqueue(self.spec)
+        self.now += JOB_TIMEOUT
+        self.assertEqual(self.new_worker().advance(self.spec)['phase'], 'failed')
+        self.assertFalse(self.ssm.sends)
+
+    def test_expired_lock_from_another_deployment_cannot_be_released(self):
+        self.start()
+        self.now += JOB_TIMEOUT
+        other = {**self.spec, 'job_id': str(uuid.uuid4()), 'deployment_id': str(uuid.uuid4())}
+        with self.assertRaises(JobBusy):
+            self.new_worker().enqueue(other)
+        self.assertEqual(self.jobs.current(self.spec)['phase'], 'observing')
 
     def test_concurrent_workers_send_at_most_one_command(self):
         self.jobs.enqueue(self.spec)

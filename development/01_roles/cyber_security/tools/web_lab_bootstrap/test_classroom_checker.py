@@ -27,13 +27,20 @@ class StudentConnectionTests(unittest.TestCase):
             aws.write_text('#!/usr/bin/env bash\n[[ "$2" == list-functions ]]\n', encoding='utf-8')
             aws.chmod(0o700)
             env = dict(os.environ, PATH=directory + os.pathsep + os.environ['PATH'])
-            result = subprocess.run(command + ['--lang', 'ru', '--portal-url', origin + '/link?lang=ja'],
-                                    env=env, capture_output=True, text=True, timeout=10)
-            self.assertEqual(result.returncode, 1)
-            self.assertEqual(result.stdout.strip(), 'STUDENT_CHECK=no_checker')
-            self.assertIn(origin + '/checks?lang=ru', result.stderr)
-            self.assertIn('Если Lab не привязана', result.stderr)
-            self.assertIn('общим кодом от преподавателя', result.stderr)
+            for language, link_hint, setup_hint in (
+                ('ja', '初回登録', '教師の共通登録コード'),
+                ('ru', 'Если Lab не привязана', 'общим кодом от преподавателя'),
+                ('uz', 'Lab bog‘lanmagan bo‘lsa', 'o‘qituvchi bergan umumiy kod'),
+            ):
+                with self.subTest(language=language):
+                    result = subprocess.run(
+                        command + ['--lang', language, '--portal-url', origin + '/link?lang=ja'],
+                        env=env, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout.strip(), 'STUDENT_CHECK=no_checker')
+                    self.assertIn(origin + '/checks?lang=' + language, result.stderr)
+                    self.assertIn(link_hint, result.stderr)
+                    self.assertIn(setup_hint, result.stderr)
 
             lms = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10)
             self.assertIn('LMSで教師から案内された採点ページ', lms.stderr)
@@ -160,12 +167,18 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
-        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.2'}), status({'status': 'ok', 'version': 'v1.2.3'})]
+        latest = status({'status': 'ok', 'version': 'v1.2.4'})
+        functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.2'}), latest]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.3')
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.4')
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
+            events.clear()
+            functions.invoke.side_effect = [
+                status({'status': 'ok', 'version': 'v1.2.3'}), status({'status': 'ok', 'version': 'v1.2.4'})]
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.4')
+            self.assertEqual(events, ['checker'])
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]
             with self.assertRaisesRegex(ValueError, 'UPDATE_SERVER_VERIFICATION'):

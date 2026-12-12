@@ -208,6 +208,9 @@ test('unregistered school students are redirected to registration before grading
       assert.equal(result.status,303,url);
       assert.equal(result.headers.get('location'),'/link?lang='+lang,url);
     }
+    const linkPage=await app(req('/link?lang='+lang,{headers:{cookie}}));
+    assert.equal(linkPage.status,200);
+    assert.match(await linkPage.text(),new RegExp('portal-link-code --lang '+lang+' --challenge [a-f0-9]{64}'));
   }
   status='ok';
   const registered=await (await app(req('/checks',{headers:{cookie}}))).text();

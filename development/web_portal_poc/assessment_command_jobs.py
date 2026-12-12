@@ -7,7 +7,8 @@ No browser-provided command, target, report, score, password or key is accepted.
 SSM SendCommand has no idempotency token. Record dispatch intent first, disable
 SDK retries, and never send again after an ambiguous result. Recovery searches
 the original Comment, exact instance and public command-parameter digest. An
-observation timeout does not create a second command or overwrite a grade.
+expired job is failed after the maximum dispatch and execution window. It
+cannot dispatch again or overwrite a grade.
 
 Report persistence is an outbox only. Submission through the existing assessment
 service and its exact-request receipt is a separate controller step. No grade,
@@ -29,6 +30,13 @@ from registry import COURSE_TASKS as TASKS, CONTRACT_SHA256, validate_report
 SER, DE = TypeSerializer(), TypeDeserializer()
 ROLES = {'bastion', 'web', 'dns', 'db', 'repo'}
 PHASES = {'queued', 'dispatching', 'observing', 'report_ready', 'failed'}
+ACTIVE_PHASES = {'queued', 'dispatching', 'observing'}
+SSM_DELIVERY_TIMEOUT = 30
+SSM_EXECUTION_TIMEOUT = 600
+# Allow for a late send during the 120-second Lambda invocation, delivery
+# until SSM's total timeout, and a full execution window after delivery.
+# Add 150 seconds of margin before releasing the Lab to another command.
+JOB_TIMEOUT = 120 + SSM_DELIVERY_TIMEOUT + 2 * SSM_EXECUTION_TIMEOUT + 150
 UUID = re.compile(r'[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\Z')
 HEX = re.compile(r'[a-f0-9]{64}\Z')
 SPEC_KEYS = {'job_id', 'owner_hash', 'account', 'lab_id', 'deployment_id',
@@ -125,10 +133,12 @@ class CommandJobs:
         self.build_command, self.preflight, self.clock = build_command, preflight, clock
         self.finish_observation = finish_observation or (lambda spec, text: json.loads(text))
 
+    def item(self, item_key):
+        answer = self.db.get_item(TableName=self.table, Key=item_key, ConsistentRead=True).get('Item')
+        return native({k: DE.deserialize(v) for k, v in answer.items()}) if answer else None
+
     def get(self, spec):
-        answer = self.db.get_item(TableName=self.table,
-            Key=key('CHECK#' + spec['job_id'], 'JOB'), ConsistentRead=True).get('Item')
-        row = native({k: DE.deserialize(v) for k, v in answer.items()}) if answer else None
+        row = self.item(key('CHECK#' + spec['job_id'], 'JOB'))
         if row and (row.get('spec') != spec or row.get('spec_sha256') != sha(spec)):
             raise JobDenied('Job belongs to a different operation')
         return row
@@ -136,11 +146,32 @@ class CommandJobs:
     def lock_key(self, spec):
         return key('CHECK-LAB#' + spec['lab_id'], 'ACTIVE')
 
+    def expired(self, row):
+        if row['phase'] not in ACTIVE_PHASES:
+            return False
+        start = row['created_at'] if row['phase'] == 'queued' else row['dispatch_started_at']
+        return int(self.clock()) - start >= JOB_TIMEOUT
+
+    def expire_blocking_job(self, spec):
+        lock = self.item(self.lock_key(spec))
+        if not lock or lock.get('active') is not True:
+            return True  # The previous worker may already have released it.
+        row = self.item(key('CHECK#' + lock['job_id'], 'JOB'))
+        if not row or not self.expired(row):
+            return False
+        previous = row['spec']
+        if (previous['job_id'] != lock['job_id']
+                or lock['spec_sha256'] != row['spec_sha256'] or sha(previous) != row['spec_sha256']
+                or any(previous[k] != spec[k] for k in ('account', 'lab_id', 'deployment_id', 'instances'))):
+            return False
+        # The old JOB and lock move to terminal state in one transaction.
+        return self.transition(previous, row, 'failed') is not None
+
     def parameters(self, spec):
         command = self.build_command(json.loads(canonical(spec)))
         if not isinstance(command, str) or not 1 <= len(command.encode()) <= 65536:
             raise JobDenied('Invalid fixed command')
-        return {'commands': [command], 'executionTimeout': ['600']}
+        return {'commands': [command], 'executionTimeout': [str(SSM_EXECUTION_TIMEOUT)]}
 
     def enqueue(self, trusted_spec):
         spec = checked_spec(trusted_spec)
@@ -156,20 +187,23 @@ class CommandJobs:
                'phase': 'queued', 'version': 0, 'created_at': now, 'updated_at': now}
         lock = {'pk': 'CHECK-LAB#' + spec['lab_id'], 'sk': 'ACTIVE',
                 'job_id': spec['job_id'], 'spec_sha256': sha(spec), 'active': True}
-        try:
-            self.db.transact_write_items(TransactItems=[
-                {'Put': {'TableName': self.table, 'Item': encoded(row),
-                         'ConditionExpression': 'attribute_not_exists(pk)'}},
-                {'Put': {'TableName': self.table, 'Item': encoded(lock),
-                         'ConditionExpression': 'attribute_not_exists(pk) OR #active=:no',
-                         'ExpressionAttributeNames': {'#active': 'active'},
-                         'ExpressionAttributeValues': encoded({':no': False})}}])
-        except self.db.exceptions.TransactionCanceledException:
-            old = self.get(spec)
-            if old:
-                return public_job(old)
-            raise JobBusy('Another check is active for this Lab') from None
-        return public_job(row)
+        writes = [
+            {'Put': {'TableName': self.table, 'Item': encoded(row),
+                     'ConditionExpression': 'attribute_not_exists(pk)'}},
+            {'Put': {'TableName': self.table, 'Item': encoded(lock),
+                     'ConditionExpression': 'attribute_not_exists(pk) OR #active=:no',
+                     'ExpressionAttributeNames': {'#active': 'active'},
+                     'ExpressionAttributeValues': encoded({':no': False})}}]
+        for attempt in range(2):
+            try:
+                self.db.transact_write_items(TransactItems=writes)
+                return public_job(row)
+            except self.db.exceptions.TransactionCanceledException:
+                old = self.get(spec)
+                if old:
+                    return public_job(old)
+                if attempt or not self.expire_blocking_job(spec):
+                    raise JobBusy('Another check is active for this Lab') from None
 
     def transition(self, spec, row, phase, **values):
         if phase not in PHASES:
@@ -184,7 +218,7 @@ class CommandJobs:
             'UpdateExpression': 'SET #active=:active',
             'ConditionExpression': '#job=:job AND #digest=:digest AND #active=:yes',
             'ExpressionAttributeNames': {'#active': 'active', '#job': 'job_id', '#digest': 'spec_sha256'},
-            'ExpressionAttributeValues': encoded({':active': phase not in ('report_ready', 'failed'),
+            'ExpressionAttributeValues': encoded({':active': phase in ACTIVE_PHASES,
                                                   ':yes': True, ':job': spec['job_id'], ':digest': sha(spec)})}}
         try:
             self.db.transact_write_items(TransactItems=[write, lock])
@@ -207,6 +241,9 @@ class CommandJobs:
             raise JobDenied('Unknown job')
         if row['phase'] in ('report_ready', 'failed'):
             return public_job(row)
+        if self.expired(row):
+            ended = self.transition(spec, row, 'failed')
+            return public_job(ended) if ended else self.current(spec)
         # Re-check current authoritative context before every AWS observation.
         if self.preflight(spec) is not True:
             raise JobDenied('Lab or required servers unavailable')
@@ -224,7 +261,7 @@ class CommandJobs:
             row = claimed
             try:
                 answer = self.ssm.send_command(InstanceIds=[spec['instances']['bastion']],
-                    DocumentName='AWS-RunShellScript', Parameters=parameters, TimeoutSeconds=30,
+                    DocumentName='AWS-RunShellScript', Parameters=parameters, TimeoutSeconds=SSM_DELIVERY_TIMEOUT,
                     Comment='JDU-check-' + spec['job_id'],
                     CloudWatchOutputConfig={'CloudWatchOutputEnabled': False})
                 command_id = answer['Command']['CommandId']

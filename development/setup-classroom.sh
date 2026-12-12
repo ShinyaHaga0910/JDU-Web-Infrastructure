@@ -22,16 +22,19 @@ if [[ "${1:-}" == student-check ]]; then
       portal_hint='LMSで教師から案内された採点ページを開いてください。'
       link_hint='学校のGoogleアカウントでログインします。Lab未連携の場合は「初回登録」が表示されます。'
       setup_hint='学生用Learner Labを確認してください。初回構築が途中なら、教師の共通登録コードで student を実行して完了してください。'
+      select_hint='Labを番号で選んでください > '
       ;;
     ru)
       portal_hint='Откройте страницу оценивания по ссылке от преподавателя в LMS.'
       link_hint='Войдите в школьный аккаунт Google. Если Lab не привязана, откроется страница первичной регистрации.'
       setup_hint='Проверьте студенческий Learner Lab. Если настройка не завершена, выполните student с общим кодом от преподавателя.'
+      select_hint='Выберите Lab по номеру > '
       ;;
     uz)
       portal_hint='LMS’da o‘qituvchi bergan havola orqali baholash sahifasini oching.'
       link_hint='Universitet Google hisobingiz bilan kiring. Lab bog‘lanmagan bo‘lsa, birinchi ro‘yxatdan o‘tish sahifasi ochiladi.'
       setup_hint='Talaba Learner Lab muhitini tekshiring. Dastlabki sozlash tugallanmagan bo‘lsa, o‘qituvchi bergan umumiy kod bilan student buyrug‘ini bajaring.'
+      select_hint='Lab muhitini raqam orqali tanlang > '
       ;;
     *) printf 'Choose ja, ru or uz for --lang.\n' >&2; exit 2 ;;
   esac
@@ -62,7 +65,7 @@ if [[ "${1:-}" == student-check ]]; then
     *)
       printf 'STUDENT_CHECK=multiple_checkers\n'
       if [[ ! -t 0 ]]; then exit 1; fi
-      PS3='Select a Lab by number: '
+      PS3=$select_hint
       select checker in "${checkers[@]}"; do
         if [[ -n "$checker" ]]; then break; fi
       done
@@ -104,7 +107,7 @@ repo='https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure.git'
 if [[ -z "$ref" ]]; then
   # Resolve main once so a push during setup cannot mix versions.
   source_ref=refs/heads/main
-  if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.3; fi
+  if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.4; fi
   head=$(git ls-remote --refs --exit-code "$repo" "$source_ref")
   ref=${head%%$'\t'*}
 fi
