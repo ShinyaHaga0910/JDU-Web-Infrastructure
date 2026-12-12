@@ -12,19 +12,19 @@ PUBLIC, PUBLIC_EDGE = '#edf5fc', '#86a6bf'
 PRIVATE, PRIVATE_EDGE = '#fcf6ec', '#b1956c'
 MINT = '#e7f4f2'
 DB, WEB, BST = '10.20.2.20', '10.20.1.20', '10.20.1.10'
-APP, SETUP = 'catalog_practice_app', 'catalog_practice_setup'
+APP, SETUP, DATABASE = 'catalog_practice_app', 'catalog_practice_setup', 'jdu_catalog_practice'
 SERVER = {
     'db': T('DBサーバー', 'Сервер БД', 'DB server'),
     'web': T('Webサーバー', 'Веб-сервер', 'Web server'),
     'bastion': T('踏み台サーバー', 'Бастион', 'Bastion server'),
 }
 ALT = {
-    2: T('変更前後の比較。catalog_practice_setupだけをLOGINからNOLOGINに変更し、catalog_practice_appはLOGINのままにする。',
-         'До и после. Для catalog_practice_setup замените LOGIN на NOLOGIN. Для catalog_practice_app оставьте LOGIN.',
-         'Oldin va keyin. catalog_practice_setup uchun LOGIN o‘rniga NOLOGIN belgilang. catalog_practice_app uchun LOGIN saqlanadi.'),
-    3: T('作業の順序。初期設定用の2ファイルを削除し、アプリを停止する。practiceの設定を確認して起動し、書き込み権限を調べる。',
-         'Порядок действий. Удалите два временных файла, остановите приложение, выберите и проверьте профиль practice. Запустите приложение и проверьте права записи.',
-         'Amallar tartibi. Ikki vaqtinchalik faylni o‘chiring, ilovani to‘xtating, practice profilini tanlang va tekshiring. Ilovani ishga tushirib, yozish huquqlarini tekshiring.'),
+    2: T('構築用ロールの新規ログインを止め、アプリ用ロールの接続を残す。',
+         'Запретите новый вход роли настройки и сохраните доступ для роли приложения.',
+         'Sozlash roli uchun yangi kirishni yoping, ilova roliga kirish huquqini qoldiring.'),
+    3: T('Webサーバーの /etc/jdu-catalog/ で setup.env と profiles/practice.setup.env だけを削除し、profiles/practice.app.env の設定を app.env に反映する。',
+         'На веб-сервере в /etc/jdu-catalog/ удалите только setup.env и profiles/practice.setup.env. Примените настройки из profiles/practice.app.env к app.env.',
+         'Web serverdagi /etc/jdu-catalog/ ichidan faqat setup.env va profiles/practice.setup.env fayllarini o‘chiring. profiles/practice.app.env sozlamalarini app.env ga qo‘llang.'),
     4: T('踏み台のFirefoxからWebの80番へ接続し、公開一覧だけが開くことを確認する。',
          'Из Firefox на бастионе через порт 80 веб-сервера открывается только публичный список.',
          'Bastiondagi Firefox orqali Web serverning 80-portida faqat ochiq ro‘yxat ochiladi.'),
@@ -97,7 +97,12 @@ def draw(s, n):
             y = 128+i*143
             cell(33, y, 356, 113, source)
             cell(651, y, 356, 113, dest, RED if stop else TEAL, 'white' if stop else MINT)
-            link(389, 651, y+63, label)
+            link(389, 651, y+63, label, stop and n == 2)
+
+    def web_frame():
+        s.rect(8, 5, 1024, 430, 'white', PUBLIC_EDGE, 3)
+        s.rect(11, 8, 1018, 54, PUBLIC, PUBLIC)
+        header(server('web') + '    /    jdu-web-infrastructure-student-xxxxx-web')
 
     def comparison(columns, headings, rows, note):
         # A shared header and horizontal rules distinguish these tables from EC2 nodes.
@@ -114,46 +119,45 @@ def draw(s, n):
         text(42, 379, note, 956, 21, TEAL, False)
 
     if n == 2:
-        header(t('新規ログインの可否を比較する', 'Сравнение прав на вход', 'Tizimga kirish huquqlarini solishtirish')
-               + '    /    04_disable_setup.sql')
-        comparison([(42, 349), (418, 224), (676, 320)], [
-            t('DBロール', 'Роль БД', 'DB roli'),
-            t('SQL適用前', 'До выполнения SQL', 'SQL bajarilishidan oldin'),
-            t('SQL適用後', 'После выполнения SQL', 'SQL bajarilgandan keyin'),
-        ], [
-            [(SETUP, t('初期設定用', 'Для настройки', 'Sozlash uchun'), INK),
-             ('LOGIN', '', INK), ('NOLOGIN', 'Attributes    Cannot login', RED)],
-            [(APP, t('アプリ用', 'Для приложения', 'Ilova uchun'), INK),
-             ('LOGIN', '', INK), ('LOGIN', t('変更なし', 'Без изменений', 'O‘zgarmaydi'), TEAL)],
-        ], t('テーブルの所有者は catalog_practice_setup のままです。',
-             'Владельцем таблицы остаётся catalog_practice_setup.',
-             'Jadval egasi catalog_practice_setup bo‘lib qoladi.'))
+        header(server('db') + '    /    PostgreSQL    /    ' + t('新規ログイン', 'Новые подключения', 'Yangi ulanishlar'))
+        lanes(t('DBロール', 'Роли БД', 'DB rollari'), DATABASE, [
+            ([SETUP, '04_disable_setup.sql'], 'NOLOGIN',
+             ['Cannot login', t('テーブルの所有者のまま', 'Остаётся владельцем таблицы', 'Jadval egasi bo‘lib qoladi')], True),
+            ([APP, t('通常運用', 'Работа приложения', 'Odatiy ish')], 'LOGIN',
+             [t('アプリから接続できる', 'Приложение подключается', 'Ilova ulana oladi'), 'catalog_item'], False),
+        ])
     elif n == 3:
-        header(t('作業の順序と各手順の結果', 'Этапы работы и результаты', 'Amallar tartibi va natijalari')
-               + '    /    jdu-catalog')
-        stages = [
-            ('1–3', t('初期設定用の2ファイルを削除', 'Удалите два временных файла', 'Ikki vaqtinchalik faylni o‘chiring'),
-             'setup.env   ·   profiles/practice.setup.env'),
-            ('4', t('アプリを停止', 'Остановите приложение', 'Ilovani to‘xtating'),
-             t('jdu-catalog が停止', 'Служба jdu-catalog остановлена', 'jdu-catalog to‘xtaydi')),
-            ('5–6', t('通常用の設定を選んで検査', 'Выберите и проверьте профиль', 'Profilni tanlang va tekshiring'),
-             'practice   ·   app.env   ·   VALID'),
-            ('7–8', t('アプリを起動して状態を確認', 'Запустите и проверьте приложение', 'Ilovani ishga tushirib, holatini tekshiring'),
-             'jdu-catalog   ·   active'),
-            ('9', t('書き込み権限を確認', 'Проверьте права записи', 'Yozish huquqlarini tekshiring'),
-             t('find の出力は空', 'Команда find ничего не выводит', 'find hech narsa chiqarmaydi')),
-        ]
-        text(40, 61, t('手順', 'Шаги', 'Qadam'), 86, 19, TEAL, False)
-        text(185, 61, t('操作', 'Действие', 'Amal'), 345, 19, TEAL, False)
-        text(580, 61, t('対象ファイル・確認する結果', 'Файлы и результаты', 'Fayllar va natijalar'), 430, 19, TEAL, False)
-        s.rect(146, 121, 3, 272, FRAME, FRAME)
-        for i, (steps, action, result) in enumerate(stages):
-            y = 121 + i*68
-            color = RED if i == 0 else TEAL
-            s.rect(139, y-8, 17, 17, color, color, ellipse=True)
-            text(40, y-15, steps, 85, 23, INK, False)
-            text(185, y-15, action, 373, 22, INK, False)
-            text(580, y-15, result, 440, 22, color, False)
+        web_frame()
+        panel(30, 79, 414, 328, '/etc/jdu-catalog/')
+        panel(643, 79, 367, 328, t('作業後の状態', 'После настройки', 'Ish yakunida'))
+
+        def file_row(y, name, color):
+            s.rect(46, y, 382, 54, 'white', color, 2)
+            s.rect(62, y+11, 23, 32, 'white', color, 2)
+            for dy in (20, 26, 32):
+                s.rect(67, y+dy, 13, 1, color, color)
+            text(100, y+12, name, 316, 22, color, False)
+
+        file_row(134, 'setup.env', RED)
+        file_row(197, 'profiles/practice.setup.env', RED)
+        s.rect(428, 160, 36, 2, RED, RED)
+        s.rect(428, 223, 36, 2, RED, RED)
+        s.rect(462, 160, 2, 65, RED, RED)
+        s.path([(463, 192), (660, 192)], color=RED)
+        text(557, 151, '2.   rm', 172, 21, RED)
+        s.rect(660, 134, 333, 117, 'white', RED, 2)
+        # The bin represents removal by rm, not a destination directory.
+        s.rect(681, 174, 39, 50, 'white', RED, 3)
+        for x in (692, 701, 710):
+            s.rect(x, 182, 2, 33, RED, RED)
+        s.rect(692, 158, 18, 10, 'white', RED, 3)
+        s.rect(675, 166, 51, 4, RED, RED)
+        text(857, 159, t('初期設定用', 'Для настройки', 'Sozlash uchun'), 240, 20)
+        text(857, 194, t('2ファイルを削除', 'Оба файла удалены', '2 ta fayl o‘chirildi'), 240, 22, RED)
+        text(237, 270, t('通常用の設定は残す', 'Сохраните рабочий профиль', 'Ishchi profilni saqlang'), 365, 20, TEAL)
+        file_row(313, 'profiles/practice.app.env', TEAL)
+        link(428, 660, 340, '5.   activate')
+        cell(660, 277, 333, 111, ['app.env', 'jdu-catalog   ·   active'], TEAL, MINT)
     elif n == 4:
         header('Firefox    /    http://web.lab.test/    /    HTTP  ·  TCP 80')
         lanes(server('bastion'), server('web') + '  ·  Nginx', [
@@ -192,9 +196,7 @@ def draw(s, n):
         text(520,605,'2.   HTTP 403 Forbidden      →      4.   curl: (28)  timeout',960,21,INK)
     elif n == 6:
         # A single Web instance encloses the entire permission table.
-        s.rect(8, 5, 1024, 430, 'white', PUBLIC_EDGE, 3)
-        s.rect(11, 8, 1018, 54, PUBLIC, PUBLIC)
-        header(server('web') + '    /    jdu-web-infrastructure-student-xxxxx-web')
+        web_frame()
         comparison([(42, 230), (290, 314), (627, 370)], [
             t('OSユーザー', 'Пользователь ОС', 'OS foydalanuvchisi'),
             t('ファイル・ディレクトリ', 'Файл или каталог', 'Fayl yoki katalog'),

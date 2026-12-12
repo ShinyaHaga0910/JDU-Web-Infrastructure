@@ -53,7 +53,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><strong>Среда выполнения:</strong></p>
 <p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p>Роль БД <code>catalog_practice_setup</code> используется при первоначальной настройке, например для создания таблиц. После настройки приложение подключается как <code>catalog_practice_app</code>. Сохраните роль настройки как владельца таблиц и отключите вход для неё с помощью <code>NOLOGIN</code>.</p>
-<p><img src="../../../assets/ru/p5-step-2.png" alt="До и после. Для catalog_practice_setup замените LOGIN на NOLOGIN. Для catalog_practice_app оставьте LOGIN." width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/ru/p5-step-2.png" alt="Запретите новый вход роли настройки и сохраните доступ для роли приложения." width="2080" height="880" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -71,7 +71,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong>Среда выполнения:</strong></p>
 <p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Удалите два временных файла настройки. Остановите приложение, выберите профиль <code>practice</code> из P4 и запустите приложение. Проверьте, что пользователь ОС <code>catalog</code> не может записывать в каталог кода.</p>
-<p><img src="../../../assets/ru/p5-step-3.png" alt="Порядок действий. Удалите два временных файла, остановите приложение, выберите и проверьте профиль practice. Запустите приложение и проверьте права записи." width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/ru/p5-step-3.png" alt="На веб-сервере в /etc/jdu-catalog/ удалите только setup.env и profiles/practice.setup.env. Примените настройки из profiles/practice.app.env к app.env." width="2080" height="880" loading="lazy"></p>
 <p>Команды: нумерация внутри этого шага</p>
 <pre><code class="language-bash"># 1. Показать права, владельца, группу и имена указанных файлов.
 sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env

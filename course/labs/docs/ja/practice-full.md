@@ -1707,7 +1707,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 
 `catalog_practice_setup` は、テーブル作成などの初期設定に使うDBロールです。セットアップ完了後の日常運用では `catalog_practice_app` で接続します。構築用ロールはテーブルの所有者として保持し、`NOLOGIN` を設定して、このロールでのログインを止めます。
 
-![変更前後の比較。catalog_practice_setupだけをLOGINからNOLOGINに変更し、catalog_practice_appはLOGINのままにする。](../../assets/ja/p5-step-2.png)
+![構築用ロールの新規ログインを止め、アプリ用ロールの接続を残す。](../../assets/ja/p5-step-2.png)
 
 入力するコマンド（番号はこの手順内の順番）
 
@@ -1735,7 +1735,7 @@ SQLを適用すると `ALTER ROLE` が表示されます。続けて同じDBサ�
 
 練習用の初期設定ファイル2つを削除する。次にアプリを停止し、P4で作った通常用の設定 `practice` を選んでから起動する。最後に、アプリのOSユーザー `catalog` がコードを書き換えられないことを確かめる。
 
-![作業の順序。初期設定用の2ファイルを削除し、アプリを停止する。practiceの設定を確認して起動し、書き込み権限を調べる。](../../assets/ja/p5-step-3.png)
+![Webサーバーの /etc/jdu-catalog/ で setup.env と profiles/practice.setup.env だけを削除し、profiles/practice.app.env の設定を app.env に反映する。](../../assets/ja/p5-step-3.png)
 
 入力するコマンド（番号はこの手順内の順番）
 

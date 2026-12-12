@@ -1207,7 +1207,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
 <p><code>catalog_practice_setup</code> DB roli dastlabki sozlashda, masalan jadval yaratishda ishlatiladi. Sozlash tugagach, ilova odatiy ishda <code>catalog_practice_app</code> bilan ulanadi. Sozlash roli jadvallar egasi bo‘lib qoladi. Bu rol bilan login qilishni <code>NOLOGIN</code> orqali yoping.</p>
-<p><img src="../../../assets/uz/p5-step-2.png" alt="Oldin va keyin. catalog_practice_setup uchun LOGIN o‘rniga NOLOGIN belgilang. catalog_practice_app uchun LOGIN saqlanadi." width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/uz/p5-step-2.png" alt="Sozlash roli uchun yangi kirishni yoping, ilova roliga kirish huquqini qoldiring." width="2080" height="880" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
@@ -1225,7 +1225,7 @@ sudo -u postgres psql -X -d jdu_catalog_practice -c '\du catalog_practice_setup'
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p>Ikkita vaqtinchalik sozlama faylini o‘chiring. Ilovani to‘xtating, P4 dagi <code>practice</code> sozlamasini tanlang va ilovani ishga tushiring. <code>catalog</code> OS foydalanuvchisi ilova kodiga yoza olmasligini tekshiring.</p>
-<p><img src="../../../assets/uz/p5-step-3.png" alt="Amallar tartibi. Ikki vaqtinchalik faylni o‘chiring, ilovani to‘xtating, practice profilini tanlang va tekshiring. Ilovani ishga tushirib, yozish huquqlarini tekshiring." width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/uz/p5-step-3.png" alt="Web serverdagi /etc/jdu-catalog/ ichidan faqat setup.env va profiles/practice.setup.env fayllarini o‘chiring. profiles/practice.app.env sozlamalarini app.env ga qo‘llang." width="2080" height="880" loading="lazy"></p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Ko‘rsatilgan fayllarning huquqlari, egasi, guruhi va nomini ko‘rsatish.
 sudo ls -la /etc/jdu-catalog/setup.env /etc/jdu-catalog/profiles/practice.setup.env

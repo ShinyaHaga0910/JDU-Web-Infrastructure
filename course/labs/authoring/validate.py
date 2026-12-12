@@ -138,7 +138,8 @@ def main():
                         sg = steps[4]
                         focus = {
                             2: ('catalog_practice_setup', 'catalog_practice_app', 'NOLOGIN', 'Cannot login'),
-                            3: ('setup.env', 'profiles/practice.setup.env', 'app.env', 'VALID', 'active', 'find'),
+                            3: ('/etc/jdu-catalog/', 'setup.env', 'profiles/practice.setup.env', 'rm',
+                                'profiles/practice.app.env', 'activate', 'app.env', 'active'),
                             4: ('/admin/', '404 Not Found', 'TCP 80'),
                             5: ('WebSg', 'DbSg', 'BastionSg', 'JDU-P5-exercise', 'TCP 8080', 'TCP 5432'),
                             6: ('/etc/jdu-catalog/app.env', '-rw-------', 'catalog'),
@@ -154,22 +155,22 @@ def main():
                             graphic=ET.parse(path.with_suffix('.svg')).getroot()
                             labels=' '.join(graphic.itertext())
                             arrows = graphic.findall('{http://www.w3.org/2000/svg}polygon')
-                            if n in (2, 3, 6):
+                            if n == 2:
+                                ok(f'{lang}_p5_role_connections',
+                                   len(arrows) == 2 and 'jdu_catalog_practice' in labels
+                                   and [el.text for el in graphic.findall('{http://www.w3.org/2000/svg}text')
+                                        if el.text in ('LOGIN', 'NOLOGIN')] == ['NOLOGIN', 'LOGIN'])
+                            if n == 3:
                                 fields = [el.text for el in graphic.findall('{http://www.w3.org/2000/svg}text')]
-                                ok(f'{lang}_p5_{n}_no_network_symbols',
-                                   not arrows and (n == 6 or not re.search(r'10\.20\.|EC2|TCP', labels)))
-                                if n == 2:
-                                    ok(f'{lang}_p5_login_comparison',
-                                       [v for v in fields if v in ('LOGIN','NOLOGIN')] == ['LOGIN','NOLOGIN','LOGIN','LOGIN'])
-                                if n == 3:
-                                    ok(f'{lang}_p5_timeline',
-                                       [v for v in fields if re.fullmatch(r'[0-9–]+', v)] == ['1–3','4','5–6','7–8','9'])
+                                ok(f'{lang}_p5_setup_files', len(arrows) == 2 and
+                                   [v for v in fields if v.endswith('.env')] ==
+                                   ['setup.env', 'profiles/practice.setup.env', 'profiles/practice.app.env', 'app.env'])
                             ok(f'{lang}_p5_{n}_figure_content',
                                all(term in labels for term in focus[n])
                                and graphic.attrib['viewBox']==f'0 0 {P5_WIDTH} {P5_HEIGHT[n]}'
-                               and (n in (2, 3, 6) or len(arrows)>=1))
-                            if n == 6:
-                                ok(f'{lang}_p5_web_permissions',
+                               and (not arrows if n == 6 else len(arrows)>=1))
+                            if n in (3, 6):
+                                ok(f'{lang}_p5_{n}_web_frame',
                                    '10.20.1.20' in labels and '-web' in labels and
                                    any(int(el.get('width',0))>=1000 and int(el.get('height',0))>=420 and el.get('stroke')
                                        for el in graphic.findall('{http://www.w3.org/2000/svg}rect')))
