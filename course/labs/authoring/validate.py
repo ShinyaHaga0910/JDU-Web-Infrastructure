@@ -142,7 +142,7 @@ def main():
                                 'profiles/practice.app.env', 'activate', 'app.env', 'active'),
                             4: ('/admin/', '404 Not Found', 'TCP 80'),
                             5: ('WebSg', 'DbSg', 'BastionSg', 'JDU-P5-exercise', 'TCP 8080', 'TCP 5432'),
-                            6: ('/etc/jdu-catalog/app.env', '-rw-------', 'catalog'),
+                            6: ('/etc/jdu-catalog/app.env', '-rw-------', 'root root', '/opt/jdu-catalog/app', 'find'),
                             8: ('practice_admin', 'Practice keyboard', 'Practice mouse', 'TCP 8080'),
                         }
                         for n in P5_STEPS:
@@ -168,7 +168,13 @@ def main():
                             ok(f'{lang}_p5_{n}_figure_content',
                                all(term in labels for term in focus[n])
                                and graphic.attrib['viewBox']==f'0 0 {P5_WIDTH} {P5_HEIGHT[n]}'
-                               and (not arrows if n == 6 else len(arrows)>=1))
+                               and len(arrows)>=1)
+                            if n == 6:
+                                fields = [el.text for el in graphic.findall('{http://www.w3.org/2000/svg}text')]
+                                ok(f'{lang}_p5_file_permissions',
+                                   all(user in fields for user in ('root', 'catalog'))
+                                   and len(arrows) == 2 and arrows[0].get('fill') != arrows[1].get('fill')
+                                   and len(graphic.findall('{http://www.w3.org/2000/svg}line')) == 2)
                             if n in (3, 6):
                                 ok(f'{lang}_p5_{n}_web_frame',
                                    '10.20.1.20' in labels and '-web' in labels and

@@ -180,7 +180,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h3>P5.6 秘密情報を保存したファイルの権限を確認する</h3>
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）のSession Manager</p>
-<p><img src="../../../assets/ja/p5-step-6.png" alt="Webサーバーのapp.envの所有者と、catalogユーザーがアプリを書き換えられないことを確認する。" width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/ja/p5-step-6.png" alt="Webサーバー内で app.env を読み書きできるのは所有者の root だけ。アプリを実行する catalog は /opt/jdu-catalog/app 内に書き込めない。" width="2080" height="880" loading="lazy"></p>
 <p>P5.3で確認したアプリの設定ファイル <code>app.env</code> の権限をもう一度調べる。Webサーバーの端末で次の2行を実行する。</p>
 <pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
 sudo -u catalog find /opt/jdu-catalog/app -writable -print

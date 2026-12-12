@@ -1892,7 +1892,7 @@ Mashqni birinchi marta bajarayotganda kerakli qator topilmasa yoki 2-qadamda kut
 
 **Web server** (jdu-web-infrastructure-student-xxxxx-**web**)dagi Session Manager terminali
 
-![Web serverda app.env egasini va catalog foydalanuvchisi ilovani o‘zgartira olmasligini tekshiring.](../../assets/uz/p5-step-6.png)
+![Web serverda app.env faylini faqat egasi root o‘qishi va o‘zgartirishi mumkin. Ilovani ishga tushiruvchi catalog foydalanuvchisi /opt/jdu-catalog/app ichiga yoza olmaydi.](../../assets/uz/p5-step-6.png)
 
 P5.3 da ko‘rgan `app.env` sozlamalar fayliga kirish huquqlarini yana tekshiring. Web server terminalida quyidagi ikkita buyruqni bajaring.
 

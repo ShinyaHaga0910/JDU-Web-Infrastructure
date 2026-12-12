@@ -1334,7 +1334,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h4>P5.6 Проверьте права доступа к файлу с паролем</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p><strong class="server-role-web">Web-сервер</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>) - Session Manager</p>
-<p><img src="../../../assets/ru/p5-step-6.png" alt="Проверьте владельца app.env и запрет записи в каталог приложения для пользователя catalog." width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/ru/p5-step-6.png" alt="На веб-сервере только владелец root может читать и изменять app.env. Пользователь приложения catalog не может записывать данные в /opt/jdu-catalog/app." width="2080" height="880" loading="lazy"></p>
 <p>Ещё раз проверьте права доступа к файлу рабочих настроек <code>app.env</code> из P5.3. Выполните обе команды в терминале веб-сервера.</p>
 <pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
 sudo -u catalog find /opt/jdu-catalog/app -writable -print

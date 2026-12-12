@@ -31,9 +31,9 @@ ALT = {
     5: T('DBからWebへのTCP 8080を遮断する。踏み台からWebへのTCP 8080とWebからDBへのTCP 5432は残す。',
          'Закройте TCP 8080 с БД к Web. Сохраните TCP 8080 с бастиона к Web и TCP 5432 с Web к БД.',
          'DB dan Web ga TCP 8080 ni yoping. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ni saqlang.'),
-    6: T('Webサーバーのapp.envの所有者と、catalogユーザーがアプリを書き換えられないことを確認する。',
-         'Проверьте владельца app.env и запрет записи в каталог приложения для пользователя catalog.',
-         'Web serverda app.env egasini va catalog foydalanuvchisi ilovani o‘zgartira olmasligini tekshiring.'),
+    6: T('Webサーバー内で app.env を読み書きできるのは所有者の root だけ。アプリを実行する catalog は /opt/jdu-catalog/app 内に書き込めない。',
+         'На веб-сервере только владелец root может читать и изменять app.env. Пользователь приложения catalog не может записывать данные в /opt/jdu-catalog/app.',
+         'Web serverda app.env faylini faqat egasi root o‘qishi va o‘zgartirishi mumkin. Ilovani ishga tushiruvchi catalog foydalanuvchisi /opt/jdu-catalog/app ichiga yoza olmaydi.'),
     8: T('SG変更後も踏み台からWebサーバーの8080番で管理画面を開き、公開・非公開の両方の備品を確認できる。',
          'После изменения SG с бастиона по порту 8080 доступна панель управления с опубликованным и скрытым оборудованием.',
          'SG o‘zgargach ham bastiondan Web serverning 8080-porti orqali boshqaruv sahifasida ochiq va yopiq jihozlarni ko‘rish mumkin.'),
@@ -103,20 +103,6 @@ def draw(s, n):
         s.rect(8, 5, 1024, 430, 'white', PUBLIC_EDGE, 3)
         s.rect(11, 8, 1018, 54, PUBLIC, PUBLIC)
         header(server('web') + '    /    jdu-web-infrastructure-student-xxxxx-web')
-
-    def comparison(columns, headings, rows, note):
-        # A shared header and horizontal rules distinguish these tables from EC2 nodes.
-        s.rect(24, 73, 992, 56, PANEL, PANEL)
-        for (x, width), label in zip(columns, headings):
-            text(x, 86, label, width, 21, INK, False)
-        for i, row in enumerate(rows):
-            y = 129 + 112*i
-            for (x, width), (value, detail, color) in zip(columns, row):
-                text(x, y + (19 if detail else 37), value, width, 24, color, False)
-                if detail:
-                    text(x, y+59, detail, width, 20, INK, False)
-            s.rect(24, y+111, 992, 1, FRAME, FRAME)
-        text(42, 379, note, 956, 21, TEAL, False)
 
     if n == 2:
         header(server('db') + '    /    PostgreSQL    /    ' + t('新規ログイン', 'Новые подключения', 'Yangi ulanishlar'))
@@ -195,22 +181,36 @@ def draw(s, n):
                        'DB serverdan Web serverning 8080-portiga ulanishni tekshirish'),960,19)
         text(520,605,'2.   HTTP 403 Forbidden      →      4.   curl: (28)  timeout',960,21,INK)
     elif n == 6:
-        # A single Web instance encloses the entire permission table.
         web_frame()
-        comparison([(42, 230), (290, 314), (627, 370)], [
-            t('OSユーザー', 'Пользователь ОС', 'OS foydalanuvchisi'),
-            t('ファイル・ディレクトリ', 'Файл или каталог', 'Fayl yoki katalog'),
-            t('権限と確認結果', 'Права и результат', 'Huquqlar va natija'),
-        ], [
-            [('root', 'ls -la', INK), ('/etc/jdu-catalog/app.env', 'root   root', INK),
-             (t('所有者だけが読み書き可', 'Чтение и запись только у владельца', 'Faqat egasi o‘qishi va yozishi mumkin'),
-              '-rw-------    (600)', TEAL)],
-            [('catalog', 'find  -writable', INK), ('/opt/jdu-catalog/app', '', INK),
-             (t('書き込み不可', 'Запись запрещена', 'Yozish mumkin emas'),
-              t('find の出力は空', 'Команда find ничего не выводит', 'find hech narsa chiqarmaydi'), RED)],
-        ], t('catalog はアプリを実行するOSユーザーです。',
-             'Приложение работает от имени пользователя ОС catalog.',
-             'Ilova catalog nomli OS foydalanuvchisi bilan ishlaydi.'))
+        panel(30, 79, 285, 329, t('OSユーザー', 'Пользователи ОС', 'OS foydalanuvchilari'))
+        panel(605, 79, 405, 329, t('ファイルとディレクトリ', 'Файл и каталог', 'Fayl va katalog'))
+
+        def account(y, name, role):
+            s.rect(46, y, 253, 112, 'white', FRAME, 2)
+            s.rect(72, y+32, 21, 21, TEAL, TEAL, ellipse=True)
+            s.rect(62, y+58, 41, 22, TEAL, TEAL, ellipse=True)
+            text(197, y+20, name, 173, 26)
+            text(197, y+62, role, 183, 19)
+
+        account(129, 'root', t('ファイル所有者', 'Владелец файла', 'Fayl egasi'))
+        account(270, 'catalog', t('アプリ実行用', 'Запуск приложения', 'Ilovani ishga tushiradi'))
+
+        # File on the first row, application directory on the second.
+        s.rect(621, 129, 373, 112, MINT, TEAL, 2)
+        s.rect(641, 161, 36, 48, 'white', TEAL, 2)
+        for y in (174, 184, 194):
+            s.rect(648, y, 22, 2, TEAL, TEAL)
+        text(835, 149, '/etc/jdu-catalog/app.env', 289, 22)
+        text(835, 191, '-rw-------   (600)   root root', 294, 19)
+        link(299, 621, 190, t('読み書き可', 'Чтение и запись', 'O‘qish va yozish'))
+        text(460, 201, t('所有者だけ', 'Только владелец', 'Faqat egasi'), 256, 19, TEAL)
+
+        s.rect(621, 270, 373, 112, 'white', FRAME, 2)
+        s.rect(637, 305, 22, 18, PUBLIC, INK, 2)
+        s.rect(637, 313, 45, 34, PUBLIC, INK, 2)
+        text(835, 289, '/opt/jdu-catalog/app', 289, 22)
+        text(835, 331, t('find の出力は空', 'Команда find ничего не выводит', 'find hech narsa chiqarmaydi'), 294, 19)
+        link(299, 621, 334, t('書き込み不可', 'Запись запрещена', 'Yozish mumkin emas'), True)
     elif n == 8:
         header(t('SG変更後も残す管理用の接続', 'Доступ к панели управления после изменения SG',
                  'SG o‘zgargandan keyin boshqaruv sahifasiga ulanish'))

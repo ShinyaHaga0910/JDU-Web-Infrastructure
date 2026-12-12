@@ -1892,7 +1892,7 @@ curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 
 **Web-сервер** (jdu-web-infrastructure-student-xxxxx-**web**) - Session Manager
 
-![Проверьте владельца app.env и запрет записи в каталог приложения для пользователя catalog.](../../assets/ru/p5-step-6.png)
+![На веб-сервере только владелец root может читать и изменять app.env. Пользователь приложения catalog не может записывать данные в /opt/jdu-catalog/app.](../../assets/ru/p5-step-6.png)
 
 Ещё раз проверьте права доступа к файлу рабочих настроек `app.env` из P5.3. Выполните обе команды в терминале веб-сервера.
 

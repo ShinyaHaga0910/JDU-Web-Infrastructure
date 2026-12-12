@@ -180,7 +180,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h3>P5.6 Parol saqlangan faylga kirish huquqlarini tekshiring</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)dagi Session Manager terminali</p>
-<p><img src="../../../assets/uz/p5-step-6.png" alt="Web serverda app.env egasini va catalog foydalanuvchisi ilovani o‘zgartira olmasligini tekshiring." width="2080" height="880" loading="lazy"></p>
+<p><img src="../../../assets/uz/p5-step-6.png" alt="Web serverda app.env faylini faqat egasi root o‘qishi va o‘zgartirishi mumkin. Ilovani ishga tushiruvchi catalog foydalanuvchisi /opt/jdu-catalog/app ichiga yoza olmaydi." width="2080" height="880" loading="lazy"></p>
 <p>P5.3 da ko‘rgan <code>app.env</code> sozlamalar fayliga kirish huquqlarini yana tekshiring. Web server terminalida quyidagi ikkita buyruqni bajaring.</p>
 <pre><code class="language-bash">sudo ls -la /etc/jdu-catalog/app.env
 sudo -u catalog find /opt/jdu-catalog/app -writable -print

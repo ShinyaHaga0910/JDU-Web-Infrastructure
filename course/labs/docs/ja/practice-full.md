@@ -1892,7 +1892,7 @@ EC2の画面に戻り、手順1と同じようにDBサーバーの `DbSg` を開
 
 **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）のSession Manager
 
-![Webサーバーのapp.envの所有者と、catalogユーザーがアプリを書き換えられないことを確認する。](../../assets/ja/p5-step-6.png)
+![Webサーバー内で app.env を読み書きできるのは所有者の root だけ。アプリを実行する catalog は /opt/jdu-catalog/app 内に書き込めない。](../../assets/ja/p5-step-6.png)
 
 P5.3で確認したアプリの設定ファイル `app.env` の権限をもう一度調べる。Webサーバーの端末で次の2行を実行する。
 
