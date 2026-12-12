@@ -51,6 +51,8 @@ header { background: var(--header); color: var(--accent-dark); }
 .markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown blockquote, .table-scroll { margin: 0 0 1rem; }
 .markdown ul, .markdown ol { padding-inline-start: 1.8rem; }
 .markdown img { display: block; max-width: 100%; height: auto; margin: .65rem auto; }
+.ec2-photo { display: block; margin: .6rem auto 1.6rem; cursor: zoom-in; }
+.ec2-photo .setup-screen { outline: 1px solid #d8e1e8; }
 .setup-steps li + li { margin-top: 1.5rem; }
 #grading-registration + ol > li::marker, #grading-registration + ol > li > p:first-child { font-weight: 700; }
 .setup-screen { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; break-inside: avoid; }

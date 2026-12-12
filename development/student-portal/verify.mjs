@@ -99,6 +99,19 @@ test('Web Infrastructure lessons and labs are linked in the existing curriculum 
   }
 });
 
+test('P5.5 shows the EC2 overview and close-ups with accessible original screenshots', () => {
+  const screens = JSON.parse(fs.readFileSync(new URL('../../course/labs/authoring/p5_screens.json', import.meta.url)));
+  for (const lang of languages) {
+    const page = read(lang + '-p5.html');
+    const figures = [...page.matchAll(/<a class="ec2-photo" href="([^"]+)">([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(figures.map(m => m[1]), screens.map(s => 'assets/labs/shared/' + s.file));
+    figures.forEach(([, url, content], i) => {
+      assert.ok(content.includes('src="' + url + '"') && /alt="[^"]+"/.test(content));
+      assert.equal((content.match(/<rect /g) || []).length, screens[i].boxes.length);
+    });
+  }
+});
+
 test('P4 keeps each inventory record and its checkbox instruction in one group', () => {
   const expected = [
     ['P5-PUBLIC-001', 'Practice keyboard', '4', 'Training shelf A'],

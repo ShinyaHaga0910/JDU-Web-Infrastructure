@@ -1,0 +1,7 @@
+[
+  {"file":"p5-db-instance.jpg","pdf_max_height":201,"size":[1698,762],"boxes":[[603,645,100,45]]},
+  {"file":"p5-db-security.jpg","pdf_max_height":201,"size":[1698,762],"boxes":[[263,441,414,180]]},
+  {"file":"p5-db-security-groups.png","pdf_max_height":184,"size":[796,385],"boxes":[[395,285,352,80]]},
+  {"file":"p5-db-sg.jpg","size":[1698,762],"boxes":[[258,334,123,48],[383,334,139,48],[1312,511,140,30]]},
+  {"file":"p5-db-outbound-rules.jpg","size":[1204,215],"boxes":[[10,5,118,41],[131,5,136,41],[739,182,61,30],[1055,182,136,30]]}
+]

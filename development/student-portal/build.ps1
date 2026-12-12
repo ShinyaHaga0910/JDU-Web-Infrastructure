@@ -137,6 +137,7 @@ foreach ($language in @('ja', 'uz', 'ru')) {
 }
 
 $assets = @{}
+$ec2Screens = Get-Content -LiteralPath (Join-Path $RepoRoot 'course/labs/authoring/p5_screens.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
 $registrationScreens = $setupWalkthrough.registration_screens
 $registrationAssets = @($registrationScreens.code, $registrationScreens.portal.ja, $registrationScreens.portal.uz, $registrationScreens.complete)
 foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps + $registrationAssets)) {
@@ -144,8 +145,8 @@ foreach ($step in ($setupWalkthrough.steps + $setupWalkthrough.prompt_steps + $r
   if (!$sourceFiles.ContainsKey($path)) { throw "Missing setup screenshot $path." }
   $assets['assets/labs/setup/' + $step.file] = $path
 }
-function RenderSetupImage($screen, [string]$alt = '') {
-  $image = 'assets/labs/setup/' + $screen.file
+function RenderSetupImage($screen, [string]$alt = '', [string]$folder = 'setup') {
+  $image = "assets/labs/$folder/" + $screen.file
   $width, $height = $screen.size
   $boxes = $screen.boxes
   if (!$boxes) { $boxes = ,$screen.box }
@@ -224,6 +225,16 @@ function RenderMarkdown($entry, [string]$language) {
     }
   }
   $html = [Markdig.Markdown]::ToHtml($document, $pipeline)
+  if ($entry.source.EndsWith('/p5.md')) {
+    foreach ($screen in $ec2Screens) {
+      $src = 'assets/labs/shared/' + $screen.file
+      $pattern = '<p><img src="' + [regex]::Escape($src) + '" alt="([^"]*)" /></p>'
+      $html = $html -creplace $pattern, {
+        $photo = RenderSetupImage $screen ([Net.WebUtility]::HtmlDecode($_.Groups[1].Value)) 'shared'
+        "<a class=""ec2-photo"" href=""$src"">$photo</a>"
+      }
+    }
+  }
   $serverLabel = '<strong>([^<]+)</strong>(（| \()jdu-web-infrastructure-student-xxxxx-<strong>(web|db|dns|bastion|repo)</strong>'
   $html = $html -creplace $serverLabel, '<strong class="server-role-$3">$1</strong>$2jdu-web-infrastructure-student-xxxxx-<strong class="server-role-$3">$3</strong>'
   if ($html.Contains('class="language-copy-value"')) {

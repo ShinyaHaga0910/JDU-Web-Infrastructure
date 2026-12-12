@@ -13,7 +13,7 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
-.server-role-web{color:#145a94}
+.ec2-screen{display:block;position:relative;width:fit-content;max-width:100%;margin:auto;cursor:zoom-in}.ec2-screen img{margin:0}.ec2-screen svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ec2-screen rect{fill:none;stroke:#e02229;stroke-width:2.5px}.server-role-web{color:#145a94}
 .server-role-db{color:#6b3b91}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
@@ -1299,12 +1299,18 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><img src="../../../assets/ru/p5-step-5.png" alt="Закройте TCP 8080 с БД к Web. Сохраните TCP 8080 с бастиона к Web и TCP 5432 с Web к БД." width="2080" height="1280" loading="lazy"></p>
 <h5>1. Найдите исходящее правило сервера БД в EC2</h5>
 <p><strong>Действия</strong></p>
-<p>В <strong>EC2 → Instances</strong> выберите свой сервер БД (<code>-db</code>). На вкладке <strong>Security</strong> в разделе <strong>Security groups</strong> нажмите ссылку, в названии которой в скобках есть <strong>DbSg</strong>. Откроется страница настроек группы безопасности сервера БД.</p>
-<p><img src="../../../assets/shared/p5-db-security-groups.png" alt="Раздел Security groups сервера БД. Откройте ссылку с выделенным красной рамкой DbSg." width="1369" height="1149" loading="lazy"></p>
-<p>Оставьте <code>BootstrapSg</code> для Session Manager без изменений. На вкладке <strong>Inbound rules</strong> показаны входящие правила, на <strong>Outbound rules</strong> - исходящие. Нажмите <strong>Outbound rules</strong>, чтобы найти соединение, которое открывает сервер БД.</p>
+<p>В <strong>EC2 → Instances</strong> найдите строку с именем, которое заканчивается на <code>-db</code>. Нажмите <strong>Instance ID</strong> и откройте вкладку <strong>Security</strong>.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-instance.jpg"><img src="../../../assets/shared/p5-db-instance.jpg" alt="Страница инстанса БД. Внизу выделена вкладка Security." width="1698" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1698 762"><rect x="603" y="645" width="100" height="45" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p>Прокрутите вниз до поля <strong>Security groups</strong> в разделе <strong>Security details</strong>.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-security.jpg"><img src="../../../assets/shared/p5-db-security.jpg" alt="Вкладка Security. Поле Security groups слева внизу показано крупнее на следующем снимке." width="1698" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1698 762"><rect x="263" y="441" width="414" height="180" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p><strong>Крупный план · Security groups</strong> Нажмите ссылку с <strong>DbSg</strong> в названии в скобках. Откроются настройки группы безопасности. Оставьте <code>BootstrapSg</code> без изменений.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-security-groups.png"><img src="../../../assets/shared/p5-db-security-groups.png" alt="Поле Security groups крупным планом. Выберите ссылку с DbSg." width="796" height="385" loading="lazy"><svg aria-hidden="true" viewBox="0 0 796 385"><rect x="395" y="285" width="352" height="80" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p><strong>Настройки DbSg</strong> Под блоком <strong>Details</strong> находятся вкладки <strong>Inbound rules</strong> для входящих правил и <strong>Outbound rules</strong> для исходящих. Нажмите <strong>Outbound rules</strong>.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-sg.jpg"><img src="../../../assets/shared/p5-db-sg.jpg" alt="Общий вид DbSg. Вкладки входящих и исходящих правил находятся под Details." width="1698" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1698 762"><rect x="258" y="334" width="123" height="48" vector-effect="non-scaling-stroke"/><rect x="383" y="334" width="139" height="48" vector-effect="non-scaling-stroke"/><rect x="1312" y="511" width="140" height="30" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p><strong>Крупный план · Outbound rules</strong></p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-outbound-rules.jpg"><img src="../../../assets/shared/p5-db-outbound-rules.jpg" alt="Исходящие правила крупным планом. Найдите 8080 и JDU-P5-exercise в одной строке." width="1204" height="215" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1204 215"><rect x="10" y="5" width="118" height="41" vector-effect="non-scaling-stroke"/><rect x="131" y="5" width="136" height="41" vector-effect="non-scaling-stroke"/><rect x="739" y="182" width="61" height="30" vector-effect="non-scaling-stroke"/><rect x="1055" y="182" width="136" height="30" vector-effect="non-scaling-stroke"/></svg></a></p>
 <p><strong>Ожидаемый результат и его смысл</strong></p>
 <p>Найдите строку с <code>JDU-P5-exercise</code> в <strong>Description</strong>, <code>8080</code> в <strong>Port range</strong> и <code>WebSg</code> в <strong>Destination</strong>. Если название группы назначения обрезано, ориентируйтесь на <strong>Description</strong> и номер порта. Оставьте её до шага 5.</p>
-<p><img src="../../../assets/shared/p5-db-outbound-rules.png" alt="Вкладки входящих и исходящих правил DbSg и описание JDU-P5-exercise выделены красными рамками." width="2172" height="724" loading="lazy"></p>
 <h5>2. Проверьте ответ до удаления правила в терминале сервера БД</h5>
 <p><strong>Действия</strong></p>
 <p>Пока SG разрешают соединение, проверьте, доходит ли запрос с сервера БД до Nginx на веб-сервере.</p>

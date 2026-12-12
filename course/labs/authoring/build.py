@@ -36,6 +36,7 @@ CHECKS = {k: v for k, v in CHECKS.items() if not k.startswith('WEB04_')}
 KIT = PROJECT / '03_knowledge/aws_official/web_lab_packages_2026-10-15/web-course-class193548-20261103-r3'
 EXPECTED_REGISTRY = '3feeb3d8a9225e6e19e06f68367b07c6cb4a657f05818c146ccb22cfcd654c33'
 DIST_ID = 'web-course-class193548-20261103-r3'
+P5_SCREENS = {item['file']: item for item in json.loads((ROOT/'authoring/p5_screens.json').read_text(encoding='utf8'))}
 MATERIAL_REVISION = 'r1.5'
 L = {
  'practice': T('Web演習：練習P0〜P6と詳しい操作例', 'Web Infrastructure: практика P0–P6 с подробными шагами', 'Web Infrastructure: P0–P6 mashqlar va batafsil qadamlar'),
@@ -544,7 +545,14 @@ def render_html(md, lang, kind):
             from PIL import Image
             with Image.open(ROOT / source.removeprefix('../../../')) as picture:
                 width, height = picture.size
-        return f'<img src="{source}" alt="{alt}" width="{width}" height="{height}" loading="lazy">'
+        image = f'<img src="{source}" alt="{alt}" width="{width}" height="{height}" loading="lazy">'
+        screen = P5_SCREENS.get(Path(source).name)
+        if screen is None:
+            return image
+        boxes = ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" vector-effect="non-scaling-stroke"/>'
+                        for x,y,w,h in screen['boxes'])
+        return (f'<a class="ec2-screen" href="{source}">{image}'
+                f'<svg aria-hidden="true" viewBox="0 0 {width} {height}">{boxes}</svg></a>')
     body = re.sub(r'<img src="([^"]+)" alt="([^"]*)"\s*/?>', html_image, body)
     toc = []
     def heading(m):
@@ -555,6 +563,10 @@ def render_html(md, lang, kind):
     links = ' · '.join(f'<a href="#{slug}">{text}</a>' for slug, text in toc)
     title = html.escape(md.splitlines()[0].removeprefix('# '))
     style = CSS
+    if 'class="ec2-screen"' in body:
+        style += ('.ec2-screen{display:block;position:relative;width:fit-content;max-width:100%;margin:auto;cursor:zoom-in}'
+                  '.ec2-screen img{margin:0}.ec2-screen svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'
+                  '.ec2-screen rect{fill:none;stroke:#e02229;stroke-width:2.5px}')
     if 'class="server-role-' in body:
         style += SERVER_LABEL_CSS
     if 'class="language-copy-value"' in body:
@@ -612,6 +624,18 @@ def make_pdf(md, lang, target):
                 # Only external links are active in PDF; index/HTML keep local navigation.
                 result.append('</a>' if active_links.pop() else '')
         return ''.join(result)
+    class EC2Screen(Image):
+        # Overlay the same focus rectangles used by the student site without changing the capture.
+        def draw(self):
+            super().draw()
+            self.canv.saveState()
+            self.canv.setStrokeColor(colors.HexColor('#e02229'))
+            self.canv.setLineWidth(1.4)
+            scale = self.drawWidth / self.imageWidth
+            for x,y,w,h in P5_SCREENS[Path(self.filename).name]['boxes']:
+                self.canv.rect(x*scale, self.drawHeight-(y+h)*scale, w*scale, h*scale)
+            self.canv.restoreState()
+
     flow=[];i=0;lists=[];list_marker=''
     while i<len(tokens):
         t=tokens[i]
@@ -627,8 +651,16 @@ def make_pdf(md, lang, target):
             if images:
                 for img in images:
                     source=(ROOT/'docs'/lang/img.attrGet('src')).resolve()
-                    picture = Image(str(source))
+                    if source.name in P5_SCREENS:
+                        if flow and isinstance(flow[-1], Paragraph):
+                            flow[-1].keepWithNext = True
+                        picture = EC2Screen(str(source))
+                    else:
+                        picture = Image(str(source))
                     scale = min(width / picture.imageWidth, 460 / picture.imageHeight)
+                    # Fit the EC2 summary, Security tab and enlarged group list on one A4 page.
+                    if source.name in P5_SCREENS:
+                        scale = min(scale, P5_SCREENS[source.name].get('pdf_max_height', 460) / picture.imageHeight)
                     picture.drawWidth = picture.imageWidth * scale
                     picture.drawHeight = picture.imageHeight * scale
                     flow.extend([picture,Spacer(1,8)])

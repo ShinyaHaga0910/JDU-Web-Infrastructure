@@ -13,7 +13,7 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
-.server-role-web{color:#145a94}
+.ec2-screen{display:block;position:relative;width:fit-content;max-width:100%;margin:auto;cursor:zoom-in}.ec2-screen img{margin:0}.ec2-screen svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ec2-screen rect{fill:none;stroke:#e02229;stroke-width:2.5px}.server-role-web{color:#145a94}
 .server-role-db{color:#6b3b91}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
@@ -145,12 +145,18 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><img src="../../../assets/uz/p5-step-5.png" alt="DB dan Web ga TCP 8080 ni yoping. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ni saqlang." width="2080" height="1280" loading="lazy"></p>
 <h4>1. EC2 oynasida DB serverning chiqish qoidasini tekshiring</h4>
 <p><strong>Amallar</strong></p>
-<p><strong>EC2 → Instances</strong> da o‘z DB serveringizni (<code>-db</code>) tanlang. <strong>Security</strong> varag‘idagi <strong>Security groups</strong> bo‘limida qavs ichidagi nomida <strong>DbSg</strong> bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.</p>
-<p><img src="../../../assets/shared/p5-db-security-groups.png" alt="DB serverning Security groups bo‘limi. Qizil ramkada DbSg ko‘rsatilgan havolani oching." width="1369" height="1149" loading="lazy"></p>
-<p>Session Manager uchun ishlatiladigan <code>BootstrapSg</code> ni o‘zgartirmang. <strong>Inbound rules</strong> varag‘ida kirish, <strong>Outbound rules</strong> varag‘ida chiqish qoidalari ko‘rsatiladi. DB serverdan boshlanadigan ulanishni topish uchun <strong>Outbound rules</strong> ni bosing.</p>
+<p><strong>EC2 → Instances</strong> da nomi <code>-db</code> bilan tugaydigan qatorni toping. <strong>Instance ID</strong> ni bosing va <strong>Security</strong> varag‘ini oching.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-instance.jpg"><img src="../../../assets/shared/p5-db-instance.jpg" alt="DB instansi sahifasi. Pastda Security varag‘i ajratilgan." width="1698" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1698 762"><rect x="603" y="645" width="100" height="45" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p>Pastga siljiting va <strong>Security details</strong> bo‘limidan <strong>Security groups</strong> maydonini toping.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-security.jpg"><img src="../../../assets/shared/p5-db-security.jpg" alt="Security varag‘i. Pastki chapdagi Security groups maydoni keyingi rasmda kattalashtirilgan." width="1698" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1698 762"><rect x="263" y="441" width="414" height="180" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p><strong>Kattalashtirilgan ko‘rinish · Security groups</strong> Qavs ichidagi nomida <strong>DbSg</strong> bor havolani bosing. SG sozlamalari ochiladi. <code>BootstrapSg</code> ni o‘zgartirmang.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-security-groups.png"><img src="../../../assets/shared/p5-db-security-groups.png" alt="Security groups maydoni kattalashtirilgan. DbSg havolasini tanlang." width="796" height="385" loading="lazy"><svg aria-hidden="true" viewBox="0 0 796 385"><rect x="395" y="285" width="352" height="80" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p><strong>DbSg sozlamalari</strong> <strong>Details</strong> ostida <strong>Inbound rules</strong> kirish qoidalarini, <strong>Outbound rules</strong> chiqish qoidalarini ko‘rsatadi. <strong>Outbound rules</strong> ni bosing.</p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-sg.jpg"><img src="../../../assets/shared/p5-db-sg.jpg" alt="DbSg sahifasining umumiy ko‘rinishi. Kirish va chiqish varaqlari Details ostida." width="1698" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1698 762"><rect x="258" y="334" width="123" height="48" vector-effect="non-scaling-stroke"/><rect x="383" y="334" width="139" height="48" vector-effect="non-scaling-stroke"/><rect x="1312" y="511" width="140" height="30" vector-effect="non-scaling-stroke"/></svg></a></p>
+<p><strong>Kattalashtirilgan ko‘rinish · Outbound rules</strong></p>
+<p><a class="ec2-screen" href="../../../assets/shared/p5-db-outbound-rules.jpg"><img src="../../../assets/shared/p5-db-outbound-rules.jpg" alt="Chiqish qoidalari kattalashtirilgan. 8080 va JDU-P5-exercise bir qatorda." width="1204" height="215" loading="lazy"><svg aria-hidden="true" viewBox="0 0 1204 215"><rect x="10" y="5" width="118" height="41" vector-effect="non-scaling-stroke"/><rect x="131" y="5" width="136" height="41" vector-effect="non-scaling-stroke"/><rect x="739" y="182" width="61" height="30" vector-effect="non-scaling-stroke"/><rect x="1055" y="182" width="136" height="30" vector-effect="non-scaling-stroke"/></svg></a></p>
 <p><strong>Kutilgan natija va ma’nosi</strong></p>
 <p><strong>Description</strong> ustunida <code>JDU-P5-exercise</code>, <strong>Port range</strong> ustunida <code>8080</code>, <strong>Destination</strong> ustunida esa nomida <code>WebSg</code> bo‘lgan guruh ko‘rinadi. Guruh nomi qisqartirilgan bo‘lsa, <strong>Description</strong> va port raqamiga qarang. Uni 5-qadamgacha saqlang.</p>
-<p><img src="../../../assets/shared/p5-db-outbound-rules.png" alt="DbSg kirish va chiqish qoidalari varaqlari hamda JDU-P5-exercise tavsifi qizil ramkalar bilan ajratilgan." width="2172" height="724" loading="lazy"></p>
 <h4>2. Qoidani o‘chirishdan oldin DB server terminalida javobni tekshiring</h4>
 <p><strong>Amallar</strong></p>
 <p>SG ulanishga ruxsat berib turganda, DB serverdan yuborilgan so‘rov Web serverdagi Nginx ga yetib borishini tekshiring.</p>
