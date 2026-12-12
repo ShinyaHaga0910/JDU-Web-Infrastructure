@@ -227,6 +227,11 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
       let next='/';try {next=loginTarget(url.pathname+url.search,config);} catch {}
       return response(page(lang,t.title,`<p role="alert">${copy[0]}</p><a href="/auth/login?next=${encodeURIComponent(next)}">${copy[1]}</a>`),403);
     };
+    const signIn=()=>{
+      if (url.pathname!=='/') return signInAgain();
+      const next=url.searchParams.has('lang') ? '?next='+encodeURIComponent('/?lang='+lang) : '';
+      return redirect('/auth/login'+next);
+    };
     let identity, jar, token;
     try {
       jar=cookies(request); token=jar.get(SESSION);
@@ -236,9 +241,9 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
         identity=await verifyTestStudent(token,testGoogle);
       }
     }
-    catch {return url.pathname==='/' ? redirect('/auth/login') : signInAgain();}
+    catch {return signIn();}
     if (!sessions) return response('Unavailable',503);
-    try {if (!await sessions.check(jar.get(ACCESS),token)) return url.pathname==='/' ? redirect('/auth/login') : signInAgain();}
+    try {if (!await sessions.check(jar.get(ACCESS),token)) return signIn();}
     catch {return response('Unavailable',503);}
     const schoolIdentity=typeof identity?.sub==='string' && typeof identity?.email==='string' && identity.email_verified===true && identity.hd==='jdu.uz';
     const testIdentity=Boolean(testGoogle && identity.testLab===testGoogle.labId);

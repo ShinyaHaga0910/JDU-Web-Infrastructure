@@ -41,6 +41,11 @@ class StudentConnectionTests(unittest.TestCase):
                     self.assertIn(origin + '/checks?lang=' + language, result.stderr)
                     self.assertIn(link_hint, result.stderr)
                     self.assertIn(setup_hint, result.stderr)
+                    inherited = subprocess.run(
+                        command + ['--portal-url', origin + '/?lang=' + language],
+                        env=env, capture_output=True, text=True, timeout=10)
+                    self.assertEqual((inherited.returncode, inherited.stdout), (result.returncode, result.stdout))
+                    self.assertEqual(inherited.stderr, result.stderr)
 
             lms = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10)
             self.assertIn('LMSで教師から案内された採点ページ', lms.stderr)

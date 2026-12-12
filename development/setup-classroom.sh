@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ "${1:-}" == student-check ]]; then
   shift
-  lang=ja
+  lang=''
   portal_url=''
   while (( $# )); do
     case "$1" in
@@ -17,6 +17,16 @@ if [[ "${1:-}" == student-check ]]; then
     fi
     shift 2
   done
+  if [[ -n "$portal_url" ]]; then
+    portal_pattern='^(https://[a-z0-9]{10,64}\.[a-z0-9]{2,16}\.lambda-web\.us-east-1\.on\.aws)(/(checks|link))?/?(\?lang=(ja|ru|uz))?$'
+    if [[ ! "$portal_url" =~ $portal_pattern ]]; then
+      printf 'Use the grading portal URL provided by your teacher.\n' >&2
+      exit 2
+    fi
+    portal_origin=${BASH_REMATCH[1]}
+    lang=${lang:-${BASH_REMATCH[5]:-}}
+  fi
+  lang=${lang:-ja}
   case "$lang" in
     ja)
       portal_hint='LMSで教師から案内された採点ページを開いてください。'
@@ -39,12 +49,7 @@ if [[ "${1:-}" == student-check ]]; then
     *) printf 'Choose ja, ru or uz for --lang.\n' >&2; exit 2 ;;
   esac
   if [[ -n "$portal_url" ]]; then
-    portal_pattern='^(https://[a-z0-9]{10,64}\.[a-z0-9]{2,16}\.lambda-web\.us-east-1\.on\.aws)(/(checks|link))?/?(\?lang=(ja|ru|uz))?$'
-    if [[ ! "$portal_url" =~ $portal_pattern ]]; then
-      printf 'Use the grading portal URL provided by your teacher.\n' >&2
-      exit 2
-    fi
-    printf '%s/checks?lang=%s\n' "${BASH_REMATCH[1]}" "$lang" >&2
+    printf '%s/checks?lang=%s\n' "$portal_origin" "$lang" >&2
   else
     printf '%s\n' "$portal_hint" >&2
   fi

@@ -111,6 +111,35 @@ test('failed server revocation clears browser cookies but signals failure',async
   assert.ok(response.headers.getSetCookie().every(v=>v.includes('Max-Age=0')));
 });
 
+test('first Google sign-in from the portal home preserves the chosen registration language',async()=>{
+  const id='a'.repeat(64);
+  const app=createApp({env:{...env,PORTAL_CHECKER_ENABLED:'true',PORTAL_SELF_LINK_ENABLED:'true'},
+    verify:async token=>{
+      if(token!=='valid')throw Error('no session');
+      return {sub:subject,email:'student@jdu.uz',email_verified:true,hd:'jdu.uz',exp:2000000000};
+    },
+    exchange:async()=>Response.json({id_token:'valid'}),
+    sessions:{issue:async()=>({id,ttl:600}),check:async(sid,token)=>sid===id && token==='valid'},
+    getGrade:async()=>({status:'unauthorized'}),
+    enroll:async()=>({status:'ok'}),checker:async()=>assert.fail('Opening the portal must not start grading')});
+  for(const lang of ['ja','ru','uz']){
+    const home='/?lang='+lang;
+    const entry=await app(req(home));
+    assert.equal(entry.status,303);
+    assert.equal(entry.headers.get('location'),'/auth/login?next='+encodeURIComponent(home));
+    const login=await app(req(entry.headers.get('location')));
+    const flow=login.headers.getSetCookie()[0].split(';')[0];
+    const state=new URL(login.headers.get('location')).searchParams.get('state');
+    const callback=await app(req('/auth/callback?code=fake&state='+state,{headers:{cookie:flow}}));
+    assert.equal(callback.headers.get('location'),home);
+    const cookie=callback.headers.getSetCookie().slice(0,2).map(value=>value.split(';')[0]).join('; ');
+    const signedIn=await app(req(home,{headers:{cookie}}));
+    assert.equal(signedIn.headers.get('location'),'/checks?lang='+lang);
+    const checks=await app(req(signedIn.headers.get('location'),{headers:{cookie}}));
+    assert.equal(checks.headers.get('location'),'/link?lang='+lang);
+  }
+});
+
 test('grade client invokes only fixed function with verified subject',async()=>{
   const calls=[];
   const client={send:async command=>{calls.push(command.input);return {StatusCode:200,Payload:Buffer.from('{"status":"ok","grade":{}}')};}};
