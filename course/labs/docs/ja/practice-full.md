@@ -1785,7 +1785,7 @@ RDPで開いた踏み台のデスクトップで **Applications → Internet →
 
 踏み台のApplicationsメニューからFirefoxを開く。
 
-まずFirefoxのアドレスバーに `http://web.lab.test/` を入力し、公開備品の一覧が開くことを確かめる。続けて表のURLを `http://` から1つずつ入力し、Enterを押す。
+まずFirefoxのアドレスバーに `http://web.lab.test/` を入力し、公開の `Practice keyboard` が表示され、非公開の `Practice mouse` が表示されないことを確かめる。続けて表のURLを `http://` から1つずつ入力し、Enterを押す。
 
 | 入力するURL | 画面で確かめること |
 | --- | --- |
@@ -1911,23 +1911,23 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 
 **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）のSession Manager
 
-![WebからDBの5432番への接続をpg_hba.confで認証し、接続後の操作はテーブル権限で制限する。](../../assets/ja/p5-step-7.png)
-
 P3.3で設定したDBサーバーの `pg_hba.conf` が接続ルールの編集先。DBサーバーのSession Managerで下のコマンドを実行する。コメント記号 `#` のない行に、練習用DB `jdu_catalog_practice`、ロール `catalog_practice_app`、WebサーバーのIP `10.20.1.20/32`、認証方式 `scram-sha-256` が並ぶことを確認する。接続後のSQL権限はP4.6でDBサーバーの `psql` から設定した。`arwd` はP5.1、構築用ロールの `Cannot login` はP5.2の結果で確認する。
 
 ```bash
 sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 ```
 
-#### P5.8 備品管理アプリの公開設定と管理者の権限を確認する
+#### P5.8 SG変更後も踏み台から管理画面を使えることを確認する
 
 **実行環境:**
 
 **踏み台サーバー**（jdu-web-infrastructure-student-xxxxx-**bastion**）のFirefox（RDP）
 
-![踏み台のFirefoxで一般ページと管理画面を開き、見える備品と使える操作を比べる。](../../assets/ja/p5-step-8.png)
+![SG変更後も踏み台からWebサーバーの8080番で管理画面を開き、公開・非公開の両方の備品を確認できる。](../../assets/ja/p5-step-8.png)
 
-踏み台のFirefoxで `http://web.lab.test/` を開き、公開備品だけが表示されることを確認する。次に `http://admin.lab.test:8080/admin/` を開き、P4.5で作った `practice_admin` でログインする。P4.9で登録した公開・非公開の備品が両方見えることと、一覧に追加ボタンがあり、備品名から変更画面を開くと削除ボタンがあることを確かめる。管理者の操作権限はP4.5の管理者作成コマンドが設定し、備品を公開するかは管理画面の **公開する** で変更できる。
+P5.5で残した踏み台からの接続を確かめる。踏み台のFirefoxで `http://admin.lab.test:8080/admin/` を開き、P4.5で作った `practice_admin` でログインする。**備品** を開く。
+
+一覧に公開の `Practice keyboard` と非公開の `Practice mouse` の両方があり、**追加** ボタンが表示される。備品コードをクリックして変更画面を開き、**削除** ボタンがあることを確認する。ボタンは押さずに一覧へ戻る。
 
 #### P5.9 採点ページでアクセス制御を確かめる
 

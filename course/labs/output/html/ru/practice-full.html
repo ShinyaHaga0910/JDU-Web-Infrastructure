@@ -1259,7 +1259,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p><img src="../../../assets/ru/p5-step-4.png" alt="Из Firefox на бастионе через порт 80 веб-сервера открывается только публичный список." width="2080" height="880" loading="lazy"></p>
 <p><img src="../../../assets/shared/firefox-launch-menu.png" alt="Откройте Firefox из меню Applications на бастионе." width="840" height="660" loading="lazy"></p>
 <p>Откройте Firefox из меню Applications на бастионе.</p>
-<p>Сначала введите <code>http://web.lab.test/</code> в адресную строку Firefox и убедитесь, что открывается публичный список оборудования. Затем по очереди введите адреса из таблицы целиком, начиная с <code>http://</code>, и нажимайте Enter.</p>
+<p>Сначала введите <code>http://web.lab.test/</code> в адресную строку Firefox и убедитесь, что видна опубликованная позиция <code>Practice keyboard</code>, а скрытая позиция <code>Practice mouse</code> не отображается. Затем по очереди введите адреса из таблицы целиком, начиная с <code>http://</code>, и нажимайте Enter.</p>
 <table>
 <thead>
 <tr>
@@ -1344,15 +1344,15 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h4>P5.7 Проверьте правила подключения и права ролей в PostgreSQL</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p><strong class="server-role-db">Сервер БД</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) - Session Manager</p>
-<p><img src="../../../assets/ru/p5-step-7.png" alt="Подключение с Web к БД на порт 5432 проверяется по pg_hba.conf, затем действуют права на таблицу." width="2080" height="880" loading="lazy"></p>
 <p>Правила подключения меняются в файле <code>pg_hba.conf</code>, который вы настроили в P3.3. Выполните команду ниже в Session Manager сервера БД. Найдите строку без <code>#</code>, где указаны БД <code>jdu_catalog_practice</code>, роль <code>catalog_practice_app</code>, IP веб-сервера <code>10.20.1.20/32</code> и метод <code>scram-sha-256</code>. Права на SQL после подключения вы задали в P4.6 через <code>psql</code> сервера БД. Проверьте <code>arwd</code> по выводу P5.1 и <code>Cannot login</code> у роли настройки по выводу P5.2.</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<h4>P5.8 Проверьте настройки публикации и права администратора в приложении учёта оборудования</h4>
+<h4>P5.8 Проверьте доступ к панели управления с бастиона после изменения SG</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>Firefox на сервере <strong class="server-role-bastion">Сервер Bastion</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>) (через RDP)</p>
-<p><img src="../../../assets/ru/p5-step-8.png" alt="В Firefox на бастионе сравните видимые позиции и действия на открытой странице и в панели управления." width="2080" height="880" loading="lazy"></p>
-<p>В Firefox на бастионе откройте <code>http://web.lab.test/</code> и убедитесь, что видны только опубликованные позиции. Затем откройте <code>http://admin.lab.test:8080/admin/</code> и войдите как <code>practice_admin</code>, созданный в P4.5. Убедитесь, что видны опубликованная и скрытая позиции из P4.9 и кнопка добавления. Нажмите название позиции, чтобы открыть форму редактирования и найти кнопку удаления. Права администратора задаёт команда создания в P4.5. Публичность позиции меняется флажком в форме редактирования.</p>
+<p><img src="../../../assets/ru/p5-step-8.png" alt="После изменения SG с бастиона по порту 8080 доступна панель управления с опубликованным и скрытым оборудованием." width="2080" height="600" loading="lazy"></p>
+<p>Проверьте доступ с бастиона, который вы сохранили в P5.5. В Firefox на бастионе откройте <code>http://admin.lab.test:8080/admin/</code> и войдите как <code>practice_admin</code> из P4.5. Откройте список оборудования.</p>
+<p>В списке видны опубликованная позиция <code>Practice keyboard</code>, скрытая позиция <code>Practice mouse</code> и кнопка добавления. Нажмите код позиции и найдите в форме редактирования кнопку удаления. Вернитесь к списку, не нажимая её.</p>
 <h4>P5.9 Проверить ограничения доступа на странице оценок</h4>
 <p><strong>Среда выполнения:</strong></p>
 <p>Браузер на своём PC: Web Portal</p>

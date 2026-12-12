@@ -143,7 +143,6 @@ def main():
                             4: ('/admin/', '404 Not Found', 'TCP 80'),
                             5: ('WebSg', 'DbSg', 'BastionSg', 'JDU-P5-exercise', 'TCP 8080', 'TCP 5432'),
                             6: ('/etc/jdu-catalog/app.env', '-rw-------', 'catalog'),
-                            7: ('pg_hba.conf', '10.20.1.20/32', 'scram-sha-256', 'arwd'),
                             8: ('practice_admin', 'Practice keyboard', 'Practice mouse', 'TCP 8080'),
                         }
                         for n in P5_STEPS:
@@ -156,10 +155,10 @@ def main():
                             graphic=ET.parse(path.with_suffix('.svg')).getroot()
                             labels=' '.join(graphic.itertext())
                             arrows = graphic.findall('{http://www.w3.org/2000/svg}polygon')
-                            if n <= 3:
+                            if n in (1, 2, 3, 6):
                                 fields = [el.text for el in graphic.findall('{http://www.w3.org/2000/svg}text')]
                                 ok(f'{lang}_p5_{n}_no_network_symbols',
-                                   not arrows and not re.search(r'10\.20\.|EC2|TCP', labels))
+                                   not arrows and (n == 6 or not re.search(r'10\.20\.|EC2|TCP', labels)))
                                 if n == 2:
                                     ok(f'{lang}_p5_login_comparison',
                                        [v for v in fields if v in ('LOGIN','NOLOGIN')] == ['LOGIN','NOLOGIN','LOGIN','LOGIN'])
@@ -169,7 +168,20 @@ def main():
                             ok(f'{lang}_p5_{n}_figure_content',
                                all(term in labels for term in focus[n])
                                and graphic.attrib['viewBox']==f'0 0 {P5_WIDTH} {P5_HEIGHT[n]}'
-                               and (n <= 3 or len(arrows)>=1))
+                               and (n in (1, 2, 3, 6) or len(arrows)>=1))
+                            if n == 6:
+                                ok(f'{lang}_p5_web_permissions',
+                                   '10.20.1.20' in labels and '-web' in labels and
+                                   any(int(el.get('width',0))>=1000 and int(el.get('height',0))>=420 and el.get('stroke')
+                                       for el in graphic.findall('{http://www.w3.org/2000/svg}rect')))
+                        ok(f'{lang}_p5_db_text_only',
+                           '![' not in steps[6] and all(v in steps[6] for v in
+                           ('pg_hba.conf', '10.20.1.20/32', 'scram-sha-256', 'arwd')))
+                        ok(f'{lang}_p5_distinct_browser_checks',
+                           'http://web.lab.test/' in steps[3] and 'http://web.lab.test/' not in steps[7]
+                           and 'http://admin.lab.test:8080/admin/' in steps[7]
+                           and all(item in step for step in (steps[3], steps[7])
+                                   for item in ('Practice keyboard','Practice mouse')))
                         ok(f'{lang}_p5_sg_servers', sg.split('\n\n')[2].splitlines() ==
                            ['- ' + PLACES[role][lang] for role in ('db', 'web')])
                         ok(f'{lang}_p5_sg_guide', all(term in sg for term in (

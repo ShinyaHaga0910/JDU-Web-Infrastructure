@@ -159,22 +159,26 @@ def p5_access_review(lang, execution_environment):
                          'Проверьте правила подключения и права ролей в PostgreSQL',
                          'PostgreSQL ulanish qoidalari va rollarning huquqlarini tekshiring')[lang], '',
         *execution_environment(('db_ssm',), lang),
-        *step_image(7, lang),
         T(
             'P4.3で設定したDBサーバーの `pg_hba.conf` が接続ルールの編集先。DBサーバーのSession Managerで下のコマンドを実行する。コメント記号 `#` のない行に、練習用DB `jdu_catalog_practice`、ロール `catalog_practice_app`、WebサーバーのIP `10.20.1.20/32`、認証方式 `scram-sha-256` が並ぶことを確認する。接続後のSQL権限はP5.6でDBサーバーの `psql` から設定した。`arwd` はP6.1、構築用ロールの `Cannot login` はP6.2の結果で確認する。',
             'Правила подключения меняются в файле `pg_hba.conf`, который вы настроили в P4.3. Выполните команду ниже в Session Manager сервера БД. Найдите строку без `#`, где указаны БД `jdu_catalog_practice`, роль `catalog_practice_app`, IP веб-сервера `10.20.1.20/32` и метод `scram-sha-256`. Права на SQL после подключения вы задали в P5.6 через `psql` сервера БД. Проверьте `arwd` по выводу P6.1 и `Cannot login` у роли настройки по выводу P6.2.',
             'Ulanish qoidalari P4.3 da sozlangan DB serverdagi `pg_hba.conf` faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. `#` bilan boshlanmagan qatorda `jdu_catalog_practice` DB si, `catalog_practice_app` roli, Web serverning `10.20.1.20/32` IP manzili va `scram-sha-256` usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P5.6 da DB serverdagi `psql` orqali berilgan. `arwd` ni P6.1 natijasidan, sozlash rolining `Cannot login` holatini P6.2 natijasidan tekshiring.',
         )[lang], '',
         '```bash', 'sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf', '```', '',
-        '#### P6.8 ' + T('備品管理アプリの公開設定と管理者の権限を確認する',
-                         'Проверьте настройки публикации и права администратора в приложении учёта оборудования',
-                         'Jihozlarni boshqarish ilovasida e’lon qilish sozlamalari va administrator huquqlarini tekshiring')[lang], '',
+        '#### P6.8 ' + T('SG変更後も踏み台から管理画面を使えることを確認する',
+                         'Проверьте доступ к панели управления с бастиона после изменения SG',
+                         'SG o‘zgargach, bastiondan boshqaruv sahifasiga kirishni tekshiring')[lang], '',
         *execution_environment(('gui',), lang),
         *step_image(8, lang),
         T(
-            '踏み台のFirefoxで `http://web.lab.test/` を開き、公開備品だけが表示されることを確認する。次に `http://admin.lab.test:8080/admin/` を開き、P5.5で作った `practice_admin` でログインする。P5.9で登録した公開・非公開の備品が両方見えることと、一覧に追加ボタンがあり、備品名から変更画面を開くと削除ボタンがあることを確かめる。管理者の操作権限はP5.5の管理者作成コマンドが設定し、備品を公開するかは管理画面の **公開する** で変更できる。',
-            'В Firefox на бастионе откройте `http://web.lab.test/` и убедитесь, что видны только опубликованные позиции. Затем откройте `http://admin.lab.test:8080/admin/` и войдите как `practice_admin`, созданный в P5.5. Убедитесь, что видны опубликованная и скрытая позиции из P5.9 и кнопка добавления. Нажмите название позиции, чтобы открыть форму редактирования и найти кнопку удаления. Права администратора задаёт команда создания в P5.5. Публичность позиции меняется флажком в форме редактирования.',
-            'Bastiondagi Firefox da `http://web.lab.test/` ni oching va faqat ochiq jihozlar ko‘rinishini tekshiring. Keyin `http://admin.lab.test:8080/admin/` ni oching va P5.5 da yaratilgan `practice_admin` bilan kiring. P5.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P5.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.',
+            'P6.5で残した踏み台からの接続を確かめる。踏み台のFirefoxで `http://admin.lab.test:8080/admin/` を開き、P5.5で作った `practice_admin` でログインする。**備品** を開く。',
+            'Проверьте доступ с бастиона, который вы сохранили в P6.5. В Firefox на бастионе откройте `http://admin.lab.test:8080/admin/` и войдите как `practice_admin` из P5.5. Откройте список оборудования.',
+            'P6.5 da saqlab qolgan bastion ulanishini tekshiring. Bastiondagi Firefox da `http://admin.lab.test:8080/admin/` sahifasini oching va P5.5 da yaratgan `practice_admin` hisobingiz bilan kiring. Jihozlar ro‘yxatini oching.',
+        )[lang], '',
+        T(
+            '一覧に公開の `Practice keyboard` と非公開の `Practice mouse` の両方があり、**追加** ボタンが表示される。備品コードをクリックして変更画面を開き、**削除** ボタンがあることを確認する。ボタンは押さずに一覧へ戻る。',
+            'В списке видны опубликованная позиция `Practice keyboard`, скрытая позиция `Practice mouse` и кнопка добавления. Нажмите код позиции и найдите в форме редактирования кнопку удаления. Вернитесь к списку, не нажимая её.',
+            'Ro‘yxatda ochiq `Practice keyboard`, yopiq `Practice mouse` va qo‘shish tugmasi ko‘rinadi. Jihoz kodini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Tugmani bosmasdan ro‘yxatga qayting.',
         )[lang], '',
     ]
 

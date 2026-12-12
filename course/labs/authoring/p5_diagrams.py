@@ -2,10 +2,11 @@
 from content import T
 from diagrams import INK, RED, SCALE, TEAL
 
-STEPS = range(1, 9)
+STEPS = (1, 2, 3, 4, 5, 6, 8)
 WIDTH = 1040
 HEIGHT = {n: 440 for n in STEPS}
 HEIGHT[5] = 640
+HEIGHT[8] = 300
 PANEL, FRAME = '#eff5f8', '#b4c7d2'
 PUBLIC, PUBLIC_EDGE = '#edf5fc', '#86a6bf'
 PRIVATE, PRIVATE_EDGE = '#fcf6ec', '#b1956c'
@@ -36,12 +37,9 @@ ALT = {
     6: T('Webサーバーのapp.envの所有者と、catalogユーザーがアプリを書き換えられないことを確認する。',
          'Проверьте владельца app.env и запрет записи в каталог приложения для пользователя catalog.',
          'Web serverda app.env egasini va catalog foydalanuvchisi ilovani o‘zgartira olmasligini tekshiring.'),
-    7: T('WebからDBの5432番への接続をpg_hba.confで認証し、接続後の操作はテーブル権限で制限する。',
-         'Подключение с Web к БД на порт 5432 проверяется по pg_hba.conf, затем действуют права на таблицу.',
-         'Web dan DB ning 5432-portiga ulanish pg_hba.conf orqali tekshiriladi, keyin jadval huquqlari amal qiladi.'),
-    8: T('踏み台のFirefoxで一般ページと管理画面を開き、見える備品と使える操作を比べる。',
-         'В Firefox на бастионе сравните видимые позиции и действия на открытой странице и в панели управления.',
-         'Bastiondagi Firefox orqali ochiq va boshqaruv sahifalaridagi jihozlar hamda amallarni solishtiring.'),
+    8: T('SG変更後も踏み台からWebサーバーの8080番で管理画面を開き、公開・非公開の両方の備品を確認できる。',
+         'После изменения SG с бастиона по порту 8080 доступна панель управления с опубликованным и скрытым оборудованием.',
+         'SG o‘zgargach ham bastiondan Web serverning 8080-porti orqali boshqaruv sahifasida ochiq va yopiq jihozlarni ko‘rish mumkin.'),
 }
 
 
@@ -102,7 +100,7 @@ def draw(s, n):
             y = 128+i*143
             cell(33, y, 356, 113, source)
             cell(651, y, 356, 113, dest, RED if stop else TEAL, 'white' if stop else MINT)
-            link(389, 651, y+63, label, stop and n == 6)
+            link(389, 651, y+63, label)
 
     def comparison(columns, headings, rows, note):
         # A shared header and horizontal rules distinguish these tables from EC2 nodes.
@@ -208,31 +206,34 @@ def draw(s, n):
                        'DB serverdan Web serverning 8080-portiga ulanishni tekshirish'),960,19)
         text(520,605,'2.   HTTP 403 Forbidden      →      4.   curl: (28)  timeout',960,21,INK)
     elif n == 6:
-        header(server('web') + '    /    ' + t('Linuxのファイル権限', 'Права файлов в Linux', 'Linux fayl huquqlari'))
-        lanes(t('OSユーザー', 'Пользователь ОС', 'OS foydalanuvchisi'),
-              t('Webサーバー内の確認箇所', 'Файлы веб-сервера', 'Web server fayllari'), [
-            (['root', 'ls -la'], t('読み書き可', 'Чтение и запись', 'O‘qish va yozish'),
-             ['/etc/jdu-catalog/app.env', '-rw-------     600', 'root   root'], False),
-            (['catalog', 'find  -writable'], t('書き込み不可', 'Запись запрещена', 'Yozish taqiqlangan'),
-             ['/opt/jdu-catalog/app', t('検索結果は空', 'Поиск ничего не выводит', 'Natija bo‘sh')], True),
-        ])
-    elif n == 7:
-        header(server('web') + '    →    TCP 5432    →    ' + server('db'))
-        panel(16,64,1008,347, 'PostgreSQL    /    ' + DATABASE)
-        cell(38,136,397,238,[
-            '1.   pg_hba.conf', '10.20.1.20/32', APP, 'scram-sha-256'], TEAL)
-        link(435,605,270,t('認証成功', 'Вход выполнен', 'Kirish mumkin'))
-        cell(605,136,397,238,[
-            '2.   public.catalog_item', APP, 'arwd', 'INSERT · SELECT · UPDATE · DELETE'], TEAL, MINT)
+        # A single Web instance encloses the entire permission table.
+        s.rect(8, 5, 1024, 430, 'white', PUBLIC_EDGE, 3)
+        s.rect(11, 8, 1018, 54, PUBLIC, PUBLIC)
+        header(server('web') + '    /    jdu-web-infrastructure-student-xxxxx-web')
+        comparison([(42, 230), (290, 314), (627, 370)], [
+            t('OSユーザー', 'Пользователь ОС', 'OS foydalanuvchisi'),
+            t('ファイル・ディレクトリ', 'Файл или каталог', 'Fayl yoki katalog'),
+            t('権限と確認結果', 'Права и результат', 'Huquqlar va natija'),
+        ], [
+            [('root', 'ls -la', INK), ('/etc/jdu-catalog/app.env', 'root   root', INK),
+             (t('所有者だけが読み書き可', 'Чтение и запись только у владельца', 'Faqat egasi o‘qishi va yozishi mumkin'),
+              '-rw-------    (600)', TEAL)],
+            [('catalog', 'find  -writable', INK), ('/opt/jdu-catalog/app', '', INK),
+             (t('書き込み不可', 'Запись запрещена', 'Yozish mumkin emas'),
+              t('find の出力は空', 'Команда find ничего не выводит', 'find hech narsa chiqarmaydi'), RED)],
+        ], t('catalog はアプリを実行するOSユーザーです。',
+             'Приложение работает от имени пользователя ОС catalog.',
+             'Ilova catalog nomli OS foydalanuvchisi bilan ishlaydi.'))
     elif n == 8:
-        header(server('bastion') + '    /    Firefox    →    ' + server('web') + '    /    Django')
-        lanes(t('ブラウザーで開くページ', 'Страница в браузере', 'Brauzerdagi sahifa'),
-              t('アプリで見える備品と操作', 'Оборудование и действия', 'Jihozlar va amallar'), [
-            (['web.lab.test/', t('一般利用者', 'Посетитель', 'Oddiy foydalanuvchi')], 'HTTP  ·  TCP 80',
-             ['Practice keyboard', t('公開備品を閲覧', 'Просмотр открытых позиций', 'Ochiq jihozlarni ko‘rish')], False),
-            (['admin.lab.test:8080/admin/', 'practice_admin'], 'HTTP  ·  TCP 8080',
-             ['Practice keyboard', 'Practice mouse', t('閲覧・追加・変更・削除', 'Просмотр, добавление, правка, удаление', 'Ko‘rish, qo‘shish, o‘zgartirish, o‘chirish')], False),
-        ])
+        header(t('SG変更後も残す管理用の接続', 'Доступ к панели управления после изменения SG',
+                 'SG o‘zgargandan keyin boshqaruv sahifasiga ulanish'))
+        panel(16, 68, 390, 210, server('bastion'))
+        panel(634, 68, 390, 210, server('web'))
+        cell(33, 122, 356, 136, ['Firefox', 'admin.lab.test:8080/admin/', 'practice_admin'])
+        cell(651, 122, 356, 136, [t('備品一覧', 'Список оборудования', 'Jihozlar ro‘yxati'),
+                                 'Practice keyboard', 'Practice mouse'], TEAL, MINT)
+        link(389, 651, 186, 'HTTP  ·  TCP 8080')
+        text(520, 201, t('許可', 'Разрешено', 'Ruxsat berilgan'), 208, 20, TEAL)
 
 
 def write_p5_diagrams(root, scene_class, lang):

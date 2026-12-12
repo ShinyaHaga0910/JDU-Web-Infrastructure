@@ -368,9 +368,9 @@ def make_markdown(reg, lang, kind):
                         'Откройте Firefox из меню Applications на бастионе.',
                         'Bastiondagi Applications menyusidan Firefox ni oching.'), lang)
                     out += [T(
-                        'まずFirefoxのアドレスバーに `http://web.lab.test/` を入力し、公開備品の一覧が開くことを確かめる。続けて表のURLを `http://` から1つずつ入力し、Enterを押す。',
-                        'Сначала введите `http://web.lab.test/` в адресную строку Firefox и убедитесь, что открывается публичный список оборудования. Затем по очереди введите адреса из таблицы целиком, начиная с `http://`, и нажимайте Enter.',
-                        'Avval Firefox manzil qatoriga `http://web.lab.test/` ni kiritib, ochiq jihozlar ro‘yxatini tekshiring. Keyin jadvaldagi har bir URL ni `http://` dan boshlab to‘liq kiriting va Enter tugmasini bosing.')[lang], '',
+                        'まずFirefoxのアドレスバーに `http://web.lab.test/` を入力し、公開の `Practice keyboard` が表示され、非公開の `Practice mouse` が表示されないことを確かめる。続けて表のURLを `http://` から1つずつ入力し、Enterを押す。',
+                        'Сначала введите `http://web.lab.test/` в адресную строку Firefox и убедитесь, что видна опубликованная позиция `Practice keyboard`, а скрытая позиция `Practice mouse` не отображается. Затем по очереди введите адреса из таблицы целиком, начиная с `http://`, и нажимайте Enter.',
+                        'Avval Firefox manzil qatoriga `http://web.lab.test/` ni kiritib, ochiq `Practice keyboard` ko‘rinishini va yopiq `Practice mouse` ko‘rinmasligini tekshiring. Keyin jadvaldagi har bir URL ni `http://` dan boshlab to‘liq kiriting va Enter tugmasini bosing.')[lang], '',
                         T('| 入力するURL | 画面で確かめること |',
                           '| Адрес для ввода | Что должно появиться |',
                           '| Kiritiladigan URL | Ekranda nimani tekshirish kerak |')[lang], '| --- | --- |']
