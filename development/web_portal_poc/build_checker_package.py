@@ -14,7 +14,7 @@ for name in ('transport.py', 'network_checks.py', 'db_observer.py', 'system_obse
     FILES[name] = TOOLS / 'web_lab_assessment' / name
 for name in ('http_task_guest.py', 'http_task.py'):
     FILES[name] = TOOLS / 'web_lab_teacher' / name
-for name in ('setup_internal_ssh.py', 'internal_ssh_guest.py', 'inspect_teacher_probe.py'):
+for name in ('setup_internal_ssh.py', 'internal_ssh_guest.py', 'inspect_teacher_probe.py', 'sg_exercise.py'):
     FILES[name] = TOOLS / 'web_lab_bootstrap' / name
 
 

@@ -38,14 +38,15 @@ session.client.return_value.get_caller_identity.return_value={'Account':'1234567
 boto.Session=Mock(return_value=session)
 sys.modules['boto3']=boto
 def exercise(args,screen,session,account,work):
- import install_teacher,web_progress,enroll_five_node_progress,classroom_checker
- modules=(install_teacher,web_progress,enroll_five_node_progress,classroom_checker)
+ import install_teacher,web_progress,enroll_five_node_progress,classroom_checker,sg_exercise
+ modules=(install_teacher,web_progress,enroll_five_node_progress,classroom_checker,sg_exercise)
  downloaded=Path(install_teacher.__file__).parent
  assert all(Path(m.__file__).parent==downloaded for m in modules)
  assert set(p.name for p in downloaded.iterdir())=={m.__name__+'.py' for m in modules}
  assert callable(install_teacher.find_stack) and callable(install_teacher.read_private)
  assert callable(web_progress.ProgressHttpError) and callable(enroll_five_node_progress.encrypt)
  assert callable(classroom_checker.checker_archive) and callable(classroom_checker.provision)
+ assert callable(sg_exercise.prepare)
  return '192.0.2.10'
 with tempfile.TemporaryDirectory() as home,patch.object(classroom.Path,'home',return_value=Path(home)),patch.object(sys.stdin,'isatty',return_value=True),patch.object(classroom,'student_run',side_effect=exercise):
  sys.argv=['classroom.py','student','--lang','en','--ref','a'*40]

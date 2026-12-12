@@ -579,6 +579,7 @@ class ClassroomTests(unittest.TestCase):
         installer = Mock(read_private=lambda path: json.loads(path.read_bytes()))
         with tempfile.TemporaryDirectory() as scratch, patch.dict(sys.modules, install_teacher=installer), \
                 patch('classroom_checker.provision') as checker, \
+                patch('sg_exercise.prepare') as exercises, \
                 patch.multiple(classroom, assets=Mock(return_value=dependencies),
                                stack_setup=Mock(return_value=({'deployment_id': 'deployment', 'public_key': 'key'}, 'stack')),
                                wait_online=Mock(), deploy_guest=Mock(), download_packages=Mock(),
@@ -586,6 +587,7 @@ class ClassroomTests(unittest.TestCase):
                                stage_lessons=Mock(), register_bastion=Mock(), enable_session_prompt=Mock(return_value=True)):
             ip = classroom.setup_student(Mock(ref='a' * 40), screen, session, '012345678901', config, Path(scratch), '123456789012')
             self.assertEqual(checker.call_args.args[-1], '123456789012')
+            self.assertEqual(exercises.call_args.args[-1].name, 'sg-exercise-deployment')
             classroom.download_packages.assert_not_called()
             classroom.build_archives.assert_not_called()
             classroom.transfer.assert_not_called()

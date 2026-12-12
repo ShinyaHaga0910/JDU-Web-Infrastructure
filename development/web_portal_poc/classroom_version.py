@@ -4,7 +4,7 @@ import json
 import re
 
 BASELINE = 'v1.0'
-CURRENT = 'v1.2.5'
+CURRENT = 'v1.2.6'
 VERSION_PATTERN = r'v[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}'
 
 

@@ -43,7 +43,7 @@ class StudentChecker:
         template = self.cfn.get_template(StackName=state['stack_id'], TemplateStage='Original')['TemplateBody']
         if isinstance(template, str):
             template = json.loads(template)
-        network = verify(self.ec2, self.cfn, self.ssm, state, template, nodes)
+        network = verify(self.ec2, self.cfn, self.ssm, state, template, nodes, task_id=spec.get('task_id'))
         web = self.ec2.describe_instances(InstanceIds=[spec['instances']['web']])['Reservations'][0]['Instances'][0]
         return {'spec_sha256': sha(spec), 'private_ips': {r: n['private_ip'] for r, n in nodes.items()},
             'root_volumes': {r: n['root_volumes'] for r, n in nodes.items()},

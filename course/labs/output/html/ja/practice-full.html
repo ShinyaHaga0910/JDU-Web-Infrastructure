@@ -13,12 +13,12 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
-pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 .server-role-web{color:#145a94}
 .server-role-db{color:#6b3b91}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
+pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 </style></head><body><a class="skip" href="#content">使い方と共通の約束</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">使い方と共通の約束</a> · <a href="#section-2">対象・前提・準備</a> · <a href="#section-3">操作例の読み方</a> · <a href="#section-4">完成像と通信経路</a> · <a href="#section-5">P0 サーバーの確認と接続</a> · <a href="#section-6">P1 HTTPで静的ファイルを返す</a> · <a href="#section-7">P2 内部DNSと通常の名前解決</a> · <a href="#section-8">P3 PostgreSQLへの認証接続</a> · <a href="#section-9">P4 教員アプリをWeb・DBへ接続する</a> · <a href="#section-10">P5 最小権限と公開範囲</a> · <a href="#section-11">次回の再開・結果の確認</a> · <a href="#section-12">参考資料</a></nav></header><main id="content" tabindex="-1"><h1>Web演習：練習P0〜P5と詳しい操作例</h1>
 <p>教材初版・教師確認用。学生の最初からの通し試読は未実施。</p>
 <p>ロシア語・ウズベク語は日本語原稿と同じ手順・条件の翻訳初稿。母語話者校閲は未実施。</p>
@@ -1282,54 +1282,50 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>表の3つのURLで、Webサーバーからエラーページが返れば確認できている。Firefoxに「サーバーが見つかりません」などが出たら、まず公開一覧が開けるかを確認する。</p>
 <p><strong>うまくいかないとき:</strong></p>
 <p>設定ファイルの内容が表示されたり、ファイルがダウンロードされたりしたら、共有せず、その場で教師に知らせる。</p>
-<h4>C12の5つの制御を確認する</h4>
-<p>P5.1〜P5.4で得た結果と、<a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ja-c12.html">C12</a>の5つの制御を対応させる。ここでは現在の設定を読み、設定を変える場合に使う画面やファイルの場所を確認する。</p>
-<p><strong>1. AWSのSecurity Group（SG）</strong></p>
-<p>Labの初回構築でCloudFormationがSGを設定する。AWSコンソールで <strong>EC2 → Instances</strong> を開き、自分のLabの <code>-bastion</code>、<code>-web</code>、<code>-db</code> を順に選ぶ。各インスタンスの <strong>Security</strong> タブで、関連するSGの名前とIDを見る。<code>WebSg</code>、<code>BastionSg</code>、<code>DbSg</code> に対応するSGを見つけたら、WebとDBのSGの <strong>Inbound rules</strong> を開く。変更する場合は権限のある利用者が同じ画面の <strong>Edit inbound rules</strong> を使う。ここでは表示を確認する。</p>
-<table>
-<thead>
-<tr>
-<th scope="col">受信側</th>
-<th scope="col">ポート</th>
-<th scope="col">Source（接続元）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Web</td>
-<td>TCP 80</td>
-<td><code>0.0.0.0/0</code></td>
-</tr>
-<tr>
-<td>Web</td>
-<td>TCP 8080</td>
-<td>踏み台のSG ID</td>
-</tr>
-<tr>
-<td>DB</td>
-<td>TCP 5432</td>
-<td>WebのSG ID</td>
-</tr>
-</tbody>
-</table>
-<p><strong>2. Nginx</strong></p>
+<h4>P5.5 Security GroupでDBからWebの管理ポートへの通信を閉じる</h4>
+<p><a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/ja-c12.html">C12</a>の5つの制御のうち、まずAWSのSecurity Group（SG）を変更し、通信がどう変わるか確認する。</p>
+<p>使う場所は <strong>自分のPCのAWSコンソール</strong> と <strong class="server-role-db">DBサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>）のSession Manager。Labの初回構築または <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.html">v1.2.6への更新</a> で入った一時ルール <code>JDU-P5-exercise</code> を探し、DBからWebのTCP 8080への通信を閉じる。</p>
+<ol>
+<li>
+<p><strong>EC2 → Instances</strong> で自分の <code>-web</code> と <code>-db</code> を選び、各 <strong>Security</strong> タブで <code>WebSg</code> と <code>DbSg</code> に対応するSG IDを控える。Webの <strong>Inbound rules</strong> に「TCP 8080・SourceはDBのSG」、DBの <strong>Outbound rules</strong> に「TCP 8080・DestinationはWebのSG」があることを確認する。両方の説明欄が <code>JDU-P5-exercise</code> であることも確かめる。</p>
+</li>
+<li>
+<p>DBサーバーのSession Managerで次を実行する。削除前は <code>TCP_OPEN</code> と表示される。</p>
+</li>
+</ol>
+<pre><code class="language-bash">if timeout 3 bash -c 'true &lt;/dev/tcp/10.20.1.20/8080' 2&gt;/dev/null; then
+  echo TCP_OPEN
+else
+  echo TCP_BLOCKED
+fi
+</code></pre>
+<ol start="3">
+<li>
+<p>WebのSGで <strong>Edit inbound rules</strong> を開き、手順1で特定した演習用の受信ルールだけを <strong>Delete</strong> し、<strong>Save rules</strong> を押す。DBから同じコマンドを再実行し、<code>TCP_BLOCKED</code> と表示されることを確かめる。反映に少し時間がかかる場合は、数秒後にもう一度試す。</p>
+</li>
+<li>
+<p>DBのSGで <strong>Edit outbound rules</strong> を開き、手順1で特定した演習用の送信ルールだけを <strong>Delete</strong> して <strong>Save rules</strong> を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。<code>JDU-M5-exercise</code> は後の課題で扱う。</p>
+</li>
+</ol>
+<p>すでに演習用ルールを削除済みなら、両方の画面にルールがなく、<code>TCP_BLOCKED</code> になることを確認する。削除前に <code>TCP_BLOCKED</code> が出た場合は、演習用ルール2本と、踏み台から管理画面が開くことを確認する。</p>
+<h4>P5.6 Nginx</h4>
 <p>P4.8で有効化したWebサーバーの <code>/etc/nginx/sites-available/jdu-catalog</code> が設定の編集先。WebサーバーのSession Managerで下のコマンドを実行し、<code>listen 80</code> の設定に <code>/admin</code> の要求へ <code>return 404</code> を返す行、<code>8080</code> の設定に踏み台の内部IP <code>10.20.1.10</code> を許可する行があることを確認する。P5.4は公開側のルールが動いていることの確認になる。</p>
 <pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
 </code></pre>
-<p><strong>3. OSユーザーとファイル権限</strong></p>
+<h4>P5.7 OSユーザーとファイル権限</h4>
 <p>Webサーバーのファイルの所有者・権限は、P4で <code>chown</code>・<code>chmod</code> や設定作成コマンドで設定した。P5.3の結果で、<code>app.env</code> が <code>-rw-------</code>、所有者とグループが <code>root root</code> であることと、<code>catalog</code> で実行した最後の <code>find</code> が何も表示しなかったことを確認する。変更する場所は同じWebサーバーの端末。</p>
-<p><strong>4. PostgreSQL</strong></p>
+<h4>P5.8 PostgreSQL</h4>
 <p>P3.3で設定したDBサーバーの <code>pg_hba.conf</code> が接続ルールの編集先。DBサーバーのSession Managerで下のコマンドを実行する。コメント記号 <code>#</code> のない行に、練習用DB <code>jdu_catalog_practice</code>、ロール <code>catalog_practice_app</code>、WebサーバーのIP <code>10.20.1.20/32</code>、認証方式 <code>scram-sha-256</code> が並ぶことを確認する。接続後のSQL権限はP4.6でDBサーバーの <code>psql</code> から設定した。<code>arwd</code> はP5.1、構築用ロールの <code>Cannot login</code> はP5.2の結果で確認する。</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<p><strong>5. 備品管理アプリ</strong></p>
+<h4>P5.9 備品管理アプリ</h4>
 <p>通常の利用者には公開備品だけが見える。踏み台のFirefoxで <code>http://admin.lab.test:8080/admin/</code> を開き、P4.5で作った <code>practice_admin</code> でログインする。P4.9で登録した公開・非公開の備品が両方見えることと、一覧に追加ボタンがあり、備品名から変更画面を開くと削除ボタンがあることを確かめる。管理者の操作権限はP4.5の管理者作成コマンドが設定し、備品を公開するかは管理画面の <strong>公開する</strong> で変更できる。</p>
-<h4>P5.5 採点ページでアクセス制御を確かめる</h4>
+<h4>P5.10 採点ページでアクセス制御を確かめる</h4>
 <p><strong>実行環境:</strong></p>
 <p>自分のPCのブラウザ：Web Portal</p>
 <p>採点ページでP5を開き、<strong>機能・権限を含めて確認する</strong> を選ぶ。<code>practice_admin</code> のパスワードを入力して確認を実行する。採点では、正しいパスワードで管理画面に入れることと、ログインしていない状態では備品を追加・変更できないことを確認する。</p>
 <p><strong>期待する結果と読み方:</strong></p>
-<p>P5の16項目の結果が表示される。</p>
+<p>P5の16項目の結果が表示される。P5.5の演習用ルールが残っていると、成績の確定が保留される。</p>
 <h2 id="section-11">次回の再開・結果の確認</h2>
 <p>次回は本人のLabと同じ5台を起動し、running/SSM Onlineと現在の公開IPを確認する。Web Portalへ学校Googleでログインし、まずM0で準備確認する。作成・鍵生成・登録を毎回繰り返す必要はない。期限切れは教師へ更新を依頼する。</p>
 <p>結果は自動保存される。処理中は「結果を更新する」、成績確認は「保存済み成績を見る」を使う。クリアした項目数と修正が必要な項目を見る。UNKNOWNは観測不能で、合格や0点を確定した意味ではない。未確認Mの確定済み点数は保持される。最新の評価可能な結果を使い、異なる回のPASSを合算したり自動で最高点を選んだりしない。</p>

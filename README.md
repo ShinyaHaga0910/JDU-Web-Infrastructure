@@ -61,7 +61,7 @@ curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastruc
 
 #### 学生側のコマンド
 
-既にLabを作成済みの場合は、[学生Labのアップデート v1.2.5](development/STUDENT-UPDATE.md)を参照してください。
+既にLabを作成済みの場合は、[学生Labのアップデート v1.2.6](development/STUDENT-UPDATE.md)を参照してください。
 
 学生用Learner LabのCloudShell（`us-east-1`）で、次のコマンドをそのまま貼り付けます。
 

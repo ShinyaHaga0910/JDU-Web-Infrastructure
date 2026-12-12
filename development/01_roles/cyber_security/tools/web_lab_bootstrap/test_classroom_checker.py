@@ -11,6 +11,7 @@ import unittest
 import zlib
 from unittest.mock import Mock, patch
 from zipfile import ZipFile
+from botocore.exceptions import ClientError
 
 from classroom_checker import checker_archive, provision
 
@@ -101,6 +102,113 @@ esac
 
 
 class CheckerSetupTests(unittest.TestCase):
+    def test_security_group_practice_is_scoped_and_initialized_only_once(self):
+        from sg_exercise import prepare
+        cfn, ec2 = Mock(), Mock()
+        account = '123456789012'
+        resources = {'Vpc': 'vpc-00000000', 'WebSg': 'sg-00000001',
+                     'DbSg': 'sg-00000002', 'BastionSg': 'sg-00000003'}
+
+        def describe(*, StackName, LogicalResourceId):
+            self.assertEqual(StackName, 'own-stack')
+            return {'StackResourceDetail': {'PhysicalResourceId': resources[LogicalResourceId],
+                    'ResourceType': 'AWS::EC2::' + ('VPC' if LogicalResourceId == 'Vpc' else 'SecurityGroup')}}
+
+        def authorize(**values):
+            if values.pop('DryRun', False):
+                raise ClientError({'Error': {'Code': 'DryRunOperation'}}, 'Authorize')
+
+        cfn.describe_stack_resource.side_effect = describe
+        ec2.authorize_security_group_ingress.side_effect = authorize
+        ec2.authorize_security_group_egress.side_effect = authorize
+        groups = [{'GroupId': group, 'VpcId': resources['Vpc'], 'OwnerId': account}
+                  for role, group in resources.items() if role != 'Vpc']
+        ec2.describe_security_groups.return_value = {'SecurityGroups': groups}
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory, 'complete')
+            groups[0]['OwnerId'] = '222222222222'
+            with self.assertRaisesRegex(ValueError, 'SG_EXERCISE_SCOPE'):
+                prepare(cfn, ec2, account, 'own-stack', receipt)
+            ec2.authorize_security_group_ingress.assert_not_called()
+            ec2.authorize_security_group_egress.assert_not_called()
+            groups[0]['OwnerId'] = account
+            prepare(cfn, ec2, account, 'own-stack', receipt)
+            self.assertTrue(receipt.exists())
+            prepare(cfn, ec2, account, 'own-stack', receipt)
+
+        for method, wanted in (
+            (ec2.authorize_security_group_ingress, [('WebSg','DbSg',8080), ('DbSg','BastionSg',5432)]),
+            (ec2.authorize_security_group_egress, [('DbSg','WebSg',8080), ('BastionSg','DbSg',5432)]),
+        ):
+            self.assertEqual(len(method.call_args_list), 4)
+            written = [call.kwargs for call in method.call_args_list if not call.kwargs.get('DryRun')]
+            self.assertEqual([(entry['GroupId'], p['UserIdGroupPairs'][0]['GroupId'],
+                               p['IpProtocol'], p['FromPort'], p['ToPort'])
+                              for entry in written for p in entry['IpPermissions']],
+                             [(resources[group], resources[peer], 'tcp', port, port)
+                              for group, peer, port in wanted])
+
+    def test_sg_checks_preserve_baseline_and_require_each_closure_at_its_own_task(self):
+        assessment = str(ROOT / 'development/01_roles/cyber_security/tools/web_lab_assessment')
+        with patch.object(sys, 'path', [assessment, *sys.path]):
+            import aws_readiness
+        groups = dict(WebSg='sg-web', DbSg='sg-db', BastionSg='sg-bastion')
+        resources = {**groups, **{name: name for name in
+                    ('SsmEndpoint', 'SsmMessagesEndpoint', 'PublicRoutes', 'PrivateRoutes', 'InternetGateway', 'Vpc')}}
+        ec2, cfn, ssm = Mock(), Mock(), Mock()
+        cfn.describe_stacks.return_value = {'Stacks': [{'Parameters': []}]}
+        cfn.get_paginator.return_value.paginate.return_value = [{'StackResourceSummaries': [
+            {'LogicalResourceId': name, 'PhysicalResourceId': value} for name, value in resources.items()]}]
+        ssm.describe_instance_information.return_value = {'InstanceInformationList': [
+            {'PingStatus': 'Online'} for _ in range(5)]}
+        local = {'GatewayId': 'local', 'DestinationCidrBlock': '10.20.0.0/16'}
+        ec2.describe_nat_gateways.return_value = {'NatGateways': []}
+        ec2.describe_vpc_endpoints.return_value = {'VpcEndpoints': [{}]}
+        ec2.describe_route_tables.side_effect = lambda RouteTableIds: {'RouteTables': [
+            {'RouteTableId': side, 'Routes': [local, {'GatewayId': 'InternetGateway', 'DestinationCidrBlock': '0.0.0.0/0'}]
+             if side == 'PublicRoutes' else [local]} for side in RouteTableIds]}
+        template = {'Resources': {n: {'Properties': {}} for n in ('SsmEndpoint', 'SsmMessagesEndpoint')}}
+        existing = {'IpProtocol': 'tcp', 'FromPort': 8080, 'ToPort': 8080,
+                    'UserIdGroupPairs': [{'GroupId': groups['BastionSg']}]}
+        expected = {name: {'ingress': set(), 'egress': set()} for name in groups}
+        expected['WebSg']['ingress'] = aws_readiness.permissions([existing])
+        actual = {name: {'GroupId': value, 'IpPermissions': [], 'IpPermissionsEgress': []}
+                  for name, value in groups.items()}
+        actual['WebSg']['IpPermissions'].append(existing)
+        ec2.describe_security_groups.return_value = {'SecurityGroups': list(actual.values())}
+        state = {'stack_id': 'own-stack', 'foundation': 'classroom'}
+
+        from sg_exercise import rules
+        exercise = {}
+        for lesson, direction, group, peer, port in rules():
+            entries = actual[group]['IpPermissions' if direction=='ingress' else 'IpPermissionsEgress']
+            value = {'IpProtocol': 'tcp', 'FromPort': port, 'ToPort': port,
+                     'UserIdGroupPairs': [{'GroupId': groups[peer]}]}
+            entries.append(value)
+            exercise.setdefault(lesson, []).append((entries, value))
+
+        with patch.object(aws_readiness, 'LABELS', {}), \
+             patch.object(aws_readiness, 'expected_permissions', return_value=expected), \
+             patch.object(aws_readiness, 'ssm_endpoint_matches', return_value=True):
+            verify = lambda task: aws_readiness.verify(ec2, cfn, ssm, state, template, {}, task_id=task)
+            self.assertTrue(verify(None))  # student-check
+            self.assertTrue(verify('P4'))
+            self.assertFalse(verify('P6'))
+            self.assertFalse(verify('M6'))
+            for entries, value in exercise['P5']:
+                entries.remove(value)
+            self.assertTrue(verify('P6'))
+            self.assertTrue(verify('M5'))  # displayed M4
+            self.assertFalse(verify('M6'))
+            for entries, value in exercise['M5']:
+                entries.remove(value)
+            self.assertTrue(verify('M6'))
+            actual['WebSg']['IpPermissions'].remove(existing)
+            self.assertFalse(verify('P4'))
+            actual['WebSg']['IpPermissions'].append(existing)
+            actual['WebSg']['IpPermissions'].append({**existing, 'FromPort': 8081, 'ToPort': 8081})
+            self.assertFalse(verify('P6'))
+
     def test_archive_contains_canonical_student_handler_and_entry_point(self):
         archive = checker_archive(lambda path: (ROOT / path).read_bytes())
         with ZipFile(BytesIO(archive)) as package:
@@ -147,7 +255,7 @@ class CheckerSetupTests(unittest.TestCase):
     def test_student_update_stamps_version_only_after_both_servers(self):
         sys.path.insert(0, str(ROOT/'development/web_portal_poc'))
         self.addCleanup(sys.path.remove, str(ROOT/'development/web_portal_poc'))
-        from classroom_update import apply
+        from classroom_update import CURRENT, apply
         account, lab, deployment = '123456789012', 'lab-demo', 'deployment'
         name = 'jdu-web-check-' + lab
         cfn, ec2, ssm, functions = Mock(), Mock(), Mock(), Mock()
@@ -172,17 +280,17 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
-        latest = status({'status': 'ok', 'version': 'v1.2.5'})
+        latest = status({'status': 'ok', 'version': CURRENT})
         functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.2'}), latest]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.5')
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), CURRENT)
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
             events.clear()
             functions.invoke.side_effect = [
-                status({'status': 'ok', 'version': 'v1.2.4'}), status({'status': 'ok', 'version': 'v1.2.5'})]
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.5')
+                status({'status': 'ok', 'version': 'v1.2.5'}), status({'status': 'ok', 'version': CURRENT})]
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), CURRENT)
             self.assertEqual(events, ['checker'])
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]

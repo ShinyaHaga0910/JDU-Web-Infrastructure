@@ -28,6 +28,7 @@ from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, POLICY, active
 MODULES_BY_NUMBER = {int(m["id"][1:]): m for m in MODULES}
 MODULES = [MODULES_BY_NUMBER[n] for n in ACTIVE_NUMBERS]
 from build import KIT,EXPECTED_REGISTRY,MATERIAL_REVISION,L
+from p5_review import P5_GRADING_HEADING
 from dns_steps import P2_STEP_DIAGRAMS
 from postgres_steps import SCREENSHOTS
 from postgres_diagrams import P3_STEP_DIAGRAMS
@@ -94,7 +95,8 @@ def main():
                 for module in MODULES:
                     for i,step in enumerate(module['steps'],1):
                         key=f"{module['id']}.{i}"
-                        block=re.search(r'^#### '+re.escape(published(key))+r'\b(.*?)(?=^#### |^## |\Z)',value,re.M|re.S)
+                        heading = published(P5_GRADING_HEADING if key == 'P6.5' else key)
+                        block=re.search(r'^#### '+re.escape(heading)+r'\b(.*?)(?=^#### |^## |\Z)',value,re.M|re.S)
                         ok(f'{lang}_explains_{key}',block is not None and (key not in STEP_NOTES or published(STEP_NOTES[key][lang]) in block[0]))
                     ok(f'{lang}_understanding_{module["id"]}',all(published(note[lang]) in value for note in MODULE_NOTES[module['id']].values()))
             pdf=PdfReader(ROOT/'output/pdf'/f'web_lab_{kind}_{lang}.pdf')
@@ -122,8 +124,15 @@ def main():
                 if prefix=='P':
                     for step in range(1,len(MODULES_BY_NUMBER[number]['steps'])+1):
                         key=f'{name}.{step}'
-                        ok(f'{lang}_{key}_page_step',f'### {published(key)} ' in value and (key not in STEP_NOTES or published(STEP_NOTES[key][lang]) in value))
+                        heading = published(P5_GRADING_HEADING if key == 'P6.5' else key)
+                        ok(f'{lang}_{key}_page_step',f'### {heading} ' in value and (key not in STEP_NOTES or published(STEP_NOTES[key][lang]) in value))
+                    if name == 'P6':
+                        ok(f'{lang}_p5_sg_exercise',all(f'### P5.{n} ' in value for n in range(5, 11))
+                           and 'JDU-P5-exercise' in value and '10.20.1.20/8080' in value)
                 else:
+                    if name == 'M6':
+                        ok(f'{lang}_m5_sg_exercise',
+                           all(term in value for term in ('JDU-M5-exercise', 'TCP', '5432')))
                     task=next(t for t in reg['tasks'] if t['id']==name)
                     criteria=task['progress_scored_checks']
                     valid_rows=(all(value.count(cid)==1 for cid in criteria) if name=='M0' else
@@ -273,9 +282,10 @@ def main():
             if module['id']=='P0' and i in (1,2):
                 fields = ('why',) if i==1 else ('why','expect')
             ok(f'{module["id"]}.{i}_step_fields',all(all(step[field].values()) for field in fields))
+    bash_check = ['wsl.exe', 'bash', '-n'] if os.name == 'nt' else ['bash', '-n']
     for info,source in code['ja','practice']+code['ja','missions']:
         if info=='bash':
-            result=subprocess.run(['wsl.exe','bash','-n'],input=source,text=True,encoding='utf-8',capture_output=True)
+            result=subprocess.run(bash_check,input=source,text=True,encoding='utf-8',capture_output=True)
             ok('bash_fence_'+str(fences+1),result.returncode==0)
             fences+=1
     for path in (ROOT/'output/html').rglob('*.html'):

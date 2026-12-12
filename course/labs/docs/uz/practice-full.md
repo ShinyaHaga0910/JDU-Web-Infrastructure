@@ -1793,21 +1793,31 @@ Web server uchala URL uchun xato sahifasini qaytarsa, tekshiruv muvaffaqiyatli. 
 
 Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.
 
-#### C12 dagi beshta himoya qatlamini tekshirish
+#### P5.5 Security Group orqali DB dan Web boshqaruv portiga ulanishni yoping
 
-P5.1-P5.4 natijalarini [C12](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html) dagi beshta himoya qatlami bilan bog‘lang. Joriy sozlamalarni ko‘ring va har bir sozlama qaysi ekran yoki faylda o‘zgartirilishini aniqlang.
+[C12](https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html) dagi beshta himoya qatlamidan avval AWS Security Group (SG) ni ko‘rib chiqing. Qoidalarni o‘zgartirib, ulanish qanday o‘zgarishini tekshiring.
 
-**1. AWS Security Group (SG)**
+O‘z **kompyuteringizdagi AWS konsoli** va **DB server** (jdu-web-infrastructure-student-xxxxx-**db**) Session Manager terminalidan foydalaning. Lab yaratilganda yoki [v1.2.6 ga yangilanganda](https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md) qo‘shilgan `JDU-P5-exercise` vaqtinchalik qoidalarini toping. DB serverdan Web serverning TCP 8080 portiga ulanishni yoping.
 
-Lab birinchi marta qurilganda CloudFormation SG larni sozlaydi. AWS konsolida **EC2 → Instances** ni oching va Lab ingizdagi `-bastion`, `-web` va `-db` instance larini navbat bilan tanlang. **Security** bo‘limida `BastionSg`, `WebSg` va `DbSg` ga mos guruhlarning nomi va ID sini toping. Web va DB guruhlarining **Inbound rules** bo‘limini oching. Sozlamani o‘zgartirish huquqi bor foydalanuvchi shu ekrandagi **Edit inbound rules** tugmasidan foydalanadi. Bu yerda qoidalarni ko‘ring.
+1. **EC2 → Instances** da o‘z `-web` va `-db` serverlaringizni oching. Har birining **Security** bo‘limida `WebSg` va `DbSg` ID sini yozib oling. Web serverning **Inbound rules** bo‘limida TCP 8080 va **Source** sifatida DB SG ni toping. DB serverning **Outbound rules** bo‘limida TCP 8080 va **Destination** sifatida Web SG ni toping. Ikkala qoida tavsifi `JDU-P5-exercise` bo‘lishi kerak.
 
-| Qabul qiluvchi | Port | Source (manba) |
-| --- | --- | --- |
-| Web | TCP 80 | `0.0.0.0/0` |
-| Web | TCP 8080 | Bastion SG ID si |
-| DB | TCP 5432 | Web SG ID si |
+2. Quyidagi buyruqni DB server Session Manager terminalida bajaring. Qoidalarni o‘chirishdan oldin `TCP_OPEN` chiqadi.
 
-**2. Nginx**
+```bash
+if timeout 3 bash -c 'true </dev/tcp/10.20.1.20/8080' 2>/dev/null; then
+  echo TCP_OPEN
+else
+  echo TCP_BLOCKED
+fi
+```
+
+3. Web SG da **Edit inbound rules** ni oching, faqat 1-qadamdagi kirish qoidasini **Delete** qiling va **Save rules** ni bosing. DB serverda o‘sha buyruqni qayta bajaring. `TCP_BLOCKED` chiqishi kerak. O‘zgarish hali kuchga kirmagan bo‘lsa, bir necha soniyadan keyin yana tekshiring.
+
+4. DB SG da **Edit outbound rules** ni oching, faqat 1-qadamdagi chiqish qoidasini **Delete** qiling va **Save rules** ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. `JDU-M5-exercise` qoidalari keyingi topshiriqda ishlatiladi.
+
+Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va `TCP_BLOCKED` chiqishini tekshiring. O‘chirishdan oldin `TCP_BLOCKED` chiqsa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.
+
+#### P5.6 Nginx
 
 P4.8 da yoqilgan Web serverdagi `/etc/nginx/sites-available/jdu-catalog` sozlama tahrirlanadigan fayl. Web server Session Manager terminalida quyidagi buyruqni bajaring. `listen 80` qismida `/admin` so‘rovi uchun `return 404` qatorini, `8080` qismida esa Bastionning `10.20.1.10` ichki IP manziliga ruxsat beruvchi qatorni toping. P5.4 da ochiq kirish qoidasi ishlashini tekshirdingiz.
 
@@ -1815,11 +1825,11 @@ P4.8 da yoqilgan Web serverdagi `/etc/nginx/sites-available/jdu-catalog` sozlama
 sudo cat /etc/nginx/sites-available/jdu-catalog
 ```
 
-**3. OS user va fayl huquqlari**
+#### P5.7 OS user va fayl huquqlari
 
 P4 da Web serverdagi fayl egasi va huquqlari `chown`, `chmod` va sozlama yaratish buyruqlari bilan belgilangan. P5.3 natijasida `app.env` huquqi `-rw-------`, egasi va guruhi `root root` ekanini, `catalog` bilan bajarilgan oxirgi `find` hech narsa chiqarmaganini tekshiring. Huquqlar shu Web server terminalida o‘zgartiriladi.
 
-**4. PostgreSQL**
+#### P5.8 PostgreSQL
 
 Ulanish qoidalari P3.3 da sozlangan DB serverdagi `pg_hba.conf` faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. `#` bilan boshlanmagan qatorda `jdu_catalog_practice` DB si, `catalog_practice_app` roli, Web serverning `10.20.1.20/32` IP manzili va `scram-sha-256` usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi `psql` orqali berilgan. `arwd` ni P5.1 natijasidan, sozlash rolining `Cannot login` holatini P5.2 natijasidan tekshiring.
 
@@ -1827,11 +1837,11 @@ Ulanish qoidalari P3.3 da sozlangan DB serverdagi `pg_hba.conf` faylida tahrirla
 sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 ```
 
-**5. Jihozlarni boshqarish ilovasi**
+#### P5.9 Jihozlarni boshqarish ilovasi
 
 Oddiy foydalanuvchi faqat ochiq jihozlarni ko‘radi. Bastiondagi Firefox da `http://admin.lab.test:8080/admin/` ni oching va P4.5 da yaratilgan `practice_admin` bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.
 
-#### P5.5 Baholash sahifasida kirish cheklovlarini tekshirish
+#### P5.10 Baholash sahifasida kirish cheklovlarini tekshirish
 
 **Bajarish muhiti:**
 
@@ -1841,7 +1851,7 @@ Baholash sahifasida P5 ni ochib, funksiya va huquqlarni tekshirishni tanlang. `p
 
 **Kutilgan natija va ma’nosi:**
 
-P5 ning 16 mezoni natijalari ko‘rinadi.
+P5 ning 16 mezoni natijalari ko‘rinadi. P5.5 dagi vaqtinchalik qoidalar qolsa, yakuniy ball tasdiqlanmaydi.
 
 ## Davom ettirish va natijalar
 

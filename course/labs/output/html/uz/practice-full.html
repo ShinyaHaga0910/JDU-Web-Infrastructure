@@ -13,12 +13,12 @@ p,li{overflow-wrap:anywhere}li+li{margin-top:.5rem}blockquote{margin:1.5rem 0;bo
 img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 @media(max-width:600px){header,main,footer{padding:1rem}h1{font-size:1.6rem}}
 @media print{body{background:white;font-size:10pt}header,main,footer{max-width:none;padding:0}nav,.skip{display:none}h2{break-before:page}h2,h3,h4{break-after:avoid}pre{white-space:pre-wrap;break-inside:auto}tr{break-inside:avoid}}
-pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 .server-role-web{color:#145a94}
 .server-role-db{color:#6b3b91}
 .server-role-dns{color:#006b5f}
 .server-role-bastion{color:#8c4a0b}
 .server-role-repo{color:#873157}
+pre:has(> .language-copy-value){white-space:pre;overflow:auto}
 </style></head><body><a class="skip" href="#content">Qo‘llanmadan foydalanish</a><header><p>JDU · Web Infrastructure</p><nav aria-label="Contents"><a href="#section-1">Qo‘llanmadan foydalanish</a> · <a href="#section-2">Muhit va tayyorgarlik</a> · <a href="#section-3">Qadamlarni qanday o‘qish kerak</a> · <a href="#section-4">Tayyor tizim va ulanish yo‘llari</a> · <a href="#section-5">P0 Shaxsiy muhit va buyruqlarni bajarish joyi</a> · <a href="#section-6">P1 HTTP orqali statik faylni qaytarish</a> · <a href="#section-7">P2 Ichki DNS va odatiy nom yechimi</a> · <a href="#section-8">P3 PostgreSQL ga autentifikatsiya bilan ulanish</a> · <a href="#section-9">P4 Berilgan app ni Web va DB bilan bog‘lash</a> · <a href="#section-10">P5 Eng kam huquq va ochiq kirish chegarasi</a> · <a href="#section-11">Davom ettirish va natijalar</a> · <a href="#section-12">Ma’lumot manbalari</a></nav></header><main id="content" tabindex="-1"><h1>Web Infrastructure: P0-P5 mashqlar va batafsil qadamlar</h1>
 <p>O‘qituvchi tekshiruvi uchun birinchi nashr. Talabaning qo‘llanma bo‘yicha boshidan oxirigacha o‘tishi hali tekshirilmagan.</p>
 <p>Ruscha va o‘zbekcha matn yaponcha asl nusxa bilan bir xil qadam va shartlarga ega. Ona tili mutaxassisi tahriri hali bajarilmagan.</p>
@@ -1282,54 +1282,50 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Web server uchala URL uchun xato sahifasini qaytarsa, tekshiruv muvaffaqiyatli. Firefox server topilmaganini bildirsa, avval ochiq ro‘yxat ochilishini tekshiring.</p>
 <p><strong>Ishlamasa:</strong></p>
 <p>Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.</p>
-<h4>C12 dagi beshta himoya qatlamini tekshirish</h4>
-<p>P5.1-P5.4 natijalarini <a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html">C12</a> dagi beshta himoya qatlami bilan bog‘lang. Joriy sozlamalarni ko‘ring va har bir sozlama qaysi ekran yoki faylda o‘zgartirilishini aniqlang.</p>
-<p><strong>1. AWS Security Group (SG)</strong></p>
-<p>Lab birinchi marta qurilganda CloudFormation SG larni sozlaydi. AWS konsolida <strong>EC2 → Instances</strong> ni oching va Lab ingizdagi <code>-bastion</code>, <code>-web</code> va <code>-db</code> instance larini navbat bilan tanlang. <strong>Security</strong> bo‘limida <code>BastionSg</code>, <code>WebSg</code> va <code>DbSg</code> ga mos guruhlarning nomi va ID sini toping. Web va DB guruhlarining <strong>Inbound rules</strong> bo‘limini oching. Sozlamani o‘zgartirish huquqi bor foydalanuvchi shu ekrandagi <strong>Edit inbound rules</strong> tugmasidan foydalanadi. Bu yerda qoidalarni ko‘ring.</p>
-<table>
-<thead>
-<tr>
-<th scope="col">Qabul qiluvchi</th>
-<th scope="col">Port</th>
-<th scope="col">Source (manba)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Web</td>
-<td>TCP 80</td>
-<td><code>0.0.0.0/0</code></td>
-</tr>
-<tr>
-<td>Web</td>
-<td>TCP 8080</td>
-<td>Bastion SG ID si</td>
-</tr>
-<tr>
-<td>DB</td>
-<td>TCP 5432</td>
-<td>Web SG ID si</td>
-</tr>
-</tbody>
-</table>
-<p><strong>2. Nginx</strong></p>
+<h4>P5.5 Security Group orqali DB dan Web boshqaruv portiga ulanishni yoping</h4>
+<p><a href="https://shinyahaga0910.github.io/JDU-Web-Infrastructure/uz-c12.html">C12</a> dagi beshta himoya qatlamidan avval AWS Security Group (SG) ni ko‘rib chiqing. Qoidalarni o‘zgartirib, ulanish qanday o‘zgarishini tekshiring.</p>
+<p>O‘z <strong>kompyuteringizdagi AWS konsoli</strong> va <strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>) Session Manager terminalidan foydalaning. Lab yaratilganda yoki <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.html">v1.2.6 ga yangilanganda</a> qo‘shilgan <code>JDU-P5-exercise</code> vaqtinchalik qoidalarini toping. DB serverdan Web serverning TCP 8080 portiga ulanishni yoping.</p>
+<ol>
+<li>
+<p><strong>EC2 → Instances</strong> da o‘z <code>-web</code> va <code>-db</code> serverlaringizni oching. Har birining <strong>Security</strong> bo‘limida <code>WebSg</code> va <code>DbSg</code> ID sini yozib oling. Web serverning <strong>Inbound rules</strong> bo‘limida TCP 8080 va <strong>Source</strong> sifatida DB SG ni toping. DB serverning <strong>Outbound rules</strong> bo‘limida TCP 8080 va <strong>Destination</strong> sifatida Web SG ni toping. Ikkala qoida tavsifi <code>JDU-P5-exercise</code> bo‘lishi kerak.</p>
+</li>
+<li>
+<p>Quyidagi buyruqni DB server Session Manager terminalida bajaring. Qoidalarni o‘chirishdan oldin <code>TCP_OPEN</code> chiqadi.</p>
+</li>
+</ol>
+<pre><code class="language-bash">if timeout 3 bash -c 'true &lt;/dev/tcp/10.20.1.20/8080' 2&gt;/dev/null; then
+  echo TCP_OPEN
+else
+  echo TCP_BLOCKED
+fi
+</code></pre>
+<ol start="3">
+<li>
+<p>Web SG da <strong>Edit inbound rules</strong> ni oching, faqat 1-qadamdagi kirish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. DB serverda o‘sha buyruqni qayta bajaring. <code>TCP_BLOCKED</code> chiqishi kerak. O‘zgarish hali kuchga kirmagan bo‘lsa, bir necha soniyadan keyin yana tekshiring.</p>
+</li>
+<li>
+<p>DB SG da <strong>Edit outbound rules</strong> ni oching, faqat 1-qadamdagi chiqish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. <code>JDU-M5-exercise</code> qoidalari keyingi topshiriqda ishlatiladi.</p>
+</li>
+</ol>
+<p>Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va <code>TCP_BLOCKED</code> chiqishini tekshiring. O‘chirishdan oldin <code>TCP_BLOCKED</code> chiqsa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.</p>
+<h4>P5.6 Nginx</h4>
 <p>P4.8 da yoqilgan Web serverdagi <code>/etc/nginx/sites-available/jdu-catalog</code> sozlama tahrirlanadigan fayl. Web server Session Manager terminalida quyidagi buyruqni bajaring. <code>listen 80</code> qismida <code>/admin</code> so‘rovi uchun <code>return 404</code> qatorini, <code>8080</code> qismida esa Bastionning <code>10.20.1.10</code> ichki IP manziliga ruxsat beruvchi qatorni toping. P5.4 da ochiq kirish qoidasi ishlashini tekshirdingiz.</p>
 <pre><code class="language-bash">sudo cat /etc/nginx/sites-available/jdu-catalog
 </code></pre>
-<p><strong>3. OS user va fayl huquqlari</strong></p>
+<h4>P5.7 OS user va fayl huquqlari</h4>
 <p>P4 da Web serverdagi fayl egasi va huquqlari <code>chown</code>, <code>chmod</code> va sozlama yaratish buyruqlari bilan belgilangan. P5.3 natijasida <code>app.env</code> huquqi <code>-rw-------</code>, egasi va guruhi <code>root root</code> ekanini, <code>catalog</code> bilan bajarilgan oxirgi <code>find</code> hech narsa chiqarmaganini tekshiring. Huquqlar shu Web server terminalida o‘zgartiriladi.</p>
-<p><strong>4. PostgreSQL</strong></p>
+<h4>P5.8 PostgreSQL</h4>
 <p>Ulanish qoidalari P3.3 da sozlangan DB serverdagi <code>pg_hba.conf</code> faylida tahrirlanadi. DB server Session Manager terminalida quyidagi buyruqni bajaring. <code>#</code> bilan boshlanmagan qatorda <code>jdu_catalog_practice</code> DB si, <code>catalog_practice_app</code> roli, Web serverning <code>10.20.1.20/32</code> IP manzili va <code>scram-sha-256</code> usuli borligini tekshiring. Ulanishdan keyingi SQL huquqlari P4.6 da DB serverdagi <code>psql</code> orqali berilgan. <code>arwd</code> ni P5.1 natijasidan, sozlash rolining <code>Cannot login</code> holatini P5.2 natijasidan tekshiring.</p>
 <pre><code class="language-bash">sudo grep -n catalog_practice_app /etc/postgresql/16/main/pg_hba.conf
 </code></pre>
-<p><strong>5. Jihozlarni boshqarish ilovasi</strong></p>
+<h4>P5.9 Jihozlarni boshqarish ilovasi</h4>
 <p>Oddiy foydalanuvchi faqat ochiq jihozlarni ko‘radi. Bastiondagi Firefox da <code>http://admin.lab.test:8080/admin/</code> ni oching va P4.5 da yaratilgan <code>practice_admin</code> bilan kiring. P4.9 da qo‘shilgan ochiq va yopiq jihozlar hamda qo‘shish tugmasi ko‘rinishini tekshiring. Jihoz nomini bosib, tahrirlash sahifasida o‘chirish tugmasini toping. Administrator huquqlarini P4.5 dagi administrator yaratish buyrug‘i belgilagan. Jihozning ochiqligi tahrirlash formasidagi belgi orqali o‘zgartiriladi.</p>
-<h4>P5.5 Baholash sahifasida kirish cheklovlarini tekshirish</h4>
+<h4>P5.10 Baholash sahifasida kirish cheklovlarini tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>
 <p>Baholash sahifasida P5 ni ochib, funksiya va huquqlarni tekshirishni tanlang. <code>practice_admin</code> parolini kiriting. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
-<p>P5 ning 16 mezoni natijalari ko‘rinadi.</p>
+<p>P5 ning 16 mezoni natijalari ko‘rinadi. P5.5 dagi vaqtinchalik qoidalar qolsa, yakuniy ball tasdiqlanmaydi.</p>
 <h2 id="section-11">Davom ettirish va natijalar</h2>
 <p>Keyingi safar o‘z Lab va ayni besh serverni ishga tushirib, running/SSM Online va joriy public IP ni tekshiring. Web Portal ga maktab Google orqali kirib, M0 tayyorligidan boshlang. Yaratish, kalit va ro‘yxatni har safar takrorlamang. Muddat tugasa o‘qituvchidan yangilashni so‘rang.</p>
 <p>Natijalar avtomatik saqlanadi. Ishlov paytida natijani yangilang; baholarni saqlangan baholar bo‘limidan ko‘ring. Nechta band bajarilganini va nimalarni tuzatish kerakligini ko‘ring. UNKNOWN o‘lchab bo‘lmagan holat, muvaffaqiyat yoki tasdiqlangan nol emas. Tekshirilmagan M ning tasdiqlangan ballari saqlanadi. Oxirgi baholanadigan natija olinadi; turli urinish PASS lari qo‘shilmaydi, maksimum avtomatik tanlanmaydi.</p>

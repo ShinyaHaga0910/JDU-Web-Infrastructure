@@ -144,7 +144,7 @@ def main(argv=None):
         if isinstance(template, str):
             template = json.loads(template)
         from aws_readiness import verify
-        network = verify(ec2, cfn, ssm, state, template, nodes)
+        network = verify(ec2, cfn, ssm, state, template, nodes, task_id=a.task)
         request = dict(identity, role='bastion', instance_id=nodes['bastion']['instance_id'],
             operation='collect', task_id=a.task, run_id=str(uuid.uuid4()), network_baseline=network,
             root_volumes={r: n['root_volumes'] for r, n in nodes.items()},

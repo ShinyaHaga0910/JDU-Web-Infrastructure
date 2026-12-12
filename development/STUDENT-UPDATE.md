@@ -1,4 +1,6 @@
-# 学生Labのアップデート v1.2.5
+# 学生Labのアップデート v1.2.6
+
+P5・M5のSecurity Group演習用に、自分のLab内に2つの一時的なTCP経路を準備します。P5.5でDBからWebの8080番、M5で踏み台からDBの5432番を閉じます。各課題の中で、演習用の受信・送信ルールを削除してください。すでにP5・M5を終えた人も、更新後にこの2つの経路を閉じ、P5・M5を確認し直します。
 
 採点の途中でページを閉じたときは、同じ課題の同じ確認ボタンをもう一度押してください。前回の採点が実行中なら進捗画面が開き、確認が終了していれば結果を回収します。この機能は、教師側の採点ポータルを更新した後に利用できます。
 
@@ -14,12 +16,12 @@ P4.5・M4で、備品管理画面のパスワードは4文字以上で設定で�
 
 ```bash
 setup=$(mktemp)
-curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/tags/v1.2.5/development/setup-classroom.sh -o "$setup" &&
+curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/tags/v1.2.6/development/setup-classroom.sh -o "$setup" &&
   bash "$setup" student-update &&
   bash "$setup" student-check
 ```
 
-複数のLabが表示されたら、採点サイトと連携しているLabを選びます。`Complete: v1.2.5` が表示されたら、採点サイトの課題一覧を再読み込みします。Lab、パスワード、備品の登録内容、成績はそのまま使えます。新しくLabを作る人は通常の初回構築手順を使います。
+複数のLabが表示されたら、採点サイトと連携しているLabを選びます。`Complete: v1.2.6` が表示されたら、採点サイトの課題一覧を再読み込みします。Lab、パスワード、備品の登録内容、成績はそのまま使えます。新しくLabを作る人は通常の初回構築手順を使います。
 
 授業で全員が更新する場合は、上のコマンドに続けて、同じCloudShellで以下を実行します。URLは教師から案内されたものに置き換えます。
 
@@ -33,6 +35,8 @@ bash "$setup" student-check --portal-url '教師から案内された採点URL'
 
 ## Русский
 
+Обновление подготавливает два временных TCP-соединения внутри вашего Lab для практики с группами безопасности. В P5.5 закройте соединение с БД к порту 8080 веб-сервера. В M5 закройте соединение с бастиона к порту 5432 сервера БД. В каждом задании удалите временные входящее и исходящее правила. Если оба задания уже выполнены, закройте эти соединения после обновления и повторите проверку P5 и M5.
+
 Если вы закрыли страницу во время проверки, нажмите ту же кнопку проверки в том же задании. Если проверка ещё выполняется, откроется экран её хода. Если проверка завершилась, портал получит её результат. Эта функция доступна после обновления портала преподавателем.
 
 Если проверка не завершилась, например после закрытия страницы, запустите её снова через 25 минут после начала. Следующий запрос завершит предыдущую незавершённую проверку. Сохранённые оценки сохраняются. При обновлении с v1.2.3 обновляется функция Lambda для проверки в студенческом Lab.
@@ -43,13 +47,15 @@ bash "$setup" student-check --portal-url '教師から案内された採点URL'
 
 После обновления v1.2.3 в P4.5 и M4 пароль для панели управления может содержать от четырёх символов и совпадать с паролем БД этого Lab. Если `create_lab_admin` завершилась ошибкой после ввода пароля, повторите эту команду после обновления. Django также принимает пароли БД длиной от четырёх символов в P4.5 и M4. Если команда `check` в P4.5 завершилась с ошибкой `ImproperlyConfigured`, повторите её после обновления. На странице заданий видны установленная и актуальная версии Lab.
 
-Если Lab уже создан, запустите Learner Lab и выполните команду из блока выше в **AWS CloudShell студента (us-east-1)**. При наличии нескольких Lab выберите тот, который связан со страницей оценок. После `Complete: v1.2.5` обновите страницу заданий. Существующие данные, пароли и оценки сохраняются. Для новой среды используйте обычную первоначальную установку.
+Если Lab уже создан, запустите Learner Lab и выполните команду из блока выше в **AWS CloudShell студента (us-east-1)**. При наличии нескольких Lab выберите тот, который связан со страницей оценок. После `Complete: v1.2.6` обновите страницу заданий. Существующие данные, пароли и оценки сохраняются. Для новой среды используйте обычную первоначальную установку.
 
 После обновления можно выполнить `bash "$setup" student-check --lang ru --portal-url 'Адрес портала от преподавателя'` в том же CloudShell. Подставьте адрес, полученный от преподавателя. Откройте выведенную ссылку и войдите в университетский аккаунт Google. Если аккаунт уже привязан к Lab, при открытии списка заданий недостающий адрес электронной почты появится у преподавателя рядом с оценкой. Если открылась страница **Первичная регистрация**, выполните её команду в студенческом CloudShell и отправьте код `jdu-link1.` с этой же страницы.
 
 В разделе **Версия Lab** показаны установленная версия и актуальная версия, опубликованная на GitHub.
 
 ## O‘zbekcha
+
+Yangilanish Security Group mashqi uchun Lab ichida ikkita vaqtinchalik TCP ulanish yo‘lini tayyorlaydi. P5.5 da DB dan Web serverning 8080 portiga ulanishni yoping. M5 da Bastiondan DB serverning 5432 portiga ulanishni yoping. Har bir topshiriqda tegishli vaqtinchalik kirish va chiqish qoidalarini o‘chiring. Ikkala topshiriq avval bajarilgan bo‘lsa, yangilashdan keyin bu yo‘llarni yoping va P5 hamda M5 ni qayta tekshiring.
 
 Agar tekshiruv paytida sahifani yopgan bo‘lsangiz, o‘sha topshiriqdagi xuddi shu tekshirish tugmasini yana bosing. Tekshiruv davom etayotgan bo‘lsa, uning holati ko‘rsatiladi. Tekshiruv tugagan bo‘lsa, portal natijani oladi. Bu imkoniyat o‘qituvchi portalni yangilagandan so‘ng ishlaydi.
 
@@ -61,7 +67,7 @@ Jihozni tahrirlash oynasida **O‘chirish** tugmasi paydo bo‘ladi. Yangilash s
 
 v1.2.3 dan boshlab P4.5 va M4 da boshqaruv sahifasi uchun kamida to‘rt belgili parol qo‘yish mumkin. Bu Labning DB paroli bilan bir xil bo‘lishi mumkin. Parol kiritilgandan keyin `create_lab_admin` buyrug‘i to‘xtagan bo‘lsa, uni yangilashdan keyin qayta bajaring. Django ham P4.5 va M4 da kamida to‘rt belgili DB parollarini qabul qiladi. P4.5 dagi `check` buyrug‘i `ImproperlyConfigured` bilan to‘xtagan bo‘lsa, yangilashdan keyin shu buyruqni qayta bajaring. Topshiriqlar sahifasida Labning o‘rnatilgan va so‘nggi versiyalari ko‘rsatiladi.
 
-Lab oldin yaratilgan bo‘lsa, Learner Labni ishga tushiring va yuqoridagi buyruqni **talabaning AWS CloudShell muhitida (us-east-1)** bajaring. Bir nechta Lab bo‘lsa, baholash sahifasiga bog‘langanini tanlang. `Complete: v1.2.5` chiqqach, topshiriqlar sahifasini yangilang. Mavjud ma’lumotlar, parollar va ballar saqlanadi. Yangi Lab uchun dastlabki o‘rnatish tartibidan foydalaning.
+Lab oldin yaratilgan bo‘lsa, Learner Labni ishga tushiring va yuqoridagi buyruqni **talabaning AWS CloudShell muhitida (us-east-1)** bajaring. Bir nechta Lab bo‘lsa, baholash sahifasiga bog‘langanini tanlang. `Complete: v1.2.6` chiqqach, topshiriqlar sahifasini yangilang. Mavjud ma’lumotlar, parollar va ballar saqlanadi. Yangi Lab uchun dastlabki o‘rnatish tartibidan foydalaning.
 
 Yangilagandan so‘ng o‘sha CloudShell’da `bash "$setup" student-check --lang uz --portal-url 'O‘qituvchi bergan portal manzili'` buyrug‘ini bajarish mumkin. O‘qituvchi bergan manzilni kiriting. Chiqqan havolani oching va universitet Google hisobingiz bilan kiring. Hisob Lab muhitiga bog‘langan bo‘lsa, topshiriqlar ro‘yxatini ochganingizda o‘qituvchi ball yonida avval saqlanmagan e-pochta manzilingizni ko‘radi. **Birinchi ro‘yxatdan o‘tish** sahifasi ochilsa, undagi buyruqni talaba CloudShell’ida bajaring va `jdu-link1.` bilan boshlanuvchi kodni o‘sha sahifada yuboring.
 

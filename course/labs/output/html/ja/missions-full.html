@@ -504,8 +504,11 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <ol>
 <li><strong>DBサーバー（P5.1〜P5.2）</strong>　<code>catalog_app</code> の権限を確認する。構築用の <code>catalog_setup</code> はログイン不可にし、パスワードと既存の接続を残さない。</li>
 <li><strong>Webサーバー（P5.3〜P5.4）</strong>　課題用の一時設定（<code>/etc/jdu-catalog/setup.env</code> と <code>/etc/jdu-catalog/profiles/mission.setup.env</code>）を片付け、通常運用用の <code>mission</code> 設定で起動する。実行ユーザーによるコードの書き換えを防ぎ、秘密を含む設定は <code>root:root</code>、<code>0600</code> にする。</li>
-<li><strong>一般ページと管理画面（P5.4〜P5.5）</strong>　公開の80番ポートではM4の公開備品だけを表示する。踏み台から8080番ポートの管理画面に入り、<code>lab_admin</code> が備品を閲覧・追加・変更・削除できることを確認する。</li>
+<li><strong>一般ページと管理画面（P5.4・P5.9）</strong>　公開の80番ポートではM4の公開備品だけを表示する。踏み台から8080番ポートの管理画面に入り、<code>lab_admin</code> が備品を閲覧・追加・変更・削除できることを確認する。</li>
 </ol>
+<h4>踏み台からDBへの不要な通信を閉じる</h4>
+<p>P5.5で練習した方法を使い、自分のAWSコンソールで <code>JDU-M5-exercise</code> の2本を見つける。<strong class="server-role-bastion">踏み台サーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-bastion">bastion</strong>）のSession ManagerでDBのTCP 5432への接続を確認し、該当する受信・送信ルールを削除する。新しい接続が拒否されることと、WebからDBに接続した備品一覧が引き続き表示されることを確かめる。P5で削除したルールも閉じた状態にする。</p>
+<p>採点では、演習用ルールが削除され、正規の通信に必要なルールが残っていることも確認する。</p>
 <h3>今回の見取り図</h3>
 <p><img src="../../../assets/ja/m5.png" alt="公開サブネットのWeb・踏み台と、非公開サブネットのDBを示す。公開側から管理画面へのアクセスを拒否し、構築用DBロールをNOLOGINにする。" width="1040" height="680" loading="lazy"></p>
 <h3>採点基準</h3>

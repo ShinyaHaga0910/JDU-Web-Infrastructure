@@ -21,7 +21,7 @@ from diagrams import diagram_markdown, write_diagrams, P1_STEP_DIAGRAMS, LABELS 
 from dns_steps import P2_STEP_DIAGRAMS, ZONE_DECLARATION_NOTES, ZONE_RECORD_NOTES, P2_ROUTE_NOTE
 from postgres_steps import mission_hba_example, postgres_editor
 from postgres_diagrams import P3_STEP_DIAGRAMS
-from p5_review import p5_access_review
+from p5_review import P5_GRADING_HEADING, m5_sg_requirements, p5_access_review
 from catalog_diagrams import P4_STEP_DIAGRAMS, diagram_alt as catalog_diagram_alt
 from content import LANGS, T, PLACES, INSTANCE_NAME_EXAMPLE_PREFIX, INSTANCE_NAME_NOTE, MODULES, MISSION_GUIDANCE, RDP_STEPS
 from checks import CHECKS
@@ -349,7 +349,8 @@ def make_markdown(reg, lang, kind):
                     'dns_clients': ('bst', 'web'),
                     'public_browsers': ('gui', 'student_browser'),
                 }.get(s['place'], (s['place'],))
-                out += [f"#### {step_id} {s['title'][lang]}", '', *execution_environment(places, lang)]
+                heading = P5_GRADING_HEADING if step_id == 'P6.5' else step_id
+                out += [f"#### {heading} {s['title'][lang]}", '', *execution_environment(places, lang)]
                 out += (['**' + L['why'][lang] + ':** ' + s['why'][lang], ''] if m['id'] in ('P0', 'P1')
                         else [s['why'][lang], ''])
                 if step_id=='P0.1':
@@ -465,6 +466,8 @@ def make_markdown(reg, lang, kind):
                           f'Перед началом убедитесь на странице оценок, что за {dependencies} получен полный балл.',
                           f'Boshlashdan oldin baholash sahifasida {dependencies} uchun to‘liq ball olinganini tekshiring.')[lang], '']
             out += [MISSION_GUIDANCE[task['id']][lang], '']
+            if task['id'] == 'M6':
+                out += m5_sg_requirements(lang)
             out += diagram_markdown(task['id'],lang)
             if number==0:
                 out += instance_id_guide(lang)

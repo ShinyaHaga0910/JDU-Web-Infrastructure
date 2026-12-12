@@ -9,7 +9,7 @@ except ImportError:
 LABELS = {'bastion': 'Bastion', 'web': 'Web', 'dns': 'Dns', 'db': 'Db', 'repo': 'Repo'}
 
 
-def verify(ec2, cfn, ssm, state, template, nodes):
+def verify(ec2, cfn, ssm, state, template, nodes, *, task_id=None):
     stack = cfn.describe_stacks(StackName=state['stack_id'])['Stacks'][0]
     parameters = {p['ParameterKey']: p['ParameterValue'] for p in stack['Parameters']}
     classroom = state.get('foundation') == 'classroom'
@@ -19,11 +19,16 @@ def verify(ec2, cfn, ssm, state, template, nodes):
     for page in cfn.get_paginator('list_stack_resources').paginate(StackName=state['stack_id']):
         refs.update({r['LogicalResourceId']: r.get('PhysicalResourceId') for r in page['StackResourceSummaries']})
     expected = expected_permissions(template, refs, 'teaching')
+    optional = {}
+    if classroom:
+        from sg_exercise import optional_rules
+        optional = optional_rules(refs, task_id)
     actual = {g['GroupId']: g for g in ec2.describe_security_groups(GroupIds=[refs[k] for k in expected])['SecurityGroups']}
     checks = []
     for name, rules in expected.items():
         group = actual[refs[name]]
-        checks.append(permissions(group['IpPermissions']) == rules['ingress'] and permissions(group['IpPermissionsEgress']) == rules['egress'])
+        for direction, field in (('ingress', 'IpPermissions'), ('egress', 'IpPermissionsEgress')):
+            checks.append(permissions(group[field]) - optional.get((name, direction), set()) == rules[direction])
     for role, label in LABELS.items():
         instance = ec2.describe_instances(InstanceIds=[nodes[role]['instance_id']])['Reservations'][0]['Instances'][0]
         checks.append(profile_matches(instance, template['Resources'][label + 'Instance']['Properties']))

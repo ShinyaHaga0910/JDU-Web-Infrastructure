@@ -590,7 +590,7 @@ step(m, T("公開用の80番ポートで管理画面と設定ファイルが開�
 step(m, T("採点ページでアクセス制御を確かめる", "Проверить ограничения доступа на странице оценок", "Baholash sahifasida kirish cheklovlarini tekshirish"), 'portal',
  T("採点ページでP6を開き、**機能・権限を含めて確認する** を選ぶ。`practice_admin` のパスワードを入力して確認を実行する。採点では、正しいパスワードで管理画面に入れることと、ログインしていない状態では備品を追加・変更できないことを確認する。", "Откройте P6 на странице оценок и выберите проверку функций и прав. Введите пароль `practice_admin` и запустите её. Проверка сравнит успешный вход и отказ добавить или изменить оборудование без входа.", "Baholash sahifasida P6 ni ochib, funksiya va huquqlarni tekshirishni tanlang. `practice_admin` parolini kiriting. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi."),
  '',
- T("P6の16項目の結果が表示される。", "Появляются результаты 16 критериев P6.", "P6 ning 16 mezoni natijalari ko‘rinadi."),
+ T("P6の16項目の結果が表示される。P6.5の演習用ルールが残っていると、成績の確定が保留される。", "Появятся результаты 16 критериев P6. Итоговый балл остаётся неподтверждённым, пока временные правила из P6.5 не удалены.", "P6 ning 16 mezoni natijalari ko‘rinadi. P6.5 dagi vaqtinchalik qoidalar qolsa, yakuniy ball tasdiqlanmaydi."),
  None)
 
 # M requirements and pass-condition tables are generated from the accepted frozen registry.
@@ -681,17 +681,17 @@ Ilova jadvallari M5 da yaratiladi.'''),
 
 1. **DBサーバー（P6.1〜P6.2）**　`catalog_app` の権限を確認する。構築用の `catalog_setup` はログイン不可にし、パスワードと既存の接続を残さない。
 2. **Webサーバー（P6.3〜P6.4）**　課題用の一時設定（`/etc/jdu-catalog/setup.env` と `/etc/jdu-catalog/profiles/mission.setup.env`）を片付け、通常運用用の `mission` 設定で起動する。実行ユーザーによるコードの書き換えを防ぎ、秘密を含む設定は `root:root`、`0600` にする。
-3. **一般ページと管理画面（P6.4〜P6.5）**　公開の80番ポートではM5の公開備品だけを表示する。踏み台から8080番ポートの管理画面に入り、`lab_admin` が備品を閲覧・追加・変更・削除できることを確認する。''',
+3. **一般ページと管理画面（P6.4・P6.9）**　公開の80番ポートではM5の公開備品だけを表示する。踏み台から8080番ポートの管理画面に入り、`lab_admin` が備品を閲覧・追加・変更・削除できることを確認する。''',
   '''Переведите приложение M5 в обычный режим работы способом из P6. Закройте доступ, нужный только при настройке, и сохраните необходимые права приложения и администратора.
 
 1. **DB-сервер (P6.1–P6.2).** Проверьте права `catalog_app`. Запретите вход для роли настройки `catalog_setup`, удалите её пароль и завершите оставшиеся соединения.
 2. **Web-сервер (P6.3–P6.4).** Уберите временные настройки (`/etc/jdu-catalog/setup.env` и `/etc/jdu-catalog/profiles/mission.setup.env`) и запустите приложение с рабочим профилем `mission`. Пользователь сервиса не должен менять код. Файлы с секретами принадлежат `root:root` и имеют права `0600`.
-3. **Открытая и административная страницы (P6.4–P6.5).** На порту 80 должна отображаться только публичная запись из M5. Откройте панель управления с бастиона на порту 8080 и проверьте, что `lab_admin` может просматривать, добавлять, изменять и удалять предметы.''',
+3. **Открытая и административная страницы (P6.4 и P6.9).** На порту 80 должна отображаться только публичная запись из M5. Откройте панель управления с бастиона на порту 8080 и проверьте, что `lab_admin` может просматривать, добавлять, изменять и удалять предметы.''',
   '''M5 ilovasini P6 dagi usul bilan oddiy ish rejimiga o‘tkazing. Faqat sozlashda kerak bo‘lgan kirishni yoping, ilova va administrator uchun zarur huquqlarni qoldiring.
 
 1. **DB server (P6.1–P6.2).** `catalog_app` huquqlarini tekshiring. Sozlash roli `catalog_setup` uchun kirishni yoping, parolini olib tashlang va qolgan ulanishlarini yakunlang.
 2. **Web server (P6.3–P6.4).** Vaqtinchalik sozlamalarni (`/etc/jdu-catalog/setup.env` va `/etc/jdu-catalog/profiles/mission.setup.env`) olib tashlang va ilovani oddiy ish uchun `mission` profili bilan ishga tushiring. Xizmat foydalanuvchisi kodni o‘zgartira olmasin. Maxfiy sozlamalar `root:root` ga tegishli bo‘lsin va `0600` ruxsatiga ega bo‘lsin.
-3. **Ochiq va boshqaruv sahifalari (P6.4–P6.5).** 80-portda M5 dagi faqat ochiq yozuv ko‘rinsin. Bastion orqali 8080-portdagi boshqaruv sahifasini oching. `lab_admin` jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkinligini tekshiring.'''),
+3. **Ochiq va boshqaruv sahifalari (P6.4 va P6.9).** 80-portda M5 dagi faqat ochiq yozuv ko‘rinsin. Bastion orqali 8080-portdagi boshqaruv sahifasini oching. `lab_admin` jihozlarni ko‘rishi, qo‘shishi, o‘zgartirishi va o‘chirishi mumkinligini tekshiring.'''),
 }
 
 from http_revision import revise_content

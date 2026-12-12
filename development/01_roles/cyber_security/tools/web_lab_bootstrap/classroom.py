@@ -1235,6 +1235,8 @@ def setup_student(args, screen, session, account, config, work, teacher_account)
                       dict(id=f'CLASSROOM_{r.upper()}', role=r, instance_id=nodes[r], status='PASS') for r in nodes])
     receipt = guest(ssm, bastion, {'operation': 'submit', 'report': report})
     screen.record('✓  ' + receipt['received_at'])
+    from sg_exercise import prepare as prepare_sg_exercises
+    prepare_sg_exercises(cfn, ec2, account, stack_id, work / ('sg-exercise-' + state['deployment_id']))
     # The stack output can contain an old address after an instance stop and start.
     instance = ec2.describe_instances(InstanceIds=[bastion])['Reservations'][0]['Instances'][0]
     if not instance.get('PublicIpAddress'):
@@ -1440,7 +1442,7 @@ def update_student(args):
     with tempfile.TemporaryDirectory() as directory:
         for repo_path in (TEACHER + '/install_teacher.py', portal + 'classroom_version.py',
                 *(BOOT + '/' + name for name in ('classroom_update.py', 'classroom_checker.py',
-                 'setup_internal_ssh.py', 'internal_ssh_guest.py'))):
+                 'setup_internal_ssh.py', 'internal_ssh_guest.py', 'sg_exercise.py'))):
             Path(directory, Path(repo_path).name).write_bytes(source(repo_path))
         sys.path.insert(0, directory)
         from classroom_update import apply
@@ -1463,6 +1465,9 @@ def update_student(args):
             stack, deployment = choices[lab]
             print(f'{lab} / {REGION}', flush=True)
             version = apply(session, account, lab, stack, deployment, source, command)
+            from sg_exercise import prepare as prepare_sg_exercises
+            prepare_sg_exercises(session.client('cloudformation'), session.client('ec2'), account,
+                                 stack['StackId'], parent / lab / ('sg-exercise-' + deployment))
             print(f'Complete: {version}', flush=True)
 
 
@@ -1550,7 +1555,8 @@ def run_cli():
             if args.role == 'teacher':
                 Path(temp, 'build_teacher.py').write_bytes(remote_source(args.ref, ASSESSMENT + '/build_teacher.py'))
             elif args.role == 'student':
-                Path(temp, 'classroom_checker.py').write_bytes(remote_source(args.ref, BOOT + '/classroom_checker.py'))
+                for name in ('classroom_checker.py', 'sg_exercise.py'):
+                    Path(temp, name).write_bytes(remote_source(args.ref, BOOT + '/' + name))
             import boto3
             session = boto3.Session(region_name=REGION)
             account = session.client('sts').get_caller_identity()['Account']

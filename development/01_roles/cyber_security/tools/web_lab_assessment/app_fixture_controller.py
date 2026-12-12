@@ -215,7 +215,7 @@ def main():
         identity = {k: state[k] for k in ('lab_id', 'deployment_id')}; identity['release_id'] = state.get('release_id', 'web-2026-10-r1')
         request = dict(identity, instances={r: n['instance_id'] for r, n in nodes.items()},
             role='bastion', instance_id=bastion, operation='collect', task_id=a.task, run_id=str(uuid.uuid4()),
-            network_baseline=verify(ec2, cfn, ssm, state, template, nodes),
+            network_baseline=verify(ec2, cfn, ssm, state, template, nodes, task_id=a.task),
             root_volumes={r: n['root_volumes'] for r, n in nodes.items()}, expected_public_key=enrollment['public_key'],
             web_instance_id=nodes['web']['instance_id'])
         payload['request'] = request
