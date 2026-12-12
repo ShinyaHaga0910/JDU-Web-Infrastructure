@@ -239,8 +239,12 @@ SG_STAGES = {
 }
 
 
+def sg_stem(stage):
+    return 'p5-step-5-sg-5-outbound' if stage == 5 else f'p5-step-5-sg-{stage}'
+
+
 def sg_image(stage, lang):
-    return [f'![{SG_STAGES[stage][lang]}](../../assets/{lang}/p5-step-5-sg-{stage}.png)', '']
+    return [f'![{SG_STAGES[stage][lang]}](../../assets/{lang}/{sg_stem(stage)}.png)', '']
 
 
 def draw_sg_stage(s, stage):
@@ -265,8 +269,10 @@ def draw_sg_stage(s, stage):
             (14, 'web', WEB, 'WebSg', 'Inbound rules', True, stage in (3, 4)),
             (db_edge, 'db', DB, 'DbSg', 'Outbound rules', stage == 5, stage == 5)]:
         edge = RED if active else MUTED if closed else TEAL
-        s.rect(x, 56, 380, 194, '#fff1ef' if active else PANEL if closed else MINT, edge, 3)
-        label(x+190, 65, sg + '   /   ' + direction, 352, 22, edge)
+        # The final view names both SG boundaries above their outlines.
+        top, bottom = (87, 217) if stage == 5 else (56, 250)
+        s.rect(x, top, 380, bottom-top, '#fff1ef' if active else PANEL if closed else MINT, edge, 3)
+        label(x+190, 53 if stage == 5 else 65, sg + '   /   ' + direction, 352, 22, edge)
         # Leave space for the connection between the server and the SG boundary.
         left = x + (18 if role == 'web' else 56)
         fill, border = (PUBLIC, PUBLIC_EDGE) if role == 'web' else (PRIVATE, PRIVATE_EDGE)
@@ -276,7 +282,11 @@ def draw_sg_stage(s, stage):
         status = (t('許可を削除', 'Удаляем правило', 'Ruxsatni o‘chirish') if active and stage != 4
                   else t('許可なし', 'Нет разрешения', 'Ruxsat yo‘q') if closed
                   else t('許可あり', 'Разрешено', 'Ruxsat bor'))
-        label(x+190, 211, 'TCP 8080   ·   ' + status, 354, 20, edge)
+        if stage == 5:
+            peer = 'Source = DbSg' if role == 'web' else 'Destination = WebSg'
+            label(x+190, 226, peer + '   ·   ' + status, 370, 19, edge)
+        else:
+            label(x+190, 211, 'TCP 8080   ·   ' + status, 354, 20, edge)
 
     label(520, 116, 'TCP 8080', 192, 21)
     stop = db_edge if stage == 5 else web_edge
@@ -295,7 +305,7 @@ def draw_sg_stage(s, stage):
         4: t('WebSgで遮断。Nginxに届かず、約3秒でタイムアウト',
              'WebSg блокирует соединение до Nginx. Через 3 секунды время ожидания истекает.',
              'WebSg ulanishni bloklaydi. So‘rov Nginx ga yetmaydi. 3 soniyada kutish vaqti tugaydi.'),
-        5: 'DbSg   /   JDU-P5-exercise     ·     Destination = WebSg',
+        5: 'JDU-P5-exercise     ·     TCP 8080',
     }[stage]
     label(520, 267, note, 999, 22, RED if stage == 4 else INK)
 
@@ -304,7 +314,7 @@ def write_sg_stages(root, scene_class, lang):
     for stage, alt in SG_STAGES.items():
         scene = scene_class(lang, f'P6.5 / {stage}', width=WIDTH, height=SG_HEIGHT)
         draw_sg_stage(scene, stage)
-        scene.finish(root/'assets'/lang/f'p5-step-5-sg-{stage}', alt[lang])
+        scene.finish(root/'assets'/lang/sg_stem(stage), alt[lang])
 
 
 def write_p5_diagrams(root, scene_class, lang):

@@ -1910,7 +1910,7 @@ curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 
 **操作**
 
-![DbSgでWebへのTCP 8080の送信許可も削除する。新しい接続はDB側で止まる。](../../assets/ja/p5-step-5-sg-5.png)
+![DbSgでWebへのTCP 8080の送信許可も削除する。新しい接続はDB側で止まる。](../../assets/ja/p5-step-5-sg-5-outbound.png)
 
 EC2に戻り、手順1と同じようにDBサーバーの **DbSg** を開く。**Outbound rules** タブで **Edit outbound rules** を押す。
 

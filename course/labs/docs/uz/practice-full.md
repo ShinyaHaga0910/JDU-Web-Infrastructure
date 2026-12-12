@@ -1910,7 +1910,7 @@ Taxminan 3 soniyadan keyin **`curl: (28)`** chiqadi. Ulanishni kutish vaqti tuga
 
 **Amallar**
 
-![DbSg da Web serverga TCP 8080 orqali chiqish ruxsatini ham o‘chiring. Yangi ulanish DB server tomonida bloklanadi.](../../assets/uz/p5-step-5-sg-5.png)
+![DbSg da Web serverga TCP 8080 orqali chiqish ruxsatini ham o‘chiring. Yangi ulanish DB server tomonida bloklanadi.](../../assets/uz/p5-step-5-sg-5-outbound.png)
 
 EC2 oynasiga qayting va 1-qadamdagi kabi DB serverning **DbSg** guruhini oching. **Outbound rules** varag‘ida **Edit outbound rules** ni bosing.
 

@@ -189,7 +189,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>約3秒後に <strong><code>curl: (28)</code></strong> と表示され、接続がタイムアウトする。今度はWebサーバーのSGがネットワークの段階で接続を止める。リクエストがNginxまで届かないため、手順2のような403も返ってこない。</p>
 <h4>5. EC2でDBサーバーの送信ルールを削除する</h4>
 <p><strong>操作</strong></p>
-<p><img src="../../../assets/ja/p5-step-5-sg-5.png" alt="DbSgでWebへのTCP 8080の送信許可も削除する。新しい接続はDB側で止まる。" width="2080" height="632" loading="lazy"></p>
+<p><img src="../../../assets/ja/p5-step-5-sg-5-outbound.png" alt="DbSgでWebへのTCP 8080の送信許可も削除する。新しい接続はDB側で止まる。" width="2080" height="632" loading="lazy"></p>
 <p>EC2に戻り、手順1と同じようにDBサーバーの <strong>DbSg</strong> を開く。<strong>Outbound rules</strong> タブで <strong>Edit outbound rules</strong> を押す。</p>
 <p><a class="ec2-screen" href="../../../assets/shared/p5-egress-rules.jpg"><img src="../../../assets/shared/p5-egress-rules.jpg" alt="DbSgの送信ルール一覧。WebSg宛ての8080番と編集ボタン。" width="844" height="762" loading="lazy"><svg aria-hidden="true" viewBox="0 0 844 762"><rect x="140" y="392" width="142" height="43" vector-effect="non-scaling-stroke"/><rect x="646" y="473" width="150" height="36" vector-effect="non-scaling-stroke"/><rect x="269" y="569" width="455" height="26" vector-effect="non-scaling-stroke"/></svg></a></p>
 <p><strong>Description</strong> が <code>JDU-P5-exercise</code> のルールを探す。<strong>Destination</strong> が <code>WebSg</code> のID、<strong>Port range</strong> が <code>8080</code> であることを確認し、このルールの <strong>Delete</strong> を押す。</p>

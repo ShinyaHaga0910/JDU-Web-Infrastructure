@@ -28,7 +28,7 @@ from curriculum import ACTIVE_NUMBERS, ACTIVE_ORDER, RAW_MAXIMUM, POLICY, active
 MODULES_BY_NUMBER = {int(m["id"][1:]): m for m in MODULES}
 MODULES = [MODULES_BY_NUMBER[n] for n in ACTIVE_NUMBERS]
 from build import P5_SCREENS,KIT,EXPECTED_REGISTRY,MATERIAL_REVISION,L
-from p5_diagrams import SG_STAGES, SG_HEIGHT, STEPS as P5_STEPS, WIDTH as P5_WIDTH, HEIGHT as P5_HEIGHT
+from p5_diagrams import sg_stem, SG_STAGES, SG_HEIGHT, STEPS as P5_STEPS, WIDTH as P5_WIDTH, HEIGHT as P5_HEIGHT
 from p5_review import P5_GRADING_HEADING
 from dns_steps import P2_STEP_DIAGRAMS
 from postgres_steps import SCREENSHOTS
@@ -205,7 +205,7 @@ def main():
                            and 'p5-web-save.jpg' not in sg
                            and all('p5-egress-'+name+'.jpg' in parts[4] for name in ('rules','delete','save','result')))
                         for stage in SG_STAGES:
-                            path = ROOT/'assets'/lang/f'p5-step-5-sg-{stage}.png'
+                            path = ROOT/'assets'/lang/(sg_stem(stage)+'.png')
                             graphic = ET.parse(path.with_suffix('.svg')).getroot()
                             labels = ' '.join(graphic.itertext())
                             with Image.open(path) as img:
@@ -215,6 +215,17 @@ def main():
                                    all(term in labels for term in ('DbSg','WebSg','Outbound rules','Inbound rules',
                                        '10.20.2.20','10.20.1.20','TCP 8080','curl','Nginx',
                                        {3:'Source = DbSg',4:'curl: (28)',5:'Destination = WebSg'}[stage])))
+                            if stage == 5:
+                                frames = [r for r in graphic.findall('{*}rect') if r.get('stroke-width') == '3']
+                                servers = [r for r in graphic.findall('{*}rect') if r.get('stroke-width') == '2']
+                                titles = [t for t in graphic.findall('{*}text') if t.text.startswith(('WebSg ', 'DbSg '))]
+                                ok(f'{lang}_p5_sg_5_outer_labels', len(frames) == len(servers) == len(titles) == 2)
+                                for frame,server,title in zip(frames, servers, titles):
+                                    x,y,w,h = (float(frame.get(k)) for k in ('x','y','width','height'))
+                                    a,b,c,d = (float(server.get(k)) for k in ('x','y','width','height'))
+                                    ok(f'{lang}_p5_sg_5_{title.text.split()[0]}_frame',
+                                       x < a < a+c < x+w and y < b < b+d < y+h
+                                       and x < float(title.get('x')) < x+w and float(title.get('y')) < y)
                         for filename,screen in P5_SCREENS.items():
                             with Image.open(ROOT/'assets/shared'/filename) as photo:
                                 w,h = photo.size
