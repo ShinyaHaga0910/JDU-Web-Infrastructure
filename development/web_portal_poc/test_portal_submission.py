@@ -188,8 +188,8 @@ class SubmissionTest(unittest.TestCase):
         with self.assertRaises(Exception): self.save(report)
         self.assertEqual(self.rows(),before)
 
-    def call(self, operation):
-        return serve({'subject':self.f.subject,'operation':operation,'task_id':self.f.spec['task_id'],'job_id':self.f.spec['job_id']},
+    def call(self, operation, **extra):
+        return serve({'subject':self.f.subject,'operation':operation,'task_id':self.f.spec['task_id'],'job_id':self.f.spec['job_id'], **extra},
             self.f.pepper,self.bindings,self.grades,self.f.client,self.saver)
 
     def test_owned_browser_flow_auto_saves_without_report_or_token_in_browser(self):
@@ -205,6 +205,20 @@ class SubmissionTest(unittest.TestCase):
         self.assertEqual(self.call('submit')['submission'],answer['submission'])
         self.assertEqual(self.rows(),before)
         self.assertEqual(len(self.f.f.fixture.ssm.sends),1)
+
+    def test_resumed_start_saves_the_original_report_only_once(self):
+        self.f.f.fixture.ssm.output = json.dumps(self.f.f.legacy_http())
+        self.assertEqual(self.call('start')['job']['phase'], 'observing')
+        button = str(uuid.uuid4())
+        answer = self.call('start', job_id=button)
+        self.assertTrue(answer['resumed'])
+        self.assertEqual(answer['job']['job_id'], self.f.spec['job_id'])
+        self.assertEqual(answer['submission']['status'], 'saved')
+        self.assertNotIn('report', answer)
+        after = self.rows()
+        self.assertEqual(self.call('start', job_id=button)['submission'], answer['submission'])
+        self.assertEqual(self.rows(), after)
+        self.assertEqual(len(self.f.f.fixture.ssm.sends), 1)
 
     def test_dns_browser_checks_save_thirteen_criteria_and_reach_the_overview(self):
         from assessment_command_jobs import sha

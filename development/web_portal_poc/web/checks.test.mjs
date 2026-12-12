@@ -186,6 +186,22 @@ test('no authentication, wrong origin, altered task/action/session, extra fields
   assert.equal(calls,0);
   assert.equal(verifyCheckToken(configFrom(env),'b'.repeat(64),token,value,checkToken(configFrom(env),session,token,value)),false);
 });
+test('a repeated start redirects each language to the original job and mode',async()=>{
+  const old='22222222-2222-4222-8222-222222222222';
+  const selected={...value,task_id:'M5',check_mode:'functional'};
+  const app=createApp({...credentials,checker:async event=>({status:'ok',resumed:true,
+    job:{job_id:old,task_id:event.task_id,check_mode:event.check_mode,phase:'observing'}})});
+  for(const lang of ['ja','ru','uz']) {
+    const post=await app(request('/checks?lang='+lang,{method:'POST',headers,body:body(selected)}));
+    assert.equal(post.status,303);
+    assert.equal(post.headers.get('location'),
+      `/checks?lang=${lang}&task_id=M5&job_id=${old}&check_mode=functional#resumed-from=${value.job_id}`);
+  }
+  const wrong=createApp({...credentials,checker:async()=>({status:'ok',resumed:true,
+    job:{job_id:old,task_id:'M5',phase:'observing'}})});
+  const rejected=await wrong(request('/checks',{method:'POST',headers,body:body(selected)}));
+  assert.equal(rejected.status,503);
+});
 test('GET result cannot advance; pending has manual fallback and bounded automatic POST',async()=>{
   const calls=[];const app=createApp({...credentials,checker:async event=>{calls.push(event);return {status:'ok',job:{...value,phase:'observing'}};}});
   const res=await app(request(`/checks?task_id=M1&job_id=${value.job_id}`));

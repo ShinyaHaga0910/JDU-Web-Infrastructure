@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from uuid import uuid4
 from zipfile import ZipFile
 
 import test_assessment_observation as observation_fixtures
@@ -60,7 +61,7 @@ class BrowserChecksTest(unittest.TestCase):
             def invoke(self, **kwargs):
                 outer.calls.append(kwargs)
                 event = json.loads(kwargs['Payload'])
-                with patch('student_checker_handler.Observation', side_effect=lambda spec, snapshot: f.observer()):
+                with patch('student_checker_handler.Observation', side_effect=f.observer):
                     answer = outer.student.serve(event)
                 return {'StatusCode': 200, 'Payload': io.BytesIO(json.dumps(answer).encode())}
         self.client = Client()
@@ -79,7 +80,7 @@ class BrowserChecksTest(unittest.TestCase):
         def read(client):
             return serve(event, self.pepper, self.bindings, self.grades, client)
 
-        self.assertEqual(read(self.client), {'status': 'ok', 'installed': 'v1.0', 'latest': 'v1.2.4'})
+        self.assertEqual(read(self.client), {'status': 'ok', 'installed': 'v1.0', 'latest': 'v1.2.5'})
         client = Mock()
         with patch('student_checker_handler.runtime', return_value=self.student):
             def invoke(**args):
@@ -87,7 +88,7 @@ class BrowserChecksTest(unittest.TestCase):
                 self.assertEqual(set(payload), {'operation', 'lab_id', 'deployment_id'})
                 return {'StatusCode': 200, 'Payload': io.BytesIO(json.dumps(handler(payload, None)).encode())}
             client.invoke.side_effect = invoke
-            self.assertEqual(read(client), {'status': 'ok', 'installed': 'v1.2.4', 'latest': 'v1.2.4'})
+            self.assertEqual(read(client), {'status': 'ok', 'installed': 'v1.2.5', 'latest': 'v1.2.5'})
         client.invoke.side_effect = OSError('temporary offline')
         self.assertEqual(read(client), {'status': 'unavailable'})
         client.reset_mock()
@@ -125,6 +126,55 @@ class BrowserChecksTest(unittest.TestCase):
         self.bindings.rows[(self.person_pk, 'BINDING')].pop('approval_pk')
         self.assertEqual(self.call()['status'], 'unauthorized')
         self.assertEqual(self.calls, [])
+
+    def test_repeated_start_resumes_the_same_check_and_replay_cannot_dispatch_again(self):
+        from assessment_command_jobs import sha
+        self.student.snapshot = lambda spec: {**self.f.snapshot, 'spec_sha256': sha(spec)}
+        ssm = self.f.fixture.ssm
+        ssm.output = json.dumps(self.f.legacy_http())
+        ssm.status = 'InProgress'
+        self.assertEqual(self.call()['job']['phase'], 'observing')
+        other = str(uuid4())
+        self.assertEqual(self.call(task_id='P2', job_id=str(uuid4()))['status'], 'busy')
+        again = self.call(job_id=other)
+        self.assertTrue(again['resumed'])
+        self.assertEqual((again['job']['job_id'], again['job']['phase']), (self.spec['job_id'], 'observing'))
+        ssm.status = 'Success'
+        finished = self.call(job_id=other)
+        self.assertEqual(finished['job']['phase'], 'report_ready')
+        self.assertEqual(self.call(job_id=other), finished)
+        self.assertEqual(len(ssm.sends), 1)
+        new_id = str(uuid4())
+        fresh = self.call(job_id=new_id)
+        self.assertEqual((fresh['job']['job_id'], fresh['job']['phase']), (new_id, 'observing'))
+        self.assertEqual(len(ssm.sends), 2)
+
+    def test_functional_preparation_resumes_its_parent_and_never_the_read_only_mode(self):
+        from assessment_command_jobs import preparation_job_id
+        original = {**self.spec, 'task_id': 'M5', 'check_mode': 'functional'}
+        prepared = {**original, 'job_id': preparation_job_id(original['job_id']), 'check_mode': 'functional_prepare'}
+        self.f.fixture.jobs.enqueue(prepared)
+        new_id = str(uuid4())
+        request = {**original, 'job_id': new_id, 'run_id': new_id}
+        read_only = {k: v for k, v in request.items() if k != 'check_mode'}
+        self.assertIsNone(self.student.resume_start(read_only))
+        self.assertIsNone(self.student.resume_start({**request, 'owner_hash': 'b' * 64}))
+        self.assertEqual(self.student.resume_start(request), original)
+        with patch.object(self.student, 'run', return_value={'status': 'ok'}) as run:
+            result = self.student.serve({'operation': 'start_or_resume', 'spec': request})
+        self.assertTrue(result['resumed'])
+        run.assert_called_once_with({'operation': 'advance', 'spec': original}, original)
+
+    def test_teacher_start_falls_back_for_checkers_from_before_resume_support(self):
+        from unittest.mock import Mock
+        old = {'status': 'ok', 'job': {'job_id': self.spec['job_id'], 'task_id': self.spec['task_id'], 'phase': 'observing'}}
+        self.client = Mock()
+        self.client.invoke.side_effect = [
+            {'StatusCode': 200, 'Payload': io.BytesIO(json.dumps(value).encode())}
+            for value in ({'status': 'unauthorized'}, old)]
+        self.assertEqual(self.call(), old)
+        self.assertEqual([json.loads(call.kwargs['Payload'])['operation'] for call in self.client.invoke.call_args_list],
+                         ['start_or_resume', 'start'])
 
     def test_no_free_targets_scores_shell_or_noncanonical_job_id(self):
         for extra in ({'command':'whoami'}, {'account':'999999999999'}, {'score':62}, {'job_id':'bad'}, {'task_id':'M7'}):

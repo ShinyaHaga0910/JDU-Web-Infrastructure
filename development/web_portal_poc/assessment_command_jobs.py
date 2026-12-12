@@ -79,6 +79,20 @@ def key(pk, sk):
     return encoded({'pk': pk, 'sk': sk})
 
 
+def read_item(db, table, item_key):
+    item = db.get_item(TableName=table, Key=item_key, ConsistentRead=True).get('Item')
+    return native({k: DE.deserialize(v) for k, v in item.items()}) if item else None
+
+
+def preparation_job_id(job_id):
+    return str(uuid.UUID(bytes=hashlib.sha256(('prepare:' + job_id).encode()).digest()[:16], version=4))
+
+
+def resume_key(spec):
+    job_id = spec['run_id'] if spec.get('check_mode', '').endswith('_prepare') else spec['job_id']
+    return key('CHECK#' + job_id, 'RESUME')
+
+
 def checked_spec(value):
     if (type(value) is not dict or set(value) not in (SPEC_KEYS,SPEC_KEYS|{'check_mode'})
             or value.get('check_mode','read_only') not in ('read_only','storage','functional','storage_prepare','functional_prepare')
@@ -134,8 +148,7 @@ class CommandJobs:
         self.finish_observation = finish_observation or (lambda spec, text: json.loads(text))
 
     def item(self, item_key):
-        answer = self.db.get_item(TableName=self.table, Key=item_key, ConsistentRead=True).get('Item')
-        return native({k: DE.deserialize(v) for k, v in answer.items()}) if answer else None
+        return read_item(self.db, self.table, item_key)
 
     def get(self, spec):
         row = self.item(key('CHECK#' + spec['job_id'], 'JOB'))
@@ -143,7 +156,8 @@ class CommandJobs:
             raise JobDenied('Job belongs to a different operation')
         return row
 
-    def lock_key(self, spec):
+    @staticmethod
+    def lock_key(spec):
         return key('CHECK-LAB#' + spec['lab_id'], 'ACTIVE')
 
     def expired(self, row):
@@ -188,6 +202,8 @@ class CommandJobs:
         lock = {'pk': 'CHECK-LAB#' + spec['lab_id'], 'sk': 'ACTIVE',
                 'job_id': spec['job_id'], 'spec_sha256': sha(spec), 'active': True}
         writes = [
+            {'ConditionCheck': {'TableName': self.table, 'Key': resume_key(spec),
+                                'ConditionExpression': 'attribute_not_exists(pk)'}},
             {'Put': {'TableName': self.table, 'Item': encoded(row),
                      'ConditionExpression': 'attribute_not_exists(pk)'}},
             {'Put': {'TableName': self.table, 'Item': encoded(lock),
@@ -233,6 +249,13 @@ class CommandJobs:
             raise JobDenied('Unknown job')
         return public_job(row)
 
+    def fail(self, spec, row):
+        ended = self.transition(spec, row, 'failed')
+        return public_job(ended) if ended else self.current(spec)
+
+    def wait_or_expire(self, spec, row):
+        return self.fail(spec, row) if self.expired(row) else public_job(row)
+
     def advance(self, trusted_spec):
         """One bounded worker tick; never sleeps or submits a grade."""
         spec = checked_spec(trusted_spec)
@@ -241,12 +264,8 @@ class CommandJobs:
             raise JobDenied('Unknown job')
         if row['phase'] in ('report_ready', 'failed'):
             return public_job(row)
-        if self.expired(row):
-            ended = self.transition(spec, row, 'failed')
-            return public_job(ended) if ended else self.current(spec)
-        # Re-check current authoritative context before every AWS observation.
-        if self.preflight(spec) is not True:
-            raise JobDenied('Lab or required servers unavailable')
+        if row['phase'] != 'observing' and self.expired(row):
+            return self.fail(spec, row)
         if row['phase'] in ('queued', 'dispatching'):
             parameters = self.parameters(spec)
             if sha(parameters) != row['command_sha256']:
@@ -255,6 +274,8 @@ class CommandJobs:
         # Recompiling public source cannot make its already-finished output
         # more authoritative and must not prevent recovery after an update.
         if row['phase'] == 'queued':
+            if self.preflight(spec) is not True:
+                raise JobDenied('Lab or required servers unavailable')
             claimed = self.transition(spec, row, 'dispatching', dispatch_started_at=int(self.clock()))
             if not claimed:
                 return self.current(spec)
@@ -282,19 +303,21 @@ class CommandJobs:
                 InstanceId=spec['instances']['bastion'])
         except Exception:
             # Eventual consistency or expired Lab access is not a second launch.
-            return public_job(row)
+            return self.wait_or_expire(spec, row)
         if (result.get('CommandId') != row['command_id']
                 or result.get('InstanceId') != spec['instances']['bastion']):
             # A mismatched response cannot prove that our command has ended.
-            return public_job(row)
-        if result.get('Status') in ('Pending', 'InProgress', 'Delayed', 'Cancelling'):
-            return public_job(row)
+            return self.wait_or_expire(spec, row)
         if result.get('Status') != 'Success':
             if result.get('Status') not in ('Failed', 'Cancelled', 'TimedOut'):
-                return public_job(row)
-            new = self.transition(spec, row, 'failed')
-            return public_job(new) if new else self.current(spec)
+                return self.wait_or_expire(spec, row)
+            return self.fail(spec, row)
         try:
+            # Terminal SSM status is safe to read even if a server is offline.
+            # The report adapter can use the saved network addresses, so verify
+            # that snapshot before any probes and retire the finished job if it changed.
+            if self.preflight(spec) is not True:
+                raise JobDenied('Lab or required servers unavailable')
             if type(result.get('ResponseCode')) is not int or result['ResponseCode'] != 0:
                 raise ValueError('Wrong command result')
             output = result.get('StandardOutputContent')
@@ -311,8 +334,7 @@ class CommandJobs:
                     or report['mission_id'] != spec['task_id'] or report['mode'] != report_mode(spec)):
                 raise ValueError('Observer belongs to another task or mode')
         except Exception:
-            new = self.transition(spec, row, 'failed')
-            return public_job(new) if new else self.current(spec)
+            return self.fail(spec, row)
         # Keep the first validated canonical report with its original request ID.
         # No browser may supply or replace this body; retries read this outbox.
         metadata={k:v for k,v in observed.items() if k!='report'}

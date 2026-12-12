@@ -315,7 +315,15 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
             fields.delete('password');
           }
           result=await checker({subject:identity.sub,...selected,...(sealed?{sealed_password:sealed}:{})});
-          if(result?.status==='ok') return redirect(`/checks?lang=${lang}&task_id=${selected.task_id}&job_id=${selected.job_id}${selected.check_mode?`&check_mode=${selected.check_mode}`:''}`);
+          let fragment='';
+          if(result?.status==='ok' && result.resumed===true) {
+            const resumed={...selected,job_id:result.job?.job_id};
+            if(selected.operation!=='start' || !validOperation(resumed) || result.job.task_id!==selected.task_id
+                || (result.job.check_mode||'read_only')!==(selected.check_mode||'read_only')) return fail(ct.unavailable);
+            fragment='#resumed-from='+selected.job_id;
+            selected=resumed;
+          }
+          if(result?.status==='ok') return redirect(`/checks?lang=${lang}&task_id=${selected.task_id}&job_id=${selected.job_id}${selected.check_mode?`&check_mode=${selected.check_mode}`:''}${fragment}`);
           if(result?.status!=='ok') return fail(result?.status==='busy'?ct.busy:result?.status==='unauthorized'?ct.denied:ct.unavailable,result?.status==='unauthorized'?403:503);
         } else if (url.searchParams.has('job_id')) {
           selected={operation:'result',task_id:url.searchParams.get('task_id'),job_id:url.searchParams.get('job_id')};

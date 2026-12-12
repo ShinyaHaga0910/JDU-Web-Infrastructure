@@ -220,7 +220,8 @@ try {
   if (pending) sessionStorage.setItem(storageKey, current.search);
   const saved = new URLSearchParams(sessionStorage.getItem(storageKey) || '');
   const job = saved.get('job_id');
-  if (!pending && job && job === current.searchParams.get('job_id')) sessionStorage.removeItem(storageKey);
+  const resumedFrom = new URLSearchParams(current.hash.slice(1)).get('resumed-from');
+  if (!pending && job && (job === current.searchParams.get('job_id') || job === resumedFrom)) sessionStorage.removeItem(storageKey);
   if (resume && !current.searchParams.has('job_id') && /^[PM][0-6]$/.test(saved.get('task_id') || '')
       && /^[0-9a-f-]{36}$/.test(job || '')) {
     saved.set('lang', document.documentElement.lang);

@@ -172,17 +172,17 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
-        latest = status({'status': 'ok', 'version': 'v1.2.4'})
+        latest = status({'status': 'ok', 'version': 'v1.2.5'})
         functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.2'}), latest]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.4')
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.5')
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
             events.clear()
             functions.invoke.side_effect = [
-                status({'status': 'ok', 'version': 'v1.2.3'}), status({'status': 'ok', 'version': 'v1.2.4'})]
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.4')
+                status({'status': 'ok', 'version': 'v1.2.4'}), status({'status': 'ok', 'version': 'v1.2.5'})]
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), 'v1.2.5')
             self.assertEqual(events, ['checker'])
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]

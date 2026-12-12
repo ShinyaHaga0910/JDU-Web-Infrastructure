@@ -51,16 +51,28 @@ def serve(event, pepper, bindings, grades, client, submissions=None):
             if len(raw) > 65536:
                 raise RuntimeError('Student checker response too large')
             return json.loads(raw)
-        answer = invoke('result' if event['operation'] == 'submit' else event['operation'])
+        if event['operation'] == 'start':
+            answer = invoke('start_or_resume')
+            if answer == {'status': 'unauthorized'}:  # Student checker from before resume support.
+                answer = invoke('start')
+        else:
+            answer = invoke('result' if event['operation'] == 'submit' else event['operation'])
         # Recheck current ownership after the remote read/command operation.
         current, latest = resolve_student(event['subject'], pepper, bindings, grades)
         if current != context or any(latest.get(k) != meta.get(k) for k in ('instances', 'deployment_id', 'release_id', 'token_hash')):
             return {'status': 'unauthorized'}
         if answer.get('status') not in ('ok', 'busy', 'unavailable'):
             return {'status': 'unavailable'}
-        if answer['status'] == 'ok' and (answer.get('job', {}).get('job_id') != spec['job_id']
-                or answer.get('job', {}).get('task_id') != spec['task_id']):
-            return {'status': 'unavailable'}
+        if answer['status'] == 'ok':
+            job = answer.get('job', {})
+            if job.get('task_id') != spec['task_id']:
+                return {'status': 'unavailable'}
+            if answer.get('resumed') is True:
+                if event['operation'] != 'start' or job.get('check_mode', 'read_only') != mode:
+                    return {'status': 'unavailable'}
+                spec = checked_spec({**spec, 'job_id': job.get('job_id'), 'run_id': job.get('job_id')})
+            elif job.get('job_id') != spec['job_id']:
+                return {'status': 'unavailable'}
         if submissions is not None and answer['status'] == 'ok' and answer['job'].get('phase') == 'report_ready':
             answer['result'].pop('saved_grade_changed', None)
             try:

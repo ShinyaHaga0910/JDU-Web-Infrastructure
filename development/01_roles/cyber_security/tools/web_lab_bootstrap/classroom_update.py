@@ -46,9 +46,10 @@ def apply(session, account, lab, stack, deployment, source, command):
         version = current.get('version') if current.get('status') == 'ok' else None
         if not isinstance(version, str) or not re.fullmatch(VERSION_PATTERN, version):
             raise ValueError('UPDATE_CHECKER_VERSION_UNKNOWN')
-        if tuple(map(int, version[1:].split('.'))) > tuple(map(int, CURRENT[1:].split('.'))):
+        installed = tuple(map(int, version[1:].split('.')))
+        if installed > tuple(map(int, CURRENT[1:].split('.'))):
             raise ValueError('UPDATE_NEWER_VERSION_ALREADY_INSTALLED')
-        app_current = version in ('v1.2.3', CURRENT)
+        app_current = installed >= (1, 2, 3)
     archive = checker_archive(source)
     if not app_current:
         helper = base64.b64encode(zlib.compress(source('course/labs/resources/offline_assets.py'))).decode()

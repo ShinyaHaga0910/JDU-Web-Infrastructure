@@ -1,12 +1,10 @@
 """Existing storage and functional checks with browser-driven explicit steps."""
 import base64
 import copy
-import hashlib
 import json
 import re
-import uuid
 
-from assessment_command_jobs import CommandJobs,JobDenied,encoded,key,native,DE,sha
+from assessment_command_jobs import CommandJobs,JobDenied,encoded,key,native,DE,sha,preparation_job_id
 from assessment_observation import Observation,checked_snapshot
 from registry import CONTRACT_SHA256,score
 
@@ -45,7 +43,7 @@ class SpecialChecks:
 
     def prepare_spec(self):
         value=copy.deepcopy(self.spec)
-        value['job_id']=str(uuid.UUID(bytes=hashlib.sha256(('prepare:'+self.spec['job_id']).encode()).digest()[:16],version=4))
+        value['job_id']=preparation_job_id(self.spec['job_id'])
         value['check_mode']=self.spec['check_mode']+'_prepare'
         return value
 

@@ -38,7 +38,7 @@ class ObservationTest(unittest.TestCase):
         self.probes, self.http_calls = [], []
         self.probe_result, self.http_status = True, 403
 
-    def observer(self):
+    def observer(self, spec=None, snapshot=None):
         def probe(*args):
             self.probes.append(args)
             return self.probe_result
@@ -46,7 +46,8 @@ class ObservationTest(unittest.TestCase):
             self.http_calls.append((address, path, kwargs))
             status = 200 if path == '/' else self.http_status
             return None if status is None else (status, {}, 'unretained response body')
-        return Observation(self.spec, self.snapshot, http_probe=probe, http=http)
+        return Observation(self.spec if spec is None else spec, self.snapshot if snapshot is None else snapshot,
+                           http_probe=probe, http=http)
 
     def select(self, task):
         self.spec['task_id'] = task

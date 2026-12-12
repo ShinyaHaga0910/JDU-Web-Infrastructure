@@ -241,6 +241,21 @@ class CommandJobsTest(unittest.TestCase):
         self.assertEqual(self.jobs.enqueue(self.spec)['phase'], 'failed')
         self.assertEqual(len(self.ssm.sends), 1)
 
+    def test_terminal_status_releases_lock_even_when_the_saved_environment_has_changed(self):
+        self.start()
+        self.ready = False
+        self.ssm.status = 'Failed'
+        self.assertEqual(self.jobs.advance(self.spec)['phase'], 'failed')
+        self.ready = True
+        self.assertEqual(self.jobs.enqueue({**self.spec, 'job_id': str(uuid.uuid4())})['phase'], 'queued')
+        self.assertEqual(len(self.ssm.sends), 1)
+
+    def test_successful_result_can_be_recovered_after_deadline_if_no_other_job_replaced_it(self):
+        self.start()
+        self.now += JOB_TIMEOUT
+        self.assertEqual(self.jobs.advance(self.spec)['phase'], 'report_ready')
+        self.assertEqual(self.jobs.retained_report(self.spec), json.loads(self.ssm.output)['report'])
+
     def test_malformed_truncated_or_wrong_task_report_is_never_finalized(self):
         good = json.loads(self.ssm.output)['report']
         for value in ('not json', 'x' * 24001,

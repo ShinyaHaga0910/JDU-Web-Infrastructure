@@ -112,7 +112,7 @@ repo='https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure.git'
 if [[ -z "$ref" ]]; then
   # Resolve main once so a push during setup cannot mix versions.
   source_ref=refs/heads/main
-  if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.4; fi
+  if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.5; fi
   head=$(git ls-remote --refs --exit-code "$repo" "$source_ref")
   ref=${head%%$'\t'*}
 fi
