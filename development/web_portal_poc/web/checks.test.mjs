@@ -26,6 +26,16 @@ test('shows the caller’s Lab version or an unknown status on the task list wit
   }
 });
 
+test('the task list never calls the installed version current when GitHub cannot be checked',async()=>{
+  const grade={raw_earned:0,raw_maximum:123,selected:{},current_unresolved:[],missing_or_unresolved:[]};
+  const app=createApp({...credentials,getGrade:async()=>({status:'ok',grade}),checker:async()=>{throw Error();},
+    getVersion:async()=>({status:'ok',installed:'v1.2.5',latest:null})});
+  const html=await (await app(request('/checks?lang=ja'))).text();
+  assert.match(html,/現在 <strong>v1\.2\.5<\/strong>/);
+  assert.match(html,/配布中の最新版を確認できません/);
+  assert.doesNotMatch(html,/最新版です|STUDENT-UPDATE\.md/);
+});
+
 test('DB criteria identify the exact database, role and connection instead of P/M shorthand',()=>{
   const labels=JSON.parse(readFileSync(new URL('./check-labels.json',import.meta.url),'utf8'));
   for(const lang of ['ja','ru','uz']) {

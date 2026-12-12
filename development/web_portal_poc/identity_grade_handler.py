@@ -11,6 +11,7 @@ import re
 
 import progress_api as legacy
 from identity_grade import identity_grade
+from identity_keys import subject_key
 from status_gateway import student_status
 from registry import COURSE_TASKS
 from teacher_progress import read_teacher, valid as valid_teacher
@@ -34,7 +35,16 @@ def serve(event, pepper, bindings, grades, student_lambda=None):
                 return {'status': 'unavailable'}
             return student_status(event['subject'], pepper, bindings, grades, student_lambda)
         result = identity_grade(event['subject'], pepper, bindings, grades, event.get('task_id'))
-        return {'status': 'ok', 'grade': result}
+        response = {'status': 'ok', 'grade': result}
+        if 'task_id' not in event:
+            try:
+                person = bindings.get(subject_key(event['subject'], pepper), 'BINDING') or {}
+                if (person.get('active') is True and person.get('lab_id') == result.get('lab_id')
+                        and person.get('approval_pk') and not person.get('student_email')):
+                    response['email_pending'] = True
+            except Exception:
+                pass  # A profile read must not hide the grade.
+        return response
     except legacy.ApiError as exc:
         return {'status': 'unauthorized' if exc.status == 401 else 'unavailable'}
     except Exception:

@@ -11,6 +11,7 @@ import { createBootstrapEnv } from './bootstrap-artifact.mjs';
 import { createCheckerClient } from './checks.mjs';
 import { createTeacherClient } from './teacher-progress.mjs';
 import { createPreparationEnv } from './preparation.mjs';
+import { createClassroomVersionReader } from './classroom-release.mjs';
 
 // A missing backend fails closed at request time; the server can still start
 // in the closed deployment mode without credentials or an active Lab.
@@ -25,6 +26,7 @@ try { getTeacher=createTeacherClient(); } catch { getTeacher=undefined; }
 const getRuntimeEnv=createRuntimeEnv();
 const getBootstrapEnv=createBootstrapEnv();
 const getPreparationEnv=createPreparationEnv();
+const getVersion=checker && createClassroomVersionReader(checker);
 const endpoint=process.env.AWS_LAMBDA_HTTP_ENDPOINT;
 const address=endpoint ? new URL(endpoint.includes('://') ? endpoint : `http://${endpoint}`) : new URL(`http://127.0.0.1:${process.env.PORT||8080}`);
 createServer(async (req,res) => {
@@ -44,7 +46,6 @@ createServer(async (req,res) => {
     if (!expired && path==='/prepare' && env.PORTAL_PREPARATION_ENABLED==='true') {
       env={...env,PORTAL_PREPARATION_TEMPLATE_URL:(await getPreparationEnv()).PORTAL_PREPARATION_TEMPLATE_URL};
     }
-    const getVersion=checker && (subject=>checker({subject,operation:'classroom-version'}));
     const app=createApp({env,getGrade,getStatus,sessions,getAcceptanceHealth,enroll,checker,getTeacher,getVersion});
     const result=await app(request);
     res.statusCode=result.status;

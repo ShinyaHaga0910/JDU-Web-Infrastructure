@@ -15,12 +15,21 @@ P4.5・M4で、備品管理画面のパスワードは4文字以上で設定で�
 ```bash
 setup=$(mktemp)
 curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/tags/v1.2.5/development/setup-classroom.sh -o "$setup" &&
-  bash "$setup" student-update
+  bash "$setup" student-update &&
+  bash "$setup" student-check
 ```
 
 複数のLabが表示されたら、採点サイトと連携しているLabを選びます。`Complete: v1.2.5` が表示されたら、採点サイトの課題一覧を再読み込みします。Lab、パスワード、備品の登録内容、成績はそのまま使えます。新しくLabを作る人は通常の初回構築手順を使います。
 
-既存Labで教師の一覧にメールアドレスがまだ出ていない場合は、採点サイトからいったんログアウトし、連携済みの学内Googleアカウントで入り直します。
+授業で全員が更新する場合は、上のコマンドに続けて、同じCloudShellで以下を実行します。URLは教師から案内されたものに置き換えます。
+
+```bash
+bash "$setup" student-check --portal-url '教師から案内された採点URL'
+```
+
+表示されたリンクをブラウザで開き、学内Googleアカウントでログインします。教師側の一覧には、連携済みLabの学内メールアドレスと成績が表示されます。すでにログインしている場合は、課題一覧を開くと未保存のメールアドレスが補完されます。**初回登録**が表示された場合は、画面のコマンドを学生用CloudShellで実行し、出力された `jdu-link1.` から始まる連携コードを同じ画面に貼り付けて送信します。
+
+課題一覧の **Labのバージョン** で、現在の版とGitHubで配布中の最新版を確認できます。
 
 ## Русский
 
@@ -36,7 +45,9 @@ curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastruc
 
 Если Lab уже создан, запустите Learner Lab и выполните команду из блока выше в **AWS CloudShell студента (us-east-1)**. При наличии нескольких Lab выберите тот, который связан со страницей оценок. После `Complete: v1.2.5` обновите страницу заданий. Существующие данные, пароли и оценки сохраняются. Для новой среды используйте обычную первоначальную установку.
 
-Если преподаватель ещё не видит ваш адрес, выйдите со страницы оценок и войдите снова под тем же связанным университетским аккаунтом Google.
+После обновления можно выполнить `bash "$setup" student-check --lang ru --portal-url 'Адрес портала от преподавателя'` в том же CloudShell. Подставьте адрес, полученный от преподавателя. Откройте выведенную ссылку и войдите в университетский аккаунт Google. Если аккаунт уже привязан к Lab, при открытии списка заданий недостающий адрес электронной почты появится у преподавателя рядом с оценкой. Если открылась страница **Первичная регистрация**, выполните её команду в студенческом CloudShell и отправьте код `jdu-link1.` с этой же страницы.
+
+В разделе **Версия Lab** показаны установленная версия и актуальная версия, опубликованная на GitHub.
 
 ## O‘zbekcha
 
@@ -52,4 +63,6 @@ v1.2.3 dan boshlab P4.5 va M4 da boshqaruv sahifasi uchun kamida to‘rt belgili
 
 Lab oldin yaratilgan bo‘lsa, Learner Labni ishga tushiring va yuqoridagi buyruqni **talabaning AWS CloudShell muhitida (us-east-1)** bajaring. Bir nechta Lab bo‘lsa, baholash sahifasiga bog‘langanini tanlang. `Complete: v1.2.5` chiqqach, topshiriqlar sahifasini yangilang. Mavjud ma’lumotlar, parollar va ballar saqlanadi. Yangi Lab uchun dastlabki o‘rnatish tartibidan foydalaning.
 
-O‘qituvchi e-pochtangizni hali ko‘rmasa, baholash sahifasidan chiqib, bog‘langan universitet Google hisobi bilan qayta kiring.
+Yangilagandan so‘ng o‘sha CloudShell’da `bash "$setup" student-check --lang uz --portal-url 'O‘qituvchi bergan portal manzili'` buyrug‘ini bajarish mumkin. O‘qituvchi bergan manzilni kiriting. Chiqqan havolani oching va universitet Google hisobingiz bilan kiring. Hisob Lab muhitiga bog‘langan bo‘lsa, topshiriqlar ro‘yxatini ochganingizda o‘qituvchi ball yonida avval saqlanmagan e-pochta manzilingizni ko‘radi. **Birinchi ro‘yxatdan o‘tish** sahifasi ochilsa, undagi buyruqni talaba CloudShell’ida bajaring va `jdu-link1.` bilan boshlanuvchi kodni o‘sha sahifada yuboring.
+
+**Lab versiyasi** bo‘limida o‘rnatilgan va GitHub’da e’lon qilingan so‘nggi versiya ko‘rsatiladi.

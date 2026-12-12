@@ -1,6 +1,7 @@
 import { configFrom, cookies, cookie, login, loginTarget, callback, verifyGoogle, googleTestConfig, verifyGoogleTest, SESSION, FLOW } from './auth.mjs';
 import { ACCESS } from './sessions.mjs';
 import { formToken, checkForm, operationId, tokenHash } from './enrollment-client.mjs';
+import { isClassroomVersion } from './classroom-release.mjs';
 import { enrollmentHtml, enrollmentText, checkedEnrollment } from './enrollment-page.mjs';
 import { preparationText, checkPreparationToken, checkedPreparation, preparationHtml,
   preparationTemplate, createPreparationLink } from './preparation.mjs';
@@ -51,25 +52,30 @@ const response = (body, status=200, extras={}) => new Response(body, {status, he
 const redirect = (location, values=[]) => { const h=new Headers(security); h.set('Location',location); for(const v of values) h.append('Set-Cookie',v); return new Response(null,{status:303,headers:h}); };
 
 const versions={
-  ja:{title:'Labのバージョン',installed:'現在',latest:'配布中の最新版',update:'更新手順を開く',current:'最新版です',unknown:'現在のバージョンを確認できません。'},
-  ru:{title:'Версия Lab',installed:'Установлена',latest:'Актуальная версия',update:'Инструкция по обновлению',current:'Установлена актуальная версия',unknown:'Не удалось определить установленную версию.'},
-  uz:{title:'Lab versiyasi',installed:'O‘rnatilgan',latest:'So‘nggi versiya',update:'Yangilash yo‘riqnomasini ochish',current:'So‘nggi versiya o‘rnatilgan',unknown:'O‘rnatilgan versiyani aniqlab bo‘lmadi.'},
+  ja:{title:'Labのバージョン',installed:'現在',latest:'配布中の最新版',update:'更新手順を開く',current:'最新版です',unknown:'現在のバージョンを確認できません。',latestUnknown:'配布中の最新版を確認できません。'},
+  ru:{title:'Версия Lab',installed:'Установлена',latest:'Актуальная версия',update:'Инструкция по обновлению',current:'Установлена актуальная версия',unknown:'Не удалось определить установленную версию.',latestUnknown:'Не удалось проверить актуальную версию.'},
+  uz:{title:'Lab versiyasi',installed:'O‘rnatilgan',latest:'So‘nggi versiya',update:'Yangilash yo‘riqnomasini ochish',current:'So‘nggi versiya o‘rnatilgan',unknown:'O‘rnatilgan versiyani aniqlab bo‘lmadi.',latestUnknown:'So‘nggi versiyani tekshirib bo‘lmadi.'},
 };
 
 function versionHtml(lang, result) {
-  const t=versions[lang], version=/^v[0-9]{1,3}(?:\.[0-9]{1,3}){1,2}$/;
-  const data=result?.status==='ok' && version.test(result.installed) && version.test(result.latest);
-  let content=t.unknown;
-  if (data) {
+  const t=versions[lang];
+  const installed=result?.status==='ok' && isClassroomVersion(result.installed);
+  const latest=isClassroomVersion(result?.latest);
+  const currentText=installed?`${t.installed} <strong>${escape(result.installed)}</strong>`:t.unknown;
+  const latestText=latest?`${t.latest} <strong>${escape(result.latest)}</strong>`:t.latestUnknown;
+  let content=currentText+' · '+latestText;
+  if (installed && latest) {
     const [major,minor,patch=0]=result.installed.slice(1).split('.').map(Number);
     const [latestMajor,latestMinor,latestPatch=0]=result.latest.slice(1).split('.').map(Number);
     const older=major<latestMajor || (major===latestMajor && (minor<latestMinor || (minor===latestMinor && patch<latestPatch)));
-    content=`${t.installed} <strong>${escape(result.installed)}</strong> · ${t.latest} ${escape(result.latest)}`;
     if (older) content+=` · <a href="https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md${lang==='ja'?'':lang==='ru'?'#русский':'#ozbekcha'}">${t.update}</a>`;
     else if (result.installed===result.latest) content+=` · ${t.current}`;
   }
   return `<section><h2>${t.title}</h2><p>${content}</p></section>`;
 }
+
+const verifiedSchoolAccount=identity=>typeof identity?.sub==='string' && typeof identity?.email==='string'
+  && identity.email_verified===true && identity.hd==='jdu.uz';
 
 function page(lang, title, content, selection) {
   const tail=selection?.teacher ? Object.entries(selection.params).map(([k,v])=>`&amp;${k}=${encodeURIComponent(v)}`).join('') : selection?.task?`&amp;task_id=${selection.task}`:selection?`&amp;task_id=${selection.task_id}&amp;job_id=${selection.job_id}${selection.check_mode?`&amp;check_mode=${selection.check_mode}`:''}`:'';
@@ -129,6 +135,12 @@ function statusHtml(lang, observation) {
 }
 
 export function createApp({env=process.env, verify=verifyGoogle, verifyTestStudent=verifyGoogleTest, exchange=fetch, getGrade, getStatus, sessions, getAcceptanceHealth, enroll, checker, getTeacher, getVersion}={}) {
+  const rememberSchoolEmail=async(identity,session,token)=>{
+    try {
+      await enroll({operation:'remember_email',subject:identity.sub,email:identity.email,
+        session_id:session,token_hash:tokenHash(token)});
+    } catch {} // A temporary error leaves the address eligible for the next page visit.
+  };
   return async request => {
     const url=new URL(request.url), lang=language(url), t=text[lang];
     if (url.pathname === '/healthz') return new Response('ok',{headers:{...security,'Content-Type':'text/plain; charset=utf-8'}});
@@ -196,10 +208,7 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
         const token=result.sessionCookie.slice(prefix.length).split(';',1)[0];
         const identity=await verifyLogin(token,providerConfig);
         const access=await sessions.issue(token,identity.exp);
-        if (!testRoute && identity.email_verified===true && identity.hd==='jdu.uz' && typeof enroll==='function') {
-          try {await enroll({operation:'remember_email',subject:identity.sub,email:identity.email,
-            session_id:access.id,token_hash:tokenHash(token)});} catch {}
-        }
+        if (!testRoute && verifiedSchoolAccount(identity) && typeof enroll==='function') await rememberSchoolEmail(identity,access.id,token);
         return redirect(result.returnTo,[cookie(SESSION,token,access.ttl),cookie(ACCESS,access.id,access.ttl),result.clearFlow]);
       } catch {return response('Unavailable',503,{'Set-Cookie':cookie(FLOW,'',0)});}
     }
@@ -245,7 +254,7 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
     if (!sessions) return response('Unavailable',503);
     try {if (!await sessions.check(jar.get(ACCESS),token)) return signIn();}
     catch {return response('Unavailable',503);}
-    const schoolIdentity=typeof identity?.sub==='string' && typeof identity?.email==='string' && identity.email_verified===true && identity.hd==='jdu.uz';
+    const schoolIdentity=verifiedSchoolAccount(identity);
     const testIdentity=Boolean(testGoogle && identity.testLab===testGoogle.labId);
     const registration=(schoolIdentity || testIdentity) && (selfLink ? '/link' : enrollmentEnabled ? '/enroll' : null);
     if (testIdentity && ['/checks','/grades','/status'].includes(url.pathname)) {
@@ -331,11 +340,16 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
           if(!validOperation(selected))return fail(ct.denied,403);
           result=await checker({subject:identity.sub,...selected});
         }
-        let grade, warning='', unbound=false;
+        let grade, rememberEmail, warning='', unbound=false;
         if (typeof getGrade==='function') {
           try {
             const saved=await getGrade(identity.sub,detailTask||undefined);
-            if (saved?.status==='ok') grade=checkedGrade(saved.grade);
+            if (saved?.status==='ok') {
+              grade=checkedGrade(saved.grade);
+              if (!selected && !detailTask && schoolIdentity && typeof enroll==='function' && saved.email_pending===true) {
+                rememberEmail=rememberSchoolEmail(identity,jar.get(ACCESS),token);
+              }
+            }
             else if (saved?.status==='unauthorized') {
               if (registration) return redirect(`${registration}?lang=${lang}`);
               unbound=true; warning=t.unbound;
@@ -365,6 +379,7 @@ export function createApp({env=process.env, verify=verifyGoogle, verifyTestStude
           try {status=await getVersion(identity.sub);} catch {}
           version=versionHtml(lang,status);
         }
+        await rememberEmail;
         return response(page(lang,ct.title,bar+resumeCheckLink(lang)+notice+report+version+total+tasks+progress,selected),result?.status==='unauthorized'?403:result && result.status!=='ok'?503:200,extras);
       } catch {return fail(ct.unavailable);}
     }

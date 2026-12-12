@@ -34,6 +34,10 @@ def build(output):
     launcher = (DEVELOPMENT / 'setup-classroom.sh').read_text(encoding='utf-8')
     if launcher.count("\nref=''\n") != 1:
         raise ValueError('Cannot pin the classroom launcher')
+    classroom_version = run_path(str(PORTAL / 'classroom_version.py'))['CURRENT']
+    public_release = json.loads((DEVELOPMENT / 'classroom-release.json').read_bytes())
+    if public_release != {'version': classroom_version} or f'source_ref=refs/tags/{classroom_version};' not in launcher:
+        raise ValueError('Classroom release metadata, installed version, and update tag must agree')
     output.mkdir(parents=True)
     (output / 'setup-classroom.sh').write_text(
         launcher.replace("\nref=''\n", f"\nref='{ref}'\n"), encoding='utf-8', newline='\n')
@@ -55,13 +59,14 @@ def build(output):
                 if package.read(source) != source_path.read_bytes():
                     raise ValueError(f'{filename} does not contain the current {source}')
     with ZipFile(output / 'portal-web.zip') as package:
-        for source in ('checks.mjs', 'check-labels.json', 'check-points.json', 'router.mjs', 'teacher-progress.mjs'):
+        for source in ('checks.mjs', 'check-labels.json', 'check-points.json', 'router.mjs', 'teacher-progress.mjs',
+                       'classroom-release.mjs'):
             if package.read(source) != (PORTAL / 'web' / source).read_bytes():
                 raise ValueError(f'portal-web.zip does not contain the current {source}')
 
     manifest = {
         'commit': ref,
-        'classroom_version': run_path(str(PORTAL / 'classroom_version.py'))['CURRENT'],
+        'classroom_version': classroom_version,
         'sha256': {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(output.iterdir())},
     }
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')

@@ -17,6 +17,8 @@ python3 -B development/build_classroom.py --output /tmp/jdu-classroom-build
 
 READMEの通常のCloudShellコマンドは実行時にmainを取得します。ビルドに同梱した `setup-classroom.sh` は、その成果物を生成したコミットを使用します。学生用構築ではEC2のスタックに続けて課題確認Lambda用のスタックを作成し、同じビルダーで組み立てたZIPをLambdaへ転送します。転送にS3は使いません。教師側の課題画面と保存サービスは、同じビルドの `checker.zip`、`portal-services.zip`、`portal-web.zip` を使います。
 
+学生Labの新しい版を配布するときは、`classroom-release.json`、採点Lambdaのバージョン、学生更新用のタグを揃えて公開します。採点ポータルは配布中の版をGitHubから取得し、最大5分間保持します。
+
 
 ## 2026-11-13の現行方針
 

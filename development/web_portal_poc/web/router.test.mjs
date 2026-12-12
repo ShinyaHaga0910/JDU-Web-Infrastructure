@@ -240,6 +240,7 @@ test('unregistered school students are redirected to registration before grading
     const linkPage=await app(req('/link?lang='+lang,{headers:{cookie}}));
     assert.equal(linkPage.status,200);
     assert.match(await linkPage.text(),new RegExp('portal-link-code --lang '+lang+' --challenge [a-f0-9]{64}'));
+    assert.equal((await app(req('/checks?lang='+lang,{headers:{cookie}}))).headers.get('location'),'/link?lang='+lang);
   }
   status='ok';
   const registered=await (await app(req('/checks',{headers:{cookie}}))).text();
@@ -248,6 +249,33 @@ test('unregistered school students are redirected to registration before grading
   status='unavailable';
   const unavailable=await app(req('/checks',{headers:{cookie}}));
   assert.equal(unavailable.status,200);
+});
+
+test('an existing student opening the task list backfills only the verified school email',async()=>{
+  const id='a'.repeat(64);
+  const cookie='__Host-jdu-session=valid; __Host-jdu-access='+id;
+  const calls=[];
+  const identity={sub:subject,email:'verified@jdu.uz',email_verified:true,hd:'jdu.uz'};
+  let pending=true;
+  const app=createApp({env:{...env,PORTAL_CHECKER_ENABLED:'true',PORTAL_SELF_LINK_ENABLED:'true'},
+    verify:async()=>identity,sessions:{check:async()=>true},checker:async()=>assert.fail('Opening task list does not grade'),
+    getGrade:async()=>({status:'ok',grade:sample,email_pending:pending}),
+    enroll:async event=>{calls.push(event);pending=false;return {status:'ok'};}});
+  const result=await app(req('/checks?lang=ru',{headers:{cookie}}));
+  assert.equal(result.status,200);
+  assert.doesNotMatch(await result.text(),/verified@jdu\.uz/);
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].operation,'remember_email');
+  assert.equal(calls[0].email,identity.email);
+  assert.equal(calls[0].subject,subject);
+  assert.equal(calls[0].session_id,id);
+  assert.match(calls[0].token_hash,/^[a-f0-9]{64}$/);
+  await app(req('/checks?lang=uz',{headers:{cookie}}));
+  assert.equal(calls.length,1);
+  pending=true;
+  identity.email_verified=false;
+  await app(req('/checks?lang=ja',{headers:{cookie}}));
+  assert.equal(calls.length,1);
 });
 
 test('the Google test student can open enrollment but cannot reach teacher or preparation routes', async()=>{

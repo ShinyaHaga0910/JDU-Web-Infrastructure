@@ -29,6 +29,24 @@ class HandlerTest(unittest.TestCase):
                 self.assertEqual(self.serve(event), {'status': 'unauthorized'})
         self.assertEqual(self.fixture.store.labs_calls, [])
 
+    def test_existing_student_link_reports_an_email_to_backfill_without_revealing_the_address(self):
+        f = self.fixture
+        person = f.bindings.rows[(f.pk, 'BINDING')]
+        approval = 'APPROVAL#' + 'a' * 64
+        person['approval_pk'] = approval
+        f.bindings.rows[(approval, 'LAB')] = {
+            'active': True, 'bound_subject': f.pk,
+            'grant': {**{k: f.meta.get(k) for k in ('lab_id', 'deployment_id', 'token_hash', 'instances')},
+                      'account': person['account']},
+        }
+        self.assertIs(self.serve({'subject': f.subject})['email_pending'], True)
+        self.assertNotIn('email_pending', self.serve({'subject': f.subject, 'task_id': 'M1'}))
+        person['student_email'] = 'student@jdu.uz'
+        result = self.serve({'subject': f.subject})
+        self.assertEqual(result['status'], 'ok')
+        self.assertNotIn('email_pending', result)
+        self.assertNotIn(person['student_email'], repr(result))
+
     def test_store_failure_is_generic(self):
         self.fixture.bindings.get = lambda *_: (_ for _ in ()).throw(RuntimeError('sensitive example'))
         self.assertEqual(self.serve({'subject': self.fixture.subject}), {'status': 'unavailable'})
