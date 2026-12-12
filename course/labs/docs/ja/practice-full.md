@@ -1797,48 +1797,86 @@ RDPで開いた踏み台のデスクトップで **Applications → Internet →
 
 **実行環境:**
 
-**DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
+- **DBサーバー**（jdu-web-infrastructure-student-xxxxx-**db**）
+- **Webサーバー**（jdu-web-infrastructure-student-xxxxx-**web**）
+
+両方のサーバーのセキュリティグループ（SG）はEC2の画面で操作する。Session Managerでコマンドを実行するのは **DBサーバーだけ**。
 
 管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。
 
-そこで、**DBサーバーからWebサーバーの8080番への接続**を許可するセキュリティグループ（SG）のルールを削除する。対象は、説明欄が `JDU-P5-exercise` の送信ルールと受信ルールの2つだ。
+そこで、**DBサーバーからWebサーバーの8080番への接続**を許可するSGのルールを削除する。対象は、説明欄が `JDU-P5-exercise` の送信ルールと受信ルールの2つだ。
 
-1. **EC2 → Instances** で自分のDBサーバー（`-db`）を選ぶ。**Security** タブの **Security groups** 欄で、括弧内の名前に **DbSg** を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。
+##### 1. EC2でDBサーバーの送信ルールを確認する
+
+**操作**
+
+**EC2 → Instances** で自分のDBサーバー（`-db`）を選ぶ。**Security** タブの **Security groups** 欄で、括弧内の名前に **DbSg** を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。
 
 ![DBサーバーのSecurity groups欄。赤枠のDbSgを含むリンクを開く。](../../assets/shared/p5-db-security-groups.png)
 
 Session Manager用の `BootstrapSg` はそのままにする。**Inbound rules** は受信、**Outbound rules** は送信のルールを表示する。DBサーバーから送る通信を調べるため、**Outbound rules** をクリックする。
 
+**期待する結果と読み方**
+
+**Description** が `JDU-P5-exercise`、**Port range** が `8080`、**Destination** がWebサーバーのSG（`WebSg`）の行がある。宛先の名前が省略されていたら、**Description** とポート番号を目印にする。この行は手順5まで残す。
+
 ![DbSgの受信・送信タブと、送信ルールのJDU-P5-exerciseを赤枠で示した画面例。](../../assets/shared/p5-db-outbound-rules.png)
 
-**P5で削除する行**は、`DbSg` の **Outbound rules** で **Port range** が `8080`、**Description** が `JDU-P5-exercise` の行だ。今は場所だけを確認する。
+##### 2. DBサーバーの端末で、削除前の応答を確認する
 
-**M5まで残す行**も見ておこう。次の画面例で選択しているのは、`DbSg` の **Inbound rules** にある `JDU-M5-exercise`（TCP 5432）。P5ではこの行を削除しない。
+**操作**
 
-![DbSgの受信ルールで選択した行。赤枠のJDU-M5-exerciseはM5まで残す。](../../assets/shared/p5-db-inbound-m5.png)
+SGが通信を許可している間に、DBサーバーからのリクエストがWebサーバーのNginxまで届くかを確かめる。
 
-次に、**EC2 → Instances** でWebサーバー（`-web`）を選び、同じように **WebSg** を含むリンクをクリックする。**Inbound rules** を開き、DBサーバーからの受信ルールを探す。下の2行の **Description** がどちらも `JDU-P5-exercise` であることを確認し、手順3と4で削除する。
-
-| 開くSG | ルールの一覧 | 照合する値 |
-| --- | --- | --- |
-| `WebSg` | Inbound rules | TCP 8080 · Source = `DbSg` |
-| `DbSg` | Outbound rules | TCP 8080 · Destination = `WebSg` |
-
-初めての作業で該当する行が見つからないときは、ほかの行を削除せず、教師にLabの更新状況を確認してもらう。
-
-2. **EC2 → Instances** でDBサーバーを選び、**Connect → Session Manager → Connect** を押す。開いた端末で次を実行する。
+**EC2 → Instances** でDBサーバー（`-db`）を選び、**Connect → Session Manager → Connect** を押す。開いた端末で次のコマンドを実行し、手順4で使うため端末を開いたままにする。
 
 ```bash
 curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 ```
 
-削除前は `HTTP/1.1 403 Forbidden` が返る。DBサーバーからの通信がWebサーバーの8080番に届き、Nginxが管理画面へのアクセスを拒否している。
+**期待する結果と読み方**
 
-3. `WebSg` で **Edit inbound rules** を開き、手順1で特定した演習用の受信ルールだけを **Delete** し、**Save rules** を押す。DBから同じコマンドを再実行する。約3秒後に `curl: (28)` と接続のタイムアウトが表示されれば、SGで通信を止められている。まだHTTP応答が返る場合は、数秒後にもう一度試す。
+先頭に **`HTTP/1.1 403 Forbidden`** と表示されれば、削除前の確認は成功だ。SGが通信を許可しているため、リクエストはWebサーバーの8080番に届く。Nginxは管理画面へのアクセスを踏み台サーバー（`10.20.1.10`）からだけ許可している。今回はDBサーバーからアクセスしたので、**Nginxがアクセスを拒否し、403を返した**。
 
-4. `DbSg` で **Edit outbound rules** を開き、手順1で特定した演習用の送信ルールだけを **Delete** して **Save rules** を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。`JDU-M5-exercise` は後の課題で扱う。
+##### 3. EC2でWebサーバーの受信ルールを削除する
 
-すでに演習用ルールを削除済みなら、両方の画面にルールがなく、接続がタイムアウトすることを確認する。削除前にタイムアウトする場合は、演習用ルール2本と、踏み台から管理画面が開くことを確認する。
+**操作**
+
+EC2の画面に戻り、**Instances** でWebサーバー（`-web`）を選ぶ。**Security → Security groups** で名前に **WebSg** を含むリンクをクリックし、**Inbound rules → Edit inbound rules** を開く。
+
+**Description** が `JDU-P5-exercise`、**Source** が `DbSg`、ポートが TCP 8080 の行にある **Delete** を押し、**Save rules** で保存する。
+
+**期待する結果と読み方**
+
+`WebSg` の **Inbound rules** から `JDU-P5-exercise` の行が消える。同じTCP 8080でも、踏み台サーバー（`BastionSg`）からの受信を許可する行は残っている。
+
+##### 4. DBサーバーの端末で、削除後の結果を比べる
+
+**操作**
+
+手順2で開いたDBサーバーのSession Managerに戻り、同じコマンドをもう一度実行する。
+
+```bash
+curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
+```
+
+**期待する結果と読み方**
+
+約3秒後に **`curl: (28)`** と表示され、接続がタイムアウトする。今度はWebサーバーのSGがネットワークの段階で接続を止める。リクエストがNginxまで届かないため、手順2のような403も返ってこない。
+
+##### 5. EC2でDBサーバーの送信ルールを削除する
+
+**操作**
+
+EC2の画面に戻り、手順1と同じようにDBサーバーの `DbSg` を開く。**Outbound rules → Edit outbound rules** を押す。**Description** が `JDU-P5-exercise`、**Destination** が `WebSg`、ポートが TCP 8080 の行にある **Delete** を押し、**Save rules** で保存する。
+
+**期待する結果と読み方**
+
+`DbSg` の **Outbound rules** からも `JDU-P5-exercise` の行が消える。これでDBサーバーの送信側とWebサーバーの受信側の両方から、不要な許可を削除できた。
+
+**うまくいかないとき**
+
+初めての作業で対象の行が見つからないときや、手順2でタイムアウトするときは、ほかの行を削除せず教師に知らせる。手順4でまだ403が返るときは、数秒待って再試行し、手順3の保存を確認する。すでに両方のルールを削除した場合は、手順4でタイムアウトを確認すればよい。
 
 #### P5.6 秘密情報を保存したファイルの権限を確認する
 

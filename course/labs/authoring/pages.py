@@ -102,6 +102,8 @@ def write_pages(root, lang, registry, render_html, labels, modules):
             match = re.search(r'^## '+shown+r' ([^\n]+)\n(.*?)(?=^## |\Z)',complete[kind],re.M|re.S)
             assert match, task
             body = re.sub(r'^(#{3,4}) ',lambda m:m[1][1:]+' ',match[2],flags=re.M)
+            if shown == 'P5':
+                body = re.sub(r'^##### (?=\d+\. )', '#### ', body, flags=re.M)
             counterpart = ('M' if prefix=='P' else 'P')+str(n)
             link=f'[{display_task(counterpart)}]({task_page(counterpart)})'
             related = T(

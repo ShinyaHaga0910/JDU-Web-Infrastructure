@@ -130,56 +130,49 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <p>Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering.</p>
 <h3>P5.5 Security Group orqali keraksiz ulanishni bloklang</h3>
 <p><strong>Bajarish muhiti:</strong></p>
-<p><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</p>
+<ul>
+<li><strong class="server-role-db">DB server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-db">db</strong>)</li>
+<li><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</li>
+</ul>
+<p>Ikkala serverning Security Group (SG) sozlamalarini EC2 oynasida o‘zgartirasiz. Session Manager orqali buyruqlarni <strong>faqat DB serverda</strong> bajarasiz.</p>
 <p>Administrator Web serverdagi boshqaruv sahifasini (TCP 8080) Bastion serverdagi Firefox orqali ochadi. DB server Web serverdan kelgan jihozlarni qidirish va qo‘shish so‘rovlariga javob beradi. DB serverdan boshqaruv sahifasiga ulanish kerak emas.</p>
 <p>Shuning uchun <strong>DB serverdan Web serverning 8080 portiga ulanishga</strong> ruxsat beruvchi ikkita Security Group (SG) qoidasini o‘chiring. Chiqish va kirish qoidalarining ikkalasida ham tavsif <code>JDU-P5-exercise</code> deb yozilgan.</p>
-<ol>
-<li><strong>EC2 → Instances</strong> da o‘z DB serveringizni (<code>-db</code>) tanlang. <strong>Security</strong> varag‘idagi <strong>Security groups</strong> bo‘limida qavs ichidagi nomida <strong>DbSg</strong> bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.</li>
-</ol>
+<h4>1. EC2 oynasida DB serverning chiqish qoidasini tekshiring</h4>
+<p><strong>Amallar</strong></p>
+<p><strong>EC2 → Instances</strong> da o‘z DB serveringizni (<code>-db</code>) tanlang. <strong>Security</strong> varag‘idagi <strong>Security groups</strong> bo‘limida qavs ichidagi nomida <strong>DbSg</strong> bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.</p>
 <p><img src="../../../assets/shared/p5-db-security-groups.png" alt="DB serverning Security groups bo‘limi. Qizil ramkada DbSg ko‘rsatilgan havolani oching." width="1369" height="1149" loading="lazy"></p>
 <p>Session Manager uchun ishlatiladigan <code>BootstrapSg</code> ni o‘zgartirmang. <strong>Inbound rules</strong> varag‘ida kirish, <strong>Outbound rules</strong> varag‘ida chiqish qoidalari ko‘rsatiladi. DB serverdan boshlanadigan ulanishni topish uchun <strong>Outbound rules</strong> ni bosing.</p>
+<p><strong>Kutilgan natija va ma’nosi</strong></p>
+<p><strong>Description</strong> ustunida <code>JDU-P5-exercise</code>, <strong>Port range</strong> ustunida <code>8080</code>, <strong>Destination</strong> ustunida esa nomida <code>WebSg</code> bo‘lgan guruh ko‘rinadi. Guruh nomi qisqartirilgan bo‘lsa, <strong>Description</strong> va port raqamiga qarang. Uni 5-qadamgacha saqlang.</p>
 <p><img src="../../../assets/shared/p5-db-outbound-rules.png" alt="DbSg kirish va chiqish qoidalari varaqlari hamda JDU-P5-exercise tavsifi qizil ramkalar bilan ajratilgan." width="2172" height="724" loading="lazy"></p>
-<p><strong>P5 da o‘chiriladigan qator</strong> <code>DbSg</code> guruhining <strong>Outbound rules</strong> varag‘ida joylashgan. <strong>Port range</strong> ustunida <code>8080</code>, <strong>Description</strong> ustunida <code>JDU-P5-exercise</code> yozilgan. Hozircha faqat shu qatorni toping.</p>
-<p><strong>Keyingi qatorni M5 gacha saqlang.</strong> Quyidagi rasmda <code>DbSg</code> guruhining <strong>Inbound rules</strong> varag‘idagi <code>JDU-M5-exercise</code> (TCP 5432) qatori tanlangan. P5 da bu qatorni o‘chirmang.</p>
-<p><img src="../../../assets/shared/p5-db-inbound-m5.png" alt="DbSg guruhida tanlangan kirish qoidasining JDU-M5-exercise tavsifi qizil ramkada. Bu qoidani M5 gacha saqlang." width="2194" height="717" loading="lazy"></p>
-<p>Keyin <strong>EC2 → Instances</strong> da Web serverni (<code>-web</code>) tanlab, xuddi shu tarzda nomida <strong>WebSg</strong> bo‘lgan havolani bosing. <strong>Inbound rules</strong> varag‘ida DB serverdan keladigan trafik uchun kirish qoidasini toping. Jadvaldagi ikkala qatorda ham <strong>Description</strong> ustunida <code>JDU-P5-exercise</code> yozilganini tekshiring. Bu qatorlarni 3- va 4-qadamlarda o‘chiring.</p>
-<table>
-<thead>
-<tr>
-<th scope="col">SG</th>
-<th scope="col">Bo‘lim</th>
-<th scope="col">Tekshiriladigan qiymatlar</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>WebSg</code></td>
-<td>Inbound rules</td>
-<td>TCP 8080 · Source = <code>DbSg</code></td>
-</tr>
-<tr>
-<td><code>DbSg</code></td>
-<td>Outbound rules</td>
-<td>TCP 8080 · Destination = <code>WebSg</code></td>
-</tr>
-</tbody>
-</table>
-<p>Mashqni birinchi marta bajarayotganda kerakli qatorlar topilmasa, boshqa qoidalarni o‘chirmang. O‘qituvchidan Lab yangilanganini tekshirishni so‘rang.</p>
-<ol start="2">
-<li><strong>EC2 → Instances</strong> da DB serverni tanlang va <strong>Connect → Session Manager → Connect</strong> tugmalarini bosing. Ochilgan terminalda quyidagi buyruqni bajaring.</li>
-</ol>
+<h4>2. Qoidani o‘chirishdan oldin DB server terminalida javobni tekshiring</h4>
+<p><strong>Amallar</strong></p>
+<p>SG ulanishga ruxsat berib turganda, DB serverdan yuborilgan so‘rov Web serverdagi Nginx ga yetib borishini tekshiring.</p>
+<p><strong>EC2 → Instances</strong> da DB serverni (<code>-db</code>) tanlang va <strong>Connect → Session Manager → Connect</strong> ni bosing. Ochilgan terminalda quyidagi buyruqni bajaring. Terminalni 4-qadam uchun ochiq qoldiring.</p>
 <pre><code class="language-bash">curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
 </code></pre>
-<p>Qoidani o‘chirishdan oldin <code>HTTP/1.1 403 Forbidden</code> javobi keladi. DB serverdan so‘rov Web serverning 8080 portiga yetib bordi va Nginx boshqaruv sahifasiga kirishni rad etdi.</p>
-<ol start="3">
-<li>
-<p><code>WebSg</code> da <strong>Edit inbound rules</strong> ni oching, faqat 1-qadamdagi kirish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. DB serverda o‘sha buyruqni qayta bajaring. Taxminan 3 soniyadan keyin <code>curl: (28)</code> va ulanish vaqti tugagani chiqsa, SG ulanishni to‘xtatgan. HTTP javobi hali kelayotgan bo‘lsa, bir necha soniyadan keyin yana tekshiring.</p>
-</li>
-<li>
-<p><code>DbSg</code> da <strong>Edit outbound rules</strong> ni oching, faqat 1-qadamdagi chiqish qoidasini <strong>Delete</strong> qiling va <strong>Save rules</strong> ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. <code>JDU-M5-exercise</code> qoidalari keyingi topshiriqda ishlatiladi.</p>
-</li>
-</ol>
-<p>Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va ulanish vaqti tugashini tekshiring. O‘chirishdan oldin ulanish vaqti tugasa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.</p>
+<p><strong>Kutilgan natija va ma’nosi</strong></p>
+<p>Birinchi qatorda <strong><code>HTTP/1.1 403 Forbidden</code></strong> chiqsa, qoida o‘chirilishidan oldingi tekshiruv muvaffaqiyatli o‘tdi. SG ulanishga ruxsat bergani uchun so‘rov Web serverning 8080 portiga yetib boradi. Nginx boshqaruv sahifasiga faqat Bastion serverdan (<code>10.20.1.10</code>) kirishga ruxsat beradi. So‘rov DB serverdan kelgani uchun <strong>Nginx kirishni rad etdi va 403 javobini qaytardi</strong>.</p>
+<h4>3. EC2 oynasida Web serverning kirish qoidasini o‘chiring</h4>
+<p><strong>Amallar</strong></p>
+<p>EC2 oynasiga qayting va <strong>Instances</strong> bo‘limida Web serverni (<code>-web</code>) tanlang. <strong>Security → Security groups</strong> bo‘limida nomida <strong>WebSg</strong> bo‘lgan havolani bosing. <strong>Inbound rules → Edit inbound rules</strong> ni oching.</p>
+<p>Faqat <strong>Description</strong> ustunida <code>JDU-P5-exercise</code>, <strong>Source</strong> ustunida <code>DbSg</code> va porti TCP 8080 bo‘lgan qatorda <strong>Delete</strong> ni bosing. <strong>Save rules</strong> bilan saqlang.</p>
+<p><strong>Kutilgan natija va ma’nosi</strong></p>
+<p><code>WebSg</code> guruhining <strong>Inbound rules</strong> varag‘idan <code>JDU-P5-exercise</code> qatori yo‘qoladi. Xuddi shu TCP 8080 portiga Bastion serverdan (<code>BastionSg</code>) ulanishga ruxsat beruvchi qoida qoladi.</p>
+<h4>4. Qoida o‘chirilgach, DB server terminalida natijalarni solishtiring</h4>
+<p><strong>Amallar</strong></p>
+<p>2-qadamda ochgan DB serverning Session Manager terminaliga qayting va o‘sha buyruqni yana bajaring.</p>
+<pre><code class="language-bash">curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/
+</code></pre>
+<p><strong>Kutilgan natija va ma’nosi</strong></p>
+<p>Taxminan 3 soniyadan keyin <strong><code>curl: (28)</code></strong> chiqadi. Ulanishni kutish vaqti tugaydi. Endi Web serverning SG si ulanishni tarmoq darajasida to‘xtatadi. So‘rov Nginx ga yetib bormaydi, shu sababli 2-qadamdagi 403 javobi ham kelmaydi.</p>
+<h4>5. EC2 oynasida DB serverning chiqish qoidasini o‘chiring</h4>
+<p><strong>Amallar</strong></p>
+<p>EC2 oynasiga qayting va 1-qadamdagi kabi DB serverning <code>DbSg</code> guruhini oching. <strong>Outbound rules → Edit outbound rules</strong> ni tanlang. Faqat <strong>Description</strong> ustunida <code>JDU-P5-exercise</code>, <strong>Destination</strong> ustunida <code>WebSg</code> va porti TCP 8080 bo‘lgan qatorda <strong>Delete</strong> ni bosing. <strong>Save rules</strong> bilan saqlang.</p>
+<p><strong>Kutilgan natija va ma’nosi</strong></p>
+<p><code>DbSg</code> guruhining <strong>Outbound rules</strong> varag‘idan ham <code>JDU-P5-exercise</code> qatori yo‘qoladi. Endi DB serverdagi chiqish va Web serverdagi kirish uchun keraksiz ruxsatlar olib tashlandi.</p>
+<p><strong>Ishlamasa</strong></p>
+<p>Mashqni birinchi marta bajarayotganda kerakli qator topilmasa yoki 2-qadamda kutish vaqti tugasa, boshqa qoidalarni o‘chirmang va o‘qituvchiga xabar bering. 4-qadamda hali ham 403 qaytsa, bir necha soniya kutib qayta tekshiring va 3-qadamdagi o‘zgarishlar saqlanganini tekshiring. Ikkala qoidani avval o‘chirgan bo‘lsangiz, 4-qadamda kutish vaqti tugashini tekshirish kifoya.</p>
 <h3>P5.6 Parol saqlangan faylga kirish huquqlarini tekshiring</h3>
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)dagi Session Manager terminali</p>

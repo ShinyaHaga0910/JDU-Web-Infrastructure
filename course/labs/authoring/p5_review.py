@@ -4,25 +4,43 @@ from content import T
 P5_GRADING_HEADING = 'P6.9'
 
 def p5_access_review(lang, execution_environment):
+    action = T('操作', 'Действия', 'Amallar')[lang]
+    result = T('期待する結果と読み方', 'Ожидаемый результат и его смысл', 'Kutilgan natija va ma’nosi')[lang]
+    probe = ['```bash', 'curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/', '```', '']
+
+    def step(number, title):
+        return [f'##### {number}. {title[lang]}', '', f'**{action}**', '']
+
+    def expected(text):
+        return [f'**{result}**', '', text[lang], '']
+
     return [
         '#### P6.5 ' + T('セキュリティグループで不要な通信を禁止する',
                          'Заблокируйте ненужное соединение с помощью групп безопасности',
                          'Security Group orqali keraksiz ulanishni bloklang')[lang], '',
-        *execution_environment(('db',), lang),
+        *execution_environment(('db', 'web'), lang),
+        T(
+            '両方のサーバーのセキュリティグループ（SG）はEC2の画面で操作する。Session Managerでコマンドを実行するのは **DBサーバーだけ**。',
+            'Группы безопасности (SG) обоих серверов настраивайте в консоли EC2. Команды в Session Manager выполняйте **только на сервере БД**.',
+            'Ikkala serverning Security Group (SG) sozlamalarini EC2 oynasida o‘zgartirasiz. Session Manager orqali buyruqlarni **faqat DB serverda** bajarasiz.',
+        )[lang], '',
         T(
             '管理者は踏み台サーバーのFirefoxからWebサーバーの管理画面（TCP 8080）を開く。DBサーバーの役割は、Webサーバーから届く備品の検索や登録の要求に応えることだ。DBサーバーから管理画面を開く必要はない。',
             'Администратор открывает панель управления веб-сервера (TCP 8080) в Firefox на бастионе. Сервер БД обрабатывает запросы веб-сервера на поиск и добавление оборудования. Ему не нужно подключаться к панели управления.',
             'Administrator Web serverdagi boshqaruv sahifasini (TCP 8080) Bastion serverdagi Firefox orqali ochadi. DB server Web serverdan kelgan jihozlarni qidirish va qo‘shish so‘rovlariga javob beradi. DB serverdan boshqaruv sahifasiga ulanish kerak emas.',
         )[lang], '',
         T(
-            'そこで、**DBサーバーからWebサーバーの8080番への接続**を許可するセキュリティグループ（SG）のルールを削除する。対象は、説明欄が `JDU-P5-exercise` の送信ルールと受信ルールの2つだ。',
+            'そこで、**DBサーバーからWebサーバーの8080番への接続**を許可するSGのルールを削除する。対象は、説明欄が `JDU-P5-exercise` の送信ルールと受信ルールの2つだ。',
             'Поэтому удалите два правила групп безопасности (SG), разрешающие **подключение с сервера БД к порту 8080 веб-сервера**. У исходящего и входящего правил в описании указано `JDU-P5-exercise`.',
             'Shuning uchun **DB serverdan Web serverning 8080 portiga ulanishga** ruxsat beruvchi ikkita Security Group (SG) qoidasini o‘chiring. Chiqish va kirish qoidalarining ikkalasida ham tavsif `JDU-P5-exercise` deb yozilgan.',
         )[lang], '',
+        *step(1, T('EC2でDBサーバーの送信ルールを確認する',
+                   'Найдите исходящее правило сервера БД в EC2',
+                   'EC2 oynasida DB serverning chiqish qoidasini tekshiring')),
         T(
-            '1. **EC2 → Instances** で自分のDBサーバー（`-db`）を選ぶ。**Security** タブの **Security groups** 欄で、括弧内の名前に **DbSg** を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。',
-            '1. В **EC2 → Instances** выберите свой сервер БД (`-db`). На вкладке **Security** в разделе **Security groups** нажмите ссылку, в названии которой в скобках есть **DbSg**. Откроется страница настроек группы безопасности сервера БД.',
-            '1. **EC2 → Instances** da o‘z DB serveringizni (`-db`) tanlang. **Security** varag‘idagi **Security groups** bo‘limida qavs ichidagi nomida **DbSg** bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.',
+            '**EC2 → Instances** で自分のDBサーバー（`-db`）を選ぶ。**Security** タブの **Security groups** 欄で、括弧内の名前に **DbSg** を含むリンクをクリックすると、DBサーバーのセキュリティグループの設定画面が開く。',
+            'В **EC2 → Instances** выберите свой сервер БД (`-db`). На вкладке **Security** в разделе **Security groups** нажмите ссылку, в названии которой в скобках есть **DbSg**. Откроется страница настроек группы безопасности сервера БД.',
+            '**EC2 → Instances** da o‘z DB serveringizni (`-db`) tanlang. **Security** varag‘idagi **Security groups** bo‘limida qavs ichidagi nomida **DbSg** bo‘lgan havolani bosing. DB serverning Security Group sozlamalari sahifasi ochiladi.',
         )[lang], '',
         '![{}](../../assets/shared/p5-db-security-groups.png)'.format(T(
             'DBサーバーのSecurity groups欄。赤枠のDbSgを含むリンクを開く。',
@@ -34,69 +52,89 @@ def p5_access_review(lang, execution_environment):
             'Оставьте `BootstrapSg` для Session Manager без изменений. На вкладке **Inbound rules** показаны входящие правила, на **Outbound rules** — исходящие. Нажмите **Outbound rules**, чтобы найти соединение, которое открывает сервер БД.',
             'Session Manager uchun ishlatiladigan `BootstrapSg` ni o‘zgartirmang. **Inbound rules** varag‘ida kirish, **Outbound rules** varag‘ida chiqish qoidalari ko‘rsatiladi. DB serverdan boshlanadigan ulanishni topish uchun **Outbound rules** ni bosing.',
         )[lang], '',
+        *expected(T(
+            '**Description** が `JDU-P5-exercise`、**Port range** が `8080`、**Destination** がWebサーバーのSG（`WebSg`）の行がある。宛先の名前が省略されていたら、**Description** とポート番号を目印にする。この行は手順5まで残す。',
+            'Найдите строку с `JDU-P5-exercise` в **Description**, `8080` в **Port range** и `WebSg` в **Destination**. Если название группы назначения обрезано, ориентируйтесь на **Description** и номер порта. Оставьте её до шага 5.',
+            '**Description** ustunida `JDU-P5-exercise`, **Port range** ustunida `8080`, **Destination** ustunida esa nomida `WebSg` bo‘lgan guruh ko‘rinadi. Guruh nomi qisqartirilgan bo‘lsa, **Description** va port raqamiga qarang. Uni 5-qadamgacha saqlang.',
+        )),
         '![{}](../../assets/shared/p5-db-outbound-rules.png)'.format(T(
             'DbSgの受信・送信タブと、送信ルールのJDU-P5-exerciseを赤枠で示した画面例。',
             'Вкладки входящих и исходящих правил DbSg и описание JDU-P5-exercise выделены красными рамками.',
             'DbSg kirish va chiqish qoidalari varaqlari hamda JDU-P5-exercise tavsifi qizil ramkalar bilan ajratilgan.',
         )[lang]), '',
+        *step(2, T('DBサーバーの端末で、削除前の応答を確認する',
+                   'Проверьте ответ до удаления правила в терминале сервера БД',
+                   'Qoidani o‘chirishdan oldin DB server terminalida javobni tekshiring')),
         T(
-            '**P6で削除する行**は、`DbSg` の **Outbound rules** で **Port range** が `8080`、**Description** が `JDU-P5-exercise` の行だ。今は場所だけを確認する。',
-            '**Строка для удаления в P6** находится на вкладке **Outbound rules** группы `DbSg`. В поле **Port range** указано `8080`, в **Description** — `JDU-P5-exercise`. Пока только найдите эту строку.',
-            '**P6 da o‘chiriladigan qator** `DbSg` guruhining **Outbound rules** varag‘ida joylashgan. **Port range** ustunida `8080`, **Description** ustunida `JDU-P5-exercise` yozilgan. Hozircha faqat shu qatorni toping.',
+            'SGが通信を許可している間に、DBサーバーからのリクエストがWebサーバーのNginxまで届くかを確かめる。',
+            'Пока SG разрешают соединение, проверьте, доходит ли запрос с сервера БД до Nginx на веб-сервере.',
+            'SG ulanishga ruxsat berib turganda, DB serverdan yuborilgan so‘rov Web serverdagi Nginx ga yetib borishini tekshiring.',
         )[lang], '',
         T(
-            '**M6まで残す行**も見ておこう。次の画面例で選択しているのは、`DbSg` の **Inbound rules** にある `JDU-M5-exercise`（TCP 5432）。P6ではこの行を削除しない。',
-            '**Сохраните следующее правило до M6.** На снимке ниже на вкладке **Inbound rules** группы `DbSg` выбрана строка `JDU-M5-exercise` (TCP 5432). В P6 её не удаляйте.',
-            '**Keyingi qatorni M6 gacha saqlang.** Quyidagi rasmda `DbSg` guruhining **Inbound rules** varag‘idagi `JDU-M5-exercise` (TCP 5432) qatori tanlangan. P6 da bu qatorni o‘chirmang.',
+            '**EC2 → Instances** でDBサーバー（`-db`）を選び、**Connect → Session Manager → Connect** を押す。開いた端末で次のコマンドを実行し、手順4で使うため端末を開いたままにする。',
+            'В **EC2 → Instances** выберите сервер БД (`-db`) и нажмите **Connect → Session Manager → Connect**. Выполните команду в открывшемся терминале. Оставьте его открытым для шага 4.',
+            '**EC2 → Instances** da DB serverni (`-db`) tanlang va **Connect → Session Manager → Connect** ni bosing. Ochilgan terminalda quyidagi buyruqni bajaring. Terminalni 4-qadam uchun ochiq qoldiring.',
         )[lang], '',
-        '![{}](../../assets/shared/p5-db-inbound-m5.png)'.format(T(
-            'DbSgの受信ルールで選択した行。赤枠のJDU-M5-exerciseはM6まで残す。',
-            'Выбранное входящее правило DbSg с описанием JDU-M5-exercise в красной рамке оставьте до M6.',
-            'DbSg guruhida tanlangan kirish qoidasining JDU-M5-exercise tavsifi qizil ramkada. Bu qoidani M6 gacha saqlang.',
-        )[lang]), '',
+        *probe,
+        *expected(T(
+            '先頭に **`HTTP/1.1 403 Forbidden`** と表示されれば、削除前の確認は成功だ。SGが通信を許可しているため、リクエストはWebサーバーの8080番に届く。Nginxは管理画面へのアクセスを踏み台サーバー（`10.20.1.10`）からだけ許可している。今回はDBサーバーからアクセスしたので、**Nginxがアクセスを拒否し、403を返した**。',
+            'Если в первой строке указано **`HTTP/1.1 403 Forbidden`**, проверка до удаления прошла успешно. SG разрешают соединение, поэтому запрос доходит до порта 8080 веб-сервера. Nginx разрешает доступ к панели управления только с бастиона (`10.20.1.10`). Запрос пришёл с сервера БД, поэтому **Nginx отказал в доступе и вернул 403**.',
+            'Birinchi qatorda **`HTTP/1.1 403 Forbidden`** chiqsa, qoida o‘chirilishidan oldingi tekshiruv muvaffaqiyatli o‘tdi. SG ulanishga ruxsat bergani uchun so‘rov Web serverning 8080 portiga yetib boradi. Nginx boshqaruv sahifasiga faqat Bastion serverdan (`10.20.1.10`) kirishga ruxsat beradi. So‘rov DB serverdan kelgani uchun **Nginx kirishni rad etdi va 403 javobini qaytardi**.',
+        )),
+        *step(3, T('EC2でWebサーバーの受信ルールを削除する',
+                   'Удалите входящее правило веб-сервера в EC2',
+                   'EC2 oynasida Web serverning kirish qoidasini o‘chiring')),
         T(
-            '次に、**EC2 → Instances** でWebサーバー（`-web`）を選び、同じように **WebSg** を含むリンクをクリックする。**Inbound rules** を開き、DBサーバーからの受信ルールを探す。下の2行の **Description** がどちらも `JDU-P5-exercise` であることを確認し、手順3と4で削除する。',
-            'Затем в **EC2 → Instances** выберите веб-сервер (`-web`) и так же нажмите ссылку с **WebSg**. На вкладке **Inbound rules** найдите входящее правило для сервера БД. Проверьте, что у обеих строк из таблицы в поле **Description** указано `JDU-P5-exercise`. Удалите их на шагах 3 и 4.',
-            'Keyin **EC2 → Instances** da Web serverni (`-web`) tanlab, xuddi shu tarzda nomida **WebSg** bo‘lgan havolani bosing. **Inbound rules** varag‘ida DB serverdan keladigan trafik uchun kirish qoidasini toping. Jadvaldagi ikkala qatorda ham **Description** ustunida `JDU-P5-exercise` yozilganini tekshiring. Bu qatorlarni 3- va 4-qadamlarda o‘chiring.',
-        )[lang], '',
-        T('| 開くSG | ルールの一覧 | 照合する値 |',
-          '| Группа | Вкладка | Что проверить |',
-          '| SG | Bo‘lim | Tekshiriladigan qiymatlar |')[lang],
-        '| --- | --- | --- |',
-        '| `WebSg` | Inbound rules | TCP 8080 · Source = `DbSg` |',
-        '| `DbSg` | Outbound rules | TCP 8080 · Destination = `WebSg` |', '',
-        T(
-            '初めての作業で該当する行が見つからないときは、ほかの行を削除せず、教師にLabの更新状況を確認してもらう。',
-            'Если вы выполняете упражнение впервые и не видите нужных строк, оставьте остальные правила без изменений и попросите преподавателя проверить версию Lab.',
-            'Mashqni birinchi marta bajarayotganda kerakli qatorlar topilmasa, boshqa qoidalarni o‘chirmang. O‘qituvchidan Lab yangilanganini tekshirishni so‘rang.',
+            'EC2の画面に戻り、**Instances** でWebサーバー（`-web`）を選ぶ。**Security → Security groups** で名前に **WebSg** を含むリンクをクリックし、**Inbound rules → Edit inbound rules** を開く。',
+            'Вернитесь в консоль EC2. В разделе **Instances** выберите веб-сервер (`-web`). В **Security → Security groups** нажмите ссылку с **WebSg** в названии и откройте **Inbound rules → Edit inbound rules**.',
+            'EC2 oynasiga qayting va **Instances** bo‘limida Web serverni (`-web`) tanlang. **Security → Security groups** bo‘limida nomida **WebSg** bo‘lgan havolani bosing. **Inbound rules → Edit inbound rules** ni oching.',
         )[lang], '',
         T(
-            '2. **EC2 → Instances** でDBサーバーを選び、**Connect → Session Manager → Connect** を押す。開いた端末で次を実行する。',
-            '2. В **EC2 → Instances** выберите сервер БД и откройте **Connect → Session Manager → Connect**. Выполните команду в открывшемся терминале.',
-            '2. **EC2 → Instances** da DB serverni tanlang va **Connect → Session Manager → Connect** tugmalarini bosing. Ochilgan terminalda quyidagi buyruqni bajaring.',
+            '**Description** が `JDU-P5-exercise`、**Source** が `DbSg`、ポートが TCP 8080 の行にある **Delete** を押し、**Save rules** で保存する。',
+            'Нажмите **Delete** только в строке с описанием `JDU-P5-exercise` в **Description**, группой `DbSg` в **Source** и портом TCP 8080. Нажмите **Save rules**.',
+            'Faqat **Description** ustunida `JDU-P5-exercise`, **Source** ustunida `DbSg` va porti TCP 8080 bo‘lgan qatorda **Delete** ni bosing. **Save rules** bilan saqlang.',
         )[lang], '',
-        '```bash',
-        'curl -I --connect-timeout 3 http://10.20.1.20:8080/admin/',
-        '```', '',
+        *expected(T(
+            '`WebSg` の **Inbound rules** から `JDU-P5-exercise` の行が消える。同じTCP 8080でも、踏み台サーバー（`BastionSg`）からの受信を許可する行は残っている。',
+            'На вкладке **Inbound rules** группы `WebSg` исчезнет строка `JDU-P5-exercise`. Правило для бастиона (`BastionSg`) на том же порту TCP 8080 останется.',
+            '`WebSg` guruhining **Inbound rules** varag‘idan `JDU-P5-exercise` qatori yo‘qoladi. Xuddi shu TCP 8080 portiga Bastion serverdan (`BastionSg`) ulanishga ruxsat beruvchi qoida qoladi.',
+        )),
+        *step(4, T('DBサーバーの端末で、削除後の結果を比べる',
+                   'Сравните результаты после удаления правила в терминале сервера БД',
+                   'Qoida o‘chirilgach, DB server terminalida natijalarni solishtiring')),
         T(
-            '削除前は `HTTP/1.1 403 Forbidden` が返る。DBサーバーからの通信がWebサーバーの8080番に届き、Nginxが管理画面へのアクセスを拒否している。',
-            'До удаления правила появится `HTTP/1.1 403 Forbidden`. Запрос с сервера БД дошёл до порта 8080 веб-сервера, а Nginx запретил доступ к панели управления.',
-            'Qoidani o‘chirishdan oldin `HTTP/1.1 403 Forbidden` javobi keladi. DB serverdan so‘rov Web serverning 8080 portiga yetib bordi va Nginx boshqaruv sahifasiga kirishni rad etdi.',
+            '手順2で開いたDBサーバーのSession Managerに戻り、同じコマンドをもう一度実行する。',
+            'Вернитесь в терминал Session Manager сервера БД, открытый на шаге 2, и повторите ту же команду.',
+            '2-qadamda ochgan DB serverning Session Manager terminaliga qayting va o‘sha buyruqni yana bajaring.',
+        )[lang], '',
+        *probe,
+        *expected(T(
+            '約3秒後に **`curl: (28)`** と表示され、接続がタイムアウトする。今度はWebサーバーのSGがネットワークの段階で接続を止める。リクエストがNginxまで届かないため、手順2のような403も返ってこない。',
+            'Примерно через 3 секунды появится **`curl: (28)`**. Время ожидания соединения истекло. Теперь SG веб-сервера блокирует соединение на сетевом уровне. Запрос не доходит до Nginx, поэтому ответа 403, как на шаге 2, уже нет.',
+            'Taxminan 3 soniyadan keyin **`curl: (28)`** chiqadi. Ulanishni kutish vaqti tugaydi. Endi Web serverning SG si ulanishni tarmoq darajasida to‘xtatadi. So‘rov Nginx ga yetib bormaydi, shu sababli 2-qadamdagi 403 javobi ham kelmaydi.',
+        )),
+        *step(5, T('EC2でDBサーバーの送信ルールを削除する',
+                   'Удалите исходящее правило сервера БД в EC2',
+                   'EC2 oynasida DB serverning chiqish qoidasini o‘chiring')),
+        T(
+            'EC2の画面に戻り、手順1と同じようにDBサーバーの `DbSg` を開く。**Outbound rules → Edit outbound rules** を押す。**Description** が `JDU-P5-exercise`、**Destination** が `WebSg`、ポートが TCP 8080 の行にある **Delete** を押し、**Save rules** で保存する。',
+            'Вернитесь в консоль EC2 и откройте `DbSg` сервера БД, как на шаге 1. Выберите **Outbound rules → Edit outbound rules**. Нажмите **Delete** только в строке с описанием `JDU-P5-exercise` в **Description**, группой `WebSg` в **Destination** и портом TCP 8080. Нажмите **Save rules**.',
+            'EC2 oynasiga qayting va 1-qadamdagi kabi DB serverning `DbSg` guruhini oching. **Outbound rules → Edit outbound rules** ni tanlang. Faqat **Description** ustunida `JDU-P5-exercise`, **Destination** ustunida `WebSg` va porti TCP 8080 bo‘lgan qatorda **Delete** ni bosing. **Save rules** bilan saqlang.',
+        )[lang], '',
+        *expected(T(
+            '`DbSg` の **Outbound rules** からも `JDU-P5-exercise` の行が消える。これでDBサーバーの送信側とWebサーバーの受信側の両方から、不要な許可を削除できた。',
+            'Строка `JDU-P5-exercise` исчезнет и из **Outbound rules** группы `DbSg`. Лишнее разрешение удалено с обеих сторон — на выходе с сервера БД и на входе веб-сервера.',
+            '`DbSg` guruhining **Outbound rules** varag‘idan ham `JDU-P5-exercise` qatori yo‘qoladi. Endi DB serverdagi chiqish va Web serverdagi kirish uchun keraksiz ruxsatlar olib tashlandi.',
+        )),
+        T(
+            '**うまくいかないとき**',
+            '**Если не получилось**',
+            '**Ishlamasa**',
         )[lang], '',
         T(
-            '3. `WebSg` で **Edit inbound rules** を開き、手順1で特定した演習用の受信ルールだけを **Delete** し、**Save rules** を押す。DBから同じコマンドを再実行する。約3秒後に `curl: (28)` と接続のタイムアウトが表示されれば、SGで通信を止められている。まだHTTP応答が返る場合は、数秒後にもう一度試す。',
-            '3. В группе `WebSg` выберите **Edit inbound rules**, нажмите **Delete** только у входящего правила из шага 1 и сохраните через **Save rules**. Повторите команду на сервере БД. Строка `curl: (28)` и тайм-аут подключения примерно через три секунды показывают, что SG блокирует соединение. Если HTTP-ответ ещё приходит, повторите проверку через несколько секунд.',
-            '3. `WebSg` da **Edit inbound rules** ni oching, faqat 1-qadamdagi kirish qoidasini **Delete** qiling va **Save rules** ni bosing. DB serverda o‘sha buyruqni qayta bajaring. Taxminan 3 soniyadan keyin `curl: (28)` va ulanish vaqti tugagani chiqsa, SG ulanishni to‘xtatgan. HTTP javobi hali kelayotgan bo‘lsa, bir necha soniyadan keyin yana tekshiring.',
-        )[lang], '',
-        T(
-            '4. `DbSg` で **Edit outbound rules** を開き、手順1で特定した演習用の送信ルールだけを **Delete** して **Save rules** を押す。踏み台からWebへの8080番と、WebからDBへの5432番は残す。`JDU-M5-exercise` は後の課題で扱う。',
-            '4. В группе `DbSg` выберите **Edit outbound rules**, нажмите **Delete** только у исходящего правила из шага 1 и сохраните через **Save rules**. Оставьте TCP 8080 с бастиона к Web и TCP 5432 с Web к БД. Правила `JDU-M5-exercise` понадобятся в следующем задании.',
-            '4. `DbSg` da **Edit outbound rules** ni oching, faqat 1-qadamdagi chiqish qoidasini **Delete** qiling va **Save rules** ni bosing. Bastiondan Web ga TCP 8080 va Web dan DB ga TCP 5432 ruxsatlarini qoldiring. `JDU-M5-exercise` qoidalari keyingi topshiriqda ishlatiladi.',
-        )[lang], '',
-        T(
-            'すでに演習用ルールを削除済みなら、両方の画面にルールがなく、接続がタイムアウトすることを確認する。削除前にタイムアウトする場合は、演習用ルール2本と、踏み台から管理画面が開くことを確認する。',
-            'Если оба правила уже удалены, проверьте их отсутствие в консоли и тайм-аут подключения. Если тайм-аут возникает до удаления, проверьте оба временных правила и доступность панели управления с бастиона.',
-            'Agar ikkala qoida allaqachon o‘chirilgan bo‘lsa, konsolda ular yo‘qligini va ulanish vaqti tugashini tekshiring. O‘chirishdan oldin ulanish vaqti tugasa, ikkala vaqtinchalik qoidani va Bastiondan boshqaruv sahifasiga kirishni tekshiring.',
+            '初めての作業で対象の行が見つからないときや、手順2でタイムアウトするときは、ほかの行を削除せず教師に知らせる。手順4でまだ403が返るときは、数秒待って再試行し、手順3の保存を確認する。すでに両方のルールを削除した場合は、手順4でタイムアウトを確認すればよい。',
+            'Если при первом выполнении вы не нашли нужную строку или на шаге 2 истекло время ожидания, оставьте остальные правила без изменений и сообщите преподавателю. Если на шаге 4 по-прежнему приходит 403, подождите несколько секунд, повторите проверку и убедитесь, что сохранили изменения на шаге 3. Если вы уже удалили оба правила, достаточно проверить тайм-аут на шаге 4.',
+            'Mashqni birinchi marta bajarayotganda kerakli qator topilmasa yoki 2-qadamda kutish vaqti tugasa, boshqa qoidalarni o‘chirmang va o‘qituvchiga xabar bering. 4-qadamda hali ham 403 qaytsa, bir necha soniya kutib qayta tekshiring va 3-qadamdagi o‘zgarishlar saqlanganini tekshiring. Ikkala qoidani avval o‘chirgan bo‘lsangiz, 4-qadamda kutish vaqti tugashini tekshirish kifoya.',
         )[lang], '',
         '#### P6.6 ' + T('秘密情報を保存したファイルの権限を確認する',
                          'Проверьте права доступа к файлу с паролем',
