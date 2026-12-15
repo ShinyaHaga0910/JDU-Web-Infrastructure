@@ -26,11 +26,14 @@ for(const lang of ['ja','ru','uz']){
     assert.equal(current.match(/v1\.2\.6/g).length,1);
     for(const view of [current,versionHtml(lang,state('v1.2.10')),versionHtml(lang,state('v1.2.5',null))])
       assert.doesNotMatch(view,/student-update|copy-update/);
-    const offline=versionHtml(lang,state(null));
-    assert.match(offline,/Learner Lab/);
-    assert.match(offline,/<details><summary>/);
-    assert.match(offline,/copy-update/);
-    assert.doesNotMatch(offline,/lab-outdated|lab-current/);
+    for(const value of [state(null),state(null,null),state('v1.2.5',null),undefined]){
+      const offline=versionHtml(lang,value);
+      assert.match(offline,/^<p class="lab-version lab-unknown">.*<\/p>$/);
+      assert.equal(offline.match(/<a /g)?.length,1);
+      assert.ok(offline.includes('href="/checks?lang='+lang+'"'));
+      assert.doesNotMatch(offline,/lab-outdated|lab-current|<details|<section|<h2|<button|copy-update|CloudShell|v1\.2\.6/);
+      if(!value?.installed)assert.match(offline,/Learner Lab/);
+    }
     assert.doesNotMatch(versionHtml(lang,state(null,'<script>')),/<script>|student-update/);
   });
 }

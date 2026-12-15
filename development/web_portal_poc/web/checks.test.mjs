@@ -21,7 +21,7 @@ test('shows the caller’s Lab version or an unknown status on the task list wit
       getVersion:async subject=>{lookedUp.push(subject);return installed?{status:'ok',installed,latest:'v1.2.3'}:{status:'unavailable'};}});
     const html=await (await app(request('/checks?lang=ja'))).text();
     assert.deepEqual(lookedUp,['1234567890']);
-    if(installed)assert.match(html,/v1\.2\.3/);else assert.match(html,/現在のバージョンを確認できません/);
+    if(installed)assert.match(html,/v1\.2\.3/);else assert.match(html,/学生の演習環境のバージョンを確認できません/);
     assert.equal(html.includes('STUDENT-UPDATE.md'),installed!==null && installed!=='v1.2.3');
   }
 });
