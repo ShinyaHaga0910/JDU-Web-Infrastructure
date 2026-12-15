@@ -72,7 +72,7 @@ bash "$setup" student-check --lang uz --portal-url 'O‘qituvchi bergan portal m
 
 Havolani oching va universitet Google hisobingiz bilan kiring. Lab hali bog‘lanmagan bo‘lsa, **Birinchi ro‘yxatdan o‘tish** sahifasi ochiladi. Sahifadagi buyruqni talaba CloudShell’ida bajaring va `jdu-link1.` bilan boshlanuvchi kodni shu sahifadagi maydonga kiriting. O‘qituvchi bergan umumiy kod AWS o‘quv muhitini dastlabki sozlashda ishlatiladi.
 
-Lab bog‘langan bo‘lsa, topshiriqlar ro‘yxati ochiladi. **Lab versiyasi** bo‘limida o‘rnatilgan versiya ko‘rinsa, o‘qituvchi portali talaba muhitidan javob olgan bo‘ladi.
+Lab bog‘langan bo‘lsa, topshiriqlar ro‘yxati ochiladi. **Talabaning amaliy mashg‘ulotlar muhiti versiyasi** bo‘limida o‘rnatilgan versiya ko‘rinsa, o‘qituvchi portali talaba muhitidan javob olgan bo‘ladi.
 
 #### RDP parolini unutganingizda
 

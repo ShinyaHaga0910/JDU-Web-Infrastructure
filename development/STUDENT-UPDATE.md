@@ -31,7 +31,7 @@ bash "$setup" student-check --portal-url '教師から案内された採点URL'
 
 表示されたリンクをブラウザで開き、学内Googleアカウントでログインします。教師側の一覧には、連携済みLabの学内メールアドレスと成績が表示されます。すでにログインしている場合は、課題一覧を開くと未保存のメールアドレスが補完されます。**初回登録**が表示された場合は、画面のコマンドを学生用CloudShellで実行し、出力された `jdu-link1.` から始まる連携コードを同じ画面に貼り付けて送信します。
 
-課題一覧の **Labのバージョン** で、現在の版とGitHubで配布中の最新版を確認できます。
+課題一覧の **学生の演習環境のバージョン** で、現在の版とGitHubで配布中の最新版を確認できます。
 
 ## Русский
 
@@ -51,7 +51,7 @@ bash "$setup" student-check --portal-url '教師から案内された採点URL'
 
 После обновления можно выполнить `bash "$setup" student-check --lang ru --portal-url 'Адрес портала от преподавателя'` в том же CloudShell. Подставьте адрес, полученный от преподавателя. Откройте выведенную ссылку и войдите в университетский аккаунт Google. Если аккаунт уже привязан к Lab, при открытии списка заданий недостающий адрес электронной почты появится у преподавателя рядом с оценкой. Если открылась страница **Первичная регистрация**, выполните её команду в студенческом CloudShell и отправьте код `jdu-link1.` с этой же страницы.
 
-В разделе **Версия Lab** показаны установленная версия и актуальная версия, опубликованная на GitHub.
+В разделе **Версия учебной среды студента** показаны установленная версия и актуальная версия, опубликованная на GitHub.
 
 ## O‘zbekcha
 
@@ -71,4 +71,4 @@ Lab oldin yaratilgan bo‘lsa, Learner Labni ishga tushiring va yuqoridagi buyru
 
 Yangilagandan so‘ng o‘sha CloudShell’da `bash "$setup" student-check --lang uz --portal-url 'O‘qituvchi bergan portal manzili'` buyrug‘ini bajarish mumkin. O‘qituvchi bergan manzilni kiriting. Chiqqan havolani oching va universitet Google hisobingiz bilan kiring. Hisob Lab muhitiga bog‘langan bo‘lsa, topshiriqlar ro‘yxatini ochganingizda o‘qituvchi ball yonida avval saqlanmagan e-pochta manzilingizni ko‘radi. **Birinchi ro‘yxatdan o‘tish** sahifasi ochilsa, undagi buyruqni talaba CloudShell’ida bajaring va `jdu-link1.` bilan boshlanuvchi kodni o‘sha sahifada yuboring.
 
-**Lab versiyasi** bo‘limida o‘rnatilgan va GitHub’da e’lon qilingan so‘nggi versiya ko‘rsatiladi.
+**Talabaning amaliy mashg‘ulotlar muhiti versiyasi** bo‘limida o‘rnatilgan va GitHub’da e’lon qilingan so‘nggi versiya ko‘rsatiladi.

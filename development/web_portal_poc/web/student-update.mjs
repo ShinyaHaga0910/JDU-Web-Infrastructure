@@ -2,30 +2,30 @@ import { compareClassroomVersions, isClassroomVersion } from './classroom-releas
 
 const words={
   ja:{
-    title:'Labのバージョン', installed:'現在', latest:'配布中の最新版', current:'最新版です',
+    title:'学生の演習環境のバージョン', installed:'現在', latest:'配布中の最新版', current:'最新版です',
     unknown:'現在のバージョンを確認できません。', offline:'学生用のLearner Labを開始し、AWSのアイコンが緑色になったら再確認してください。',
     latestUnknown:'配布中の最新版を確認できません。', retry:'バージョンを再確認', open:'更新方法を確認する',
-    prompt:'採点前にLabを更新してください', step1:'学生用のLearner Labを開始し、AWSコンソールで米国東部（バージニア北部）を選びます。',
+    prompt:'採点前に演習環境を更新してください', step1:'学生用のLearner Labを開始し、AWSコンソールで米国東部（バージニア北部）を選びます。',
     step2:'画面上部のCloudShellを開き、下のコマンドをすべて貼り付けてEnterを押します。',
     step3:'複数のLabが表示されたら、この授業のLabを選びます。', done:'が表示されたら、「バージョンを再確認」を押してください。',
     copy:'コマンドをコピー', copied:'コピーしました', manual:'選択したコマンドを Ctrl+C または ⌘C でコピーしてください。',
     notes:'更新内容と注意点', sg:'P5.5・M5を完了した人は、更新後に演習用のSGルールを再確認してください。'
   },
   ru:{
-    title:'Версия Lab', installed:'Установлена', latest:'Актуальная версия', current:'Установлена актуальная версия',
-    unknown:'Не удалось определить версию Lab.', offline:'Запустите свой Learner Lab. Когда индикатор AWS станет зелёным, проверьте версию ещё раз.',
-    latestUnknown:'Не удалось проверить актуальную версию.', retry:'Проверить версию ещё раз', open:'Как обновить Lab',
-    prompt:'Обновите Lab перед проверкой задания', step1:'Запустите свой Learner Lab. В студенческой консоли AWS выберите регион «США Восток (Сев. Вирджиния)».',
+    title:'Версия учебной среды студента', installed:'Установлена', latest:'Актуальная версия', current:'Установлена актуальная версия',
+    unknown:'Не удалось определить версию учебной среды.', offline:'Запустите свой Learner Lab. Когда индикатор AWS станет зелёным, проверьте версию ещё раз.',
+    latestUnknown:'Не удалось проверить актуальную версию.', retry:'Проверить версию ещё раз', open:'Как обновить учебную среду',
+    prompt:'Обновите учебную среду перед проверкой задания', step1:'Запустите свой Learner Lab. В студенческой консоли AWS выберите регион «США Восток (Сев. Вирджиния)».',
     step2:'В верхней части консоли откройте CloudShell, вставьте все команды ниже и нажмите Enter.',
     step3:'Если появится несколько Lab, выберите Lab этого курса.', done:'Когда появится этот текст, нажмите «Проверить версию ещё раз».',
     copy:'Скопировать команды', copied:'Скопировано', manual:'Скопируйте выделенные команды с помощью Ctrl+C или ⌘C.',
     notes:'Что изменится после обновления', sg:'Если вы уже выполнили P5.5 или M5, после обновления ещё раз проверьте учебные правила групп безопасности.'
   },
   uz:{
-    title:'Lab versiyasi', installed:'O‘rnatilgan', latest:'So‘nggi versiya', current:'So‘nggi versiya o‘rnatilgan',
-    unknown:'Lab versiyasini aniqlab bo‘lmadi.', offline:'Talaba hisobida Learner Lab’ni ishga tushiring. AWS indikatori yashil bo‘lgach, versiyani qayta tekshiring.',
-    latestUnknown:'So‘nggi versiyani tekshirib bo‘lmadi.', retry:'Versiyani qayta tekshirish', open:'Lab’ni qanday yangilash mumkin?',
-    prompt:'Topshiriqni tekshirishdan oldin Lab’ni yangilang', step1:'Learner Lab’ni ishga tushiring. Talaba hisobidagi AWS konsolida US East (N. Virginia) regionini tanlang.',
+    title:'Talabaning amaliy mashg‘ulotlar muhiti versiyasi', installed:'O‘rnatilgan', latest:'So‘nggi versiya', current:'So‘nggi versiya o‘rnatilgan',
+    unknown:'Amaliy mashg‘ulotlar muhiti versiyasini aniqlab bo‘lmadi.', offline:'Talaba hisobida Learner Lab’ni ishga tushiring. AWS indikatori yashil bo‘lgach, versiyani qayta tekshiring.',
+    latestUnknown:'So‘nggi versiyani tekshirib bo‘lmadi.', retry:'Versiyani qayta tekshirish', open:'Amaliy mashg‘ulotlar muhitini qanday yangilash mumkin?',
+    prompt:'Topshiriqni tekshirishdan oldin amaliy mashg‘ulotlar muhitini yangilang', step1:'Learner Lab’ni ishga tushiring. Talaba hisobidagi AWS konsolida US East (N. Virginia) regionini tanlang.',
     step2:'Konsolning yuqori qismida CloudShell’ni oching. Quyidagi buyruqlarning barchasini joylashtiring va Enter tugmasini bosing.',
     step3:'Bir nechta Lab chiqsa, shu kursga tegishli Lab’ni tanlang.', done:'Shu yozuv chiqqach, «Versiyani qayta tekshirish» tugmasini bosing.',
     copy:'Buyruqlarni nusxalash', copied:'Nusxalandi', manual:'Belgilangan buyruqlarni Ctrl+C yoki ⌘C orqali nusxalang.',

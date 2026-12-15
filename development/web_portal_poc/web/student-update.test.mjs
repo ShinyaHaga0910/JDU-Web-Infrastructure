@@ -21,6 +21,8 @@ for(const lang of ['ja','ru','uz']){
       'bash "$setup" student-update &&','bash "$setup" student-check --lang '+lang]);
     const current=versionHtml(lang,state('v1.2.6'));
     assert.match(current,/lab-current/);
+    const title={ja:'学生の演習環境のバージョン',ru:'Версия учебной среды студента',uz:'Talabaning amaliy mashg‘ulotlar muhiti versiyasi'}[lang];
+    assert.ok(current.includes('<h2>'+title+' <strong>v1.2.6</strong></h2>'));
     assert.equal(current.match(/v1\.2\.6/g).length,1);
     for(const view of [current,versionHtml(lang,state('v1.2.10')),versionHtml(lang,state('v1.2.5',null))])
       assert.doesNotMatch(view,/student-update|copy-update/);
