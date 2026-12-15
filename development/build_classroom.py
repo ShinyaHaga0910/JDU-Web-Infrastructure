@@ -60,7 +60,7 @@ def build(output):
                     raise ValueError(f'{filename} does not contain the current {source}')
     with ZipFile(output / 'portal-web.zip') as package:
         for source in ('checks.mjs', 'check-labels.json', 'check-points.json', 'router.mjs', 'teacher-progress.mjs',
-                       'classroom-release.mjs'):
+                       'classroom-release.mjs', 'student-update.mjs'):
             if package.read(source) != (PORTAL / 'web' / source).read_bytes():
                 raise ValueError(f'portal-web.zip does not contain the current {source}')
 

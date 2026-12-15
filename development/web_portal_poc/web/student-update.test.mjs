@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {versionHtml,copyScript} from './student-update.mjs';
+import {createApp} from './router.mjs';
+
+const state=(installed,latest='v1.2.6')=>({status:installed?'ok':'unavailable',installed,latest});
+for(const lang of ['ja','ru','uz']){
+  test(lang+' shows a complete CloudShell example only when necessary',()=>{
+    const html=versionHtml(lang,state('v1.2.5'));
+    assert.match(html,/lab-outdated/);
+    assert.doesNotMatch(html,/<details>/);
+    assert.match(html,/us-east-1/);
+    assert.match(html,/Complete: v1\.2\.6/);
+    assert.match(html,/P5\.5/);
+    assert.match(html,/M5/);
+    assert.ok(html.includes('/checks?lang='+lang));
+    const code=html.match(/<code id="update-code">([^<]+)<\/code>/)[1].replaceAll('&amp;','&');
+    assert.deepEqual(code.split('\n'),['setup=$(mktemp) &&',
+      'curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &&',
+      'bash "$setup" student-update &&','bash "$setup" student-check --lang '+lang]);
+    const current=versionHtml(lang,state('v1.2.6'));
+    assert.match(current,/lab-current/);
+    assert.equal(current.match(/v1\.2\.6/g).length,1);
+    for(const view of [current,versionHtml(lang,state('v1.2.10')),versionHtml(lang,state('v1.2.5',null))])
+      assert.doesNotMatch(view,/student-update|copy-update/);
+    const offline=versionHtml(lang,state(null));
+    assert.match(offline,/Learner Lab/);
+    assert.match(offline,/<details><summary>/);
+    assert.match(offline,/copy-update/);
+    assert.doesNotMatch(offline,/lab-outdated|lab-current/);
+    assert.doesNotMatch(versionHtml(lang,state(null,'<script>')),/<script>|student-update/);
+  });
+}
+
+test('copy script is served locally and copies only the visible commands, with a manual fallback',async()=>{
+  const app=createApp({env:{PORTAL_MODE:'closed'}});
+  const response=await app(new Request('https://portal.example/copy-update.js'));
+  assert.equal(response.status,200);
+  assert.equal(await response.text(),copyScript);
+  const label={textContent:'Copy'}, feedback={hidden:true}, command={textContent:'one &&\ntwo'};
+  let click, written, selected;
+  const button={dataset:{copied:'Copied'},querySelector:()=>label,hidden:true,addEventListener:(name,fn)=>{if(name==='click')click=fn;}};
+  const nodes={'copy-update':button,'update-code':command,'copy-help':feedback};
+  const navigator={clipboard:{writeText:async text=>{written=text;}}};
+  vm.runInNewContext(copyScript,{document:{getElementById:id=>nodes[id],createRange:()=>({selectNodeContents:node=>{selected=node;}})},
+    window:{getSelection:()=>({removeAllRanges(){},addRange(){}})},navigator,clearTimeout(){},setTimeout(){}});
+  assert.equal(button.hidden,false);
+  await click();
+  assert.equal(written,command.textContent);
+  assert.equal(label.textContent,'Copied');
+  navigator.clipboard=undefined;
+  await click();
+  assert.equal(selected,command);
+  assert.equal(feedback.hidden,false);
+});
