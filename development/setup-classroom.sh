@@ -1,6 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+student_language_file="$HOME/.local/share/jdu-web-classroom/update-language"
+selected_language=''
+if [[ "${1:-}" == student-update && $# -eq 1 && -t 0 ]]; then
+  printf '%s\n' '' 'JDU WEB INFRASTRUCTURE' '' 'Choose your language' \
+    'Enter one number from 1 to 4, then press Enter.' '' \
+    '[1] English' '[2] Japanese' '[3] Русский' '[4] O‘zbekcha' >&2
+  while [[ -z "$selected_language" ]]; do
+    if ! read -r -p '  Enter your number (1-4): ' number; then exit 2; fi
+    case "$number" in
+      1) selected_language=en ;;
+      2) selected_language=ja ;;
+      3) selected_language=ru ;;
+      4) selected_language=uz ;;
+      *) printf '  Please enter 1, 2, 3, or 4.\n' >&2 ;;
+    esac
+  done
+  set -- "$@" --lang "$selected_language"
+fi
+
 if [[ "${1:-}" == student-check ]]; then
   shift
   lang=''
@@ -9,7 +28,7 @@ if [[ "${1:-}" == student-check ]]; then
     case "$1" in
       --lang) lang=${2:-};;
       --portal-url) portal_url=${2:-};;
-      *) printf 'Usage: bash setup-classroom.sh student-check [--lang ja|ru|uz] [--portal-url URL]\n' >&2; exit 2 ;;
+      *) printf 'Usage: bash setup-classroom.sh student-check [--lang en|ja|ru|uz] [--portal-url URL]\n' >&2; exit 2 ;;
     esac
     if [[ -z "${2:-}" ]]; then
       printf 'Missing value for %s\n' "$1" >&2
@@ -26,8 +45,19 @@ if [[ "${1:-}" == student-check ]]; then
     portal_origin=${BASH_REMATCH[1]}
     lang=${lang:-${BASH_REMATCH[5]:-}}
   fi
+  if [[ -z "$lang" && -t 0 && -f "$student_language_file" && ! -L "$student_language_file" ]] &&
+      IFS= read -r saved_language < "$student_language_file" &&
+      [[ "$saved_language" =~ ^(en|ja|ru|uz)$ ]]; then
+    lang=$saved_language
+  fi
   lang=${lang:-ja}
   case "$lang" in
+    en)
+      portal_hint='Open the grading page shared by your teacher in the LMS.'
+      link_hint='Sign in with your school Google account. If your Lab is not linked, the initial registration page will open.'
+      setup_hint='Check your student Learner Lab. If initial setup is incomplete, run student with the enrollment code shared by your teacher.'
+      select_hint='Choose your Lab by number > '
+      ;;
     ja)
       portal_hint='LMSで教師から案内された採点ページを開いてください。'
       link_hint='学校のGoogleアカウントでログインします。Lab未連携の場合は「初回登録」が表示されます。'
@@ -46,10 +76,15 @@ if [[ "${1:-}" == student-check ]]; then
       setup_hint='Talaba Learner Lab muhitini tekshiring. Dastlabki sozlash tugallanmagan bo‘lsa, o‘qituvchi bergan umumiy kod bilan student buyrug‘ini bajaring.'
       select_hint='Lab muhitini raqam orqali tanlang > '
       ;;
-    *) printf 'Choose ja, ru or uz for --lang.\n' >&2; exit 2 ;;
+    *) printf 'Choose en, ja, ru or uz for --lang.\n' >&2; exit 2 ;;
   esac
   if [[ -n "$portal_url" ]]; then
-    printf '%s/checks?lang=%s\n' "$portal_origin" "$lang" >&2
+    if [[ "$lang" == en ]]; then
+      # The grading website supports Japanese, Russian, and Uzbek.
+      printf '%s/checks\n' "$portal_origin" >&2
+    else
+      printf '%s/checks?lang=%s\n' "$portal_origin" "$lang" >&2
+    fi
   else
     printf '%s\n' "$portal_hint" >&2
   fi
@@ -147,3 +182,10 @@ trap 'rm -f -- "$installer"' EXIT
 
 curl -q -fsS --proto '=https' "$url" -o "$installer"
 python3 -B "$installer" "$@" --ref "$ref"
+
+# The classroom command runs student-check in a separate shell after a successful update.
+if [[ -n "$selected_language" ]] && language_temp=$(mktemp "$student_language_file.XXXXXX"); then
+  if ! { printf '%s\n' "$selected_language" > "$language_temp" && mv -fT -- "$language_temp" "$student_language_file"; }; then
+    rm -f -- "$language_temp"
+  fi
+fi
