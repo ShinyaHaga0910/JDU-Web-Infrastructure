@@ -210,7 +210,7 @@ mstsc /prompt
 <p>Login failedならuser名と日本語/英語等のkeyboard配列を確認する。passwordを会話へ送らない。到達しない場合は現在のIPと許可された接続元CIDRを教師と確認し、3389を全公開しない。終了時はRDP内の自分の作業を保存し、接続を閉じる。</p>
 <h3>確認・提出</h3>
 <p>教師が案内する採点ページのURLを自分のPCのブラウザで開き、学校のGoogleアカウントでログインする。初回だけ「自分のAWS環境を登録」を選び、画面の手順で連携する。</p>
-<p>表のP0の行で <strong>この課題を確認する</strong> を押す。同じページで今回の結果を確認し、P0の行に <strong>1 / 1</strong> が保存されたことを確認する。</p>
+<p>表のP0の行で <strong>採点する</strong> を押す。同じページで今回の結果を確認し、P0の行に <strong>1 / 1</strong> が保存されたことを確認する。</p>
 <h2 id="section-6">P1 HTTPで静的ファイルを返す</h2>
 <h3>学ぶこと</h3>
 <p>Nginx、保存先、待受、HTTP応答、access logを一組で確認する。</p>
@@ -369,7 +369,7 @@ curl -i http://10.20.1.20/practice.txt
 <p><strong>実行環境:</strong></p>
 <p><strong class="server-role-web">Webサーバー</strong>（jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>）</p>
 <p><strong>目的と操作:</strong></p>
-<p>Webへ戻り、access logの時刻・client IP・path・statusを見る。logは実際に要求を処理した証拠で、fileがある証拠とは別。exitでCloudShellへ戻ったら、PCのWeb PortalでP1を選び「この課題を確認する」を押す。</p>
+<p>Webへ戻り、access logの時刻・client IP・path・statusを見る。logは実際に要求を処理した証拠で、fileがある証拠とは別。exitでCloudShellへ戻ったら、PCのWeb PortalでP1を選び「採点する」を押す。</p>
 <p>入力するコマンド（番号はこの手順内の順番）</p>
 <pre><code class="language-bash"># 1. access log末尾20行を読み、直前のHTTP要求を探す。
 sudo tail -n 20 /var/log/nginx/access.log
@@ -1172,7 +1172,7 @@ curl -i http://127.0.0.1/practice.txt
 <h4>P4.11 採点ページでP4を採点する</h4>
 <p><strong>実行環境:</strong></p>
 <p>自分のPCのブラウザ：Web Portal</p>
-<p>自分のPCで採点ページの <strong>P4</strong> を開き、<strong>機能・権限を含めて確認する</strong> を選ぶ。</p>
+<p>自分のPCで採点ページの <strong>P4</strong> を開き、<strong>採点する</strong> を押す。<code>practice_admin</code> のパスワードを入力し、<strong>このパスワードで採点する</strong> を押す。</p>
 <p><strong>期待する結果と読み方:</strong></p>
 <p>結果を課題画面で確認する。</p>
 <h2 id="section-10">P5 構築用の設定を片付け、権限と公開範囲を最小限に絞る</h2>
@@ -1379,7 +1379,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h4>P5.9 採点ページでアクセス制御を確かめる</h4>
 <p><strong>実行環境:</strong></p>
 <p>自分のPCのブラウザ：Web Portal</p>
-<p>採点ページでP5を開き、<strong>機能・権限を含めて確認する</strong> を選ぶ。<code>practice_admin</code> のパスワードを入力して確認を実行する。採点では、正しいパスワードで管理画面に入れることと、ログインしていない状態では備品を追加・変更できないことを確認する。</p>
+<p>採点ページでP5を開き、<strong>採点する</strong> を押す。<code>practice_admin</code> のパスワードを入力し、<strong>このパスワードで採点する</strong> を押す。採点では、正しいパスワードで管理画面に入れることと、ログインしていない状態では備品を追加・変更できないことを確認する。</p>
 <p><strong>期待する結果と読み方:</strong></p>
 <p>P5の16項目の結果が表示される。P5.5の演習用ルールが残っていると、成績の確定が保留される。</p>
 <h2 id="section-11">次回の再開・結果の確認</h2>

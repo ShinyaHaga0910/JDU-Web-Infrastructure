@@ -210,7 +210,7 @@ mstsc /prompt
 <p>Login failed bo‘lsa user nomi va klaviatura tartibini tekshiring. Parolni chat ga yubormang. Ulanmasa joriy IP va ruxsatli CIDR ni o‘qituvchi bilan tekshiring; 3389 ni hammaga ochmang. RDP ni yopishdan oldin ishni saqlang.</p>
 <h3>Tekshirish va topshirish</h3>
 <p>O‘qituvchi bergan baholash manzilini o‘z kompyuteringizdagi brauzerda oching va ta’lim muassasasining Google hisobi bilan kiring. Birinchi kirishda o‘z AWS muhitingizni ro‘yxatdan o‘tkazish bo‘limini tanlang va ekrandagi ko‘rsatmalarga amal qiling.</p>
-<p>P0 qatoridagi <strong>Ushbu vazifani tekshirish</strong> tugmasini bosing. Shu sahifada natijani tekshirib, P0 qatorida <strong>1 / 1</strong> saqlanganiga ishonch hosil qiling.</p>
+<p>P0 qatoridagi <strong>Baholash</strong> tugmasini bosing. Shu sahifada natijani tekshirib, P0 qatorida <strong>1 / 1</strong> saqlanganiga ishonch hosil qiling.</p>
 <h2 id="section-6">P1 HTTP orqali statik faylni qaytarish</h2>
 <h3>Nimani o‘rganamiz</h3>
 <p>Nginx, fayl joyi, tinglash porti, HTTP javobi va access log ni bog‘lash.</p>
@@ -369,7 +369,7 @@ curl -i http://10.20.1.20/practice.txt
 <p><strong>Bajarish muhiti:</strong></p>
 <p><strong class="server-role-web">Web server</strong> (jdu-web-infrastructure-student-xxxxx-<strong class="server-role-web">web</strong>)</p>
 <p><strong>Maqsad va amallar:</strong></p>
-<p>Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tekshiring.</p>
+<p>Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tanlang va «Baholash» tugmasini bosing.</p>
 <p>Buyruqlar: raqamlar shu qadam ichidagi tartib</p>
 <pre><code class="language-bash"># 1. Access log oxirgi 20 qatoridan oldingi HTTP so‘rovini topish.
 sudo tail -n 20 /var/log/nginx/access.log
@@ -1172,7 +1172,7 @@ curl -i http://127.0.0.1/practice.txt
 <h4>P4.11 P4 ni baholash sahifasida tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>
-<p>O‘z kompyuteringizda baholash sahifasidan <strong>P4</strong> ni oching va funksiya hamda huquqlarni tekshirishni tanlang.</p>
+<p>O‘z kompyuteringizda baholash sahifasidan <strong>P4</strong> ni oching va <strong>Baholash</strong> tugmasini bosing. <code>practice_admin</code> parolini kiriting va <strong>Shu parol bilan baholash</strong> tugmasini bosing.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>Natijani topshiriq sahifasida ko‘ring.</p>
 <h2 id="section-10">P5 Vaqtinchalik sozlamalarni olib tashlash, huquqlar va ochiq kirishni cheklash</h2>
@@ -1379,7 +1379,7 @@ sudo -u catalog find /opt/jdu-catalog/app -writable -print
 <h4>P5.9 Baholash sahifasida kirish cheklovlarini tekshirish</h4>
 <p><strong>Bajarish muhiti:</strong></p>
 <p>Shaxsiy PC brauzeri: Web Portal</p>
-<p>Baholash sahifasida P5 ni ochib, funksiya va huquqlarni tekshirishni tanlang. <code>practice_admin</code> parolini kiriting. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi.</p>
+<p>Baholash sahifasida P5 ni ochib, <strong>Baholash</strong> tugmasini bosing. <code>practice_admin</code> parolini kiriting va <strong>Shu parol bilan baholash</strong> tugmasini bosing. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi.</p>
 <p><strong>Kutilgan natija va ma’nosi:</strong></p>
 <p>P5 ning 16 mezoni natijalari ko‘rinadi. P5.5 dagi vaqtinchalik qoidalar qolsa, yakuniy ball tasdiqlanmaydi.</p>
 <h2 id="section-11">Davom ettirish va natijalar</h2>

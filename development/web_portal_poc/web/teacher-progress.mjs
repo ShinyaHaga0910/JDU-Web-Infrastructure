@@ -121,6 +121,6 @@ export function teacherListHtml(lang,students,{validateGrade,maxima,latest}) {
     const submitted=dates.sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1);
     return `<tr>${name}${versionCell(row.version,latest,v)}<td class="teacher-total">${grade.raw_earned} / ${grade.raw_maximum}</td>${cells}<td>${escape(grade.current_unresolved.length?grade.current_unresolved.map(displayTask).join(', '):t.ok)}</td><td>${escape(stamp(submitted))}</td></tr>`;
   }).join('');
-  const table=rows?`<div class="table-wrap teacher-table" tabindex="0" role="region" aria-labelledby="teacher-title"><table><thead><tr><th scope="col">${escape(t.student)}</th><th scope="col">${escape(versionHeading)}</th><th scope="col">${escape(t.total)}</th>${missions.map(m=>`<th scope="col">${displayTask(m)}</th>`).join('')}<th scope="col">${escape(t.unknown)}</th><th scope="col">${escape(t.latest)}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p>${escape(t.empty)}</p>`;
+  const table=rows?`<table class="teacher-table" aria-labelledby="teacher-title"><thead><tr><th scope="col">${escape(t.student)}</th><th scope="col">${escape(versionHeading)}</th><th scope="col">${escape(t.total)}</th>${missions.map(m=>`<th scope="col">${displayTask(m)}</th>`).join('')}<th scope="col">${escape(t.unknown)}</th><th scope="col">${escape(t.latest)}</th></tr></thead><tbody>${rows}</tbody></table>`:`<p>${escape(t.empty)}</p>`;
   return teacherLogoutHtml(lang)+table;
 }

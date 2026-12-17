@@ -166,7 +166,7 @@ step(m, T('踏み台サーバーから同じファイルを見る', 'Прове�
  T('HTTP 200と、`JDU WEB-02 practice: HTTP response verified.` が表示される。', 'Отображаются HTTP 200 и строка `JDU WEB-02 practice: HTTP response verified.`', 'HTTP 200 va `JDU WEB-02 practice: HTTP response verified.` qatori chiqadi.'),
  None)
 step(m, T('要求とlogを結び付けて提出する', 'Связать запрос с журналом и отправить', 'So‘rovni log bilan bog‘lash va yuborish'), 'web',
- T('Webへ戻り、access logの時刻・client IP・path・statusを見る。logは実際に要求を処理した証拠で、fileがある証拠とは別。exitでCloudShellへ戻ったら、PCのWeb PortalでP1を選び「この課題を確認する」を押す。', 'Вернитесь на Web. В access log найдите время, IP клиента, путь и статус. Это доказательство обработки запроса, не только наличия файла. После exit в CloudShell выберите P1 в Web Portal на PC и запустите проверку.', 'Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tekshiring.'),
+ T('Webへ戻り、access logの時刻・client IP・path・statusを見る。logは実際に要求を処理した証拠で、fileがある証拠とは別。exitでCloudShellへ戻ったら、PCのWeb PortalでP1を選び「採点する」を押す。', 'Вернитесь на Web. В access log найдите время, IP клиента, путь и статус. Это доказательство обработки запроса, не только наличия файла. После exit в CloudShell выберите P1 в Web Portal на PC и нажмите «Оценить».', 'Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tanlang va «Baholash» tugmasini bosing.'),
  'sudo tail -n 20 /var/log/nginx/access.log\nexit',
  T('確認画面に8項目の結果と、クリアした項目数が表示される。公開IPからのHTTPアクセスは採点システムが自動で確認する。', 'На экране показываются результаты восьми проверок и число выполненных критериев. Система автоматически проверяет HTTP-доступ по публичному IP.', 'Ekranda sakkizta tekshiruv natijasi va bajarilgan mezonlar soni ko‘rinadi. Tizim ochiq IP orqali HTTP ulanishini avtomatik tekshiradi.'),
  T('処理中なら結果を更新する。保存に失敗していれば表示された理由を確認する。checkerの期待本文を書き換えない。', 'Если идёт обработка, обновите результат. При ошибке сохранения прочитайте причину. Не меняйте ожидаемый текст checker.', 'Ishlov davom etsa natijani yangilang. Saqlash xatosida sababni o‘qing. Checker kutgan matnni o‘zgartirmang.'))
@@ -535,9 +535,9 @@ Bastionning masofaviy ish stolida Firefox brauzerining yangi varag‘ini oching.
    'Если страница во втором случае не открывается, проверьте `http://` и текущий публичный IPv4 Web-сервера. Если только во втором случае выходит HTTP 400, проверьте с преподавателем, совпадает ли текущий адрес с адресом из настройки P5.4.',
    'Ikkinchi holatda sahifa ochilmasa, `http://` va Web serverning joriy ommaviy IPv4 manzilini tekshiring. Agar HTTP 400 faqat ikkinchi holatda chiqsa, P5.4 da sozlangan IPv4 manzili joriy manzil bilan bir xil ekanini o‘qituvchi bilan tekshiring.'))
 step(m, T("採点ページでP5を採点する", "Проверить P5 на странице оценок", "P5 ni baholash sahifasida tekshirish"), 'portal',
- T("自分のPCで採点ページの **P5** を開き、**機能・権限を含めて確認する** を選ぶ。",
-   "На своём компьютере откройте **P5** на странице оценок и запустите проверку функций и прав.",
-   "O‘z kompyuteringizda baholash sahifasidan **P5** ni oching va funksiya hamda huquqlarni tekshirishni tanlang."),
+ T("自分のPCで採点ページの **P5** を開き、**採点する** を押す。`practice_admin` のパスワードを入力し、**このパスワードで採点する** を押す。",
+   "На своём компьютере откройте **P5** на странице оценок и нажмите **Оценить**. Введите пароль `practice_admin` и нажмите **Оценить с этим паролем**.",
+   "O‘z kompyuteringizda baholash sahifasidan **P5** ni oching va **Baholash** tugmasini bosing. `practice_admin` parolini kiriting va **Shu parol bilan baholash** tugmasini bosing."),
  '',
  T("結果を課題画面で確認する。", "Посмотрите результат на странице задания.", "Natijani topshiriq sahifasida ko‘ring."),
  None)
@@ -596,7 +596,7 @@ step(m, T("公開用の80番ポートで管理画面と設定ファイルが開�
    "Если содержимое файла настроек отобразилось или файл загрузился, сообщите преподавателю и не распространяйте его.",
    "Sozlama fayli mazmuni chiqsa yoki fayl yuklab olinsa, uni ulashmang va shu zahoti o‘qituvchiga xabar bering."))
 step(m, T("採点ページでアクセス制御を確かめる", "Проверить ограничения доступа на странице оценок", "Baholash sahifasida kirish cheklovlarini tekshirish"), 'portal',
- T("採点ページでP6を開き、**機能・権限を含めて確認する** を選ぶ。`practice_admin` のパスワードを入力して確認を実行する。採点では、正しいパスワードで管理画面に入れることと、ログインしていない状態では備品を追加・変更できないことを確認する。", "Откройте P6 на странице оценок и выберите проверку функций и прав. Введите пароль `practice_admin` и запустите её. Проверка сравнит успешный вход и отказ добавить или изменить оборудование без входа.", "Baholash sahifasida P6 ni ochib, funksiya va huquqlarni tekshirishni tanlang. `practice_admin` parolini kiriting. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi."),
+ T("採点ページでP6を開き、**採点する** を押す。`practice_admin` のパスワードを入力し、**このパスワードで採点する** を押す。採点では、正しいパスワードで管理画面に入れることと、ログインしていない状態では備品を追加・変更できないことを確認する。", "Откройте P6 на странице оценок и нажмите **Оценить**. Введите пароль `practice_admin` и нажмите **Оценить с этим паролем**. Проверка сравнит успешный вход и отказ добавить или изменить оборудование без входа.", "Baholash sahifasida P6 ni ochib, **Baholash** tugmasini bosing. `practice_admin` parolini kiriting va **Shu parol bilan baholash** tugmasini bosing. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi."),
  '',
  T("P6の16項目の結果が表示される。P6.5の演習用ルールが残っていると、成績の確定が保留される。", "Появятся результаты 16 критериев P6. Итоговый балл остаётся неподтверждённым, пока временные правила из P6.5 не удалены.", "P6 ning 16 mezoni natijalari ko‘rinadi. P6.5 dagi vaqtinchalik qoidalar qolsa, yakuniy ball tasdiqlanmaydi."),
  None)

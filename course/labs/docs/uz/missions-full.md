@@ -57,7 +57,7 @@ EC2 tafsilot oynasi. Connect yonidagi o‘ng strelkadan Connect with SSM Session
 ### Tekshirish va yuborish
 
 1. P0 da ishlatgan topshiriqlar sahifasiga ta’lim muassasasining Google hisobi bilan kiring va o‘z Lab muhitingiz hamda **M0** ni tanlang.
-2. Tanlangan topshiriq tekshiruvini boshlang.
+2. «Baholash» tugmasini bosing.
 3. Ishlov davom etsa natijani yangilab kuting. Nechta band bajarilganini ko‘ring. Tuzatish kerak bo‘lgan bandlarni tuzatib, yana tekshiring. Natija avtomatik saqlanadi.
 
 ## M1 HTTP orqali statik faylni qaytarish (8)
@@ -104,7 +104,7 @@ Har bir mezon 1 ball.
 ### Tekshirish va yuborish
 
 1. Baholash sahifasini oching va **M1** ni tanlang.
-2. Tanlangan topshiriq tekshiruvini boshlang.
+2. «Baholash» tugmasini bosing.
 3. Tekshiruv tugagach, bajarilgan mezonlar soni va har bir natija chiqadi. «Tuzating» deb belgilangan sozlamani to‘g‘rilab, yana tekshiring. «Tekshirilmagan» band natijasi aniqlanmagan. Ballarni topshiriqlar ro‘yxatidan ko‘ring.
 
 ## M2 Ichki DNS va odatiy nom yechimi (13)
@@ -162,7 +162,7 @@ Har bir mezon 1 ball.
 ### Tekshirish va yuborish
 
 1. Baholash sahifasini oching va **M2** ni tanlang.
-2. Tanlangan topshiriq tekshiruvini boshlang.
+2. «Baholash» tugmasini bosing.
 3. Tekshiruv tugagach, bajarilgan mezonlar soni va har bir natija chiqadi. «Tuzating» deb belgilangan sozlamani to‘g‘rilab, yana tekshiring. «Tekshirilmagan» band natijasi aniqlanmagan. Ballarni topshiriqlar ro‘yxatidan ko‘ring.
 
 ## M3 PostgreSQL ga autentifikatsiya bilan ulanish (9)
@@ -217,7 +217,7 @@ Har bir mezon 1 ball.
 ### Tekshirish va yuborish
 
 1. Baholash sahifasini oching va **M3** ni tanlang.
-2. Tanlangan topshiriq tekshiruvini boshlang.
+2. «Baholash» tugmasini bosing.
 3. Tekshiruv tugagach, bajarilgan mezonlar soni va har bir natija chiqadi. «Tuzating» deb belgilangan sozlamani to‘g‘rilab, yana tekshiring. «Tekshirilmagan» band natijasi aniqlanmagan. Ballarni topshiriqlar ro‘yxatidan ko‘ring.
 
 ## M4 Berilgan app ni Web va DB bilan bog‘lash (13)
@@ -270,7 +270,7 @@ Har bir mezon 1 ball.
 ### Tekshirish va yuborish
 
 1. Baholash sahifasini oching va **M4** ni tanlang.
-2. Funksiya/huquq tekshiruvini tanlang, lab_admin mavjud parolini app administratorining yashirin maydoniga kiritib, shu parol bilan tekshiring. Bu RDP paroli emas. Faqat sozlama tekshiruvi funksiyalarni tasdiqlamaydi.
+2. «Baholash» tugmasini bosing. «App administratorining mavjud paroli» maydoniga `lab_admin` parolini kiriting va «Shu parol bilan baholash» tugmasini bosing.
 3. Tekshiruv tugagach, bajarilgan mezonlar soni va har bir natija chiqadi. «Tuzating» deb belgilangan sozlamani to‘g‘rilab, yana tekshiring. «Tekshirilmagan» band natijasi aniqlanmagan. Ballarni topshiriqlar ro‘yxatidan ko‘ring.
 
 ## M5 Eng kam huquq va ochiq kirish chegarasi (16)
@@ -327,5 +327,5 @@ Har bir mezon 1 ball.
 ### Tekshirish va yuborish
 
 1. Baholash sahifasini oching va **M5** ni tanlang.
-2. Funksiya/huquq tekshiruvini tanlang, lab_admin mavjud parolini app administratorining yashirin maydoniga kiritib, shu parol bilan tekshiring. Bu RDP paroli emas. Faqat sozlama tekshiruvi funksiyalarni tasdiqlamaydi.
+2. «Baholash» tugmasini bosing. «App administratorining mavjud paroli» maydoniga `lab_admin` parolini kiriting va «Shu parol bilan baholash» tugmasini bosing.
 3. Tekshiruv tugagach, bajarilgan mezonlar soni va har bir natija chiqadi. «Tuzating» deb belgilangan sozlamani to‘g‘rilab, yana tekshiring. «Tekshirilmagan» band natijasi aniqlanmagan. Ballarni topshiriqlar ro‘yxatidan ko‘ring.

@@ -25,7 +25,8 @@ test('teacher list uses only verified claims and canonical selected grades',asyn
   assert.deepEqual(calls,[{subject:claims.sub,email:claims.email,operation:'teacher_list',context:'course',after:''}]);
   assert.match(html,/59 \/ 59/);assert.match(html,/13 \/ 13/);assert.match(html,/M5/);assert.match(html,/2026-10-30 04:01 UTC/);
   assert.doesNotMatch(html,/teacher@jdu|attacker@jdu|1234567890/);
-  assert.match(html,/tabindex="0" role="region" aria-labelledby="teacher-title"/);
+  assert.match(html,/<table class="teacher-table" aria-labelledby="teacher-title">/);
+  assert.doesNotMatch(html,/<div class="table-wrap|\.teacher-table\s*\{[^}]*(?:max-block-size|max-height|overflow:)/);
   assert.match(html,/<h1 id="teacher-title">学生の進捗一覧/);assert.match(html,/<th scope="col">M1/);
   assert.match(html,/<th scope="row">student@jdu\.uz<small class="teacher-lab-id">course-student/);
   assert.doesNotMatch(html,/<a\b|検証用|次のページ/);

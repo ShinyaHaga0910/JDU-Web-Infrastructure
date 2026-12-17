@@ -206,7 +206,7 @@ Login failed bo‘lsa user nomi va klaviatura tartibini tekshiring. Parolni chat
 
 O‘qituvchi bergan baholash manzilini o‘z kompyuteringizdagi brauzerda oching va ta’lim muassasasining Google hisobi bilan kiring. Birinchi kirishda o‘z AWS muhitingizni ro‘yxatdan o‘tkazish bo‘limini tanlang va ekrandagi ko‘rsatmalarga amal qiling.
 
-P0 qatoridagi **Ushbu vazifani tekshirish** tugmasini bosing. Shu sahifada natijani tekshirib, P0 qatorida **1 / 1** saqlanganiga ishonch hosil qiling.
+P0 qatoridagi **Baholash** tugmasini bosing. Shu sahifada natijani tekshirib, P0 qatorida **1 / 1** saqlanganiga ishonch hosil qiling.
 
 ## P1 HTTP orqali statik faylni qaytarish
 
@@ -474,7 +474,7 @@ HTTP 200 va `JDU WEB-02 practice: HTTP response verified.` qatori chiqadi.
 
 **Maqsad va amallar:**
 
-Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tekshiring.
+Web ga qayting. Access log da vaqt, client IP, path va statusni ko‘ring. Bu fayl borligidan tashqari so‘rov ishlanganining dalilidir. Exit bilan CloudShell ga qaytgach, PC dagi Web Portal da P1 ni tanlang va «Baholash» tugmasini bosing.
 
 Buyruqlar: raqamlar shu qadam ichidagi tartib
 
@@ -1643,7 +1643,7 @@ Ikkinchi holatda sahifa ochilmasa, `http://` va Web serverning joriy ommaviy IPv
 
 Shaxsiy PC brauzeri: Web Portal
 
-O‘z kompyuteringizda baholash sahifasidan **P4** ni oching va funksiya hamda huquqlarni tekshirishni tanlang.
+O‘z kompyuteringizda baholash sahifasidan **P4** ni oching va **Baholash** tugmasini bosing. `practice_admin` parolini kiriting va **Shu parol bilan baholash** tugmasini bosing.
 
 **Kutilgan natija va ma’nosi:**
 
@@ -1981,7 +1981,7 @@ Ro‘yxatda ochiq `Practice keyboard`, yopiq `Practice mouse` va qo‘shish tugm
 
 Shaxsiy PC brauzeri: Web Portal
 
-Baholash sahifasida P5 ni ochib, funksiya va huquqlarni tekshirishni tanlang. `practice_admin` parolini kiriting. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi.
+Baholash sahifasida P5 ni ochib, **Baholash** tugmasini bosing. `practice_admin` parolini kiriting va **Shu parol bilan baholash** tugmasini bosing. Tekshiruv muvaffaqiyatli kirish va tizimga kirmasdan jihozni qo‘shish yoki o‘zgartirish rad etilishini solishtiradi.
 
 **Kutilgan natija va ma’nosi:**
 

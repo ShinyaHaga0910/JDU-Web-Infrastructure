@@ -23,11 +23,11 @@ def browser_check(task, lang):
     elif task[1:] in ('5', '6'):
         admin = 'lab_admin' if task.startswith('M') else 'practice_admin'
         out += '\n' + T(
-            f'2. 「機能・権限を含めて確認する」を選び、{admin} の既存パスワードを「アプリ管理者の既存パスワード」に非表示入力して「このパスワードで確認する」を押す。RDP用とは別。設定だけの確認では機能の合格を確定しない。',
-            f'2. Выберите функциональную проверку с правами, скрыто введите существующий пароль {admin} в поле администратора приложения и запустите с этим паролем. Это не пароль RDP. Проверка только настроек не подтверждает функции.',
-            f'2. Funksiya/huquq tekshiruvini tanlang, {admin} mavjud parolini app administratorining yashirin maydoniga kiritib, shu parol bilan tekshiring. Bu RDP paroli emas. Faqat sozlama tekshiruvi funksiyalarni tasdiqlamaydi.')[lang]
+            f'2. 「採点する」を押す。「アプリ管理者の既存パスワード」に `{admin}` のパスワードを入力し、「このパスワードで採点する」を押す。',
+            f'2. Нажмите «Оценить». В поле «Существующий пароль администратора приложения» введите пароль `{admin}` и нажмите «Оценить с этим паролем».',
+            f'2. «Baholash» tugmasini bosing. «App administratorining mavjud paroli» maydoniga `{admin}` parolini kiriting va «Shu parol bilan baholash» tugmasini bosing.')[lang]
     else:
-        out += '\n' + T('2. 「この課題を確認する」を押す。', '2. Запустите проверку выбранного задания.', '2. Tanlangan topshiriq tekshiruvini boshlang.')[lang]
+        out += '\n' + T('2. 「採点する」を押す。', '2. Нажмите «Оценить».', '2. «Baholash» tugmasini bosing.')[lang]
     if mission:
         out += '\n' + T(
             '3. 確認が終わると、満たした項目数と項目ごとの結果が表示される。「要修正」は該当する設定を直して再度確認する。「未確認」は、その項目を判定できなかった状態を表す。点数は課題一覧で確認する。',

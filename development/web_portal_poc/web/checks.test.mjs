@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp, checkedGrade } from './router.mjs';
-import { checkToken,verifyCheckToken,displayTask,tasks,checkHtml,taskDetailHtml,CHECK_MAXIMA,ASSESSMENT_MAXIMUM } from './checks.mjs';
+import { taskActions,checkToken,verifyCheckToken,displayTask,tasks,checkHtml,taskDetailHtml,CHECK_MAXIMA,ASSESSMENT_MAXIMUM } from './checks.mjs';
 import { readFileSync } from 'node:fs';
 import { configFrom } from './auth.mjs';
 import {generateKeyPairSync,privateDecrypt,constants} from 'node:crypto';
@@ -12,6 +12,19 @@ const value={operation:'start',task_id:'M1',job_id:'11111111-1111-4111-8111-1111
 const headers={cookie,origin:env.PUBLIC_ORIGIN,'content-type':'application/x-www-form-urlencoded'};
 const credentials={env,verify:async t=>{if(t!==token)throw Error();return{sub:'1234567890'};},sessions:{check:async s=>s===session}};
 const request=(path,options={})=>new Request(env.PUBLIC_ORIGIN+path,{headers:{cookie},...options});
+
+test('each task has a single grading button, with functional checks for both app units',()=>{
+  const config=configFrom(env);
+  for(const [lang,label] of Object.entries({ja:'採点する',ru:'Оценить',uz:'Baholash'})){
+    for(const task of tasks){
+      const html=taskActions(lang,task,{config,session,token});
+      assert.equal(html.match(/<button /g)?.length,1);
+      assert.ok(html.includes('>'+label+'</button>'));
+      assert.equal(html.includes('name="check_mode" value="functional"'),
+        ['P4','M4','P5','M5'].includes(displayTask(task)));
+    }
+  }
+});
 
 test('shows the caller’s Lab version or an unknown status on the task list without starting a check',async()=>{
   const grade={raw_earned:0,raw_maximum:123,selected:{},current_unresolved:[],missing_or_unresolved:[]};
