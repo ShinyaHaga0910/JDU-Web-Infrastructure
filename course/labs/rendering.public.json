@@ -4,7 +4,7 @@
   "pdfs": [
     {
       "file": "web_lab_missions_ja.pdf",
-      "sha256": "37c57b2cfaf0a4e1facb42394344d026e357c4f20774d03d5d2d904223d93c58",
+      "sha256": "3c795a86a8d9c9040fa51fcf811ab06cea3b03102449317fa2725e656b552cc6",
       "pages": 14,
       "rendered_pages": 14,
       "out_of_bounds_words": 0,
@@ -12,7 +12,7 @@
     },
     {
       "file": "web_lab_missions_ru.pdf",
-      "sha256": "f34712754ac51f263c5907b95ff638e1e0a6387b62ee1eb1c015ccce6940709c",
+      "sha256": "25830fd02a9754d6e9c3024c54b1170607821e7e88070d04e610177187769f4e",
       "pages": 14,
       "rendered_pages": 14,
       "out_of_bounds_words": 0,
@@ -20,7 +20,7 @@
     },
     {
       "file": "web_lab_missions_uz.pdf",
-      "sha256": "b3578514a362ee2224decf366c9b90587198bfe29211aa8ee4aaf0b9e1d97f25",
+      "sha256": "6c9133bed6b93a5797380b41c8ce8efd4f1004a028a84f9a7e3f816256e65f01",
       "pages": 14,
       "rendered_pages": 14,
       "out_of_bounds_words": 0,

@@ -393,8 +393,6 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <li><strong>DBサーバーとWebサーバー（P4.6〜P4.8）</strong>　DBサーバーで <code>03_runtime_grants.sql</code> を表示・適用するときは <code>profile_sql.py</code> に <code>--profile mission</code>、適用する <code>psql</code> に <code>-d jdu_catalog</code> を指定する。Webサーバーに戻り、<code>manage_secure.py</code> の <code>collectstatic</code> は <code>--phase runtime</code> で実行して、アプリを起動する。公開ページと管理画面の両方を開き、<code>/practice.txt</code> と <code>/mission.txt</code> も確かめる。</li>
 <li><strong>踏み台サーバー（P4.9）</strong>　<code>http://admin.lab.test:8080/admin/</code> に <code>lab_admin</code> で入り、下の2件を登録する。一般ページでは公開にした備品を確認する。</li>
 </ol>
-<h3>今回の見取り図</h3>
-<p><img src="../../../assets/ja/m4.png" alt="公開サブネットのWebサーバーへ一般利用者が接続し、管理者は同じ公開サブネットの踏み台を経由する。Webサーバーは非公開サブネットのDBへ接続する。" width="1040" height="680" loading="lazy"></p>
 <table>
 <thead>
 <tr>
@@ -422,6 +420,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 </tbody>
 </table>
+<h3>今回の見取り図</h3>
+<p><img src="../../../assets/ja/m4.png" alt="公開サブネットのWebサーバーへ一般利用者が接続し、管理者は同じ公開サブネットの踏み台を経由する。Webサーバーは非公開サブネットのDBへ接続する。" width="1040" height="680" loading="lazy"></p>
 <h3>採点基準</h3>
 <p>各項目は1点。</p>
 <table>

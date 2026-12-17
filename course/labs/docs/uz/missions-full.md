@@ -238,14 +238,14 @@ P4 dagi jihozlar ilovasini M3 da tayyorlangan topshiriq bazasiga ulang. Profilni
 2. **DB va Web serverlari (P4.6-P4.8).** DB serverda `03_runtime_grants.sql` ni ko‘rish va qo‘llash uchun `profile_sql.py` da `--profile mission` ni, SQLni qo‘llaydigan `psql` da esa `-d jdu_catalog` ni ko‘rsating. Web serverga qayting, `manage_secure.py` orqali `collectstatic` amalini `--phase runtime` bilan bajaring va ilovani ishga tushiring. Ochiq sahifa, boshqaruv sahifasi, `/practice.txt` va `/mission.txt` ni tekshiring.
 3. **Bastion serveri (P4.9).** `http://admin.lab.test:8080/admin/` manziliga `lab_admin` bilan kiring va jadvaldagi ikki yozuvni kiriting. Ochiq sahifada e’lon qilingan yozuvni tekshiring.
 
-### Topshiriq diagrammasi
-
-![Foydalanuvchi ochiq subnetdagi Web serverga, administrator esa shu subnetdagi Bastion orqali ulanadi. Web server yopiq subnetdagi DB ga ulanadi.](../../assets/uz/m4.png)
-
 | Kod | Nomi | Soni | Saqlash joyi | Ochiq |
 | --- | --- | --- | --- | --- |
 | `M5-PUBLIC-001` | Mission monitor | 6 | Lab cabinet C | Ha |
 | `M5-PRIVATE-001` | Mission router | 1 | Lab cabinet D | Yo‘q |
+
+### Topshiriq diagrammasi
+
+![Foydalanuvchi ochiq subnetdagi Web serverga, administrator esa shu subnetdagi Bastion orqali ulanadi. Web server yopiq subnetdagi DB ga ulanadi.](../../assets/uz/m4.png)
 
 ### Baholash mezonlari
 

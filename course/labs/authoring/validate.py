@@ -248,6 +248,13 @@ def main():
                             'P3.5', '02_prepare_schema.sql', '--profile mission', '-d jdu_catalog',
                             'catalog_app', 'USAGE', 'ALTER ROLE')))
                         ok(f'{lang}_m3_schema_grant_score', 'USAGE' in CHECKS['WEB05_DATABASE_OWNER'][lang])
+                    if name == 'M5':
+                        after_login = value.split('http://admin.lab.test:8080/admin/', 1)[1]
+                        blocks = after_login.split('\n\n')
+                        ok(f'{lang}_m4_records_before_overview',
+                           blocks[1].startswith('| ') and blocks[2].startswith('## ')
+                           and all(row['code'] in blocks[1] and value.count(row['code']) == 1
+                                   for row in reg['profiles']['mission']['records']))
                     if name == 'M6':
                         ok(f'{lang}_m5_sg_exercise',
                            all(term in value for term in ('JDU-M5-exercise', 'TCP', '5432')))

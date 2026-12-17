@@ -472,11 +472,13 @@ def make_markdown(reg, lang, kind):
             out += [MISSION_GUIDANCE[task['id']][lang], '']
             if task['id'] == 'M6':
                 out += m5_sg_requirements(lang)
-            out += diagram_markdown(task['id'],lang)
-            if number==0:
-                out += instance_id_guide(lang)
-                out += session_connect_guide(lang)
-            out += task_spec(task, reg, lang)
+            overview = diagram_markdown(task['id'], lang)
+            if number == 0:
+                overview += instance_id_guide(lang)
+                overview += session_connect_guide(lang)
+            spec = task_spec(task, reg, lang)
+            # The M4 inventory table belongs directly under the registration step.
+            out += spec + overview if task['id'] == 'M5' else overview + spec
             if task['id'] == 'M4':
                 out += mission_hba_example(lang)
             if task['id'] == 'M3':

@@ -36,8 +36,6 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <li><strong>DB- и Web-серверы (P4.6-P4.8).</strong> На DB-сервере для просмотра и применения <code>03_runtime_grants.sql</code> укажите <code>--profile mission</code> в <code>profile_sql.py</code> и <code>-d jdu_catalog</code> в <code>psql</code> при применении. Вернитесь на Web-сервер, выполните <code>collectstatic</code> через <code>manage_secure.py</code> с параметром <code>--phase runtime</code> и запустите приложение. Проверьте публичную страницу, панель управления, <code>/practice.txt</code> и <code>/mission.txt</code>.</li>
 <li><strong>Бастион (P4.9).</strong> Войдите в <code>http://admin.lab.test:8080/admin/</code> как <code>lab_admin</code> и внесите две записи из таблицы. На публичной странице проверьте опубликованную запись.</li>
 </ol>
-<h2 id="section-2">Схема задания</h2>
-<p><img src="../../../assets/ru/m4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор - через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
 <table>
 <thead>
 <tr>
@@ -65,6 +63,8 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 </tbody>
 </table>
+<h2 id="section-2">Схема задания</h2>
+<p><img src="../../../assets/ru/m4.png" alt="Пользователь обращается к Web-серверу в публичной подсети, администратор - через бастион в той же подсети. Web подключается к БД в приватной подсети." width="1040" height="680" loading="lazy"></p>
 <h2 id="section-3">Критерии оценки</h2>
 <p>Каждый критерий даёт 1 балл.</p>
 <table>
