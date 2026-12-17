@@ -60,3 +60,34 @@ jobs:
           name: classroom-${{ github.sha }}
           path: ${{ runner.temp }}/classroom/
           if-no-files-found: error
+
+  release-student-checker:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Compare the tested checker with the last published tag
+        id: release
+        run: |
+          python3 -B -m unittest discover -s development -p test_release_checker.py
+          version=$(python3 -B development/release_checker.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Verify and publish version and tag together
+        if: steps.release.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- development/{classroom-release.json,web_portal_poc/classroom_version.py,setup-classroom.sh,STUDENT-UPDATE.md}
+          git commit -m "Release student checker $VERSION"
+          bash -n development/setup-classroom.sh
+          npm --prefix development/web_portal_poc/web ci --omit=dev --ignore-scripts
+          python3 -B development/build_classroom.py --output "$RUNNER_TEMP/release"
+          git tag "$VERSION"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$VERSION"
