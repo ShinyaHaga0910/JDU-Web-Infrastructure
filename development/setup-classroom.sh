@@ -147,7 +147,7 @@ repo='https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure.git'
 if [[ -z "$ref" ]]; then
   # Resolve once. For annotated tags the raw file URL needs the commit, not the tag object.
   source_ref=refs/heads/main
-  if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.6; fi
+  if [[ "${1:-}" == student-update ]]; then source_ref=refs/tags/v1.2.7; fi
   head=$(git ls-remote --exit-code "$repo" "$source_ref" "$source_ref^{}")
   while IFS=$'\t' read -r sha name; do
     if [[ "$name" == "$source_ref^{}" ]]; then

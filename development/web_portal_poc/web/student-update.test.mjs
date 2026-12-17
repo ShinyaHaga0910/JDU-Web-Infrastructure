@@ -7,6 +7,9 @@ import {createApp} from './router.mjs';
 const state=(installed,latest='v1.2.6')=>({status:installed?'ok':'unavailable',installed,latest});
 for(const lang of ['ja','ru','uz']){
   test(lang+' shows a complete CloudShell example only when necessary',()=>{
+    const patch=versionHtml(lang,state('v1.2.6','v1.2.7'));
+    assert.match(patch,/student-update/);
+    assert.doesNotMatch(patch,/P5\.5/);
     const html=versionHtml(lang,state('v1.2.5'));
     assert.match(html,/lab-outdated/);
     assert.doesNotMatch(html,/<details>/);

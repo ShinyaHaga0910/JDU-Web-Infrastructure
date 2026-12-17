@@ -61,7 +61,7 @@ if(button && command) {
   });
 }`;
 
-function instructions(lang,t,latest) {
+function instructions(lang,t,installed,latest) {
   // Only the fixed installer and an allowlisted language go into the shell.
   const command=`setup=$(mktemp) &amp;&amp;
 curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &amp;&amp;
@@ -80,7 +80,7 @@ bash "$setup" student-check --lang ${lang}`;
         <p id="copy-help" role="status" hidden>${t.manual}</p>
       </div></li>
     <li>${t.step3} <code>Complete: ${latest}</code> ${t.done}</li>
-  </ol><p class="update-notes">${latest==='v1.2.6'?t.sg+' ':''}<a href="${docs}" target="_blank" rel="noopener noreferrer">${t.notes} ↗</a></p>
+  </ol><p class="update-notes">${compareClassroomVersions(installed,'v1.2.6')<0 && compareClassroomVersions(latest,'v1.2.6')>=0?t.sg+' ':''}<a href="${docs}" target="_blank" rel="noopener noreferrer">${t.notes} ↗</a></p>
   <script src="/copy-update.js" defer></script>`;
 }
 
@@ -101,7 +101,7 @@ export function versionHtml(lang,result) {
     <div class="version-heading"><h2 id="lab-state">${t.prompt}</h2>
       <div class="version-numbers"><span>${t.installed} <strong>${installed}</strong></span>
         <span aria-hidden="true">→</span><span>${t.latest} <strong>${latest}</strong></span></div></div>
-    ${instructions(lang,t,latest)}
+    ${instructions(lang,t,installed,latest)}
     <a class="version-retry" href="${url}">${t.retry}</a></section>`;
 }
 

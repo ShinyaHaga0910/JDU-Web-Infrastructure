@@ -313,22 +313,32 @@ class CheckerSetupTests(unittest.TestCase):
             events.append(instance)
             return json.dumps({'updated': True, 'role': instance.removeprefix('i-')})
 
+        network = Mock()
         latest = status({'status': 'ok', 'version': CURRENT})
         functions.invoke.side_effect = [status({'status': 'ok', 'version': 'v1.2.2'}), latest]
         with patch('classroom_update.current_nodes', return_value=nodes), \
              patch('classroom_update.checker_archive', return_value=b'archive'), \
              patch('classroom_update.install_code', side_effect=lambda *_: events.append('checker')):
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), CURRENT)
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command, prepare_network=network), CURRENT)
             self.assertEqual(events, ['i-web', 'i-db', 'checker'])
             events.clear()
             functions.invoke.side_effect = [
                 status({'status': 'ok', 'version': 'v1.2.5'}), status({'status': 'ok', 'version': CURRENT})]
-            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command), CURRENT)
+            self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, command, prepare_network=network), CURRENT)
             self.assertEqual(events, ['checker'])
+            self.assertEqual(network.call_count, 2)
+            for version in ('v1.2.6', CURRENT):
+                events.clear()
+                functions.invoke.side_effect = [status({'status': 'ok', 'version': version}),
+                                                status({'status': 'ok', 'version': CURRENT})]
+                self.assertEqual(apply(session, account, lab, {'StackId': 'foundation'}, deployment,
+                                       source, command, prepare_network=network), CURRENT)
+                self.assertEqual(events, ['checker'])
+                self.assertEqual(network.call_count, 2)
             events.clear()
             functions.invoke.side_effect = [status({'status': 'unauthorized'})]
             with self.assertRaisesRegex(ValueError, 'UPDATE_SERVER_VERIFICATION'):
-                apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, lambda *a, **k: '{}')
+                apply(session, account, lab, {'StackId': 'foundation'}, deployment, source, lambda *a, **k: '{}', prepare_network=network)
             self.assertEqual(events, [])
 
     @unittest.skipUnless(hasattr(os, 'geteuid') and os.geteuid() == 0, 'requires a Linux root fixture')

@@ -1464,10 +1464,12 @@ def update_student(args):
                 raise ValueError('INVALID_STUDENT_LAB')
             stack, deployment = choices[lab]
             print(f'{lab} / {REGION}', flush=True)
-            version = apply(session, account, lab, stack, deployment, source, command)
             from sg_exercise import prepare as prepare_sg_exercises
-            prepare_sg_exercises(session.client('cloudformation'), session.client('ec2'), account,
-                                 stack['StackId'], parent / lab / ('sg-exercise-' + deployment))
+            def prepare_network():
+                prepare_sg_exercises(session.client('cloudformation'), session.client('ec2'), account,
+                                     stack['StackId'], parent / lab / ('sg-exercise-' + deployment))
+            version = apply(session, account, lab, stack, deployment, source, command,
+                            prepare_network=prepare_network)
             print(f'Complete: {version}', flush=True)
 
 

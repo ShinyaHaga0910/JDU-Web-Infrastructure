@@ -12,7 +12,7 @@ from setup_internal_ssh import current_nodes
 BOOT = 'development/01_roles/cyber_security/tools/web_lab_bootstrap/'
 
 
-def apply(session, account, lab, stack, deployment, source, command):
+def apply(session, account, lab, stack, deployment, source, command, *, prepare_network):
     cfn, ec2, ssm, functions = (session.client(service) for service in ('cloudformation', 'ec2', 'ssm', 'lambda'))
     name = 'jdu-web-check-' + lab
     resource = cfn.describe_stack_resource(StackName='jdu-web-portal-check-' + lab,
@@ -41,6 +41,7 @@ def apply(session, account, lab, stack, deployment, source, command):
         return json.load(reply['Payload'])
 
     current = installed_version()
+    installed = (1, 0)
     app_current = False
     if current != {'status': 'unauthorized'}:
         version = current.get('version') if current.get('status') == 'ok' else None
@@ -62,6 +63,9 @@ def apply(session, account, lab, stack, deployment, source, command):
             shell = 'printf %s ' + shlex.quote(payload) + ' | python3 -B -c ' + shlex.quote(launcher)
             if json.loads(command(ssm, instance, shell, seconds=60)) != {'updated': True, 'role': role}:
                 raise ValueError('UPDATE_SERVER_VERIFICATION')
+    # Never re-open a completed exercise when updating a v1.2.6+ checker.
+    if installed < (1, 2, 6):
+        prepare_network()
     install_code(functions, name, archive)
     if installed_version() != {'status': 'ok', 'version': CURRENT}:
         raise ValueError('UPDATE_VERSION_NOT_CONFIRMED')
