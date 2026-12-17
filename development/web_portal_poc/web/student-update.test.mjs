@@ -28,7 +28,7 @@ for(const lang of ['ja','ru','uz']){
     const code=html.match(/<code id="update-code">([^<]+)<\/code>/)[1].replaceAll('&amp;','&');
     assert.deepEqual(code.split('\n'),['setup=$(mktemp) &&',
       'curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &&',
-      'bash "$setup" student-update &&','bash "$setup" student-check --lang '+lang]);
+      'bash "$setup" student-update &&','bash "$setup" student-check']);
     const current=versionHtml(lang,state('v1.2.6'));
     assert.match(current,/lab-current/);
     const title={ja:'学生の演習環境のバージョン',ru:'Версия учебной среды студента',uz:'Talabaning amaliy mashg‘ulotlar muhiti versiyasi'}[lang];
