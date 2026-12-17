@@ -35,7 +35,7 @@ test('shows the caller’s Lab version or an unknown status on the task list wit
     const html=await (await app(request('/checks?lang=ja'))).text();
     assert.deepEqual(lookedUp,['1234567890']);
     if(installed)assert.match(html,/v1\.2\.3/);else assert.match(html,/学生の演習環境のバージョンを確認できません/);
-    assert.equal(html.includes('STUDENT-UPDATE.md'),installed!==null && installed!=='v1.2.3');
+    assert.equal(html.includes('id="update-code"'),installed!==null && installed!=='v1.2.3');
   }
 });
 

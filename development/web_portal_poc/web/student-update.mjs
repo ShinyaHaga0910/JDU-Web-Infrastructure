@@ -4,32 +4,32 @@ const words={
   ja:{
     title:'学生の演習環境のバージョン', installed:'現在', latest:'配布中の最新版', current:'最新版です',
     unknown:'学生の演習環境のバージョンを確認できません。', afterStart:'Learner Labの起動後に再確認',
-    latestUnknown:'配布中の最新版を確認できません。', retry:'バージョンを再確認', again:'再確認',
-    prompt:'採点前に演習環境を更新してください', step1:'学生用のLearner Labを開始し、AWSコンソールで米国東部（バージニア北部）を選びます。',
-    step2:'画面上部のCloudShellを開き、下のコマンドをすべて貼り付けてEnterを押します。',
-    step3:'複数のLabが表示されたら、この授業のLabを選びます。', done:'が表示されたら、「バージョンを再確認」を押してください。',
+    latestUnknown:'配布中の最新版を確認できません。', retry:'バージョンの再確認', again:'再確認',
+    prompt:'採点前に演習環境を更新してください',
+    run:'AWSコンソールでCloudShellを開き、下のコマンドをすべて貼り付けてEnterを押します。',
+    done:'{code} が表示されたら、下の「{button}」ボタンを押してください。',
     copy:'コマンドをコピー', copied:'コピーしました', manual:'選択したコマンドを Ctrl+C または ⌘C でコピーしてください。',
-    notes:'更新内容と注意点', sg:'P5.5・M5を完了した人は、更新後に演習用のSGルールを再確認してください。'
+    sg:'P5.5・M5を完了した人は、更新後に演習用のSGルールを再確認してください。'
   },
   ru:{
     title:'Версия учебной среды студента', installed:'Установлена', latest:'Актуальная версия', current:'Установлена актуальная версия',
     unknown:'Не удалось определить версию учебной среды.', afterStart:'Проверить после запуска Learner Lab',
     latestUnknown:'Не удалось проверить актуальную версию.', retry:'Проверить версию ещё раз', again:'Проверить ещё раз',
-    prompt:'Обновите учебную среду перед проверкой задания', step1:'Запустите свой Learner Lab. В студенческой консоли AWS выберите регион «США Восток (Сев. Вирджиния)».',
-    step2:'В верхней части консоли откройте CloudShell, вставьте все команды ниже и нажмите Enter.',
-    step3:'Если появится несколько Lab, выберите Lab этого курса.', done:'Когда появится этот текст, нажмите «Проверить версию ещё раз».',
+    prompt:'Обновите учебную среду перед проверкой задания',
+    run:'Откройте CloudShell в консоли AWS, вставьте все команды ниже и нажмите Enter.',
+    done:'Когда появится сообщение {code}, нажмите кнопку «{button}» ниже.',
     copy:'Скопировать команды', copied:'Скопировано', manual:'Скопируйте выделенные команды с помощью Ctrl+C или ⌘C.',
-    notes:'Что изменится после обновления', sg:'Если вы уже выполнили P5.5 или M5, после обновления ещё раз проверьте учебные правила групп безопасности.'
+    sg:'Если вы уже выполнили P5.5 или M5, после обновления ещё раз проверьте учебные правила групп безопасности.'
   },
   uz:{
     title:'Talabaning amaliy mashg‘ulotlar muhiti versiyasi', installed:'O‘rnatilgan', latest:'So‘nggi versiya', current:'So‘nggi versiya o‘rnatilgan',
     unknown:'Amaliy mashg‘ulotlar muhiti versiyasini aniqlab bo‘lmadi.', afterStart:'Learner Lab ishga tushgach, qayta tekshirish',
     latestUnknown:'So‘nggi versiyani tekshirib bo‘lmadi.', retry:'Versiyani qayta tekshirish', again:'Qayta tekshirish',
-    prompt:'Topshiriqni tekshirishdan oldin amaliy mashg‘ulotlar muhitini yangilang', step1:'Learner Lab’ni ishga tushiring. Talaba hisobidagi AWS konsolida US East (N. Virginia) regionini tanlang.',
-    step2:'Konsolning yuqori qismida CloudShell’ni oching. Quyidagi buyruqlarning barchasini joylashtiring va Enter tugmasini bosing.',
-    step3:'Bir nechta Lab chiqsa, shu kursga tegishli Lab’ni tanlang.', done:'Shu yozuv chiqqach, «Versiyani qayta tekshirish» tugmasini bosing.',
+    prompt:'Topshiriqni tekshirishdan oldin amaliy mashg‘ulotlar muhitini yangilang',
+    run:'AWS konsolida CloudShell’ni oching. Quyidagi buyruqlarning barchasini joylashtiring va Enter tugmasini bosing.',
+    done:'{code} yozuvi chiqqach, quyidagi «{button}» tugmasini bosing.',
     copy:'Buyruqlarni nusxalash', copied:'Nusxalandi', manual:'Belgilangan buyruqlarni Ctrl+C yoki ⌘C orqali nusxalang.',
-    notes:'Yangilanish haqida', sg:'P5.5 yoki M5 ni bajargan bo‘lsangiz, yangilashdan keyin mashq uchun qo‘shilgan Security Group qoidalarini qayta tekshiring.'
+    sg:'P5.5 yoki M5 ni bajargan bo‘lsangiz, yangilashdan keyin mashq uchun qo‘shilgan Security Group qoidalarini qayta tekshiring.'
   }
 };
 
@@ -67,10 +67,10 @@ function instructions(lang,t,installed,latest) {
 curl -q -fsS https://raw.githubusercontent.com/ShinyaHaga0910/JDU-Web-Infrastructure/refs/heads/main/development/setup-classroom.sh -o "$setup" &amp;&amp;
 bash "$setup" student-update &amp;&amp;
 bash "$setup" student-check --lang ${lang}`;
-  const docs='https://github.com/ShinyaHaga0910/JDU-Web-Infrastructure/blob/main/development/STUDENT-UPDATE.md'+({ja:'',ru:'#русский',uz:'#ozbekcha'})[lang];
+  const done=t.done.replace('{code}',`<code>Complete: ${latest}</code>`).replace('{button}',t.retry);
+  const showSg=compareClassroomVersions(installed,'v1.2.6')<0 && compareClassroomVersions(latest,'v1.2.6')>=0;
   return `<ol class="update-steps">
-    <li>${t.step1} <strong>us-east-1</strong></li>
-    <li>${t.step2}
+    <li>${t.run}
       <div class="update-terminal">
         <div><strong><span aria-hidden="true">&gt;_</span> AWS CloudShell</strong>
           <button type="button" id="copy-update" hidden data-copied="${t.copied}">
@@ -79,8 +79,8 @@ bash "$setup" student-check --lang ${lang}`;
         <pre tabindex="0"><code id="update-code">${command}</code></pre>
         <p id="copy-help" role="status" hidden>${t.manual}</p>
       </div></li>
-    <li>${t.step3} <code>Complete: ${latest}</code> ${t.done}</li>
-  </ol><p class="update-notes">${compareClassroomVersions(installed,'v1.2.6')<0 && compareClassroomVersions(latest,'v1.2.6')>=0?t.sg+' ':''}<a href="${docs}" target="_blank" rel="noopener noreferrer">${t.notes} ↗</a></p>
+    <li>${done}</li>
+  </ol>${showSg?`<p class="update-notes">${t.sg}</p>`:''}
   <script src="/copy-update.js" defer></script>`;
 }
 

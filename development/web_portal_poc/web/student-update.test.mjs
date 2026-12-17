@@ -13,7 +13,14 @@ for(const lang of ['ja','ru','uz']){
     const html=versionHtml(lang,state('v1.2.5'));
     assert.match(html,/lab-outdated/);
     assert.doesNotMatch(html,/<details>/);
-    assert.match(html,/us-east-1/);
+    const retry={ja:'バージョンの再確認',ru:'Проверить версию ещё раз',uz:'Versiyani qayta tekshirish'}[lang];
+    for(const view of [html,patch]){
+      assert.equal(view.match(/<li>/g).length,2);
+      assert.doesNotMatch(view,/us-east-1|Learner Lab|STUDENT-UPDATE|画面上部|複数のLab|В верхней|несколько Lab|yuqori qismida|Bir nechta Lab/);
+      assert.ok(view.includes('href="/checks?lang='+lang+'">'+retry+'</a>'));
+      assert.equal(view.split(retry).length,3);
+      assert.ok(view.indexOf('Complete:')<view.indexOf(retry));
+    }
     assert.match(html,/Complete: v1\.2\.6/);
     assert.match(html,/P5\.5/);
     assert.match(html,/M5/);
