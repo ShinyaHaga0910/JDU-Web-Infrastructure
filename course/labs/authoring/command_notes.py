@@ -171,7 +171,7 @@ def explanation(command, lang):
             stage=args[args.index('--profile')+2]
             actions={
               '01_create_roles.sql':T('練習用DB roleを作るSQL','SQL создания учебных ролей','Mashq DB role yaratish SQL i'),
-              '02_prepare_schema.sql':T('作成済みのDBとpublicスキーマの権限を設定するSQL','SQL для настройки прав созданной БД и схемы public','Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL'),
+              '02_prepare_schema.sql':T('DBへの接続権限と、catalog_practice_app に public スキーマの使用権限（USAGE）を与えるSQL','SQL для выдачи права на подключение к БД и права USAGE на схему public для catalog_practice_app','DB ga ulanish huquqini va catalog_practice_app roliga public sxemasi uchun USAGE huquqini beruvchi SQL'),
               '04_disable_setup.sql':T('構築用roleのログインを無効にするSQL','SQL отключения входа setup','Setup role login ini o‘chirish SQL i')}
             if stage=='03_runtime_grants.sql':
                 if '|' in args:

@@ -814,7 +814,7 @@ ALTER SCHEMA public OWNER TO catalog_practice_setup;
 <p><code>\q</code> でOS端末に戻ったら、以下を実行してDBと <code>public</code> スキーマの権限をまとめて設定する。<code>python3</code> は練習用の名前に合わせたSQLを用意し、<code>psql</code> が練習用DBで実行する。</p>
 <pre><code class="language-bash"># 9. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 10. 作成済みのDBとpublicスキーマの権限を設定するSQLを生成し、postgres経由で指定DBへ適用する。
+# 10. DBへの接続権限と、catalog_practice_app に public スキーマの使用権限（USAGE）を与えるSQLを生成し、postgres経由で指定DBへ適用する。
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>

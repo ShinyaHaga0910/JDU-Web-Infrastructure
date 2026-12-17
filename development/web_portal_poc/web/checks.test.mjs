@@ -39,6 +39,9 @@ test('the task list never calls the installed version current when GitHub cannot
 test('DB criteria identify the exact database, role and connection instead of P/M shorthand',()=>{
   const labels=JSON.parse(readFileSync(new URL('./check-labels.json',import.meta.url),'utf8'));
   for(const lang of ['ja','ru','uz']) {
+    assert.match(labels[lang].WEB05_DATABASE_OWNER_M4,/catalog_app.*USAGE/);
+    assert.equal(labels[lang].WEB05_DATABASE_OWNER,labels[lang].WEB05_DATABASE_OWNER_M4);
+    assert.doesNotMatch(labels[lang].WEB05_DATABASE_OWNER_P4,/USAGE/);
     assert.match(labels[lang].WEB05_WEB_SQL_P4,/10\.20\.2\.20/);
     assert.match(labels[lang].WEB05_WEB_SQL_P4,/jdu_catalog_practice/);
     assert.match(labels[lang].WEB05_WEB_SQL_P4,/catalog_practice_app/);

@@ -45,6 +45,43 @@ class MarkerTest(unittest.TestCase):
                     marker.unlink()
 
 
+class MissionSchemaTest(unittest.TestCase):
+    def test_only_m3_requires_a_direct_runtime_schema_grant(self):
+        import db_observer as db
+
+        for profile, app, owner_ok, grant, expected in (
+            ('mission', False, True, True, True),
+            ('mission', False, True, False, False),
+            ('mission', False, True, None, None),
+            ('mission', False, False, True, False),
+            ('practice', False, True, False, True),
+            ('mission', True, True, False, True),
+        ):
+            with self.subTest(profile=profile, app=app, owner_ok=owner_ok, grant=grant):
+                p = db.REGISTRY['profiles'][profile]
+                setup = p['setup_role']
+                def query(sql, database='postgres'):
+                    if 'server_version_num' in sql:
+                        return dict(data='/missing/postgresql', port='5432', version=160000)
+                    if 'pg_authid' in sql:
+                        return dict(database_owner=setup, roles=[])
+                    if 'pg_get_userbyid(nspowner)' in sql:
+                        return setup if owner_ok else 'wrong_owner'
+                    if 'aclexplode' in sql:
+                        self.assertEqual(database, 'jdu_catalog')
+                        self.assertIn("r.rolname='catalog_app'", sql)
+                        self.assertIn("a.privilege_type='USAGE'", sql)
+                        return grant
+                    return None
+
+                with patch.object(db, 'active', return_value=True), patch.object(db, 'command', return_value=None), \
+                     patch.object(db, 'admin_sql', side_effect=query) as observed:
+                    result = db.database_observations(profile, app)
+                self.assertIs(result['WEB05_DATABASE_OWNER'], expected)
+                self.assertEqual(any('aclexplode' in c.args[0] for c in observed.call_args_list),
+                                 profile == 'mission' and not app and owner_ok)
+
+
 class Store(MemoryStore):
     def submit(self, meta, attempt, summary):
         if attempt['report']['schema_version'] == 1:

@@ -1079,7 +1079,7 @@ ALTER SCHEMA public OWNER TO catalog_practice_setup;
 ```bash
 # 9. 作業場所を /var/lib/jdu-web/lesson-resources-r1/app へ移す。
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 10. 作成済みのDBとpublicスキーマの権限を設定するSQLを生成し、postgres経由で指定DBへ適用する。
+# 10. DBへの接続権限と、catalog_practice_app に public スキーマの使用権限（USAGE）を与えるSQLを生成し、postgres経由で指定DBへ適用する。
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 ```

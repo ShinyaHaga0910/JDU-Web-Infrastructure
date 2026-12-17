@@ -242,6 +242,12 @@ def main():
                                ('DbSg', 'Edit outbound rules', 'Destination', 'WebSg', 'Save rules'))))
                            and sg.count(probe) == 2)
                 else:
+                    if name == 'M4':
+                        step = value.split('\n2. **', 1)[1].split('\n3. **', 1)[0]
+                        ok(f'{lang}_m3_schema_grant_step', all(term in step for term in (
+                            'P3.5', '02_prepare_schema.sql', '--profile mission', '-d jdu_catalog',
+                            'catalog_app', 'USAGE', 'ALTER ROLE')))
+                        ok(f'{lang}_m3_schema_grant_score', 'USAGE' in CHECKS['WEB05_DATABASE_OWNER'][lang])
                     if name == 'M6':
                         ok(f'{lang}_m5_sg_exercise',
                            all(term in value for term in ('JDU-M5-exercise', 'TCP', '5432')))

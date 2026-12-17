@@ -31,9 +31,10 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 <p>Перед началом убедитесь на странице оценок, что за <a href="m2.html">M2</a> получен полный балл.</p>
 <ol>
 <li><strong>Создайте роли, БД и назначьте владельца схемы (DB-сервер)</strong> По примеру P3.5 создайте в <code>psql</code> роли <code>catalog_setup</code> и <code>catalog_app</code>, затем БД <code>jdu_catalog</code> с владельцем <code>catalog_setup</code>. Переключитесь на БД задания, введите <code>ALTER SCHEMA</code> и назначьте <code>catalog_setup</code> владельцем схемы <code>public</code>. Проверьте владельца командой <code>\dn public</code>.</li>
-<li><strong>Настройте права и разрешите подключение (DB-сервер)</strong> В команде настройки прав из P3.5 укажите <code>--profile mission</code> и <code>-d jdu_catalog</code>. Задайте пароли обеих ролей, как в P3.6. Откройте <code>pg_hba.conf</code> из P3.3, сохраните учебные правила и добавьте два правила SCRAM для подключения от Web-сервера (<code>10.20.1.20/32</code>) к БД задания под ролями из таблицы. Разместите обе строки выше завершающих правил <code>reject</code>. Примените настройки перезапуском PostgreSQL, как в P3.4.</li>
+<li><strong>Дайте приложению доступ к схеме <code>public</code> (DB-сервер)</strong> Выйдите из <code>psql</code> командой <code>\q</code>. Повторите шаги 9 и 10 из P3.5 для БД задания. Укажите <code>--profile mission</code> для <code>profile_sql.py</code> и <code>-d jdu_catalog</code> для <code>psql</code> после знака <code>|</code>. Примените <code>02_prepare_schema.sql</code>, чтобы роль <code>catalog_app</code> получила право <code>USAGE</code> на схему <code>public</code>. Убедитесь, что в двух последних строках вывода указано <code>ALTER ROLE</code>.</li>
+<li><strong>Задайте пароли и разрешите подключение (DB-сервер)</strong> Задайте пароли обеих ролей, как в P3.6. Откройте <code>pg_hba.conf</code> из P3.3, сохраните учебные правила и добавьте два правила SCRAM для подключения от Web-сервера (<code>10.20.1.20/32</code>) к БД задания под ролями из таблицы. Разместите обе строки выше завершающих правил <code>reject</code>. Примените настройки перезапуском PostgreSQL, как в P3.4.</li>
 <li><strong>Проверьте подключение (Web-сервер)</strong> По примеру P3.7 подключитесь к <code>db.lab.test</code> под ролью <code>catalog_app</code>. Убедитесь, что <code>SELECT</code> возвращает <code>jdu_catalog</code>, <code>catalog_app</code> и <code>1</code>.</li>
-<li><strong>Сохраните пароль для проверки (Web-сервер)</strong> В команде сохранения из P3.8 укажите <code>--profile mission</code>. Дважды введите пароль роли <code>catalog_app</code>, использованный в шаге 3. Запустите проверку после сообщения о сохранении.</li>
+<li><strong>Сохраните пароль для проверки (Web-сервер)</strong> В команде сохранения из P3.8 укажите <code>--profile mission</code>. Дважды введите пароль роли <code>catalog_app</code>, использованный на шаге 4. Запустите проверку после сообщения о сохранении.</li>
 </ol>
 <p>Таблицы приложения создаются в M4.</p>
 <h2 id="section-2">Схема задания</h2>
@@ -86,7 +87,7 @@ img{display:block;max-inline-size:100%;block-size:auto;margin:1.5rem 0}
 </tr>
 <tr>
 <td>4</td>
-<td>Владелец базы jdu_catalog и её схемы public - catalog_setup.</td>
+<td>Роль catalog_setup владеет БД jdu_catalog и схемой public. Роли catalog_app напрямую выдано право USAGE на схему public.</td>
 </tr>
 <tr>
 <td>5</td>

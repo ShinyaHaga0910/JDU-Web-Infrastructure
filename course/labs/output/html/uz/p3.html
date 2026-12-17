@@ -166,7 +166,7 @@ ALTER SCHEMA public OWNER TO catalog_practice_setup;
 <p><code>\q</code> bilan OS terminaliga qaytgach, quyidagi buyruqlar bilan DB va <code>public</code> sxemasi huquqlarini sozlang. <code>python3</code> SQL ga mashq nomlarini qo‘yadi, <code>psql</code> esa uni mashq DB sida bajaradi.</p>
 <pre><code class="language-bash"># 9. Ish katalogini /var/lib/jdu-web/lesson-resources-r1/app ga o‘zgartirish.
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 10. Yaratilgan DB va public sxemasi huquqlarini sozlovchi SQL ni yaratib postgres orqali kerakli DB ga qo‘llash.
+# 10. DB ga ulanish huquqini va catalog_practice_app roliga public sxemasi uchun USAGE huquqini beruvchi SQL ni yaratib postgres orqali kerakli DB ga qo‘llash.
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>

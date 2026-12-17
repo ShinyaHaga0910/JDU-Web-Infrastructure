@@ -112,6 +112,13 @@ def database_observations(profile, app=False):
     roles = role_basics(profile)
     owner = admin_sql("SELECT to_json(pg_get_userbyid(nspowner)) FROM pg_namespace WHERE nspname='public'", db)
     out['WEB05_DATABASE_OWNER'] = None if roles is None else roles['database_owner'] == setup and owner == setup
+    # M3 only. PUBLIC may supply effective USAGE even when the student skipped
+    # 02_prepare_schema.sql. Look for the app role's own grant in the task DB.
+    if profile == 'mission' and not app and out['WEB05_DATABASE_OWNER']:
+        out['WEB05_DATABASE_OWNER'] = admin_sql(
+            "SELECT to_json(EXISTS (SELECT 1 FROM pg_namespace n, aclexplode(n.nspacl) a "
+            "JOIN pg_roles r ON r.oid=a.grantee WHERE n.nspname='public' "
+            "AND a.privilege_type='USAGE' AND r.rolname=" + literal(runtime) + "))", db)
     role_map = {r['name']: r for r in roles['roles']} if roles else {}
     out['WEB05_ROLE_ATTRIBUTES'] = (set(role_map) == {setup, runtime} and role_map[runtime]['login']
                                    and all(not r['unsafe'] and r['memberships'] == 0 for r in role_map.values()))

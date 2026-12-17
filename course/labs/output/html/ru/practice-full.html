@@ -814,7 +814,7 @@ ALTER SCHEMA public OWNER TO catalog_practice_setup;
 <p>После <code>\q</code> выполните команды ниже в терминале ОС, чтобы настроить права БД и схемы <code>public</code>. <code>python3</code> подставляет учебные имена в SQL, а <code>psql</code> выполняет его в учебной БД.</p>
 <pre><code class="language-bash"># 9. Перейти в рабочий каталог /var/lib/jdu-web/lesson-resources-r1/app.
 cd /var/lib/jdu-web/lesson-resources-r1/app
-# 10. Сформировать SQL для настройки прав созданной БД и схемы public и применить через postgres к нужной БД.
+# 10. Сформировать SQL для выдачи права на подключение к БД и права USAGE на схему public для catalog_practice_app и применить через postgres к нужной БД.
 python3 -B profile_sql.py --profile practice 02_prepare_schema.sql | sudo -u postgres \
   psql -X -v ON_ERROR_STOP=1 -d jdu_catalog_practice
 </code></pre>
